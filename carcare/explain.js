@@ -433,7 +433,7 @@ window.CC = window.CC || {};
   X.push({ id: 'jack', title: 'The jack lifts, the stand holds', units: ['safety', 'road', 'tires'], dur: 4.8, w: 620, h: 330,
     match: /jack|lift points?|pinch weld|held up only/i,
     skip: /jacket|loosen/i,
-    lesson: /Lifting|Flat tire/i,
+    lesson: /^Lifting/i,      /* the road unit's "Flat tire and lifting" section gets the flat explainer (fifth set) */
     cap: 'A floor jack only lifts the car, at its lift point (often the pinch weld). Jack stands hold it up. Never get under a car held up only by a jack.',
     art: function () {
       var s = '';
@@ -2164,6 +2164,147 @@ window.CC = window.CC || {};
       return s;
     } });
 
+  /* ---------- fifth set (2026-12-14): the last questions left without an animation ---------- */
+
+  /* 57. Changing a flat: the order (data1.js "Flat tire and lifting", data2.js order "flat") */
+  X.push({ id: 'flat', title: 'Changing a flat: loosen, jack, then remove', units: ['road'], dur: 5.2, w: 640, h: 350,
+    match: /loosen.{0,40}lug|lug nuts?.{0,40}loosen/i,
+    skip: /torque (wrench|stick)|breaker|impact/i,
+    lesson: /Flat tire/i,
+    cap: 'First get far off the road on flat ground, hazards on, parking brake on, and block a wheel. 1. Loosen the lug nuts a little while the tire is still on the ground: on the ground, the wheel can’t spin while you push. 2. Jack the car at its lift point. 3. Remove the lug nuts and the flat. Then put on the spare, start the nuts by hand, lower the car, and tighten them in a star pattern.',
+    art: function () {
+      var s = '', X0 = [10, 220, 430], T = ['Loosen a little', 'Jack it up', 'Remove the nuts'];
+      function body(x0) {
+        return '<path d="M' + (x0 + 8) + ' 150 V96 Q' + (x0 + 10) + ' 84 ' + (x0 + 30) + ' 82 H' + (x0 + 192) + ' V150 H' + (x0 + 154) + ' A54 54 0 0 0 ' + (x0 + 46) + ' 150 Z" fill="#a685f2" stroke="#d6c8ff" stroke-width="2"/>';
+      }
+      function tire(cx, cy) {
+        return '<circle cx="' + cx + '" cy="' + cy + '" r="46" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="' + cx + '" cy="' + cy + '" r="28" fill="' + STEEL + '" stroke="' + LITE + '" stroke-width="2"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#6b72a8"/>';
+      }
+      /* a scissor jack under the lift point, with the car up */
+      function jack(x0) {
+        return '<path d="M' + (x0 + 170) + ' 132 L' + (x0 + 152) + ' 176 L' + (x0 + 170) + ' 218 L' + (x0 + 188) + ' 176 Z" fill="none" stroke="#e8354b" stroke-width="5" stroke-linejoin="round"/><rect x="' + (x0 + 158) + '" y="129" width="24" height="6" rx="2" fill="' + LITE + '"/><rect x="' + (x0 + 156) + '" y="214" width="28" height="6" rx="2" fill="#e8354b"/>';
+      }
+      function nutXY(cx, cy, i) { var a = (-90 + 72 * i) * Math.PI / 180; return [Math.round(cx + 17 * Math.cos(a)), Math.round(cy + 17 * Math.sin(a))]; }
+      function nuts(cx, cy) { var o = ''; for (var i = 0; i < 5; i++) { var p = nutXY(cx, cy, i); o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#e9ecf8" stroke="#5a6080" stroke-width="1.5"/>'; } return o; }
+      X0.forEach(function (x0, k) {
+        s += panel(x0, 34, 200, 236) + '<line x1="' + (x0 + 8) + '" y1="220" x2="' + (x0 + 192) + '" y2="220" stroke="#4a5080" stroke-width="3"/>';
+        s += g(A('exPop', 0.4, 0.3 + k * 1.6), bd(x0 + 20, 56, k + 1) + tx(x0 + 38, 61, T[k], { s: 15, w: 800 }));
+      });
+      /* 1. on the ground: the wrench turns counterclockwise a little */
+      var x1 = 10, c1 = x1 + 100, top = nutXY(c1, 174, 0);
+      s += body(x1) + tire(c1, 174) + nuts(c1, 174);
+      s += g(A('exRot', 0.9, 0.8, { e: 'ease-in-out', v: '--r:40deg;--tb:view-box;--o:' + top[0] + 'px ' + top[1] + 'px' }),
+        '<line x1="' + top[0] + '" y1="' + top[1] + '" x2="' + (top[0] + 70) + '" y2="' + (top[1] - 50) + '" stroke="' + LITE + '" stroke-width="7" stroke-linecap="round"/><circle cx="' + top[0] + '" cy="' + top[1] + '" r="8" fill="' + STEEL + '" stroke="' + INK + '" stroke-width="2"/>');
+      s += g(A('exFade', 0.4, 1.5), '<path d="M' + (top[0] + 64) + ' ' + (top[1] - 14) + ' A60 60 0 0 0 ' + (top[0] + 38) + ' ' + (top[1] - 58) + '" fill="none" stroke="' + YEL + '" stroke-width="3"/>' +
+        arrow(top[0] + 44, top[1] - 55, top[0] + 30, top[1] - 62, YEL, 3));
+      s += g(A('exFade', 0.4, 1.4), tx(x1 + 100, 244, 'Tire on the ground:', { a: 'middle', s: 14, w: 800 }) + tx(x1 + 100, 262, 'the wheel can’t spin.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      /* 2. jack at the lift point: the car goes up */
+      var x2 = 220, c2 = x2 + 100;
+      s += g(A('exScaleY', 1.0, 2.0, { e: 'linear', v: '--sy:.8;--o:center bottom' }), jack(x2));
+      s += g(A('exMove', 1.0, 2.0, { e: 'linear', v: '--dy:18px' }), '<g transform="translate(0 -18)">' + body(x2) + tire(c2, 174) + nuts(c2, 174) + '</g>');
+      s += g(A('exPop', 0.4, 2.7), '<polygon points="' + (x2 + 164) + ',122 ' + (x2 + 176) + ',122 ' + (x2 + 170) + ',129" fill="' + YEL + '"/>');
+      s += g(A('exFade', 0.4, 2.6), tx(x2 + 100, 244, 'At the car’s lift point', { a: 'middle', s: 14, w: 800 }));
+      s += g(A('exFade', 0.4, 3.0), tx(x2 + 100, 262, 'Loosen now? It just spins.', { a: 'middle', s: 13, f: '#ff8fab', w: 800 }));
+      /* 3. up in the air: the nuts come off, then the flat */
+      var x3 = 430, c3 = x3 + 100, P = [[x3 + 150, 206], [x3 + 162, 206], [x3 + 174, 206], [x3 + 156, 197], [x3 + 168, 197]];
+      s += jack(x3) + '<g transform="translate(0 -18)">' + body(x3) + '</g>';
+      s += '<g opacity=".35"' + A('exOut', 0.6, 4.3) + '>' + tire(c3, 156) + '</g>';
+      for (var i = 0; i < 5; i++) {
+        var o = nutXY(c3, 156, i), f = P[i];
+        s += g(A('exMove', 0.6, 3.5 + i * 0.12, { e: 'ease-in-out', v: '--dx:' + (o[0] - f[0]) + 'px;--dy:' + (o[1] - f[1]) + 'px' }), '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="4.5" fill="#e9ecf8" stroke="#5a6080" stroke-width="1.5"/>');
+      }
+      s += g(A('exFade', 0.4, 4.0), tx(x3 + 100, 244, 'Take the nuts off,', { a: 'middle', s: 14, w: 800 }) + tx(x3 + 100, 262, 'then the flat.', { a: 'middle', s: 14, w: 800 }));
+      s += g(A('exFade', 0.5, 4.6), tx(320, 296, 'First: far off the road, hazards on, parking brake on, block a wheel.', { a: 'middle', s: 13, f: MUTE }) +
+        tx(320, 318, 'Then: spare on, start the nuts by hand, lower it, and tighten in a star pattern.', { a: 'middle', s: 13, f: MUTE }) +
+        tx(320, 340, 'Loosen BEFORE you jack: on the ground, the wheel can’t spin.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 58. TPMS and fix-a-flat (data2.js "Tire pressure", data1.js "Flat tire and lifting") */
+  X.push({ id: 'tpms', title: 'TPMS: the sensor, the dash light, and fix-a-flat', units: ['tires', 'road'], dur: 5.0, w: 640, h: 392,
+    match: /TPMS|tire pressure monitoring|fix-?a-?flat|tire sealant kit/i,
+    skip: /sidewall/i,
+    lesson: null,
+    cap: 'TPMS (tire pressure monitoring system): a sensor inside each wheel, and a light comes on in the dash when a tire is low. It has been required on new cars since September 2007 (starting with the 2008 models). For your class: your teacher says don’t use “fix-a-flat” spray in tires with TPMS sensors; it can ruin them. On a real car: many new cars come with a tire sealant kit instead of a spare, and the owner’s manual says when to use it. It is a temporary fix. Tell the tire shop, because the tire and sensor must be cleaned.',
+    art: function () {
+      var s = '', D = {}; (CC.dash || []).forEach(function (d) { D[d[0]] = d; });
+      s += panel(10, 10, 310, 372, YEL) + panel(330, 10, 300, 372, '#ff8fab');
+      s += tx(24, 36, 'TPMS: tire pressure monitoring', { s: 15, w: 800, f: YEL });
+      /* a wheel with the tire cut open at the top, so the sensor shows */
+      s += '<circle cx="110" cy="150" r="74" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="110" cy="150" r="50" fill="' + STEEL + '" stroke="' + LITE + '" stroke-width="2"/><circle cx="110" cy="150" r="38" fill="#5a6080"/><circle cx="110" cy="150" r="12" fill="#6b72a8"/>';
+      s += '<path d="' + band(110, 150, 50, 72, 58, 122) + '" fill="#0e1124" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      s += g(A('exPop', 0.45, 0.4), '<rect x="98" y="86" width="24" height="12" rx="3" fill="#4ab0f5" stroke="' + INK + '" stroke-width="1.5"/>');
+      for (var k = 1; k <= 3; k++) {
+        var r = 10 + 14 * k, ax = (122 + r * 0.82).toFixed(1), ay1 = (92 - r * 0.57).toFixed(1), ay2 = (92 + r * 0.57).toFixed(1);
+        s += '<path d="M' + ax + ' ' + ay1 + ' A' + r + ' ' + r + ' 0 0 1 ' + ax + ' ' + ay2 + '" fill="none" stroke="#7cc8ff" stroke-width="3" stroke-linecap="round"' + A('exFade', 0.4, 0.9 + k * 0.2, { n: 2 }) + '/>';
+      }
+      s += '<rect x="212" y="64" width="96" height="70" rx="10" fill="#07080f" stroke="#353a62" stroke-width="2"/>';
+      var d = D.tpms, gray = d ? d[4].replace(/"C"/g, '"#3a3e55"') : tx(50, 50, '!', { a: 'middle', s: 40, w: 900, f: '#3a3e55' }), lit = d ? d[4].replace(/"C"/g, '"#ffb21a"') : tx(50, 50, '!', { a: 'middle', s: 40, w: 900, f: '#ffb21a' });
+      s += '<svg x="220" y="70" width="80" height="56" viewBox="0 0 100 70">' + gray + '</svg>';
+      s += g(A('exFlash', 1.2, 1.7), '<svg x="220" y="70" width="80" height="56" viewBox="0 0 100 70">' + lit + '</svg>');
+      s += g(A('exFade', 0.4, 0.6), tx(110, 248, 'A sensor inside each wheel', { a: 'middle', s: 14, w: 800 }));
+      s += g(A('exFade', 0.4, 2.0), tx(260, 156, 'Dash light:', { a: 'middle', s: 13, w: 800 }) + tx(260, 174, 'a tire is low', { a: 'middle', s: 13 }));
+      s += g(A('exPop', 0.45, 2.5), tx(165, 300, 'Required on new cars since', { a: 'middle', s: 15 }) + tx(165, 326, 'September 2007', { a: 'middle', s: 22, w: 900, f: YEL }) + tx(165, 350, '(starting with the 2008 models)', { a: 'middle', s: 13, f: MUTE }));
+      /* fix-a-flat: the goo coats the sensor */
+      s += tx(344, 36, 'Fix-a-flat spray and TPMS', { s: 15, w: 800, f: '#ff8fab' });
+      s += '<circle cx="420" cy="120" r="54" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="420" cy="120" r="36" fill="' + STEEL + '" stroke="' + LITE + '" stroke-width="2"/><circle cx="420" cy="120" r="10" fill="#6b72a8"/>';
+      s += '<path d="' + band(420, 120, 36, 52, 58, 122) + '" fill="#0e1124" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      s += '<rect x="409" y="74" width="22" height="10" rx="3" fill="#4ab0f5" stroke="' + INK + '" stroke-width="1.5"/>';
+      s += '<rect x="440" y="64" width="6" height="12" rx="2" fill="' + LITE + '"/>';
+      s += g(A('exPop', 0.45, 2.9), '<rect x="552" y="78" width="44" height="80" rx="8" fill="#e0a21a" stroke="#ffd98a" stroke-width="2"/><rect x="566" y="66" width="16" height="14" rx="3" fill="' + STEEL + '"/>' +
+        '<rect x="556" y="104" width="36" height="22" rx="3" fill="#f4f4f8"/>' + tx(574, 119, 'FLAT', { a: 'middle', s: 10, w: 900, f: '#1b1d2a' }));
+      s += drawPath('M574 66 C 562 44, 474 46, 443 64', '#c9cede', 4, 0.6, 3.2);
+      s += g(A('exGrow', 0.6, 3.8, { v: '--k:0.2' }), '<ellipse cx="420" cy="80" rx="20" ry="11" fill="#e9e2c6" opacity=".9"/><path d="M402 86 q4 8 0 12 M414 88 q3 7 -1 11 M432 87 q4 6 1 10" fill="none" stroke="#e9e2c6" stroke-width="3" stroke-linecap="round"/>');
+      s += g(A('exPop', 0.45, 4.3), check(456, 96, false));
+      s += g(A('exFade', 0.4, 4.0), tx(420, 196, 'The goo coats the sensor.', { a: 'middle', s: 13, w: 800 }));
+      var FY = ['your teacher says don’t use “fix-a-flat”', 'spray in tires with TPMS sensors;', 'it can ruin them.'],
+        RC = ['many new cars come with a tire sealant kit', 'instead of a spare, and the owner’s manual', 'says when to use it. It is a temporary fix.', 'Tell the tire shop, because the tire and', 'sensor must be cleaned.'];
+      var t1 = tx(344, 222, 'For your class:', { s: 13, w: 900, f: YEL }), t2 = tx(344, 300, 'On a real car:', { s: 13, w: 900, f: '#7cc8ff' });
+      FY.forEach(function (l, j) { t1 += tx(344, 240 + 16 * j, l, { s: 12 }); });
+      RC.forEach(function (l, j) { t2 += tx(344, 318 + 16 * j, l, { s: 12 }); });
+      s += g(A('exFade', 0.5, 4.4), t1) + g(A('exFade', 0.5, 4.6), t2);
+      return s;
+    } });
+
+  /* 59. Parts marked with the VIN, and the oil change reminder (data1.js "The VIN", "Stickers"; finalstyle.js "In 1994") */
+  X.push({ id: 'vinparts', title: 'Parts marked with the VIN, and the oil change reminder', units: ['vin'], dur: 5.0, w: 640, h: 380,
+    match: /VIN.{0,40}\bmarked\b|marked with the VIN|\bmarked\b.{0,60}\b(rims?|wheels)\b|oil change reminder|next service/i,
+    skip: null,
+    lesson: null,
+    cap: 'To fight theft, many cars have the VIN (or a label tied to it) on the big parts thieves sell: the engine, the transmission, and body panels like doors, fenders, the hood, and bumpers. Wheels (rims) are not marked. For your class: your teacher ties this rule to 1994. On a real car: NHTSA’s parts-marking rule (the Theft Prevention Standard) began with some 1987 models, the car lines stolen most often, and grew over the years. And a windshield corner sticker that says when the next oil change is due is just an oil change reminder: not a door sticker, an emissions sticker, or a VIN.',
+    art: function () {
+      var s = '';
+      function tag(x, y, t) { return g(A('exPop', 0.4, t), '<rect x="' + x + '" y="' + y + '" width="30" height="13" rx="3" fill="#f4f4f8" stroke="' + YEL + '" stroke-width="1.5"/>' + tx(x + 15, y + 10, 'VIN', { a: 'middle', s: 9, w: 900, f: '#1b1d2a' })); }
+      s += tx(14, 30, 'Marked with the VIN, against theft', { s: 17, w: 800 });
+      /* the car, front to the left; the engine and transmission show through the body */
+      s += '<path d="M24 220 V186 Q26 168 50 166 L134 160 L184 118 Q194 110 210 110 H300 Q316 110 328 120 L372 160 Q404 164 406 186 V220 Z" fill="#a685f2" stroke="#d6c8ff" stroke-width="2"/>';
+      s += '<path d="M196 124 L160 158 H250 V124 Z M262 124 V158 H352 L322 128 Q316 124 306 124 Z" fill="#1b1e3a"/>';
+      s += '<path d="M156 160 V214 M256 124 V214 M354 160 V214" stroke="#6f5fb8" stroke-width="2"/><rect x="16" y="196" width="14" height="20" rx="3" fill="' + STEEL + '"/><rect x="402" y="196" width="12" height="20" rx="3" fill="' + STEEL + '"/>';
+      s += '<rect x="36" y="168" width="80" height="26" rx="4" fill="#2b2e40" stroke="' + LITE + '" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M44 176 H108 M44 184 H108" stroke="#5a6080" stroke-width="2"/>';
+      s += '<path d="M118 176 H162 L156 200 H124 Z" fill="#2b2e40" stroke="' + LITE + '" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      [96, 330].forEach(function (x) { s += '<circle cx="' + x + '" cy="222" r="30" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="' + x + '" cy="222" r="14" fill="' + STEEL + '"/>'; });
+      s += lab(30, 62, 1, 'Engine', 0.4, { ln: [40, 74, 66, 166] }) + tag(46, 174, 0.6);
+      s += lab(104, 96, 2, 'Transmission', 1.0, { ln: [112, 108, 136, 174] }) + tag(124, 181, 1.2);
+      s += lab(214, 62, 3, 'Body panels', 1.6, { ln: [222, 74, 204, 176] }) + g(A('exPop', 0.45, 1.6), tx(232, 84, 'doors, fenders, hood, bumpers', { s: 12, f: MUTE }));
+      s += tag(70, 150, 1.8) + tag(176, 182, 1.9) + tag(280, 182, 2.0) + tag(366, 176, 2.1);
+      s += g(A('exPop', 0.45, 2.6), '<circle cx="96" cy="222" r="36" fill="none" stroke="#ff8fab" stroke-width="3" stroke-dasharray="6 4"/><circle cx="330" cy="222" r="36" fill="none" stroke="#ff8fab" stroke-width="3" stroke-dasharray="6 4"/>' +
+        check(126, 196, false) + check(360, 196, false) + tx(213, 272, 'Wheels (rims): NOT marked', { a: 'middle', s: 16, w: 900, f: '#ff8fab' }));
+      s += g(A('exFade', 0.5, 3.0), tx(14, 300, 'For your class: your teacher ties this rule to 1994.', { s: 14, w: 800, f: YEL }) +
+        tx(14, 322, 'On a real car: NHTSA’s parts-marking rule', { s: 13, w: 800, f: '#7cc8ff' }) + tx(14, 340, '(the Theft Prevention Standard) began with some', { s: 13 }) +
+        tx(14, 356, '1987 models, the car lines stolen most often,', { s: 13 }) + tx(14, 372, 'and grew over the years.', { s: 13 }));
+      /* the windshield corner sticker */
+      s += panel(430, 44, 200, 326) + tx(530, 66, 'Windshield corner sticker', { a: 'middle', s: 13, w: 800 });
+      s += '<path d="M444 150 L470 78 H616 V150 Z" fill="#22406b" opacity=".75" stroke="#6b8fc4"/>';
+      s += g(A('exPop', 0.45, 3.2), '<rect x="536" y="88" width="72" height="50" rx="4" fill="#f4f4f8"/>' + tx(572, 104, 'NEXT SERVICE', { a: 'middle', s: 9, w: 900, f: '#555b75' }) + tx(572, 126, '48,500 mi', { a: 'middle', s: 13, w: 900, f: '#1b1d2a', m: 1 }));
+      var R = [['Door jamb sticker', 'tires, GVWR, build date', false], ['Emissions sticker', 'under the hood: engine', false], ['VIN', '17 characters, no miles', false], ['Oil change reminder', 'when the next one is due', true]];
+      R.forEach(function (r, j) {
+        var y = 162 + 48 * j;
+        s += g(A('exPop', 0.4, 3.5 + j * 0.25), '<rect x="440" y="' + y + '" width="180" height="42" rx="6" fill="' + (r[2] ? 'rgba(95,224,160,.14)' : '#1b1e3a') + '" stroke="' + (r[2] ? '#5fe0a0' : '#4a5080') + '" stroke-width="2"/>' +
+          tx(450, y + 18, r[0], { s: 12, w: 800 }) + tx(450, y + 34, r[1], { s: 11, f: MUTE }) + check(604, y + 21, r[2]));
+      });
+      return s;
+    } });
+
   /* ---------- mistake marks (2026-12-13): when Show me opens from a wrong answer, the part she picked gets a pink ✗ box and the
      right part a green ✓ box, with one line on the difference. Only where a choice names exactly one part of the drawing.
      e.key(choiceText, ctx) → a spot name or null; e.spots[name] = [x, y, w, h, what that part is]. ctx = { pick, right, q }. ---------- */
@@ -2388,6 +2529,25 @@ window.CC = window.CC || {};
       return one(t.trim(), [['jack', /^floor jack$|^lifting the car/i], ['stand', /^jack stand$|^holding the car up/i], ['creeper', /^creeper$|^rolling under/i], ['filter', /oil filter/i], ['pan', /^drain pan/i],
         ['pressure', /^(a )?tire pressure( gauge)?$/i], ['tread', /^(a )?tread depth( gauge)?$/i], ['meter', /^(a )?multimeter$|^volts, ohms/i]]);
     } };
+  /* fifth set marks (2026-12-14) */
+  MK.flat = {
+    spots: { s1: [10, 34, 200, 236, 'step 1: loosen them a little while the tire is still on the ground'], s2: [220, 34, 200, 236, 'step 2: jack it up (loosen them now and the wheel just spins in the air)'],
+      s3: [430, 34, 200, 236, 'step 3: take the nuts off, then the flat (it can’t come off with the nuts on)'] },
+    key: function (t) { return one(t, [['s1', /before jacking|on the ground/i], ['s2', /after jacking|up off the ground/i], ['s3', /take the tire off/i]]); } };
+  MK.tpms = {
+    spots: { sensor: [400, 64, 40, 30, 'the TPMS sensor inside the wheel: the goo coats it', 'r'], rubber: [366, 150, 108, 28, 'the tire’s rubber: fix-a-flat doesn’t harden it'] },
+    key: function (t, ctx) { if (!/fix-?a-?flat/i.test(ctx.q || '')) return null; return one(t, [['sensor', /sensor/i], ['rubber', /rubber/i]]); } };
+  MK.vinparts = {
+    spots: { engine: [32, 164, 88, 34, 'the engine: it is marked'], trans: [116, 172, 54, 32, 'the transmission: it is marked'], body: [154, 116, 204, 100, 'body panels (doors, fenders, the hood, bumpers): they are marked'],
+      wheels: [294, 186, 72, 72, 'the wheels (rims): NOT marked'],
+      door: [440, 162, 180, 42, 'the door jamb sticker: tires, GVWR, and build date', 'l'], emis: [440, 210, 180, 42, 'the emissions sticker: under the hood, with engine facts', 'l'],
+      vin: [440, 258, 180, 42, 'the VIN: 17 characters, not a mileage', 'l'], remind: [440, 306, 180, 42, 'an oil change reminder: when the next oil change is due', 'l'] },
+    key: function (t, ctx) {
+      var q = ctx.q || '';
+      if (/\bmarked\b/i.test(q)) return one(t, [['engine', /engine/i], ['trans', /transmission/i], ['body', /body panels|doors|fenders/i], ['wheels', /wheels|\brims?\b/i]]);
+      if (/sticker says|next service/i.test(q)) return one(t, [['door', /\bdoor\b/i], ['emis', /emissions/i], ['vin', /\bVIN\b/], ['remind', /oil change reminder/i]]);
+      return null;
+    } };
   X.forEach(function (e) { if (MK[e.id]) { e.spots = MK[e.id].spots; e.key = MK[e.id].key; } });
   /* the two spots for a wrong answer, or null when the match isn't clean */
   function markFor(e, ctx) {
@@ -2454,12 +2614,13 @@ window.CC = window.CC || {};
       '▶ Show me' + (bare ? '' : '<span class="exn">: ' + esc(e.title) + (M ? ' (your pick marked)' : '') + '</span>') + '</button>';
   }
   function marks(id, ctx) { var e = byId(id); return e ? markFor(e, ctx) : null; }
-  /* which explainer wins when two match (the gallery keeps the order above). The second, third, and fourth sets come after the first, so a question
+  /* which explainer wins when two match (the gallery keeps the order above). The second through fifth sets come after the first, so a question
      an earlier set already explained keeps its animation. */
   var FIRST = ['heat', 'discdrum', 'brakepath', 'oilpath', 'oilgrade', 'penny', 'wear', 'tirecode', 'jump', 'lugstar', 'jack', 'pass', 'vin', 'dash',
     'smoke', 'nostart', 'caliper', 'padwear', 'dotfluid', 'stickers', 'fluids', 'dipstick', 'donut', 'oiljobs', 'oilchange', 'wrenches', 'paintcare', 'prices',
     'groups', 'ppe', 'fireclass', 'toxic', 'utqg', 'pressure', 'tread', 'sockets', 'turners', 'handtools', 'titles', 'redflags', 'headlight', 'interior',
-    'brakelevel', 'underhood', 'hardstop', 'brakesym', 'brakehist', 'rotation', 'dotdate', 'tirebuild', 'balancer', 'market', 'roadside', 'shoplift', 'oilwhen', 'shopgear'];
+    'brakelevel', 'underhood', 'hardstop', 'brakesym', 'brakehist', 'rotation', 'dotdate', 'tirebuild', 'balancer', 'market', 'roadside', 'shoplift', 'oilwhen', 'shopgear',
+    'flat', 'tpms', 'vinparts'];
   function find(text, unit) {
     text = String(text || '');
     for (var i = 0; i < FIRST.length; i++) {

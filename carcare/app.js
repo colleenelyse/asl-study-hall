@@ -555,10 +555,11 @@
      ['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?', 'oil'],
      ['#dash', '🚨', 'Dashboard lights', 'What each light means', 'road'],
      ['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', 'tools', 'bench'],
-     ['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test', 'tools']].forEach(function (a) {
+     ['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test', 'tools'],
+     ['#partid/label', '🏷️', 'Part ID: label whole pictures', '3 pictures: name every tag from a word bank, like the final', 'vin', 'partidlabel']].forEach(function (a) {
       L.push({ h: a[0], i: a[1], t: a[2], s: a[3], u: a[4], k: 'act', b: a[5] ? best(a[5]) : undefined });
     });
-    (CC.diagrams || []).forEach(function (d) { L.push({ h: '#parts/' + d.id, i: d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), t: (d.steps ? '' : 'Parts: ') + d.title, s: d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', u: d.unit, k: 'act', b: best('parts:' + d.id) }); });
+    (CC.diagrams || []).forEach(function (d) { L.push({ h: '#parts/' + d.id, i: d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), t: (d.steps ? '' : 'Parts: ') + d.title, s: d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it, label it all', u: d.unit, k: 'act', b: best('parts:' + d.id) }); });
     (CC.orders || []).forEach(function (o) { L.push({ h: '#order/' + o.id, i: '🔢', t: 'In order: ' + o.title, s: o.steps.length + ' steps', u: o.unit, k: 'act', b: best('order:' + o.id) }); });
     (CC.sorts || []).forEach(function (o) { L.push({ h: '#sort/' + o.id, i: '🗂️', t: 'Sort it: ' + o.title, s: o.items.length + ' items', u: o.unit, k: 'act', b: best('sort:' + o.id) }); });
     return L.filter(function (x) { return unit(x.u); });
@@ -596,7 +597,7 @@
     'sim/kit': 'whole', 'sim/testdrive': 'whole', 'sim/stickers': 'whole', 'sim/mystery': 'whole',
     'sim/vindetective': 'buy', 'sim/usedcar': 'buy', 'sim/carbuy': 'buy', 'sim/market': 'buy', 'sim/sellcar': 'buy',
     /* readers and tool practice */
-    'vin': 'buy', 'tirecode': 'tires', 'oilgrade': 'engine', 'dash': 'inside', 'bench': 'tools', 'tools': 'tools',
+    'vin': 'buy', 'tirecode': 'tires', 'oilgrade': 'engine', 'dash': 'inside', 'bench': 'tools', 'tools': 'tools', 'partid/label': 'whole',
     /* parts pictures */
     'parts/hood': 'whole', 'parts/under': 'whole', 'parts/disc': 'brakes', 'parts/drum': 'brakes', 'parts/bsys': 'brakes', 'parts/oil': 'engine',
     'parts/tire': 'tires', 'parts/tire2': 'tires', 'parts/sidewall': 'tires', 'parts/sticker': 'tires', 'parts/caps': 'cool', 'parts/jump': 'elec',
@@ -1644,15 +1645,50 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
-  function partIdRound() {
-    page('🔎 Part ID round', 'Name the glowing part (or the picture) using the word bank, like the last part of the final.', ['#', 'Home'], '<div class="card" id="qz"></div>');
+  /* 2026-12-13: two ways to practice Part ID. #partid = the word-bank quiz (default); #partid/label = label 3 whole pictures in a row. */
+  function partIdRound(sub) {
+    var lab = sub === 'label';
+    page('🔎 Part ID round', lab ? 'Label every part of a whole picture from a word bank, like the last part of the final.' : 'Name the glowing part (or the picture) using the word bank, like the last part of the final.', ['#', 'Home'],
+      '<div class="modebar" role="group" aria-label="Choose how to practice"><button class="mode' + (lab ? '' : ' on') + '" type="button" data-h="#partid"' + (lab ? '' : ' aria-pressed="true"') + '>Word-bank quiz (like the test)</button>' +
+      '<button class="mode' + (lab ? ' on' : '') + '" type="button" data-h="#partid/label"' + (lab ? ' aria-pressed="true"' : '') + '>🏷️ Label whole pictures</button></div><div class="card" id="qz"></div>');
+    app.querySelectorAll('.modebar .mode').forEach(function (b) { b.onclick = function () { var h = b.getAttribute('data-h'); if (location.hash !== h) location.hash = h; }; });
     var box = document.getElementById('qz');
+    if (lab) return labelRun(box);
     (function go() {
       var qs = [];
       CC.diagrams.filter(function (d) { return !d.steps && unitOpen(d.unit); }).forEach(function (d) { qs.push(partQ(d, true)); qs.push(partQ(d, true)); });
       for (var k = 0; k < 3; k++) { if (unitOpen('tools')) qs.push(toolQ(true)); if (unitOpen('road')) qs.push(dashQ()); }
       runQuiz(box, shuffle(qs).slice(0, 15), { id: 'partid', back: '#', again: go, byUnit: true });
     })();
+  }
+  /* 3 random open pictures in a row, each in Label it all mode, then one score. */
+  function labelRun(box) {
+    var pool = CC.diagrams.filter(function (d) { return !d.steps && unitOpen(d.unit); });
+    if (!pool.length) { box.innerHTML = NONE_OPEN + '<div class="actions"><a class="btn ghost" href="#">Done</a></div>'; return; }
+    var set = shuffle(pool).slice(0, 3), k = 0, res = [];
+    function one() {
+      var D0 = set[k];
+      labelIt(box, view(D0), D0, { run: { k: k, n: set.length }, nextText: k + 1 < set.length ? 'Next picture →' : 'See my score',
+        first: function (r, n) { res[k] = { d: D0, r: r, n: n }; },
+        next: function () { k++; if (k < set.length) { one(); window.scrollTo({ top: Math.max(0, box.offsetTop - 80), behavior: 'auto' }); } else done(); } });
+    }
+    function done() {
+      stopTalk();
+      var r = 0, n = 0; res.forEach(function (x) { r += x.r; n += x.n; });
+      var pct = n ? Math.round(r / n * 100) : 0; setBest('partidlabel', pct);
+      var msg = pct === 100 ? 'Perfect!' : pct >= 80 ? 'Great work!' : pct >= 60 ? 'Getting there!' : 'Keep practicing. You’ll get it.';
+      var worst = res.slice().sort(function (a, b) { return a.r / a.n - b.r / b.n; })[0];
+      box.innerHTML = '<div class="score"><div class="big">' + r + ' / ' + n + '</div><div>' + pct + '% of the tags right on the first check · ' + msg + '</div>' +
+        sayBtn('You got ' + r + ' out of ' + n + ' tags right on the first check. ' + msg + ' ' + res.map(function (x) { return x.d.title + ': ' + x.r + ' out of ' + x.n + '.'; }).join(' '), 'Read') + '</div>' +
+        '<h3>Your pictures</h3><div class="missed">' + res.map(function (x) {
+          return '<div class="lb-sum"><b>' + esc(x.d.title) + '</b><span>' + x.r + ' of ' + x.n + ' right' + (x.r === x.n ? ' ✓' : '') + '</span>' + (x.r < x.n ? '<a class="chipbtn" href="#parts/' + x.d.id + '/label">Label it again</a>' : '') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="actions"><button class="btn primary" id="lbagain">Do it again</button>' + (worst && worst.r < worst.n ? '<a class="btn" href="#parts/' + worst.d.id + '">Study: ' + esc(worst.d.title) + '</a>' : '') + '<a class="btn ghost" href="#">Done</a></div>';
+      if (pct >= 80) confetti();
+      document.getElementById('lbagain').onclick = function () { labelRun(box); };
+      window.scrollTo({ top: 0, behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    one();
   }
 
   /* ---------- diagrams ---------- */
@@ -1668,10 +1704,10 @@
     return { q: 'What is the glowing part? <span class="small">(' + esc(d.title) + ')</span>', pic: diagSvg(d, 'focus small'), zalt: 'A picture of the ' + d.title.toLowerCase() + '. One part glows yellow.', choices: ch, ans: ans, why: p[1] + ': ' + p[2], unit: d.unit, photo: 1,
       after: function (box) { box.querySelectorAll('.qpic [data-p="' + p[0] + '"]').forEach(function (n) { n.classList.add('hl'); }); } };
   }
-  function partsPage(did) {
+  function partsPage(did, startMode) {
     var d = null; CC.diagrams.forEach(function (x) { if (x.id === did) d = x; }); if (!d) return home();
-    var u = unit(d.unit), mode = 'explore', D0 = d, hasPh = !!(CC.photos && CC.photos[d.id]) && !d.photoOnly;
-    page((d.steps ? '🔌 ' : '🔎 Parts: ') + esc(d.title), '', ['#u/' + u.id, u.name], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button>' + (d.steps ? '<button class="mode" data-m="find">🔌 Connect in order</button>' : '<button class="mode" data-m="name">🏷️ Name it</button><button class="mode" data-m="find">🎯 Find it</button>') + '' +
+    var u = unit(d.unit), mode = startMode === 'label' && !d.steps ? 'label' : 'explore', D0 = d, hasPh = !!(CC.photos && CC.photos[d.id]) && !d.photoOnly;
+    page((d.steps ? '🔌 ' : '🔎 Parts: ') + esc(d.title), '', ['#u/' + u.id, u.name], '<div class="card"><div class="modebar"><button class="mode' + (mode === 'explore' ? ' on' : '') + '" data-m="explore">👆 Explore</button>' + (d.steps ? '<button class="mode" data-m="find">🔌 Connect in order</button>' : '<button class="mode" data-m="name">🏷️ Name it</button><button class="mode" data-m="find">🎯 Find it</button><button class="mode' + (mode === 'label' ? ' on' : '') + '" data-m="label">🏷️ Label it all</button>') + '' +
       (hasPh ? '<span class="viewsw"><button class="vbtn" data-v="photo">📷 Photo</button><button class="vbtn" data-v="draw">✏️ Drawing</button></span>' : '') + '</div><div id="pz"></div></div>');
     var box = document.getElementById('pz');
     app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
@@ -1693,6 +1729,9 @@
         box.querySelectorAll('.chipbtn').forEach(function (c) { c.onclick = function () { showP(c.getAttribute('data-p')); }; });
       } else if (mode === 'name') {
         (function go() { var qs = []; shuffle(d.parts).forEach(function () { qs.push(partQ(D0, true)); }); runQuiz(box, qs.slice(0, 8), { id: 'parts:' + d.id, again: go }); })();
+      } else if (mode === 'label') {
+        var nx = nextLabelDiag(D0);
+        labelIt(box, d, D0, { nextText: nx ? 'New picture →' : '', next: nx ? function () { location.hash = '#parts/' + nx.id + '/label'; } : null });
       } else {
         findIt();
       }
@@ -1726,6 +1765,412 @@
       next();
     }
     run();
+  }
+
+  /* ---------- 🏷️ Label it all (2026-12-13) ----------
+     Like the Part ID section of the final: a whole picture with a numbered empty tag on every part, and a word bank of every part name
+     plus 2 names from other pictures in the same unit. Fill the tags by dragging, or tap a word then a tag (keyboard: Enter on a word,
+     then Enter on a tag). Check my labels marks each tag; Try the wrong ones again clears only the wrong ones.
+     Tag spots are worked out from the picture itself: the most open point inside each part that no other part covers (labelAnchors).
+     A part too small for a tag to sit on gets its tag beside it with a leader line, and tags never overlap (labelLayout).
+     Best score (first check) per picture: store['label:<id>']; the 3-picture run in #partid: store.partidlabel. */
+  var LB_CSS = '.lb-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:16px;align-items:start}' +
+    '@media (max-width:760px){.lb-grid{grid-template-columns:1fr}}' +
+    '.lb-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:8px}.lb-top .lead{margin:0;flex:1 1 300px}' +
+    '.lb-prog{font-weight:800;color:var(--mute);font-size:15px}' +
+    '.lb-wrap{padding:6px}.lb-stage{position:relative}.lb-stage .dg{max-height:max(260px,min(58vh,calc(100vh - 300px)))}' +
+    '.lb-lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}' +
+    '.lb-pin{position:absolute;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;z-index:2;color:#14162b;touch-action:manipulation}' +
+    '.lb-pin i{font-style:normal;width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font:800 15px/1 system-ui,sans-serif;background:#fff;color:#14162b;border:2.5px dashed #14162b;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 6px rgba(0,0,0,.6)}' +
+    '.lb-pin.full i{background:var(--yellow);border-style:solid;touch-action:none}.lb-pin.ok i{background:var(--good);border-style:solid}.lb-pin.no i{background:var(--bad);border-style:solid}' +
+    '.lb-pin s{position:absolute;left:50%;top:50%;margin:-22px 0 0 6px;width:17px;height:17px;border-radius:50%;text-decoration:none;font:900 11px/17px system-ui,sans-serif;text-align:center;background:#14162b;color:#fff;border:1.5px solid #fff}' +
+    '.lb-pin:focus{outline:none}.lb-pin:focus-visible i,.lb-pin.hot i{outline:3px solid var(--yellow);outline-offset:2px}' +
+    '.lb-armed .lb-pin:not(.ok) i{box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(166,133,242,.95)}' +
+    '.lb-bankhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:10px 0 6px}.lb-side .lb-bankhd{margin-top:0}.lb-bankhd b{font-size:17px}.lb-bankhd span{font-size:14px;color:var(--mute)}' +
+    '.lb-bank{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:12px;min-height:64px;box-sizing:border-box}' +
+    '.lb-bank.hot{border-color:var(--yellow)}.lb-bank .lb-empty{color:var(--mute);font-size:15px;align-self:center}' +
+    '.lb-word{border:2px solid #4b5188;background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font:inherit;font-weight:700;font-size:16px;cursor:grab;touch-action:none;text-align:left;line-height:1.25}' +
+    '.lb-word:hover{border-color:var(--purple)}.lb-word.sel{background:var(--purple);border-color:#fff;color:#14102b}.lb-word.used{display:none}' +
+    '.lb-slots{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:6px}' +
+    '.lb-slots li{display:flex;align-items:center;gap:8px;margin:0}' +
+    '.lb-slots .lb-n{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:#14162b;display:grid;place-items:center;font-weight:800;font-size:15px}' +
+    '.lb-slot{flex:1;min-width:0;min-height:44px;border:2px dashed #5a6094;background:transparent;color:var(--mute);border-radius:10px;padding:6px 10px;font:inherit;font-size:15px;text-align:left;cursor:pointer;line-height:1.25}' +
+    '.lb-slot.full{border-style:solid;border-color:var(--yellow);color:var(--ink);font-weight:700;touch-action:none}' +
+    '.lb-slot.ok{border-color:var(--good);background:var(--goodbg);color:var(--goodink);cursor:default}.lb-slot.no{border-color:var(--bad);background:var(--badbg);color:var(--badink)}' +
+    '.lb-slot.hot,.lb-slot:hover:not(.ok){border-color:var(--yellow)}' +
+    '.lb-armed .lb-slot:not(.ok){border-color:var(--purple)}' +
+    '.lb-slot:focus-visible,.lb-word:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}' +
+    '.lb-status{font-size:15px;color:var(--mute);margin-top:8px;min-height:1.4em}' +
+    '.lb-ghost{position:fixed;z-index:9999;pointer-events:none;left:0;top:0;background:var(--purple);color:#14102b;font-weight:800;border-radius:10px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.5);white-space:nowrap}' +
+    '.lb-res .kmx-row .kmx-res{display:flex;align-items:center;gap:6px}.lb-res .kmx-row .say{margin:0}' +
+    '.lb-res .lbr{border-radius:10px;padding:8px 10px;margin-top:6px}.lb-sum{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card2);margin:6px 0}.lb-sum span{color:var(--mute)}' +
+    '@media (pointer:fine) and (min-width:761px){.lb-slot,.lb-word{min-height:38px;padding-top:5px;padding-bottom:5px}.lb-slots{gap:5px}}' +
+    '@media (min-width:480px) and (max-width:760px){.lb-slots{grid-template-columns:1fr 1fr}}' +
+    '@media (max-width:760px){.lb-top .lead{font-size:16px;line-height:1.4}.lb-top .say{padding:3px 10px}}' +
+    '@media (prefers-reduced-motion:reduce){.lb-res .kmx-row{animation:none;opacity:1}}';
+  function labelCss() { if (document.getElementById('lbcss')) return; var st = document.createElement('style'); st.id = 'lbcss'; st.textContent = LB_CSS; document.head.appendChild(st); if (window.KMIST && KMIST.css) KMIST.css(); }
+  function nextLabelDiag(D0) {
+    var L = CC.diagrams.filter(function (x) { return !x.steps && unitOpen(x.unit); }), i = L.indexOf(D0);
+    return L.length > 1 ? L[(i + 1) % L.length] : null;
+  }
+  /* 2 names from other pictures in the same unit that are not names in this picture (then any other picture) */
+  function labelDistractors(D0, n) {
+    var mine = {}; D0.parts.forEach(function (p) { mine[p[1].toLowerCase()] = 1; });
+    var STOPW = { the: 1, and: 1, for: 1, this: 1, car: 1 };
+    function words(t) { return t.toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length >= 3 && !STOPW[w]; }).map(function (w) { w = w.replace(/s$/, ''); return w === 'radiator' ? 'coolant' : w; }); }
+    var mineW = D0.parts.map(function (p) { return words(p[1]); });
+    function near(t) {
+      var tw = words(t);
+      return mineW.some(function (pw) { var same = tw.filter(function (w) { return pw.indexOf(w) >= 0; }); return same.length >= 2 || same.some(function (w) { return w.length >= 4; }); });
+    }
+    var short = D0.parts.filter(function (p) { return p[1].length <= 4; }).length > D0.parts.length / 2;
+    function pool(same) {
+      var out = [], seen = {};
+      CC.diagrams.forEach(function (x) {
+        if (x === D0 || x.steps || (same ? x.unit !== D0.unit : x.unit === D0.unit)) return;
+        x.parts.forEach(function (p) { var k = p[1].toLowerCase(); if (mine[k] || seen[k] || near(p[1]) || (!short && p[1].length <= 4)) return; seen[k] = 1; out.push(p[1]); });
+      });
+      return shuffle(out);
+    }
+    var a = pool(true); if (a.length < n) a = a.concat(pool(false));
+    return a.slice(0, n);
+  }
+  /* the tag spot for each part, in the picture's own units: { x, y, clr } (clr = how far the spot is from the part's edge) */
+  var LB_ANCH = {};
+  function labelAnchors(svg, cacheKey) {
+    if (LB_ANCH[cacheKey]) return LB_ANCH[cacheKey];
+    var rootInv = svg.getScreenCTM().inverse(), groups = [].slice.call(svg.querySelectorAll('[data-p]')), recs = [], out = {};
+    function tp(m, x, y) { return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }; }
+    groups.forEach(function (g, gi) {
+      [].forEach.call(g.querySelectorAll('*'), function (el) {
+        if (!(el instanceof SVGGeometryElement) || el.classList.contains('lo')) return;
+        var cs = getComputedStyle(el), sw = parseFloat(cs.strokeWidth) || 0, m = rootInv.multiply(el.getScreenCTM()), b = el.getBBox();
+        var c = [tp(m, b.x, b.y), tp(m, b.x + b.width, b.y), tp(m, b.x, b.y + b.height), tp(m, b.x + b.width, b.y + b.height)], h = sw / 2 * Math.abs(m.a || 1);
+        recs.push({ el: el, key: g.getAttribute('data-p'), gi: gi, hit: el.classList.contains('hit'), m: m, inv: m.inverse(),
+          fill: cs.fill !== 'none', stroke: cs.stroke !== 'none' && sw > 0,
+          x0: Math.min(c[0].x, c[1].x, c[2].x, c[3].x) - h, x1: Math.max(c[0].x, c[1].x, c[2].x, c[3].x) + h,
+          y0: Math.min(c[0].y, c[1].y, c[2].y, c[3].y) - h, y1: Math.max(c[0].y, c[1].y, c[2].y, c[3].y) + h });
+      });
+    });
+    function inR(r, x, y) {
+      if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) return false;
+      var l = tp(r.inv, x, y);
+      try { return (r.fill && r.el.isPointInFill(l)) || (r.stroke && r.el.isPointInStroke(l)); } catch (e) { return false; }
+    }
+    var keys = {}; recs.forEach(function (r) { keys[r.key] = 1; });
+    Object.keys(keys).forEach(function (key) {
+      var own = recs.filter(function (r) { return r.key === key; }), g0 = own[0].gi;
+      var later = recs.filter(function (r) { return r.key !== key && !r.hit && r.gi > g0; });
+      var X0 = Infinity, X1 = -Infinity, Y0 = Infinity, Y1 = -Infinity;
+      own.forEach(function (r) { X0 = Math.min(X0, r.x0); X1 = Math.max(X1, r.x1); Y0 = Math.min(Y0, r.y0); Y1 = Math.max(Y1, r.y1); });
+      var w = Math.max(X1 - X0, 1e-3), h = Math.max(Y1 - Y0, 1e-3), nx = Math.max(6, Math.min(60, Math.round(Math.sqrt(900 * w / h)))), ny = Math.max(6, Math.min(60, Math.round(900 / nx)));
+      var sx = w / nx, sy = h / ny, cand = [], i, j;
+      for (i = 0; i <= nx; i++) for (j = 0; j <= ny; j++) cand.push({ x: X0 + i * sx, y: Y0 + j * sy });
+      own.forEach(function (r) {      /* thin lines can fall between grid points: add points along each shape */
+        var L = 0; try { L = r.el.getTotalLength(); } catch (e) { L = 0; }
+        for (var t = 0; L && t < 24; t++) { var q = r.el.getPointAtLength(L * (t + 0.5) / 24), p = tp(r.m, q.x, q.y); cand.push({ x: p.x, y: p.y, s: 1 }); }
+      });
+      var good = [], bad = [], loose = [];
+      cand.forEach(function (p) {
+        var inside = own.some(function (r) { return inR(r, p.x, p.y); });
+        if (!inside) { if (!p.s) bad.push(p); return; }
+        if (later.some(function (r) { return inR(r, p.x, p.y); })) { loose.push(p); if (!p.s) bad.push(p); return; }
+        good.push(p);
+      });
+      if (!good.length) good = loose;
+      var best = null;
+      good.forEach(function (p) {
+        var d = Math.min(p.x - X0 + sx, X1 - p.x + sx, p.y - Y0 + sy, Y1 - p.y + sy);
+        for (var k = 0; k < bad.length && d > 0; k++) { var dx = bad[k].x - p.x, dy = bad[k].y - p.y, dd = Math.sqrt(dx * dx + dy * dy); if (dd < d) d = dd; }
+        if (!best || d > best.clr) best = { x: p.x, y: p.y, clr: d };
+      });
+      out[key] = best || { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2, clr: 0 };
+    });
+    LB_ANCH[cacheKey] = out;
+    return out;
+  }
+  /* where each tag goes, in pixels inside the stage. tags: [{ ax, ay, clr }] (anchor in px, clr in px). Returns [{ x, y, off }] */
+  function labelLayout(tags, W, H, S) {
+    var R = 14, pad = S / 2, pins = [], n = tags.length;
+    function inB(x, y) { return x >= pad && x <= W - pad && y >= pad && y <= H - pad; }
+    function ok(x, y, i, onOwn) {
+      if (!inB(x, y)) return false;
+      for (var k = 0; k < pins.length; k++) { if (!pins[k]) continue; var dx = pins[k].x - x, dy = pins[k].y - y; if (dx * dx + dy * dy < S * S) return false; }
+      for (var j = 0; j < n; j++) { if (j === i && onOwn) continue; var ex = tags[j].ax - x, ey = tags[j].ay - y; if (ex * ex + ey * ey < (R + 8) * (R + 8)) return false; }
+      return true;
+    }
+    var order = tags.map(function (t, i) { return i; }).sort(function (a, b) { return tags[b].clr - tags[a].clr; });
+    var off = [];
+    order.forEach(function (i) {      /* roomy parts keep their tag on the part */
+      var t = tags[i];
+      if (t.clr >= R * 1.5 && ok(t.ax, t.ay, i, true)) pins[i] = { x: t.ax, y: t.ay, off: false }; else off.push(i);
+    });
+    off.sort(function (a, b) { return tags[a].ay - tags[b].ay || tags[a].ax - tags[b].ax; });
+    off.forEach(function (i) {        /* the rest go beside their part, pointing away from crowded spots */
+      var t = tags[i], cx = 0, cy = 0, cn = 0;
+      tags.forEach(function (o, j) { if (j === i) return; var dx = o.ax - t.ax, dy = o.ay - t.ay; if (dx * dx + dy * dy < 9 * S * S) { cx += o.ax; cy += o.ay; cn++; } });
+      var px = cn ? t.ax - cx / cn : t.ax - W / 2, py = cn ? t.ay - cy / cn : t.ay - H / 2, pa = Math.atan2(py, px);
+      if (!px && !py) pa = -Math.PI / 2;
+      var angs = []; for (var a = 0; a < 24; a++) angs.push(a * Math.PI / 12);
+      angs.sort(function (a1, a2) { function df(a) { var d = Math.abs(a - pa) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; } return df(a1) - df(a2); });
+      var got = null, r0 = Math.max(R + 12, S * 0.85);
+      for (var r = r0; r <= Math.max(W, H) && !got; r += S / 3) {
+        for (var k = 0; k < angs.length; k++) { var x = t.ax + r * Math.cos(angs[k]), y = t.ay + r * Math.sin(angs[k]); if (ok(x, y, i, false)) { got = { x: x, y: y, off: true }; break; } }
+      }
+      if (!got) {           /* no free spot (very small picture): the least crowded spot inside the picture */
+        var bestD = -1;
+        for (var gx = pad; gx <= W - pad; gx += S / 4) for (var gy = pad; gy <= H - pad; gy += S / 4) {
+          var md = Infinity; pins.forEach(function (p) { if (p) { var dx = p.x - gx, dy = p.y - gy; md = Math.min(md, dx * dx + dy * dy); } });
+          if (md > bestD) { bestD = md; got = { x: gx, y: gy, off: true }; }
+        }
+        got = got || { x: t.ax, y: t.ay, off: false };
+      }
+      pins[i] = got;
+    });
+    /* untangle: swap two moved tags when their leader lines cross */
+    function cross(a, b, c, d) {
+      function o(p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); }
+      return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+    }
+    for (var pass = 0; pass < 4; pass++) {
+      var changed = false;
+      for (var a1 = 0; a1 < n; a1++) for (var b1 = a1 + 1; b1 < n; b1++) {
+        var p = pins[a1], q = pins[b1]; if (!p.off || !q.off) continue;
+        if (cross({ x: tags[a1].ax, y: tags[a1].ay }, p, { x: tags[b1].ax, y: tags[b1].ay }, q)) { pins[a1] = q; pins[b1] = p; changed = true; }
+      }
+      if (!changed) break;
+    }
+    return pins;
+  }
+  /* box: where it goes; d: the picture to show (view(D0)); D0: the diagram; opt: { run: {k, n}, next(), nextText, first(right, total) } */
+  function labelIt(box, d, D0, opt) {
+    labelCss();
+    opt = opt || {};
+    var parts = d.parts.slice(), words = shuffle(parts.map(function (p) { return p[1]; }).concat(labelDistractors(D0, 2)));
+    var N = parts.length, slots = [], lock = [], checked = false, firstScore = null, sel = null, kbd = false;
+    var intro = 'Name every numbered tag. Drag a word from the word bank onto its tag. Or tap a word, then tap a tag. With a keyboard: press Enter on a word, then Enter on a tag. Two words in the bank are extras that do not belong. When you are done, choose Check my labels.';
+    box.innerHTML = '<div class="lb">' +
+      '<div class="lb-top"><p class="lead">Put the right name on every numbered tag. <span class="small">Drag a word onto a tag, or tap a word and then a tag. 2 words are extras.</span></p>' + sayBtn(intro, 'Read Aloud') +
+      (opt.run ? '<span class="lb-prog">Picture ' + (opt.run.k + 1) + ' of ' + opt.run.n + ': ' + esc(d.title) + '</span>' : '') + '</div>' +
+      '<div class="lb-grid"><div class="lb-pic"><div class="dgwrap lb-wrap"><div class="lb-stage">' + diagSvg(d, '') + '<svg class="lb-lines" aria-hidden="true"></svg></div></div>' +
+      '<div class="lb-bankhd"><b id="lbbankh">Word bank</b><span>' + words.length + ' words for ' + N + ' tags</span></div>' +
+      '<div class="lb-bank" role="group" aria-labelledby="lbbankh"></div></div>' +
+      '<div class="lb-side"><div class="lb-bankhd"><b id="lbtagh">Your tags</b></div><ol class="lb-slots" aria-labelledby="lbtagh"></ol>' +
+      '<div class="actions"><button class="btn primary" type="button" id="lbchk">Check my labels</button></div>' +
+      '<div class="lb-status" aria-live="polite"></div></div></div>' +
+      '<div class="lb-res"></div></div>';
+    var root = box.querySelector('.lb'), stage = box.querySelector('.lb-stage'), svg = stage.querySelector('svg.dg'), lines = stage.querySelector('.lb-lines');
+    var bankEl = box.querySelector('.lb-bank'), slotsEl = box.querySelector('.lb-slots'), status = box.querySelector('.lb-status'), resEl = box.querySelector('.lb-res'), chk = box.querySelector('#lbchk');
+    var anch = labelAnchors(svg, d.id + (d.cls === 'ph' ? ':ph' : ':dr'));
+    var vb = d.vb.split(/\s+/).map(Number);
+    /* number the tags in reading order: top to bottom in bands, then left to right */
+    var order = parts.map(function (p, i) { return i; }).sort(function (a, b) {
+      var A = anch[parts[a][0]] || { x: 0, y: 0 }, B = anch[parts[b][0]] || { x: 0, y: 0 }, band = vb[3] / 6;
+      return Math.floor((A.y - vb[1]) / band) - Math.floor((B.y - vb[1]) / band) || A.x - B.x;
+    });
+    parts = order.map(function (i) { return parts[i]; });
+    parts.forEach(function () { slots.push(null); lock.push(false); });
+    bankEl.innerHTML = words.map(function (w, k) { return '<button type="button" class="lb-word" data-w="' + k + '">' + esc(w) + '</button>'; }).join('') + '<span class="lb-empty" hidden>Every word is used.</span>';
+    slotsEl.innerHTML = parts.map(function (p, i) { return '<li><span class="lb-n" aria-hidden="true">' + (i + 1) + '</span><button type="button" class="lb-slot" data-i="' + i + '"></button></li>'; }).join('');
+    stage.insertAdjacentHTML('beforeend', parts.map(function (p, i) { return '<button type="button" class="lb-pin" data-i="' + i + '" tabindex="-1"><i>' + (i + 1) + '</i></button>'; }).join(''));
+    var pins = [].slice.call(stage.querySelectorAll('.lb-pin')), slotBtns = [].slice.call(slotsEl.querySelectorAll('.lb-slot')), wordBtns = [].slice.call(bankEl.querySelectorAll('.lb-word'));
+
+    function layout() {
+      if (!document.body.contains(stage)) { window.removeEventListener('resize', onResize); return; }
+      var sr = stage.getBoundingClientRect(), m = svg.getScreenCTM(); if (!m || !sr.width) return;
+      var W = sr.width, H = sr.height, coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches, S = W < 560 || coarse ? 44 : 36;
+      var tags = parts.map(function (p) {
+        var a = anch[p[0]] || { x: vb[0] + vb[2] / 2, y: vb[1] + vb[3] / 2, clr: 0 };
+        return { ax: m.a * a.x + m.c * a.y + m.e - sr.left, ay: m.b * a.x + m.d * a.y + m.f - sr.top, clr: a.clr * Math.abs(m.a) };
+      });
+      var P = labelLayout(tags, W, H, S), L = '';
+      lines.setAttribute('width', W); lines.setAttribute('height', H); lines.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      P.forEach(function (p, i) {
+        pins[i].style.left = (p.x - S / 2) + 'px'; pins[i].style.top = (p.y - S / 2) + 'px'; pins[i].style.width = pins[i].style.height = S + 'px';
+        if (p.off) {
+          var t = tags[i];
+          L += '<line x1="' + t.ax.toFixed(1) + '" y1="' + t.ay.toFixed(1) + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="#14162b" stroke-width="4.5" stroke-linecap="round"/>' +
+            '<line x1="' + t.ax.toFixed(1) + '" y1="' + t.ay.toFixed(1) + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle data-i="' + i + '" cx="' + t.ax.toFixed(1) + '" cy="' + t.ay.toFixed(1) + '" r="4.5" fill="#fff" stroke="#14162b" stroke-width="2"/>';
+        }
+      });
+      lines.innerHTML = L;
+    }
+    var rsT = 0;
+    function onResize() { clearTimeout(rsT); rsT = setTimeout(layout, 120); }
+    window.addEventListener('resize', onResize);
+    layout();
+
+    function partOf(i) { return parts[i]; }
+    function hot(i, on) {
+      svg.classList.toggle('focus', !!on);
+      svg.querySelectorAll('[data-p]').forEach(function (n) { n.classList.toggle('hl', !!on && n.getAttribute('data-p') === partOf(i)[0]); });
+      pins[i].classList.toggle('hot', !!on); slotBtns[i].classList.toggle('hot', !!on);
+    }
+    function slotLabel(i) {
+      var w = slots[i], st = checked && w !== null || lock[i] ? (slots[i] === parts[i][1] ? ' ✓ right' : ' ✗ wrong') : '';
+      return 'Tag ' + (i + 1) + ': ' + (w === null ? 'empty' : w) + st;
+    }
+    function paint() {
+      var used = {};
+      slots.forEach(function (w, i) {
+        var ok = w !== null && w === parts[i][1], mark = lock[i] || checked;
+        if (w !== null) used[w] = 1;
+        var cls = (w !== null ? ' full' : '') + (mark && (w !== null || checked) ? (ok ? ' ok' : ' no') : '');
+        slotBtns[i].className = 'lb-slot' + cls;
+        slotBtns[i].innerHTML = w === null ? (checked ? '✗ Left empty' : (sel !== null ? 'Put “' + esc(words[sel]) + '” here' : 'Drop a word here')) : (mark ? (ok ? '✓ ' : '✗ ') : '') + esc(w);
+        slotBtns[i].setAttribute('aria-label', slotLabel(i));
+        slotBtns[i].disabled = !!lock[i] && ok;
+        pins[i].className = 'lb-pin' + cls;
+        pins[i].innerHTML = '<i>' + (i + 1) + '</i>' + (mark && (w !== null || checked) ? '<s aria-hidden="true">' + (ok ? '✓' : '✗') + '</s>' : '');
+        pins[i].setAttribute('aria-label', slotLabel(i));
+        pins[i].title = w === null ? 'Tag ' + (i + 1) : w;
+      });
+      wordBtns.forEach(function (b) { var k = +b.getAttribute('data-w'); b.classList.toggle('used', !!used[words[k]]); b.classList.toggle('sel', sel === k); b.setAttribute('aria-pressed', sel === k ? 'true' : 'false'); });
+      bankEl.querySelector('.lb-empty').hidden = wordBtns.some(function (b) { return !b.classList.contains('used'); });
+      root.classList.toggle('lb-armed', sel !== null);
+      var filled = slots.filter(function (w) { return w !== null; }).length;
+      if (!checked) status.textContent = filled + ' of ' + N + ' tags filled.' + (sel !== null ? ' “' + words[sel] + '” is picked up. Choose a tag.' : '');
+      chk.disabled = checked || !filled;
+    }
+    function nextFocus() {
+      var w = wordBtns.filter(function (b) { return !b.classList.contains('used'); })[0];
+      (w || chk).focus();
+    }
+    function place(k, i, from) {
+      var w = words[k];
+      if (lock[i] && slots[i] === parts[i][1]) return;
+      var old = slots[i];
+      slots.forEach(function (x, j) { if (x === w) slots[j] = null; });
+      slots[i] = w;
+      if (old !== null && old !== w && from !== undefined && from !== null && from !== i && slots[from] === null) slots[from] = old;   /* dragged from another tag: swap */
+      sel = null;
+      if (checked) unCheck();
+      paint();
+      status.textContent = '“' + w + '” is on tag ' + (i + 1) + '. ' + slots.filter(function (x) { return x !== null; }).length + ' of ' + N + ' tags filled.';
+    }
+    function unCheck() { checked = false; resEl.innerHTML = ''; }
+    function toBank(i) { if (lock[i] && slots[i] === parts[i][1]) return; slots[i] = null; if (checked) unCheck(); paint(); }
+    function wordIdx(w) { for (var k = 0; k < words.length; k++) if (words[k] === w) return k; return -1; }
+    function clickWord(k, isKbd) {
+      sel = sel === k ? null : k; paint();
+      if (sel !== null && isKbd) { var e = slotBtns.filter(function (b, i) { return slots[i] === null; })[0] || slotBtns.filter(function (b) { return !b.disabled; })[0]; if (e) e.focus(); }
+    }
+    function clickTag(i, isKbd) {
+      if (lock[i] && slots[i] === parts[i][1]) return;
+      if (sel !== null) { place(sel, i); if (isKbd) nextFocus(); return; }
+      if (slots[i] !== null) {     /* nothing picked up: pick this tag's word back up so it can move */
+        var k = wordIdx(slots[i]); slots[i] = null; sel = k; if (checked) unCheck(); paint();
+        status.textContent = '“' + words[k] + '” is picked up. Choose a tag, or choose it again in the word bank to put it back.';
+        if (isKbd) { var e = slotBtns.filter(function (b, j) { return slots[j] === null && j !== i; })[0]; if (e) e.focus(); }
+      } else {
+        status.textContent = 'Pick a word in the word bank first, then choose tag ' + (i + 1) + '.';
+      }
+    }
+    /* pointer drag (mouse, touch, pen): a short press without moving is a tap (the click handlers) */
+    var drag = null, eatClick = false;
+    function targetAt(x, y) {
+      var el = document.elementFromPoint(x, y); if (!el) return null;
+      var t = el.closest('.lb-pin,.lb-slot'); if (t && root.contains(t)) return { i: +t.getAttribute('data-i') };
+      var b = el.closest('.lb-bank'); if (b && root.contains(b)) return { bank: true };
+      return null;
+    }
+    function clearHot() { pins.forEach(function (p, i) { if (p.classList.contains('hot')) hot(i, false); }); bankEl.classList.remove('hot'); }
+    function down(e, k, from) {
+      if (e.button && e.button !== 0) return;
+      drag = { k: k, from: from, x: e.clientX, y: e.clientY, on: false, id: e.pointerId, src: e.currentTarget };
+    }
+    root.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.on) {
+        if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 8) return;
+        drag.on = true; try { drag.src.setPointerCapture(e.pointerId); } catch (er) {}
+        drag.g = document.createElement('div'); drag.g.className = 'lb-ghost'; drag.g.textContent = words[drag.k]; document.body.appendChild(drag.g);
+        sel = null; paint();
+      }
+      e.preventDefault();
+      drag.g.style.transform = 'translate(' + (e.clientX + 10) + 'px,' + (e.clientY - 22) + 'px)';
+      clearHot();
+      var t = targetAt(e.clientX, e.clientY);
+      if (t && t.bank && drag.from !== null) bankEl.classList.add('hot'); else if (t && t.i !== undefined && !(lock[t.i] && slots[t.i] === parts[t.i][1])) hot(t.i, true);
+    });
+    function up(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dg = drag; drag = null;
+      if (!dg.on) return;
+      eatClick = true; setTimeout(function () { eatClick = false; }, 0);
+      if (dg.g) dg.g.remove(); clearHot();
+      if (e.type === 'pointercancel') return;
+      var t = targetAt(e.clientX, e.clientY);
+      if (t && t.i !== undefined) place(dg.k, t.i, dg.from);
+      else if (t && t.bank && dg.from !== null) { toBank(dg.from); status.textContent = '“' + words[dg.k] + '” is back in the word bank.'; }
+      else paint();
+    }
+    root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+    wordBtns.forEach(function (b) {
+      var k = +b.getAttribute('data-w');
+      b.addEventListener('pointerdown', function (e) { down(e, k, null); });
+      b.addEventListener('click', function (e) { if (eatClick) return; clickWord(k, e.detail === 0); });
+    });
+    function wireTag(b) {
+      var i = +b.getAttribute('data-i');
+      b.addEventListener('pointerdown', function (e) { if (slots[i] !== null && !(lock[i] && slots[i] === parts[i][1])) down(e, wordIdx(slots[i]), i); });
+      b.addEventListener('click', function (e) { if (eatClick) return; clickTag(i, e.detail === 0); });
+      b.addEventListener('mouseenter', function () { if (!drag) hot(i, true); });
+      b.addEventListener('mouseleave', function () { if (!drag) hot(i, false); });
+      b.addEventListener('focus', function () { hot(i, true); });
+      b.addEventListener('blur', function () { hot(i, false); });
+    }
+    pins.forEach(wireTag); slotBtns.forEach(wireTag);
+
+    chk.onclick = function () {
+      stopTalk();
+      checked = true;
+      var right = 0, rows = [], okRows = [], kmx = !!window.KMIST, n = 0;
+      parts.forEach(function (p, i) {
+        var w = slots[i], ok = w === p[1];
+        if (ok) { right++; lock[i] = true; }
+        var talk, html;
+        if (ok) {
+          talk = 'Tag ' + (i + 1) + '. Right: ' + p[1] + '. ' + p[2];
+          html = '<b><span class="kmx-tag">Tag ' + (i + 1) + '</span>' + esc(p[1]) + '</b><span class="kmx-math">' + esc(p[2]) + '</span><span class="kmx-res">✓ Right ' + sayBtn(talk) + '</span>';
+        } else {
+          talk = 'Tag ' + (i + 1) + '. ' + (w === null ? 'You left this tag empty.' : 'You put ' + w + ' here.') + ' This is ' + p[1] + '. ' + p[2];
+          html = '<b><span class="kmx-tag">Tag ' + (i + 1) + '</span>' + (w === null ? 'Left empty' : esc(w)) + '</b><span class="kmx-math">' + (w === null ? 'You left this tag empty.' : 'You put <b>' + esc(w) + '</b> here.') + ' This is <b>' + esc(p[1]) + '</b>: ' + esc(p[2]) + '</span><span class="kmx-res">✗ ' + sayBtn(talk) + '</span>';
+        }
+        var row = kmx ? '<div class="kmx-row ' + (ok ? 'ok' : 'no') + '" style="animation-delay:' + (0.05 + (n++) * 0.08).toFixed(2) + 's">' + html + '</div>' :
+          '<div class="lbr msg ' + (ok ? 'good' : 'bad') + '">' + html + '</div>';
+        (ok ? okRows : rows).push(row);
+      });
+      var pct = Math.round(right / N * 100), first = firstScore === null;
+      if (first) { firstScore = right; setBest('label:' + D0.id, pct); if (opt.first) opt.first(right, N); }
+      var allOk = right === N, msg = allOk ? (first ? 'Every tag is right!' : 'Now every tag is right!') : right + ' of ' + N + ' tags are right.';
+      var sub = first ? '' : ' First check: ' + firstScore + ' of ' + N + '.';
+      var talkAll = msg + sub + (allOk ? '' : ' ' + (N - right) + ' to fix. Pink tags are wrong; green tags are right.');
+      resEl.innerHTML = '<div class="' + (kmx ? 'kmx' : 'card inner') + '" role="region" aria-label="Your labels, checked">' +
+        '<h4 style="margin:0 0 4px;font-size:19px">' + (allOk ? '✓ ' : '') + esc(msg) + '</h4><p class="kmx-sub" style="margin:0 0 6px">' + (allOk ? 'Green ✓ tags are right.' : 'Green ✓ tags are right. Pink ✗ tags need fixing.') + esc(sub) + ' ' + sayBtn(talkAll, 'Read Aloud') + '</p>' +
+        rows.join('') + okRows.join('') + '</div>' +
+        '<div class="actions">' + (allOk ? '' : '<button class="btn primary" type="button" id="lbredo">Try the wrong ones again</button>') +
+        (opt.next ? '<button class="btn' + (allOk ? ' primary' : '') + '" type="button" id="lbnext">' + esc(opt.nextText || 'Next →') + '</button>' : '') + '</div>';
+      paint();
+      status.textContent = msg + sub;
+      linkTerms(resEl.querySelector('.kmx,.card'));
+      if (allOk && first && pct >= 80) confetti();
+      var rd = document.getElementById('lbredo'), nx = document.getElementById('lbnext');
+      if (rd) rd.onclick = function () {
+        stopTalk();
+        slots.forEach(function (w, i) { if (w !== parts[i][1]) slots[i] = null; });
+        unCheck(); paint();
+        status.textContent = 'The wrong tags are empty again. ' + slots.filter(function (x) { return x === null; }).length + ' to fill.';
+        var w0 = wordBtns.filter(function (b) { return !b.classList.contains('used'); })[0]; if (w0) w0.focus({ preventScroll: true });
+        root.scrollIntoView({ behavior: 'auto', block: 'start' });
+      };
+      if (nx) nx.onclick = function () { stopTalk(); opt.next(); };
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      resEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      (rd || nx || chk).focus({ preventScroll: true });
+    };
+    paint();
   }
 
   /* ---------- tools + dash pictures ---------- */
@@ -2293,8 +2738,8 @@
       case 'progress': return progressPage();
       case 'class': return classPage(parts[1]);
       case 'study': return studyPage();
-      case 'partid': return partIdRound();
-      case 'parts': return partsPage(parts[1]);
+      case 'partid': return partIdRound(parts[1]);
+      case 'parts': return partsPage(parts[1], parts[2]);
       case 'order': return orderPage(parts[1]);
       case 'sort': return sortPage(parts[1]);
       case 'vin': return vinPage();
