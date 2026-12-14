@@ -130,6 +130,12 @@
     { inp: ['b', 12.3, 49.5, 12.5, 17], rule: ['b', 35, 37, 28, 11.5], out: ['b', 74.7, 49.5, 12.5, 17] });
   scene('car-wash-fundraiser', 'real/car-wash-fundraiser.jpg', 'A school car wash fundraiser with soapy cars, buckets, a hose, and a blank sign.', { sign: ['b', 5.5, 37, 19.5, 42] });
   scene('movie-tickets-four', 'real/movie-tickets-four.jpg', 'A movie theater snack counter with two tickets on the counter and a blank sign in a stand.', { stand: ['p', 80, 86, 34, 3.4] }, null, '2 tickets shown');
+  scene('soccer-kick', 'real/soccer-kick.jpg', 'A teen kicks a soccer ball high into the air on a grass field.', { card: ['p', 70, 78, 44, 3.6] }, null, 'Context only; not a measured path.');
+  scene('used-car-lot', 'real/used-car-lot.jpg', 'A gray used car with a blank sticker in the windshield on a car lot.', { card: ['p', 30, 9, 44, 3.4] }, null, 'SUV grille emblems blurred.');
+  scene('rabbit-farm', 'real/rabbit-farm.jpg', 'Several rabbits on the grass in a fenced pen with a wooden hutch.', { card: ['p', 30, 10, 44, 3.4] });
+  scene('theater-seat-rows', 'real/theater-seat-rows.jpg', 'Rows of red theater seats facing a stage with a red curtain.', { card: ['p', 50, 10, 44, 3.4] }, null, 'Photo rows are not a verified pattern.');
+  scene('banquet-tables-row', 'real/banquet-tables-row.jpg', 'A long row of tables pushed end to end, with chairs on both sides, in a hall.', { card: ['p', 78, 75, 40, 3.2] });
+  scene('running-shoes-calendar', 'real/running-shoes-calendar.jpg', 'A teen runs on a red track while someone holds a stopwatch.', { card: ['p', 62, 24, 40, 3.4] });
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -1712,6 +1718,265 @@
       a: 'C(n) = ' + p + 'n + ' + f + ', n = 1, 2, 3, 4', why: 'Each ticket adds ' + p + '; the fee is added once. Orders have 1 to 4 tickets.',
       w: [['C(n) = ' + (p + f) + 'n, n = 1, 2, 3, 4', 'The fee is per order, not per ticket.'], ['C(n) = ' + f + 'n + ' + p + ', n = 1, 2, 3, 4', 'The ticket price goes with n.'], ['C(n) = ' + p + 'n + ' + f + ', n ≥ 0', 'At most 4, at least 1.']],
       h: 'Per-ticket × n + one-time fee.', sol: ['Tickets: ' + p + 'n.', 'Fee: + ' + f + ' once.', 'C(n) = ' + p + 'n + ' + f + ', for n = 1 to 4.'] };
+  });
+
+  /* ================= BANK 07 (batch 18): soccer kick, used car, rabbits, theater rows, banquet tables, runner ================= */
+  function kH(k) { return 'h(t) = −16t² + ' + 32 * k + 't'; }
+  T('b18-s01', ['soccer-kick'], '3.2', 1, function (r) {
+    var k = r.p([1, 1.5, 2, 2.5, 3]), t = r.p([0.5, 1, 1.5, 2]); if (t >= 2 * k) return null; var h = -16 * t * t + 32 * k * t;
+    return { v: { k: k, t: t }, q: 'A kicked ball\'s height in feet after t seconds is ' + kH(k) + '. Find h(' + t + ').', ov: { card: kH(k) },
+      a: N(h) + ' feet', why: '−16(' + t + ')² + ' + 32 * k + '(' + t + ') = ' + N(-16 * t * t) + ' + ' + N(32 * k * t) + ' = ' + N(h) + '.',
+      w: [[N(16 * t * t + 32 * k * t) + ' feet', '−16t² is negative: subtract it.'], [N(-32 * t + 32 * k * t) + ' feet', 'Square t first: ' + t + '² = ' + t * t + '.'], [N(-16 * 4 * t * t + 32 * k * t) + ' feet', 'Only t is squared: ' + t + '² = ' + t * t + '.'], [N(32 * k * t) + ' feet', 'Include the −16t² part.']],
+      h: 'Put ' + t + ' in for t. Square first.', sol: ['h(' + t + ') = −16(' + t + ')² + ' + 32 * k + '(' + t + ').', '= −16(' + t * t + ') + ' + N(32 * k * t) + '.', '= ' + N(h) + ' feet.'] };
+  });
+  T('b18-s02', ['soccer-kick'], '3.4', 2, function (r) {
+    var k = r.p([1, 1.5, 2, 2.5, 3]);
+    return { v: { k: k }, q: 'The ball\'s height is ' + kH(k) + '. It peaks at t = ' + k + ' and lands at t = ' + 2 * k + '. When is the height increasing?', ov: { card: kH(k) },
+      a: '0 ≤ t ≤ ' + k, why: 'The ball rises from the kick (t = 0) until the peak (t = ' + k + '), then falls.',
+      w: [['0 ≤ t ≤ ' + 2 * k, 'After the peak it falls.'], [k + ' ≤ t ≤ ' + 2 * k, 'That is when it falls (decreasing).'], ['t ≥ 0', 'It only rises until the peak.']],
+      h: 'Rising = before the peak.', sol: ['Starts at t = 0.', 'Peak at t = ' + k + '.', 'Increasing: 0 ≤ t ≤ ' + k + '.'] };
+  });
+  T('b18-s03', ['soccer-kick'], '8.2', 2, function (r) {
+    var k = r.p([1.5, 2, 2.5, 3]), H = 16 * k * k;
+    return { v: { k: k }, q: 'The ball\'s height is ' + kH(k) + '. Use t = −b/(2a) to find the peak time, then find the maximum height.', ov: { card: kH(k) },
+      a: N(H) + ' feet', why: 't = −' + 32 * k + '/(2·−16) = ' + k + '. h(' + k + ') = −16(' + k * k + ') + ' + 32 * k + '(' + k + ') = ' + N(H) + '.',
+      w: [[N(32 * k * k) + ' feet', 'Include −16t²: −16(' + k * k + ').'], [N(16 * k) + ' feet', 'Square the time: ' + k + '² = ' + k * k + '.'], [N(48 * k * k) + ' feet', '−16t² is subtracted.']],
+      h: 'Peak time first, then plug it in.', sol: ['t = −b/(2a) = −' + 32 * k + '/(−32) = ' + k + '.', 'h(' + k + ') = −16(' + k * k + ') + ' + N(32 * k * k) + '.', '= ' + N(H) + ' feet.'] };
+  });
+  T('b18-s04', ['soccer-kick'], '8.3', 1, function (r) {
+    var k = r.p([1, 1.5, 2, 2.5, 3]);
+    return { v: { k: k }, q: 'The ball\'s height is ' + kH(k) + '. Factor to find when it lands (h = 0, after the kick).', ov: { card: kH(k) },
+      a: 't = ' + 2 * k + ' seconds', why: '−16t(t − ' + 2 * k + ') = 0 → t = 0 (the kick) or t = ' + 2 * k + ' (landing).',
+      w: [['t = ' + k + ' seconds', 'That is the peak, halfway.'], ['t = 0 seconds', 'That is the kick.'], ['t = ' + 4 * k + ' seconds', 'Divide ' + 32 * k + ' by 16.']],
+      h: 'Factor out −16t.', sol: ['−16t² + ' + 32 * k + 't = 0.', '−16t(t − ' + 2 * k + ') = 0.', 't = 0 or t = ' + 2 * k + '. It lands at ' + 2 * k + ' s.'] };
+  });
+  T('b18-s05', ['soccer-kick'], '3.3', 1, function (r) {
+    var k = r.p([1, 1.5, 2, 2.5, 3]);
+    return { v: { k: k }, q: 'The ball\'s height is ' + kH(k) + ', from the kick until it lands at t = ' + 2 * k + '. What is the domain that makes sense?', ov: { card: kH(k) },
+      a: '0 ≤ t ≤ ' + 2 * k, why: 'Time runs from the kick (0) to landing (' + 2 * k + '). All times between count.',
+      w: [['0 ≤ t ≤ ' + k, 'The ball keeps flying after the peak.'], ['All real numbers', 'Before the kick and after landing do not fit the story.'], ['t = 0, 1, 2, …, ' + 2 * k, 'Time is continuous, not just whole seconds.']],
+      h: 'From start to landing.', sol: ['Start: t = 0.', 'Land: t = ' + 2 * k + '.', 'Domain: 0 ≤ t ≤ ' + 2 * k + '.'] };
+  });
+  T('b18-s06', ['soccer-kick'], '8.1', 2, function (r) {
+    var k = r.p([2, 2.5, 3]), t = r.p([0.5, 1, 1.5]);
+    return { v: { k: k, t: t }, q: 'The ball\'s height is ' + kH(k) + '. It peaks at t = ' + k + '. At what later time is it at the same height as at t = ' + t + '?', ov: { card: kH(k) },
+      a: 't = ' + (2 * k - t), why: 'A parabola is symmetric about its peak. ' + t + ' is ' + (k - t) + ' before ' + k + ', so ' + (k - t) + ' after: ' + (2 * k - t) + '.',
+      w: [['t = ' + (k + t), 'Use the distance from the peak: ' + (k - t) + '.'], ['t = ' + 2 * t, 'Mirror across the peak at ' + k + '.'], ['t = ' + (2 * k), 'That is landing (height 0).']],
+      h: 'Same distance on the other side of the peak.', sol: [k + ' − ' + t + ' = ' + (k - t) + '.', k + ' + ' + (k - t) + ' = ' + (2 * k - t) + '.'] };
+  });
+  T('b18-c01', ['used-car-lot'], '3.2', 1, function (r) {
+    var p = r.p([16000, 18000, 20000, 24000]), d = r.p([1000, 1500, 2000]), t = r.i(1, 6);
+    return { v: { p: p, d: d, t: t }, q: 'A car costs ' + M(p) + ' and loses ' + M(d) + ' in value each year: V(t) = ' + p + ' − ' + d + 't. Find V(' + t + ').', ov: { card: ['Price ' + M(p), '−' + M(d) + ' a year'] },
+      a: M(p - d * t), why: p + ' − ' + d + ' × ' + t + ' = ' + p + ' − ' + d * t + ' = ' + M(p - d * t) + '.',
+      w: [[M(p - d), 'That is after 1 year.'], [M(p + d * t), 'The value goes DOWN.'], [M((p - d) * t), 'Multiply ' + d + ' by ' + t + ' first.']],
+      h: 'Replace t with ' + t + '.', sol: ['V(' + t + ') = ' + p + ' − ' + d + '(' + t + ').', '= ' + p + ' − ' + d * t + ' = ' + M(p - d * t) + '.'] };
+  });
+  T('b18-c02', ['used-car-lot'], '4.2', 1, function (r) {
+    var p = r.p([18000, 22000, 26000]), d = r.p([1000, 1500, 2000]);
+    return { v: { p: p, d: d }, q: 'A car\'s value is V(t) = ' + p + ' − ' + d + 't after t years. What does the y-intercept, ' + p + ', mean?', ov: { card: 'V(t) = ' + p + ' − ' + d + 't' },
+      a: 'The car is worth ' + M(p) + ' at the start', why: 'The y-intercept is the value when t = 0: the starting price.',
+      w: [['The car loses ' + M(p) + ' a year', 'It loses ' + M(d) + ' a year (the slope).'], ['The car is worth ' + M(p) + ' after 1 year', 'After 1 year it is worth ' + M(p - d) + '.'], ['The car is worth $0 after ' + p + ' years', 'The intercept is where t = 0.']],
+      h: 'What is V(0)?', sol: ['V(0) = ' + p + ' − 0 = ' + p + '.', 'Starting value: ' + M(p) + '.'] };
+  });
+  T('b18-c03', ['used-car-lot'], '6.5', 2, function (r) {
+    var p = r.p([18000, 22000, 25000]), rr = r.p([10, 15, 20]), t = r.i(2, 4), v = rnd(p * Math.pow(1 - rr / 100, t), 0);
+    return { v: { p: p, r: rr, t: t }, q: 'A car costs ' + M(p) + ' and loses ' + rr + '% of its value each year. What is it worth after ' + t + ' years, to the nearest dollar?', ov: { card: ['Price ' + M(p), '−' + rr + '% a year'] },
+      a: M(v), why: p + '(1 − 0.' + (rr < 10 ? '0' : '') + rr + ')^' + t + ' = ' + p + '(' + (1 - rr / 100) + ')^' + t + ' ≈ ' + M(v) + '.',
+      w: [[M(p - p * rr / 100 * t), 'That takes ' + rr + '% of the FIRST price each year. Decay takes it of what is left.'], [M(Math.round(p * Math.pow(rr / 100, t))), 'Keep ' + (100 - rr) + '%, not ' + rr + '%.'], [M(Math.round(p * Math.pow(1 - rr / 100, t - 1))), 'That is ' + (t - 1) + ' years.']],
+      h: 'Multiply by ' + (1 - rr / 100) + ' once for each year.', sol: ['Decay factor: 1 − ' + rr / 100 + ' = ' + (1 - rr / 100) + '.', 'V = ' + p + '(' + (1 - rr / 100) + ')^' + t + '.', '≈ ' + M(v) + '.'] };
+  });
+  T('b18-c04', ['used-car-lot'], '4.1', 1, function (r) {
+    var p = r.p([20000, 22000, 24000]), q = r.p([10000, 12000, 14000, 16000]), t = r.p([2, 4, 5]), c = (p - q) / t;
+    return { v: { p: p, q: q, t: t }, q: 'A car was worth ' + M(p) + ' new and ' + M(q) + ' after ' + t + ' years. What is the average rate of change?', ov: { card: ['New: ' + M(p), t + ' years later: ' + M(q)] },
+      a: '−' + M(c) + ' a year', why: '(' + q + ' − ' + p + ') ÷ ' + t + ' = ' + N(q - p) + ' ÷ ' + t + ' = ' + N(-c) + ' dollars a year.',
+      w: [[M(c) + ' a year', 'The value went down: the rate is negative.'], ['−' + M(p - q) + ' a year', 'Divide by ' + t + ' years.'], ['−' + M(q / t) + ' a year', 'Use the change: ' + q + ' − ' + p + '.']],
+      h: 'Change in value ÷ change in time.', sol: ['Change: ' + q + ' − ' + p + ' = ' + N(q - p) + '.', '÷ ' + t + ' = ' + N(-c) + ' dollars a year.'] };
+  });
+  T('b18-c05', ['used-car-lot'], '2.2', 1, function (r) {
+    var p = r.p([12000, 13500, 15000]), f = r.p([200, 350, 400, 500]), b = r.p([16000, 17000, 18000]);
+    return { v: { p: p, f: f, b: b }, q: 'A car costs ' + M(p) + ' plus a ' + M(f) + ' fee. The buyer has ' + M(b) + '. What is the most they can spend on extras?', ov: { card: ['Price ' + M(p), 'Fee ' + M(f)] },
+      a: M(b - p - f), why: p + ' + ' + f + ' + x ≤ ' + b + ' → x ≤ ' + (b - p - f) + '.',
+      w: [[M(b - p), 'Pay the ' + M(f) + ' fee too.'], [M(b - p + f), 'The fee is a cost: subtract it.'], [M(b - f), 'Subtract the car price too.']],
+      h: 'Price + fee + extras ≤ budget.', sol: [p + ' + ' + f + ' + x ≤ ' + b + '.', 'x ≤ ' + b + ' − ' + (p + f) + '.', 'x ≤ ' + M(b - p - f) + '.'] };
+  });
+  T('b18-c06', ['used-car-lot'], '8.6', 2, function (r) {
+    var p = r.p([20000, 24000]), d = r.p([2000, 3000]), rr = r.p([10, 20]), t = r.i(2, 4), L = p - d * t, E = Math.round(p * Math.pow(1 - rr / 100, t)); if (L === E) return null;
+    var A = L > E ? 'Linear: ' + M(L) + ' vs ' + M(E) : 'Exponential: ' + M(E) + ' vs ' + M(L), B = L > E ? 'Exponential: ' + M(E) + ' vs ' + M(L) : 'Linear: ' + M(L) + ' vs ' + M(E);
+    return { v: { p: p, d: d, r: rr, t: t }, q: 'A ' + M(p) + ' car: one model takes off ' + M(d) + ' a year (linear); another takes off ' + rr + '% a year (exponential). Which gives the higher value after ' + t + ' years?', ov: { card: ['Price ' + M(p), '−' + M(d) + ' or −' + rr + '% a year'] },
+      a: A, why: 'Linear: ' + p + ' − ' + d + '(' + t + ') = ' + M(L) + '. Exponential: ' + p + '(' + (1 - rr / 100) + ')^' + t + ' ≈ ' + M(E) + '.',
+      w: [[B, 'Recheck: linear = ' + M(L) + ', exponential ≈ ' + M(E) + '.'], ['They are equal: ' + M(L), 'Compute both: ' + M(L) + ' and ' + M(E) + '.'], [(L > E ? 'Exponential: ' : 'Linear: ') + M(p - p * rr / 100 * t), 'Percent decay comes off what is left each year.']],
+      h: 'Find both values.', sol: ['Linear: ' + M(L) + '.', 'Exponential: ' + p + '(' + (1 - rr / 100) + ')^' + t + ' ≈ ' + M(E) + '.', A + '.'] };
+  });
+  T('b18-r01', ['rabbit-farm'], '3.2', 1, function (r) {
+    var p = r.p([12, 15, 20, 30]), d = r.p([2, 3, 4, 6]), t = r.i(2, 8);
+    return { v: { p: p, d: d, t: t }, q: 'In a made-up model, a rabbit group starts at ' + p + ' and gains ' + d + ' each month: P(t) = ' + p + ' + ' + d + 't. Find P(' + t + ').', ov: { card: ['Start: ' + p + ' rabbits', '+' + d + ' a month'] },
+      a: (p + d * t) + ' rabbits', why: p + ' + ' + d + ' × ' + t + ' = ' + (p + d * t) + '.',
+      w: [[(p + d) * t + ' rabbits', 'Multiply ' + d + ' by ' + t + ' first.'], [(p + d * (t - 1)) + ' rabbits', 'That is ' + (t - 1) + ' months.'], [(d * t) + ' rabbits', 'Add the starting ' + p + '.']],
+      h: 'Replace t with ' + t + '.', sol: ['P(' + t + ') = ' + p + ' + ' + d + '(' + t + ').', '= ' + (p + d * t) + '.'] };
+  });
+  T('b18-r02', ['rabbit-farm'], '6.4', 1, function (r) {
+    var p = r.p([3, 4, 5, 6, 8]), t = r.i(2, 6), A = p * Math.pow(2, t);
+    return { v: { p: p, t: t }, q: 'In a made-up model, ' + p + ' rabbits double every period: P(t) = ' + p + ' · 2^t. How many after ' + t + ' periods?', ov: { card: ['Start: ' + p + ' rabbits', 'Doubles each period'] },
+      a: A + ' rabbits', why: p + ' · 2^' + t + ' = ' + p + ' · ' + Math.pow(2, t) + ' = ' + A + '.',
+      w: [[p * 2 * t + ' rabbits', 'Doubling is ×2 each time, not 2 × ' + t + '.'], [Math.pow(2 * p, t) + ' rabbits', 'Only the 2 is raised to the power.'], [(p * Math.pow(2, t - 1)) + ' rabbits', 'That is ' + (t - 1) + ' periods.']],
+      h: '2^' + t + ' first, then × ' + p + '.', sol: ['2^' + t + ' = ' + Math.pow(2, t) + '.', p + ' × ' + Math.pow(2, t) + ' = ' + A + '.'] };
+  });
+  T('b18-r03', ['rabbit-farm'], '6.4', 1, function (r) {
+    var p = r.p([3, 5, 6, 8]), ex = r.i(0, 1), s = ex ? [p, 2 * p, 4 * p, 8 * p] : [p, 2 * p, 3 * p, 4 * p];
+    var A = ex ? 'Exponential: it doubles each month' : 'Linear: it adds ' + p + ' each month';
+    return { v: { p: p, ex: ex }, q: 'A made-up model gives these rabbit counts for months 0 to 3: ' + s.join(', ') + '. Is the growth linear or exponential?', ov: { card: s.join(', ') },
+      a: A, why: ex ? 'Each count is ×2 the one before. Same factor → exponential.' : 'Each count is ' + p + ' more than the one before. Same difference → linear.',
+      w: [[ex ? 'Linear: it adds ' + p + ' each month' : 'Exponential: it doubles each month', ex ? 'The differences grow: ' + p + ', ' + 2 * p + ', ' + 4 * p + '.' : 'Check: ' + 2 * p + ' to ' + 3 * p + ' is not doubling.'], ['Neither: it changes by different amounts', ex ? 'It changes by the same FACTOR.' : 'It changes by the same amount.'], [ex ? 'Linear: it adds ' + 2 * p + ' each month' : 'Exponential: it triples each month', 'Look at differences AND ratios.']],
+      h: 'Same difference → linear. Same ratio → exponential.', sol: ['Differences: ' + (s[1] - s[0]) + ', ' + (s[2] - s[1]) + ', ' + (s[3] - s[2]) + '.', 'Ratios: ' + s[1] / s[0] + ', ' + rnd(s[2] / s[1], 2) + ', ' + rnd(s[3] / s[2], 2) + '.', A + '.'] };
+  });
+  T('b18-r04', ['rabbit-farm'], '3.3', 1, function (r) {
+    var t = r.i(3, 8);
+    return { v: { t: t }, q: 'A class counts the rabbits at the start and then once a month for ' + t + ' months. What is the domain for the month number?', ov: { card: 'Counted monthly for ' + t + ' months' },
+      a: 'Whole numbers 0 through ' + t, why: 'Counts happen at month 0 (the start), 1, 2, … ' + t + '. Nothing in between.',
+      w: [['Whole numbers 1 through ' + t, 'The start (month 0) is counted too.'], ['All numbers from 0 to ' + t, 'Counts happen only once a month.'], ['Whole numbers 0 through ' + (t - 1), 'They count through month ' + t + '.']],
+      h: 'When are the counts taken?', sol: ['Start: month 0.', 'Last: month ' + t + '.', 'Domain: 0, 1, …, ' + t + '.'] };
+  });
+  T('b18-r05', ['rabbit-farm'], '2.2', 1, function (r) {
+    var c = r.p([20, 24, 30, 40]), p = r.i(6, 15);
+    return { v: { c: c, p: p }, q: 'A pen holds at most ' + c + ' rabbits. There are ' + p + ' now. How many more can be added?', ov: { card: ['Pen holds up to ' + c, p + ' rabbits now'] },
+      a: 'Up to ' + (c - p) + ' rabbits', why: p + ' + x ≤ ' + c + ' → x ≤ ' + (c - p) + '.',
+      w: [['At least ' + (c - p) + ' rabbits', 'The pen limit is a maximum.'], ['Up to ' + (c + p) + ' rabbits', 'Subtract the rabbits already there.'], ['Up to ' + c + ' rabbits', p + ' are already in it.']],
+      h: 'Limit − rabbits there now.', sol: [p + ' + x ≤ ' + c + '.', 'x ≤ ' + (c - p) + '.'] };
+  });
+  T('b18-r06', ['rabbit-farm'], '6.5', 2, function (r) {
+    var p = r.p([10, 20, 40]), f = r.p([1.25, 1.5, 2, 2.5, 3]), q = p * f; if (q % 1) return null;
+    return { v: { p: p, q: q }, q: 'In a made-up model, a rabbit group grows from ' + p + ' to ' + q + ' in one period. What is the growth factor, and what percent increase is that?', ov: { card: p + ' → ' + q + ' rabbits' },
+      a: 'Factor ' + f + ', a ' + rnd((f - 1) * 100, 0) + '% increase', why: q + ' ÷ ' + p + ' = ' + f + '. ' + f + ' = 1 + ' + rnd(f - 1, 2) + ', so ' + rnd((f - 1) * 100, 0) + '% more.',
+      w: [['Factor ' + f + ', a ' + rnd(f * 100, 0) + '% increase', 'Subtract 1 first: ' + f + ' − 1 = ' + rnd(f - 1, 2) + '.'], ['Factor ' + (q - p) + ', a ' + (q - p) + '% increase', 'Divide, do not subtract.'], ['Factor ' + rnd(p / q, 2) + ', a ' + rnd((1 - p / q) * 100, 0) + '% increase', 'Divide new by old: ' + q + ' ÷ ' + p + '.']],
+      h: 'Factor = new ÷ old.', sol: ['Factor: ' + q + ' ÷ ' + p + ' = ' + f + '.', 'Increase: ' + f + ' − 1 = ' + rnd(f - 1, 2) + ' = ' + rnd((f - 1) * 100, 0) + '%.'] };
+  });
+  function seatC(a, d) { return ['Row 1: ' + a + ' seats', '+' + d + ' each row back']; }
+  T('b18-t01', ['theater-seat-rows'], '3.5', 1, function (r) {
+    var a = r.p([12, 14, 16, 20]), d = r.p([2, 3, 4]), n = r.i(3, 15);
+    return { v: { a: a, d: d, n: n }, q: 'In a planned theater, row 1 has ' + a + ' seats and each row behind it has ' + d + ' more. How many seats are in row ' + n + '?', ov: { card: seatC(a, d) },
+      a: (a + (n - 1) * d) + ' seats', why: 'a(n) = ' + a + ' + (' + n + ' − 1)(' + d + ') = ' + a + ' + ' + (n - 1) * d + ' = ' + (a + (n - 1) * d) + '.',
+      w: [[(a + n * d) + ' seats', 'Row 1 has no added seats: use n − 1.'], [a * n + ' seats', 'Add ' + d + ' per row; do not multiply ' + a + ' by ' + n + '.'], [(a + (n - 2) * d) + ' seats', 'Use n − 1 = ' + (n - 1) + '.']],
+      h: 'a + (n − 1)d.', sol: ['a(' + n + ') = ' + a + ' + (' + n + ' − 1)' + d + '.', '= ' + a + ' + ' + (n - 1) * d + ' = ' + (a + (n - 1) * d) + '.'] };
+  });
+  T('b18-t02', ['theater-seat-rows'], '3.5', 1, function (r) {
+    var a = r.p([12, 15, 18, 20]), d = r.p([2, 3, 4]), k = r.i(2, 12), s = a + d * k;
+    return { v: { a: a, d: d, k: k }, q: 'Row 1 has ' + a + ' seats, and each row back has ' + d + ' more. Which row has ' + s + ' seats?', ov: { card: seatC(a, d) },
+      a: 'Row ' + (k + 1), why: a + ' + (n − 1)' + d + ' = ' + s + ' → n − 1 = ' + k + ' → n = ' + (k + 1) + '.',
+      w: [['Row ' + k, 'Row 1 already has ' + a + '; add 1 to ' + k + '.'], ['Row ' + (k + 2), 'Check: row ' + (k + 2) + ' has ' + (s + d) + '.'], ['Row ' + Math.round(s / d), 'Subtract ' + a + ' first.']],
+      h: 'Solve ' + a + ' + (n − 1)' + d + ' = ' + s + '.', sol: [s + ' − ' + a + ' = ' + d * k + '.', d * k + ' ÷ ' + d + ' = ' + k + ' = n − 1.', 'n = ' + (k + 1) + '.'] };
+  });
+  T('b18-t03', ['theater-seat-rows'], '3.5', 1, function (r) {
+    var a = r.p([12, 15, 18, 20]), d = r.p([2, 3, 4]);
+    return { v: { a: a, d: d }, q: 'Row 1 has ' + a + ' seats, and each row back has ' + d + ' more. Which rule gives the seats S(n) in row n?', ov: { card: seatC(a, d) },
+      a: 'S(n) = ' + a + ' + ' + d + '(n − 1)', why: 'Start at ' + a + '. Row n has n − 1 rows of ' + d + ' added.',
+      w: [['S(n) = ' + a + ' + ' + d + 'n', 'Row 1 would then have ' + (a + d) + '.'], ['S(n) = ' + d + ' + ' + a + '(n − 1)', a + ' is the start, ' + d + ' is added.'], ['S(n) = ' + a + 'n + ' + d, 'Each row adds ' + d + ', not ' + a + '.']],
+      h: 'Check your rule with n = 1.', sol: ['S(1) must be ' + a + '.', 'Each row adds ' + d + '.', 'S(n) = ' + a + ' + ' + d + '(n − 1).'] };
+  });
+  T('b18-t04', ['theater-seat-rows'], '3.3', 2, function (r) {
+    var n = r.i(4, 8), a = r.p([12, 16]), d = r.p([2, 3]), L = a + (n - 1) * d;
+    return { v: { n: n, a: a, d: d }, q: 'A planned theater has ' + n + ' rows. Row 1 has ' + a + ' seats and each row back has ' + d + ' more. Seats depend on row number. What are the domain and range?', ov: { card: seatC(a, d).concat([n + ' rows']) },
+      a: 'Domain {1, …, ' + n + '}; range {' + a + ', ' + (a + d) + ', …, ' + L + '}', why: 'Inputs are rows 1 to ' + n + '. Outputs go from ' + a + ' up by ' + d + ' to ' + L + '.',
+      w: [['Domain {' + a + ', …, ' + L + '}; range {1, …, ' + n + '}', 'Rows are the inputs; seats are the outputs.'], ['Domain {0, …, ' + n + '}; range {' + a + ', …, ' + L + '}', 'There is no row 0.'], ['Domain {1, …, ' + n + '}; range {' + a + ', ' + (a + d) + ', …, ' + (L + d) + '}', 'Row ' + n + ' has ' + L + ' seats.']],
+      h: 'Inputs: rows. Outputs: seats.', sol: ['Domain: rows 1 to ' + n + '.', 'Last row: ' + a + ' + ' + (n - 1) + '(' + d + ') = ' + L + '.', 'Range: ' + a + ', ' + (a + d) + ', …, ' + L + '.'] };
+  });
+  T('b18-t05', ['theater-seat-rows'], '2.2', 1, function (r) {
+    var p = r.p([7, 8, 9, 12, 15]), g = r.p([150, 200, 250, 400]), n = Math.ceil(g / p); if (g % p === 0) return null;
+    return { v: { p: p, g: g }, q: 'Show tickets are ' + M(p) + ' each. The show needs at least ' + M(g) + '. How many tickets must sell?', ov: { card: ['Tickets ' + M(p), 'Goal ' + M(g)] },
+      a: n + ' tickets', why: p + 'x ≥ ' + g + ' → x ≥ ' + rnd(g / p, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' tickets', 'That brings in only ' + M(p * (n - 1)) + '.'], [rnd(g / p, 2) + ' tickets', 'Whole tickets: round up.'], [(g - p) + ' tickets', 'Divide; do not subtract.']],
+      h: 'Write ' + p + 'x ≥ ' + g + '.', sol: [p + 'x ≥ ' + g + '.', 'x ≥ ' + rnd(g / p, 2) + '.', 'Round up: ' + n + '.'] };
+  });
+  T('b18-t06', ['theater-seat-rows'], '3.5', 2, function (r) {
+    var n = r.i(4, 10), a = r.p([12, 16, 20]), d = r.p([2, 3]), L = a + (n - 1) * d, S = n * (a + L) / 2;
+    return { v: { n: n, a: a, d: d }, q: 'A planned theater has ' + n + ' rows. Row 1 has ' + a + ' seats, and each row back has ' + d + ' more. How many seats in all? (Use n(first + last) ÷ 2.)', ov: { card: seatC(a, d).concat([n + ' rows']) },
+      a: S + ' seats', why: 'Last row: ' + L + '. Total: ' + n + '(' + a + ' + ' + L + ') ÷ 2 = ' + S + '.',
+      w: [[n * L + ' seats', 'Not every row is as big as the last.'], [n * a + ' seats', 'The rows get bigger.'], [(n * (a + L)) + ' seats', 'Divide by 2.']],
+      h: 'Find the last row first.', sol: ['Last row: ' + a + ' + ' + (n - 1) + '(' + d + ') = ' + L + '.', n + '(' + a + ' + ' + L + ') ÷ 2.', '= ' + S + ' seats.'] };
+  });
+  function tabC() { return ['2 seats each long side', '1 at each open end']; }
+  T('b18-b01', ['banquet-tables-row'], '3.5', 1, function (r) {
+    var n = r.i(2, 12);
+    return { v: { n: n }, q: 'Square tables seat 2 on each long side. Pushed end to end, only the two open ends get 1 seat each. How many seats with ' + n + ' tables?', ov: { card: tabC() },
+      a: (4 * n + 2) + ' seats', why: n + ' tables × 4 side seats = ' + 4 * n + ', plus 2 end seats = ' + (4 * n + 2) + '.',
+      w: [[6 * n + ' seats', 'Inside ends are pushed together: no seats there.'], [4 * n + ' seats', 'Add the 2 seats at the open ends.'], [(4 * n + 1) + ' seats', 'There are 2 open ends, 1 seat each.']],
+      h: 'Side seats + 2 end seats.', sol: ['Sides: 4 × ' + n + ' = ' + 4 * n + '.', 'Ends: 2.', 'Total: ' + (4 * n + 2) + '.'] };
+  });
+  T('b18-b02', ['banquet-tables-row'], '3.5', 1, function (r) {
+    var d = r.p([2, 4, 6]);
+    return { v: { d: d }, q: 'Each table in a long row adds ' + d + ' side seats, and the two open ends add 1 seat each. Which rule gives seats S(n) for n tables?', ov: { card: ['+' + d + ' side seats a table', '1 at each open end'] },
+      a: 'S(n) = ' + d + 'n + 2', why: d + ' side seats per table: ' + d + 'n. Two end seats in all: + 2.',
+      w: [['S(n) = ' + (d + 2) + 'n', 'The end seats are only at the two ends.'], ['S(n) = 2n + ' + d, d + ' seats come with each table.'], ['S(n) = ' + d + 'n + 1', 'There are 2 open ends.']],
+      h: 'Per table × n + one-time seats.', sol: ['Per table: ' + d + '.', 'Ends: 2.', 'S(n) = ' + d + 'n + 2.'] };
+  });
+  T('b18-b03', ['banquet-tables-row'], '2.2', 1, function (r) {
+    var g = r.i(11, 60), n = Math.ceil((g - 2) / 4); if ((g - 2) % 4 === 0) return null;
+    return { v: { g: g }, q: 'A long row of tables seats 4n + 2 guests with n tables. What is the fewest tables to seat ' + g + ' guests?', ov: { card: tabC().concat([g + ' guests']) },
+      a: n + ' tables', why: '4n + 2 ≥ ' + g + ' → n ≥ ' + rnd((g - 2) / 4, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' tables', 'That seats only ' + (4 * (n - 1) + 2) + '.'], [Math.ceil(g / 6) + ' tables', 'Joined tables seat 4 each plus 2 ends, not 6 each.'], [rnd((g - 2) / 4, 2) + ' tables', 'Whole tables: round up.']],
+      h: 'Solve 4n + 2 ≥ ' + g + '.', sol: ['4n + 2 ≥ ' + g + '.', '4n ≥ ' + (g - 2) + '.', 'n ≥ ' + rnd((g - 2) / 4, 2) + ': ' + n + ' tables.'] };
+  });
+  T('b18-b04', ['banquet-tables-row'], '3.3', 1, function (r) {
+    var n = r.i(3, 7), R = []; for (var k = 1; k <= n; k++) R.push(4 * k + 2);
+    return { v: { n: n }, q: 'A row of 1 to ' + n + ' joined tables seats 4k + 2 guests with k tables. What is the range (possible seat counts)?', ov: { card: tabC().concat(['1 to ' + n + ' tables']) },
+      a: '{' + R.join(', ') + '}', why: 'k = 1 gives 6, and each table adds 4, up to k = ' + n + ': ' + (4 * n + 2) + '.',
+      w: [['{' + R.map(function (x) { return x - 2; }).join(', ') + '}', 'Add the 2 end seats.'], ['{1, …, ' + n + '}', 'That is the domain (tables).'], ['{' + R.map(function (x, i) { return 6 * (i + 1); }).join(', ') + '}', 'Joined tables lose their inside end seats.']],
+      h: 'Find the seats for each number of tables.', sol: ['k = 1: 6, k = 2: 10, …', 'k = ' + n + ': ' + (4 * n + 2) + '.', 'Range: {' + R.join(', ') + '}.'] };
+  });
+  T('b18-b05', ['banquet-tables-row'], '4.2', 1, function (r) {
+    var n = r.i(2, 12);
+    return { v: { n: n }, q: 'Separate tables seat 6 each: 6n. The same ' + n + ' tables in one long row seat 4n + 2. How many fewer guests does the long row seat?', ov: { card: ['Separate: 6 a table', 'Joined: 4n + 2'] },
+      a: (2 * n - 2) + ' fewer', why: '6(' + n + ') − (4(' + n + ') + 2) = ' + 6 * n + ' − ' + (4 * n + 2) + ' = ' + (2 * n - 2) + '.',
+      w: [[2 * n + ' fewer', 'Remember the 2 end seats.'], [(2 * n + 2) + ' fewer', 'The row gets 2 end seats back.'], ['0 fewer', 'Joined tables lose the inside end seats.']],
+      h: 'Find both, then subtract.', sol: ['Separate: ' + 6 * n + '.', 'Joined: ' + (4 * n + 2) + '.', 'Difference: ' + (2 * n - 2) + '.'] };
+  });
+  T('b18-b06', ['banquet-tables-row'], '4.2', 1, function (r) {
+    var f = r.p([25, 40, 60]), p = r.p([10, 15, 20]), n = r.i(3, 12);
+    return { v: { f: f, p: p, n: n }, q: 'A hall charges ' + M(f) + ' to set up plus ' + M(p) + ' a table: C(n) = ' + f + ' + ' + p + 'n. What does ' + n + ' tables cost?', ov: { card: ['Setup ' + M(f), M(p) + ' a table'] },
+      a: M(f + p * n), why: f + ' + ' + p + ' × ' + n + ' = ' + f + ' + ' + p * n + ' = ' + M(f + p * n) + '.',
+      w: [[M((f + p) * n), 'Setup is paid once.'], [M(p * n), 'Add the setup fee.'], [M(f * n + p), 'The ' + M(p) + ' is per table.']],
+      h: 'Replace n with ' + n + '.', sol: ['C(' + n + ') = ' + f + ' + ' + p + '(' + n + ').', '= ' + M(f + p * n) + '.'] };
+  });
+  T('b18-u01', ['running-shoes-calendar'], '3.5', 1, function (r) {
+    var a = r.p([1, 1.5, 2]), d = r.p([0.25, 0.5]), n = r.i(2, 10), D = a + (n - 1) * d;
+    return { v: { a: a, d: d, n: n }, q: 'A training plan starts at ' + a + ' miles on day 1 and adds ' + d + ' mile each day. How far on day ' + n + '?', ov: { card: ['Day 1: ' + a + ' mi', '+' + d + ' mi a day'] },
+      a: D + ' miles', why: a + ' + (' + n + ' − 1)(' + d + ') = ' + a + ' + ' + (n - 1) * d + ' = ' + D + '.',
+      w: [[(a + n * d) + ' miles', 'Day 1 has no added miles: use n − 1.'], [a * n + ' miles', 'Add ' + d + ' per day.'], [(a + (n - 2) * d) + ' miles', 'Use n − 1 = ' + (n - 1) + '.']],
+      h: 'a + (n − 1)d.', sol: [a + ' + (' + n + ' − 1)(' + d + ').', '= ' + a + ' + ' + (n - 1) * d + ' = ' + D + ' miles.'] };
+  });
+  T('b18-u02', ['running-shoes-calendar'], '3.5', 1, function (r) {
+    var a = r.p([1, 1.5, 2]), d = r.p([0.25, 0.5]), k = r.i(2, 9), D = a + d * k;
+    return { v: { a: a, d: d, k: k }, q: 'Day 1 is ' + a + ' miles, and each day adds ' + d + ' mile. On which day is the run ' + D + ' miles?', ov: { card: ['Day 1: ' + a + ' mi', '+' + d + ' mi a day'] },
+      a: 'Day ' + (k + 1), why: a + ' + (n − 1)(' + d + ') = ' + D + ' → n − 1 = ' + k + ' → n = ' + (k + 1) + '.',
+      w: [['Day ' + k, 'Day 1 is the start; add 1.'], ['Day ' + (k + 2), 'Check: day ' + (k + 2) + ' is ' + (D + d) + ' miles.'], ['Day ' + Math.round(D / d), 'Subtract ' + a + ' first.']],
+      h: 'Solve ' + a + ' + (n − 1)(' + d + ') = ' + D + '.', sol: [D + ' − ' + a + ' = ' + rnd(D - a, 2) + '.', rnd(D - a, 2) + ' ÷ ' + d + ' = ' + k + ' = n − 1.', 'n = ' + (k + 1) + '.'] };
+  });
+  T('b18-u03', ['running-shoes-calendar'], '4.1', 1, function (r) {
+    var m = r.p([200, 400, 800, 1600]), s = r.p([50, 60, 80, 100, 120, 160, 200, 320, 400]), v = rnd(m / s, 2); if (m / s < 2 || m / s > 8) return null;
+    return { v: { m: m, s: s }, q: 'A runner goes ' + m + ' meters in ' + s + ' seconds. What is the average speed, to the nearest hundredth?', ov: { card: [m + ' m', s + ' s'] },
+      a: v + ' meters per second', why: m + ' ÷ ' + s + ' = ' + v + ' m/s.',
+      w: [[rnd(s / m, 2) + ' meters per second', 'Distance ÷ time, not time ÷ distance.'], [(m - s) + ' meters per second', 'Divide.'], [rnd(m / s * 60, 2) + ' meters per second', 'That is meters per minute.']],
+      h: 'Distance ÷ time.', sol: [m + ' ÷ ' + s + ' = ' + v + ' m/s.'] };
+  });
+  T('b18-u04', ['running-shoes-calendar'], '3.2', 1, function (r) {
+    var v = r.p([2, 2.5, 3, 3.5, 4]), t = r.p([30, 45, 60, 90, 120]);
+    return { v: { v: v, t: t }, q: 'A runner keeps a steady ' + v + ' meters per second: D(t) = ' + v + 't. Find D(' + t + '), the distance after ' + t + ' seconds.', ov: { card: v + ' m/s' },
+      a: (v * t) + ' meters', why: v + ' × ' + t + ' = ' + v * t + ' m.',
+      w: [[(v + t) + ' meters', 'Multiply.'], [rnd(t / v, 2) + ' meters', 'Distance = speed × time.'], [(v * t * 60) + ' meters', 'Time is already in seconds.']],
+      h: 'Speed × time.', sol: ['D(' + t + ') = ' + v + '(' + t + ') = ' + v * t + ' m.'] };
+  });
+  T('b18-u05', ['running-shoes-calendar'], '3.3', 1, function (r) {
+    var t = r.i(5, 15);
+    return { v: { t: t }, q: 'A timed run lasts ' + t + ' minutes. Distance depends on time since the start. What domain makes sense?', ov: { card: t + '-minute run' },
+      a: '0 ≤ t ≤ ' + t, why: 'Time goes from the start (0) to the end (' + t + '), including every moment between.',
+      w: [['t = 1, 2, 3, …, ' + t, 'Time is continuous: parts of minutes count.'], ['0 &lt; t &lt; ' + t, 'The start and finish are part of the run.'], ['t ≥ 0', 'The run ends at ' + t + ' minutes.']],
+      h: 'From start to finish, every moment.', sol: ['Start: 0. End: ' + t + '.', 'All times between: 0 ≤ t ≤ ' + t + '.'] };
+  });
+  T('b18-u06', ['running-shoes-calendar'], '3.5', 2, function (r) {
+    var a = r.p([1, 1.5, 2]), d = r.p([0.25, 0.5]), n = r.i(3, 8), L = a + (n - 1) * d, S = n * (a + L) / 2;
+    return { v: { a: a, d: d, n: n }, q: 'A plan starts at ' + a + ' miles on day 1 and adds ' + d + ' mile a day for ' + n + ' days. How many miles in all? (Use n(first + last) ÷ 2.)', ov: { card: ['Day 1: ' + a + ' mi', '+' + d + ' mi a day', n + ' days'] },
+      a: S + ' miles', why: 'Last day: ' + L + '. Total: ' + n + '(' + a + ' + ' + L + ') ÷ 2 = ' + S + '.',
+      w: [[n * L + ' miles', 'Not every day is as long as the last.'], [n * a + ' miles', 'The runs get longer.'], [n * (a + L) + ' miles', 'Divide by 2.']],
+      h: 'Find the last day first.', sol: ['Last day: ' + a + ' + ' + (n - 1) + '(' + d + ') = ' + L + '.', n + '(' + a + ' + ' + L + ') ÷ 2.', '= ' + S + ' miles.'] };
   });
 
   /* ================= ENGINE ================= */
