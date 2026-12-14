@@ -109,6 +109,7 @@
             '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCDEF'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
         }
         if (!c.ok && MI.replay) fb += '<div class="rplslot">' + MI.replay(it, it.ch.indexOf(c) - 1) + '</div>';   /* 2026-12-12 mistake replay: your pick vs the right one */
+        if (!c.ok && it.g && MI.tryit && MI.tryit.has(it.g)) fb += '<div class="rtryslot"><button class="btn rtry" type="button" data-g="' + it.g + '">🎛️ Test it on the graph</button><span class="small"> Move this graph yourself and watch what changes.</span></div>';   /* 2026-12-13 */
         /* 2026-12-12 animated walkthrough: plays after a mistake; a button after a right answer. The static graph stays for questions without one. */
         var xl = MI.explain && !it.noX ? MI.explain.forItem(it) : null;
         if (xl) fb += '<div class="xslot">' + (c.ok ? '<button class="btn ghost xopen" type="button">🎬 Watch it step by step</button>' : '') + '</div>';
@@ -400,6 +401,7 @@
   function boldTerms(list) { var out = []; list.forEach(function (x) { var re = /<b>([^<]{2,40})<\/b>/g, m; while ((m = re.exec(x))) { var t = m[1].replace(/[:.]$/, ''); if (out.indexOf(t) < 0 && !/^(NOT|ONE|ALL|BOTH|LESS|MORE|NO|YES)$/.test(t)) out.push(t); } }); return out; }
   var TOPIC_PICS = ['2.6'];
   /* 2026-12-12 hands-on inside the lesson: "Move it yourself" turns the still graph into the moveable one (tryit.js) in place, and the matching lab (labs.js) opens inside the lesson */
+  function labShut(id) { var F = window.ASLF; return !!(F && F.hit && !(F.teacher && !F.preview) && F.hit('#lab/' + id)); }   // Teacher Portal lab switches ('labs', 'u2.lab-shift') hide the in-lesson lab too
   var LESSON_LAB = { '1.4': 'trade', '2.3': 'elastic', '2.7': 'shift', '2.8': 'controls', '3.2': 'costs', '3.6': 'firm', '4.2': 'mono', '4.5': 'game', '5.3': 'hire', '6.2': 'ext', '6.5': 'pie' };
   function lessonCard(u, n, i, color) {
     var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || '', title = n.h.replace(/^\d+\.\d+\s*/, '');
@@ -411,7 +413,7 @@
     var read = store.seen['n' + u + ':' + i], pic = TOPIC_PICS.indexOf(num) >= 0;
     var body = (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? '<div class="lgraph">' + dia(n.g, 'big') + '</div>' + (MI.tryit && MI.tryit.has(n.g) ? '<div class="lmoveslot"><button class="btn primary lmove" type="button" data-g="' + n.g + '">🎛️ Move it yourself</button><span class="small"> Drag sliders and tap what-ifs; the graph redraws right here.</span></div>' : '') : '') +
-      (LESSON_LAB[num] && MI.labs && MI.labs[LESSON_LAB[num]] ? '<div class="llabslot"><button class="btn llab" type="button" data-lab="' + LESSON_LAB[num] + '">' + MI.labs[LESSON_LAB[num]].icon + ' Open the lab here: ' + esc(MI.labs[LESSON_LAB[num]].name) + '</button></div>' : '') +
+      (LESSON_LAB[num] && MI.labs && MI.labs[LESSON_LAB[num]] && !labShut(LESSON_LAB[num]) ? '<div class="llabslot"><button class="btn llab" type="button" data-lab="' + LESSON_LAB[num] + '">' + MI.labs[LESSON_LAB[num]].icon + ' Open the lab here: ' + esc(MI.labs[LESSON_LAB[num]].name) + '</button></div>' : '') +
       (MI.explain && MI.explain.has(num) ? '<div class="xslot" data-t="' + num + '"><button class="btn primary xopen" type="button">🎬 Watch it step by step</button></div>' : '') +
       (terms.length ? '<div class="kgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
       teacher.map(function (x) { return '<div class="kteach">📚 ' + x + '</div>'; }).join('') +
@@ -1113,8 +1115,16 @@
       box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
+    var rt = e.target.closest && e.target.closest('.rtry');
+    if (rt && MI.tryit) {
+      var rs = rt.parentNode, rb = document.createElement('div'); rb.className = 'lmovebox'; rs.parentNode.replaceChild(rb, rs);
+      MI.tryit.mount(rb, rt.dataset.g);
+      rb.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     var lb = e.target.closest && e.target.closest('.llab');
     if (lb && MI.labs && MI.labs[lb.dataset.lab]) {
+      if (labShut(lb.dataset.lab)) { lb.parentNode.innerHTML = '<p class="small">Your teacher has turned this lab off for now.</p>'; return; }
       var L = MI.labs[lb.dataset.lab], sl = lb.parentNode;
       sl.innerHTML = '<div class="card llabbox"><div class="llabhead"><h3>' + L.icon + ' ' + esc(L.name) + '</h3><button class="btn ghost llabx" type="button">Close the lab</button></div><p class="small">' + L.blurb + '</p><div class="llabin"></div></div>';
       L.render(sl.querySelector('.llabin'));

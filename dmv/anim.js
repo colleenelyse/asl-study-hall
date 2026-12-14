@@ -1133,6 +1133,73 @@
     } }]
   };
 
+  // ---------- 2026-12-13 What Went Wrong? traffic-camera replays (Colleen approved all five crashes 12/12). Captions never give the answer away. ----------
+  function sAt(path, x, y) { var b = 0, bd = 1e9; for (var i = 0; i < path.p.length; i++) { var d = Math.hypot(path.p[i][0] - x, path.p[i][1] - y); if (d < bd) { bd = d; b = path.s[i]; } } return b; }
+  function bumpFx(x, y, near) {
+    var pts = []; for (var i = 0; i < 16; i++) { var r = i % 2 ? 7 : 16, a = i * Math.PI / 8; pts.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1)); }
+    return '<g class="bump" opacity="0" transform="translate(' + x + ',' + y + ')">' + (near ? '<circle r="15" fill="none" stroke="#ffd84a" stroke-width="3" stroke-dasharray="4 3"/><text y="5" text-anchor="middle" font-family="Arial" font-weight="900" font-size="15" fill="#ffd84a">!</text>' :
+      '<polygon points="' + pts.join(' ') + '" fill="#ffd84a" stroke="#e8505b" stroke-width="2"/>') + '</g>';
+  }
+  function camTick(tB) { return function (svg, t) {
+    var g = svg.querySelector('.bump'); if (g) { var on = t >= tB, f = Math.min(1, (t - tB) / 0.25); g.setAttribute('opacity', on ? 1 : 0); if (on) g.firstChild.setAttribute('transform', 'scale(' + (0.4 + 0.6 * f).toFixed(2) + ')'); }
+    hudSet(svg, 'rec', (Math.floor(t * 2) % 2 ? '● ' : '○ ') + 'REC  CAM 3', '#ffb3b3');
+  }; }
+  function camOut(sc, tB, near) { sc.end = tB + 2.4; sc.hud = hudBox('rec', 8, 8, 104); sc.tick = camTick(tB); sc.cap.push([tB, near ? '😮 Close call!' : '💥 Bump!']); return sc; }
+
+  S['cam-left-turn'] = { title: 'Traffic camera: left turn', parts: [{ label: '', make: function () {
+    var A = new Car('A', 'blue', cross('south', 'left'), 0), B = new Car('B', 'red', cross('north', 'straight'), 0);
+    var dA = sAt(A.path, 140, 137);                 // A's nose is across B's lane
+    A.signal('L', 0).go('enter', '', 62).go(dA, '', 46); var tB = A.t();
+    var dB = sAt(B.path, 130, 105), v = 88; B.k[0][0] = tB - dB / v; B.go(dB, '', v);
+    A.sig = [['L', 0, tB]];
+    var sc = { road: 'cross', lights: true, over: bumpFx(132, 124), cars: [A, B], cap: [[0, '📹 Camera replay. Both cars have a green light.'], [1.2, 'Watch car <b>A</b>.']] };
+    return camOut(sc, tB);
+  } }] };
+
+  S['cam-rear-end'] = { title: 'Traffic camera: stopped at a red light', parts: [{ label: '', make: function () {
+    var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="130" y="0" width="80" height="300" fill="' + ROAD + '"/><rect x="0" y="22" width="300" height="70" fill="' + ROAD + '"/>' +
+      wline(131, 92, 131, 300) + wline(209, 92, 209, 300) + dashes(170, 92, 170, 300) + wline(170, 100, 209, 100, WHT, 4) + dashes(0, 57, 300, 57) + dynLight(222, 108, 0, 'Lr');
+    var L1 = new Car('L', 'blue', lanePath([[190, 230], [190, 119], 'stop']), 0), L2 = new Car('M', 'red', lanePath([[190, 290], [190, 170], 'stop']), 0.5), L3 = new Car('W', 'white', lanePath([[190, 350], [190, 221], 'stop']), 1.0);
+    L1.go('stop', 'out', 60); L2.go('stop', 'out', 60); L3.go('stop', 'out', 60);
+    var C2 = new Car('G', 'green', lanePath([[190, 470], [190, 300], 'late', [190, 257], 'hit']), 2.2);
+    C2.go('late', '', 90).go('hit', '', 70); var tB = C2.t();
+    var sc = { under: g, over: bumpFx(190, 239), cars: [L1, L2, L3, C2], cap: [[0, '📹 Camera replay. The light is red, and cars stop in a line.'], [2.2, 'Watch car <b>G</b>.']] };
+    camOut(sc, tB); var tk = sc.tick; sc.tick = function (svg, t) { setLight(svg, 'Lr', 'r'); tk(svg, t); }; return sc;
+  } }] };
+
+  S['cam-four-way'] = { title: 'Traffic camera: four-way stop', parts: [{ label: '', make: function () {
+    var P = new Car('P', 'purple', cross('west', 'straight'), 0), Y = new Car('Y', 'yellow', cross('south', 'straight'), 0), G = new Car('C', 'green', cross('north', 'straight'), 0.4);
+    P.go('stop', 'out').wait(1.0); var dP = sAt(P.path, 166, 170); P.go(dP, 'in');
+    var tB = P.t();
+    var dY = sAt(Y.path, 170, 200), v = 64; Y.k[0][0] = tB - dY / v; Y.go(dY, '', v);
+    G.go('stop', 'out').until(tB + 2.4);
+    var sc = { road: 'cross', signs: 'stop', over: bumpFx(170, 183), cars: [P, Y, G], cap: [[0, '📹 Camera replay. Every direction has a STOP sign.'], [0.8, 'Watch car <b>Y</b>.']] };
+    return camOut(sc, tB);
+  } }] };
+
+  S['cam-blind-spot'] = { title: 'Traffic camera: two lanes going the same way', parts: [{ label: '', make: function () {
+    var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="128" y="0" width="84" height="300" fill="' + ROAD + '"/>' + wline(129, 0, 129, 300, YEL, 2) + wline(211, 0, 211, 300) + wline(170, 0, 170, 300, WHT, 2, '12 9');
+    var v = 42, A = new Car('A', 'blue', lanePath([[191, 340], [191, 232], 'sig', [191, 205, 171, 176], 'hit']), 0), G = new Car('B', 'gray', lanePath([[150, 380], [150, 204], 'hit']), 0);
+    A.go('sig', '', v).go('hit', '', v); var tB = A.t();
+    G.k[0][0] = tB - G.path.m.hit / v; G.go('hit', '', v);
+    A.sig = [['L', A.when(A.path.m.sig) - 0.4, tB]];
+    var sc = { under: g, over: bumpFx(162, 192), cars: [A, G], cap: [[0, '📹 Camera replay. Two lanes, both going the same way.'], [1.0, 'Watch car <b>A</b>.']] };
+    return camOut(sc, tB);
+  } }] };
+
+  S['cam-right-on-red'] = { title: 'Traffic camera: right turn on red', parts: [{ label: '', make: function () {
+    var A = new Car('A', 'red', cross('south', 'right', { stopY: 236 }), 0);
+    var P = new Car('p', 'white', lanePath([[214, 201], [140, 201], 'end']), 0.6, { art: 'pedestrian-blue', w: 13, h: 26, label: '', plain: true });
+    var dP = sAt(P.path, 182, 201); P.go(dP, '', 19); var tB = P.t(); P.wait(0.8).go('end', '', 19);
+    var dA = sAt(A.path, 170, 226); A.k[0][0] = tB - (dA / 70) * 1.35; A.go(dA, 'out', 70);
+    A.sig = [['R', 0, 1e9]];
+    var lights = dynLight(200, 96, 0, 'Ls') + dynLight(80, 222, 180, 'Ln') + dynLight(216, 226, 90, 'Lw') + dynLight(96, 100, 270, 'Le');
+    var walk = '<g transform="translate(94,201)"><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#111"/><text y="5" text-anchor="middle" font-size="12">🚶</text></g>';
+    var under = lights + zebra(110, 194, 190, 208) + wline(150, 216, 190, 216, WHT, 4) + walk;
+    var sc = { road: 'cross', under: under, over: bumpFx(178, 205, true), cars: [A, P], cap: [[0, '📹 Camera replay. Car A has a red light. The cross street has a green light, and the WALK signal is on.'], [1.2, 'Watch car <b>A</b>.']] };
+    camOut(sc, tB, true); var tk = sc.tick; sc.tick = function (svg, t) { setLight(svg, 'Ls', 'r'); setLight(svg, 'Ln', 'r'); setLight(svg, 'Lw', 'g'); setLight(svg, 'Le', 'g'); tk(svg, t); }; return sc;
+  } }] };
+
   // 2026-12-12: quiz questions whose explanation has an animation here (checked one by one). 'scene:2' opens on that part.
   var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left"};
   window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART, forQ: FORQ };

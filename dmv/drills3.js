@@ -963,5 +963,35 @@
     round();
   }
 
-  window.DRILLS3 = { ahead: function (m) { css(); ahead(m); }, safe55: function (m) { css(); safe55(m); }, sos: function (m) { css(); sos(m); }, size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== 📹 What Went Wrong? (2026-12-13; Colleen approved the five crashes 12/12). Camera replays are drawn in anim.js (cam-*). =====================
+  var WQS = [
+    ['cam-left-turn', 'The light is green for both cars. Car A turns left, and car B goes straight.', ['A turned left without yielding to B, the oncoming car.', 'B should have stopped to let A finish turning.', 'A should have stopped at the green light first.'], 'When you turn left, you cross the path of cars coming toward you, so you must yield to oncoming traffic. B was going straight on a green light. A had to wait until B was through.', ['right-of-way', 4], 'left-turn'],
+    ['cam-rear-end', 'Cars are stopping in a line at a red light. Car G bumps the white car.', ['G was following too closely to stop in time.', 'The white car stopped too suddenly, so the crash is its fault.', 'G should have changed lanes instead of stopping.'], 'Tailgating (following too closely) causes most rear-end crashes. Use the three-second rule: stay at least 3 seconds behind the car ahead, and more in rain, snow, or fog. Then you have room to stop when traffic stops.', ['safe-driving', 0], 'following:1'],
+    ['cam-four-way', 'Every direction has a STOP sign. Car P stopped first and started across. Car Y bumps it.', ['Y did not stop at its stop sign.', 'P should have waited for Y because Y was already moving.', 'C should have gone first to clear the way.'], 'At a four-way stop, every driver must stop, and the first driver to stop is the first to go. P stopped first, so it was P’s turn. Y never stopped, so Y never had a turn.', ['right-of-way', 2], 'four-way-stop'],
+    ['cam-blind-spot', 'Car A signals and moves into the left lane. Car B was riding just behind A in that lane.', ['A did not turn its head to check behind and to the left before moving over.', 'B should have moved over when it saw A’s signal.', 'A signaled first, so B had to let A in.'], 'Before you move left, turn your head and check behind you and to the left. B was in A’s blind spot, which mirrors can miss. Only when it is clear do you signal and move over carefully.', ['speed-passing-lanes', 8], 'lane-change'],
+    ['cam-right-on-red', 'Car A has a red light and turns right. A person is crossing on the WALK signal. A stops just in time.', ['A did not come to a complete stop and yield to the person before turning.', 'The person should have waited because A was turning.', 'Turning right on red is never allowed, so A should not have turned.'], 'You may turn right on a red light unless a sign says no, but first you must come to a complete stop. Then yield to drivers, bicyclists, and pedestrians. A rolled past the stop line and into the crosswalk.', ['right-of-way', 5], 'right-on-red']];
+  function camGame(main) {
+    var deck = shuffle(WQS), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('cam:perfect'); return score(main, '📹', right, deck.length, '🎉 You found every mistake!', '#/cam', ['#/ahead', '👀 Road Ahead']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '📹 What Went Wrong?', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<div class="anim" data-anim="' + P[0] + '" style="max-width:min(100%,40vh);margin:0 auto"></div>';   // Chromebooks: keep the answers on the first screen
+      if (window.ANIM) window.ANIM.mount(main.querySelector('#dv'));
+      main.querySelector('#dq').innerHTML = '<p>' + esc(P[1]) + '</p><p><b>What went wrong?</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        var sf = P[5].split(':');
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>' +
+          (window.ANIM && window.ANIM.has(sf[0]) ? '<p style="margin:10px 0 4px"><b>✅ <span>Now watch the safe way</span></b></p><div class="anim" data-anim="' + sf[0] + '" data-part="' + (sf[1] || 0) + '"></div>' : '') +
+          (!ok && window.PERMIT_MISS && window.PERMIT_MISS(P[4], P[1] + ' ' + P[2][0] + ' ' + P[3]) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + lesson(P[4]));
+        if (window.ANIM) { window.ANIM.mount(main.querySelector('#dfb')); setTimeout(function () { var pb = main.querySelector('#dfb [data-a=play]'); if (pb && !/Pause|Pausa/.test(pb.textContent)) pb.click(); }, 400); }
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { cam: function (m) { css(); camGame(m); }, ahead: function (m) { css(); ahead(m); }, safe55: function (m) { css(); safe55(m); }, sos: function (m) { css(); sos(m); }, size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();
