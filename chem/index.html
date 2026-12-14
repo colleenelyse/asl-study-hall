@@ -482,6 +482,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="halflife.js?v=1"></script>
 <script src="dropbydrop.js?v=1"></script>
 <script src="molebridge.js?v=1"></script>
+<script src="heatitup.js?v=1"></script>
 <script src="gaslab.js?v=153"></script>
 <script src="heatlab.js?v=153"></script>
 <script src="halflab.js?v=153"></script>
@@ -912,6 +913,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
         if (window.CHEM_BALLOON && C.unitOpen(1) && C.unitOpen('u1.gases')) add(window.CHEM_BALLOON(api));
         if (window.CHEM_HALF && C.unitOpen(3) && C.unitOpen('u3.nuclear')) add(window.CHEM_HALF(api));
         if (window.CHEM_DROP && C.unitOpen(11) && C.unitOpen('u11.acids')) add(window.CHEM_DROP(api));
+        if (window.CHEM_HEAT && C.unitOpen(2) && C.unitOpen('u2.hcurve')) add(window.CHEM_HEAT(api));
         var stoichOpen = C.unitOpen(10) && C.unitOpen('u10.stoich');
         if (window.CHEM_MOLE && ((C.unitOpen(9) && C.unitOpen('u9.moles')) || stoichOpen)) add(window.CHEM_MOLE(api, { stoich: stoichOpen }));
         return g;

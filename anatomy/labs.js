@@ -155,6 +155,71 @@
       host.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { var c = b.getAttribute('data-c'); burn = c === 'x' ? {} : JSON.parse(JSON.stringify(CASES[+c][1])); hf = false; $(host, '#hf').checked = false; paint(); }; });
       $(host, '#hf').onchange = function () { hf = this.checked; paint(); };
       paint();
+
+      /* 2026-12-13 "Add it up" practice (Colleen: yes, ask students to add regions together) */
+      var AREAS = [
+        ['the head', ['front-head', 'back-head']], ['the face (front of the head)', ['front-head']],
+        ['the right arm (hand not burned)', ['front-larm', 'back-rarm']], ['the left arm (hand not burned)', ['front-rarm', 'back-larm']],
+        ['the front of the torso (chest and belly)', ['front-trunk']], ['the back of the torso', ['back-trunk']],
+        ['the right leg (foot not burned)', ['front-lleg', 'back-rleg']], ['the left leg (foot not burned)', ['front-rleg', 'back-lleg']],
+        ['the front of both legs (feet not burned)', ['front-lleg', 'front-rleg']], ['the groin', ['front-groin']]
+      ];
+      function pct(ids) { return ids.reduce(function (t, id) { return t + ZONES.filter(function (z) { return z[0] === id; })[0][2]; }, 0); }
+      function fmt(n) { return (Math.round(n * 10) / 10) + '%'; }
+      host.insertAdjacentHTML('beforeend', '<div class="addup"><h3>🧮 Practice: add it up</h3><p class="small">A new patient comes in. Add up the burned areas yourself, then decide if the burns are critical.</p><div class="labctl"><button type="button" class="btn primary" id="aunew">New patient</button></div><div id="aubox" aria-live="polite"></div></div>');
+      var cur = null;
+      function newCase() {
+        var pool = AREAS.slice(), pick = [], used = {};
+        while (pick.length < 2 + Math.floor(Math.random() * 2) && pool.length) {
+          var a = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+          if (a[1].some(function (id) { return used[id]; })) continue;
+          a[1].forEach(function (id) { used[id] = 1; });
+          pick.push([a[0], a[1], Math.random() < 0.5 ? 2 : 3]);
+        }
+        burn = {}; hf = false; $(host, '#hf').checked = false;
+        pick.forEach(function (p) { p[1].forEach(function (id) { burn[id] = p[2]; }); });
+        paint();
+        var t2 = 0, t3 = 0; pick.forEach(function (p) { if (p[2] === 2) t2 += pct(p[1]); else t3 += pct(p[1]); });
+        cur = { pick: pick, t2: t2, t3: t3, step: 0 };
+        $(host, '#aubox').innerHTML = '<p>The patient has ' + pick.map(function (p) { return '<b>' + (p[2] === 2 ? '2nd' : '3rd') + '-degree</b> burns on ' + p[0]; }).join(', and ') + '. The body picture above shows them.</p>' +
+          '<label class="small" for="auin" id="auq"></label><div class="labctl"><input type="number" id="auin" inputmode="decimal" step="0.5" min="0" max="100" style="width:110px;font-size:18px;padding:8px;border-radius:8px"> <span>%</span><button type="button" class="btn primary" id="auchk">Check</button></div><div id="aufb"></div>';
+        ask();
+      }
+      function work(deg) { var ps = cur.pick.filter(function (p) { return p[2] === deg; }); return ps.length ? ps.map(function (p) { return p[0].replace(/^the /, '').replace(/ \(.*\)$/, '') + ' ' + fmt(pct(p[1])); }).join(' + ') + ' = <b>' + fmt(deg === 2 ? cur.t2 : cur.t3) + '</b>' : 'none = <b>0%</b>'; }
+      function ask() {
+        var q = $(host, '#auq'), inp = $(host, '#auin');
+        if (cur.step < 2) {
+          q.innerHTML = 'Step ' + (cur.step + 1) + ' of 3: What percent of the body has <b>' + (cur.step ? '3rd' : '2nd') + '-degree</b> burns?';
+          inp.value = ''; inp.disabled = false; $(host, '#auchk').disabled = false; inp.focus();
+          return;
+        }
+        inp.parentNode.style.display = 'none';
+        q.innerHTML = 'Step 3 of 3: Are these burns <b>critical</b>?';
+        $(host, '#aufb').insertAdjacentHTML('beforeend', '<div class="choices" id="aucr"><button type="button" class="choice" data-a="1">Yes, critical</button><button type="button" class="choice" data-a="0">No, not critical</button></div>');
+        var face = cur.pick.some(function (p) { return p[2] === 3 && p[1].indexOf('front-head') >= 0; });
+        var why = []; if (cur.t2 > 25) why.push('over 25% has 2nd-degree burns (' + fmt(cur.t2) + ')'); if (cur.t3 > 10) why.push('over 10% has 3rd-degree burns (' + fmt(cur.t3) + ')'); if (face) why.push('there are 3rd-degree burns of the face');
+        var crit = why.length > 0;
+        $(host, '#aucr').querySelectorAll('.choice').forEach(function (b) {
+          b.onclick = function () {
+            var ok = (b.getAttribute('data-a') === '1') === crit;
+            $(host, '#aucr').querySelectorAll('.choice').forEach(function (x) { x.disabled = true; x.classList.add((x.getAttribute('data-a') === '1') === crit ? 'right' : x === b ? 'wrong' : 'dim'); });
+            var msg = (ok ? '✅ ' : '❌ ') + (crit ? '<b>Critical</b>, because ' + why.join(', and ') + '.' : '<b>Not critical</b> by the three rules in your notes: 2nd degree is not over 25%, 3rd degree is not over 10%, and there is no 3rd-degree burn of the face, hands, or feet.');
+            if (!crit && cur.t2 && cur.t3) msg += ' <span class="small">(Your class review game also counted a mix of 2nd- and 3rd-degree burns as critical once; ask your teacher which way to answer on a test.)</span>';
+            $(host, '#aufb').insertAdjacentHTML('beforeend', '<p>' + msg + ' ' + k.say(msg.replace(/<[^>]+>/g, '').replace(/[✅❌]/g, '')) + '</p>');
+            var nb = $(host, '#aunew'); nb.textContent = 'Next patient'; nb.focus();
+          };
+        });
+      }
+      $(host, '#aunew').onclick = newCase;
+      host.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('#auchk') || !cur || cur.step > 1) return;
+        var inp = $(host, '#auin'), v = parseFloat(inp.value), want = cur.step ? cur.t3 : cur.t2;
+        if (isNaN(v)) { inp.focus(); return; }
+        var ok = Math.abs(v - want) < 0.01;
+        $(host, '#aufb').insertAdjacentHTML('beforeend', '<p>' + (ok ? '✅ Yes. ' : '❌ Not quite (you said ' + fmt(v) + '). ') + (cur.step ? '3rd' : '2nd') + ' degree: ' + work(cur.step ? 3 : 2) + '</p>');
+        cur.step++; ask();
+      });
+      host.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'auin') { e.preventDefault(); $(host, '#auchk').click(); } });
     }
   };
 
