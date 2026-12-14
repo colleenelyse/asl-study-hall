@@ -542,17 +542,18 @@
   }
 
   /* ================= LABS ================= */
-  function labsFor(n) { return Object.keys(FS.labs || {}).filter(function (k) { return FS.labs[k].u === n && ready(n); }); }
+  function labOn(k) { return !window.ASLF || window.ASLF.show('u' + FS.labs[k].u + '.lab.' + k); } // 2026-12-13 Teacher Portal switch per lab
+  function labsFor(n) { return Object.keys(FS.labs || {}).filter(function (k) { return FS.labs[k].u === n && ready(n) && labOn(k); }); }
   function labsPage() {
-    var h = back('#/', 'Home') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Change the graph with sliders and buttons. Watch what changes and what stays the same.</p><div class="ways">' +
-      Object.keys(FS.labs).filter(function (k) { return uOpen(FS.labs[k].u); }).map(function (k) { var L = FS.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb); }).join('') + '</div>';
+    var h = back('#/', 'Home') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Use the tools of a real crime lab. Drag, brush, spray, and see what happens, then check the result.</p><div class="ways">' +
+      Object.keys(FS.labs).filter(function (k) { return uOpen(FS.labs[k].u) && labOn(k); }).map(function (k) { var L = FS.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb); }).join('') + '</div>';
     page(h, 'Labs');
   }
   function labPage(id) {
-    var L = (FS.labs || {})[id]; if (!L) return labsPage();
+    var L = (FS.labs || {})[id]; if (!L || !labOn(id)) return labsPage();
     spot.save({ href: '#/lab/' + id, label: L.name, where: 'Unit ' + L.u + ' · Hands-on Lab', u: L.u });
     page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/u/' + L.u + '">← Return to Unit</a><span class="k-name">Unit ' + L.u + ' · <b>Hands-on Lab</b></span></div><h2>' + L.name + '</h2><p class="lead">' + L.blurb + '</p><div class="card" id="labbox"></div>' +
-      '<div class="k-next"><p class="k-why">Recommended next: use what you just saw on real questions.</p><div class="row">' + btn('#/p/' + L.lesson, 'Practice ' + L.lesson, 'primary', 'practice') + btn('#/l/' + L.lesson, 'Lesson ' + L.lesson) + btn('#/labs', 'All Labs', 'tertiary') + '</div></div>', L.name);
+      '<div class="k-next"><p class="k-why">Recommended next: use what you just practiced on real questions.</p><div class="row">' + btn('#/p/' + L.lesson, 'Practice ' + L.lesson, 'primary', 'practice') + btn('#/l/' + L.lesson, 'Lesson ' + L.lesson) + btn('#/labs', 'All Labs', 'tertiary') + '</div></div>', L.name);
     L.render(document.getElementById('labbox'));
   }
 

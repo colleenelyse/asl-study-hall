@@ -572,6 +572,37 @@
    "match": [
     "solo"
    ]
+  },
+  {
+   "id": "u2.lab.package",
+   "name": "Package It (lab)",
+   "short": "Package It",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-13",
+   "match": [
+    "lab/package"
+   ]
+  },
+  {
+   "id": "u4.lab.prints",
+   "name": "Develop a Print (lab)",
+   "short": "Develop a Print",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-13",
+   "match": [
+    "lab/prints"
+   ]
+  },
+  {
+   "id": "labs",
+   "name": "Hands-on Labs page",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "labs"
+   ]
   }
  ]
 }
