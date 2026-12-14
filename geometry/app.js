@@ -164,6 +164,8 @@
      No Geometry Canvas material is saved yet (geometry-materials/ has none), so the answers use this site's own units and the Semester 1 final
      with no dates; rename them to match the class when Canvas access comes. The old full home page is #/all ("View everything"). */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var AF = window.ASLF, open = ALLU.filter(ready).filter(uOpen), nm = missKeys().length;
     function on(id) { return !AF || AF.show(id) !== false; }
@@ -222,7 +224,7 @@
       '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>');
   }
   function homeAll() {
-    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + nextCard();
+    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +

@@ -684,6 +684,8 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
   }
   /* 2026-12-12 home chooser (kit/path.js): one question at a time; the old full home page is #/all ("View everything") */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var prep = C.track() === 'prep', nMiss = C.missList().length;
     function T(href, icon, name, sub) { return { href: href, icon: C.ico(icon), name: name, sub: sub }; }
@@ -737,7 +739,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     /* 2026-12-10 (her design standards, section 4): compact header, Continue Learning, Recommended Review, the units,
        then the other ways to study, then the extras. Everything that was here before is still here. */
     var weak = C.weakSkills ? C.weakSkills() : [], nMiss = C.missList().length;
-    var h = (window.KPATH ? '<p style="margin:0 0 12px"><a class="btn" href="#/">← Help me choose</a></p>' : '') + '<div class="card hero slim"><img class="heroimg" src="img/chem.png?v=3" alt=""><div class="txt"><h2>Make chemistry make sense</h2>' +
+    var h = (window.KPATH ? '<p style="margin:0 0 12px"><a class="btn" href="#/go">🧭 Not sure where to start? Help me choose</a></p>' : '') + '<div class="card hero slim"><img class="heroimg" src="img/chem.png?v=3" alt=""><div class="txt"><h2>Make chemistry make sense</h2>' +
       '<p class="lead">Every activity starts with <b>' + C.ico('example') + ' Watch an example</b>, then <b>' + C.ico('practice') + ' Practice</b> in rounds of 5, checked step by step.</p>' + trackCard() + '</div></div>';
     h += startCard();
     if (weak.length || nMiss) {

@@ -337,6 +337,8 @@
   // ---------- home: 2026-12-12 chooser (kit/path.js), one question at a time; the old full home page is #/all ("View everything") ----------
   // Every new line of text here has a Spanish version at the end of ui-es.js.
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var es = D.lang === 'es', rc = reviewCount(), st = dailyStreak(), doneToday = S.daily.last === today(), r = readiness();
     function G(href) { var g = GAMES.filter(function (x) { return x[0] === href; })[0]; return g ? { href: g[0], icon: g[1], name: esc(g[2]) + (g[5] && S.badge.did[g[5]] ? ' ✅' : ''), sub: esc(g[3]) } : null; }
@@ -448,7 +450,7 @@
     var DOOR = { permit: ['📚', '🚦', '🎉', '🔥', '🎯', '🪪', '🎮', '👥'], driver: ['🎮', '👥', '🔥', '📚', '🎯', '🚦', '🎉', '🪪'] };
     var bar = '<div class="doors" role="tablist">' + [['permit', '📝', 'Permit Practice', 'Learn the rules and prepare for your written test.'], ['driver', '🚗', 'Driver Practice', 'Apply the rules and make safer driving decisions.']].map(function (d) {
       return '<button role="tab" aria-selected="' + (door === d[0]) + '" class="door' + (door === d[0] ? ' on' : '') + '" data-door="' + d[0] + '"><b>' + d[1] + ' ' + d[2] + '</b><span>' + d[3] + '</span></button>'; }).join('') + '</div>';
-    main.innerHTML = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#/">← Help me choose</a></p>' : '') + bar + h;
+    main.innerHTML = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#/go">🧭 Not sure where to start? Help me choose</a></p>' : '') + bar + h;
     var cards = [].slice.call(main.children).filter(function (c) { return c.classList.contains('card'); }), rank = function (c) { var t = (c.querySelector('h2') || {}).textContent || '', i = DOOR[door].findIndex(function (e) { return t.indexOf(e) === 0; }); return i < 0 ? 99 : i; };
     cards.map(function (c, i) { return [rank(c), i, c]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (x) { main.appendChild(x[2]); });
     main.querySelectorAll('[data-door]').forEach(function (b) { b.onclick = function () { try { localStorage.setItem(KEY + '-door', b.getAttribute('data-door')); } catch (e) {} homeAll(); window.scrollTo(0, 0); }; });

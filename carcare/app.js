@@ -152,6 +152,8 @@
      ("View everything on this site"). Course facts from Canvas 39221: the final (word-bank Part ID at the end), unit tests for Units 1 to 7
      (Unit 2 = Tools test + Tool Box ID), Units 8 and 9 on the final only. */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var units = openUnits();
     function T(href, icon, name, sub, b) { return { href: href, icon: icon, name: name, sub: sub, best: b }; }
@@ -216,7 +218,7 @@
         '<h3>' + esc(u.name) + '</h3><div class="ut">' + esc(u.test) + '</div>' + (b !== undefined ? '<div class="best">Best quiz: ' + b + '%</div>' : '') + '</a>';
     }).join('');
     var fb = best('finaltest'), fbp = best('final');
-    app.innerHTML = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
+    app.innerHTML = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#go">🧭 Not sure where to start? Help me choose</a></p>' : '') +
       '<div class="card hero"><img class="cover" src="img/cover.png" alt=""><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
       '<a class="review r4" href="#study"><span class="big">🎯</span><div><b>Study what I need most</b>One tap: about 12 questions picked for you, from what you missed, your weakest units, and safety. About 10 minutes.' + (missCount() ? ' <span class="pill">' + missCount() + ' to try again</span>' : '') + '</div></a>' +

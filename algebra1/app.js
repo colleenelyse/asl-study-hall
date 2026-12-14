@@ -189,6 +189,8 @@
   /* home chooser (kit/path.js, Colleen 2026-12-12 on the class sites: "structure it in a branching way and also offer a view all").
      Built before Canvas: semester finals use the usual split (SEM). Re-match the questions to the class's course when it comes. */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var AF = window.ASLF, open = ALLU.filter(ready).filter(uOpen), nm = missKeys().length;
     function on(id) { return !AF || AF.show(id) !== false; }
@@ -257,7 +259,7 @@
     return html.slice(0, k) + banner(f) + html.slice(k);
   }
   function homeAll() {
-    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + banner() + nextCard();
+    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + banner() + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Final Review</b><span class="where">A 50-question practice final from the units you pick, or review with hints.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     var nl = planLeft();

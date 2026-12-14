@@ -168,6 +168,8 @@
 
   /* 2026-12-12 home chooser (kit/path.js): one question at a time; the old full home page is #/all ("View everything") */
   function viewHome(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return viewAll();
     if (!window.KPATH) return viewAll();
     var f = featured(), tl = f && L[f.s.lesson], w = wordOfWeek(), all = lessons();
     function plain(x) { var d = document.createElement('div'); d.innerHTML = inline(x || ''); return esc(d.textContent); }
@@ -225,7 +227,7 @@
     } else {
       h += '<section class="panel"><h1>Adulting of the Day</h1><p class="intro">All the things nobody thought to teach you. New lessons are on their way. Search or browse below.</p></section>';
     }
-    if (window.KPATH) h = '<p style="margin:0 0 12px"><a class="btn" href="#/">← Help me choose</a></p>' + h;
+    if (window.KPATH) h = '<p style="margin:0 0 12px"><a class="btn" href="#/go">🧭 Not sure where to start? Help me choose</a></p>' + h;
     h += voteHtml();
     h += '<section class="panel" id="calp">' + calendarHtml(TODAY.slice(0, 7)) + '</section>';
     h += '<section class="panel"><div class="row" style="margin-bottom:12px"><h2 style="margin:0 auto 0 0">Browse by topic</h2><button class="btn" type="button" data-surprise>🎲 Surprise me</button><a class="btn" href="#/saved">⭐ Saved (' + (ME.saved.lessons.length + ME.saved.cards.length) + ')</a></div>' + catsHtml() + '</section>';

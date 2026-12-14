@@ -207,6 +207,8 @@
      (Semester 1 final Dec 16-18: 60 MC, Units 1-4, no FRQ; each unit: MCQ quiz, FRQ, Prep Quiz of map + vocabulary matching, Learning Checks).
      The old full home page is homeAll() at #all ("View everything"). */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var ns = nextStep(), bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length, sg = (HG.SG || []).length;
     var open = ALL.filter(function (u) { return has(u) && unitOpen('u' + u); });
@@ -288,7 +290,7 @@
     };
     var tiles = [1, 2, 3, 4].map(tile).join(''), tiles2 = [5, 6, 7].map(tile).join('');
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
-    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
+    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#go">🧭 Not sure where to start? Help me choose</a></p>' : '') +
       (function () { var t = 'Your Semester 1 final is ' + SEM1.dates + ': 60 multiple-choice questions in 60 minutes over Units 1 to 4 (only the Unit 4 terms on your study guide). Read the notes, learn your study guide terms, practice, and then take the practice final. Every wrong answer tells you why.';
         return '<div class="card hero"><h2>Get ready for the Semester 1 final 🎓</h2><p class="lead">' + t + ' ' + sayBtn(t) + '</p><div class="actions"><a class="btn primary" href="#final/sem1">📝 Semester 1 practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Final study guide terms</a>' : '') + '</div></div>'; })() +
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +

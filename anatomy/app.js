@@ -815,6 +815,8 @@
      Course facts (Canvas 39373, Unit 4 Muscular): 4.2 Macro (naming, major muscles; no quiz posted) and 4.1 Micro, whose Canvas quizzes are
      "Layers of muscle and sarcomere" (43 pts) and "Sliding filament theory" (21 pts). */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return courseHome();
     if (!window.KPATH) return courseHome();
     stopTalk();
     var nBank = Object.keys(store.bank).length, wd = warmDone(), ws = warmStreak();
@@ -960,7 +962,7 @@
   function courseHome() {
     stopTalk();
     var nBank = Object.keys(store.bank).filter(itemOpen).length, wd = warmDone(), ws = warmStreak();
-    var h = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '');
+    var h = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#go">🧭 Not sure where to start? Help me choose</a></p>' : '');
     if (store.last && store.last.h) h += '<a class="nextup" href="' + store.last.h + '"><span class="big">▶️</span><span><small>Continue learning</small><b>' + esc(store.last.t) + '</b><span class="small">' + esc(store.last.s || '') + '</span></span></a>';
     h += nextCard();
     h += '<div class="quick" style="justify-content:center"><a class="qk" href="#warm">' + (wd ? '✅' : '☀️') + ' Daily warm-up' + (ws ? ' · 🔥 ' + ws : '') + '</a>' + (nBank ? '<a class="qk" href="#review">🔁 Practice missed questions (' + nBank + ')</a>' : '') + (planChip() || '<a class="qk" href="#plan">📅 Make a study plan</a>') + '<a class="qk" href="#progress">📊 My progress</a></div>';

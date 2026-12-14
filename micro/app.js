@@ -281,6 +281,8 @@
   /* 2026-12-12 home chooser (kit/path.js, same pattern as apgov). No Canvas course for this class: built from what we know
      (a semester class with its final on all 6 units, then the AP exam; spring students use it from day one). The old home page is homeAll() at #all. */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var ns = nextStep(), bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;
     var open = [1, 2, 3, 4, 5, 6].filter(function (u) { return has(u) && unitOpen('u' + u); });
@@ -362,7 +364,7 @@
       return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=1" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3><div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : has(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
     }).join('');
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
-    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
+    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#go">🧭 Not sure where to start? Help me choose</a></p>' : '') +
       '<div class="card hero"><h2>Get ready for the final 🎓</h2><p class="lead">All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div>' +
       todayCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'

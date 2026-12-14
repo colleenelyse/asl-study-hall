@@ -90,7 +90,7 @@
         h += '<h2 class="kp-q">' + node.q + '</h2><div class="kp-opts">' + node.opts.map(function (x) { return opt(x, base, path); }).join('') + '</div>';
       }
       var last = !path.length && o.key ? store(o.key) : null;
-      h += '<div class="kp-foot"><a class="kp-all" href="' + esc(all) + '">☰ View everything on this site</a>' +
+      h += '<div class="kp-foot"><a class="kp-all" href="' + esc(all) + '">☰ Back to the whole course</a>' +
         (last && last.path && last.label ? '<span class="kp-last">Last time: <a href="' + esc(base + '/' + last.path.join('/')) + '">' + esc(last.label) + '</a></span>' : '') + '</div>';
       return h + '</div>';
     }

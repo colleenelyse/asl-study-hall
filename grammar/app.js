@@ -56,6 +56,8 @@
 
   /* ---------- home: 2026-12-12 chooser (kit/path.js), one question at a time; the old full home page is #all ("View everything") ---------- */
   function home(path) {
+    /* 2026-12-14 (Colleen: "the whole course should be there for everything"): the full course is the home page again; the chooser is optional, only at #go */
+    if (!/^#\/?go(\/|$)/.test(location.hash)) return homeAll();
     if (!window.KPATH) return homeAll();
     var nb = bankList().length, done = dailyDone(), st = streak();
     function B(k) { var v = best(k); return v === undefined ? undefined : v; }
@@ -109,7 +111,7 @@
         '<h3>Skill ' + s.num + ': ' + esc(s.name) + '</h3><div class="ut">' + esc(s.blurb) + '</div>' +
         '<div class="best">' + bs.length + ' of ' + s.acts.length + ' practiced' + (function () { var m = s.acts.filter(function (a) { return mastered(s.id + ':' + a.id); }).length; return m ? ' · ' + m + ' mastered' : ''; })() + (best('mix:' + s.id) !== undefined ? ' · mixed best ' + best('mix:' + s.id) + '%' : '') + '</div></a>';
     }).join('');
-    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
+    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#go">🧭 Not sure where to start? Help me choose</a></p>' : '') +
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, and appositives with dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a>' +
       '<a class="testlink" href="#test">📝 <b>Practice test mode:</b> 20 questions, 5 per skill, no hints until the end, like a real test' + (best('testmode') !== undefined ? ' · best ' + best('testmode') + '%' : '') + ' →</a></div>' +
