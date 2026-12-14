@@ -117,7 +117,7 @@
     { prices: ['b', 47.5, 54.5, 12, 25] });
   scene('drone-battery-alt', 'real/drone-battery-alt.jpg', 'A drone on a rock overlooking a lake, next to its battery pack.',
     { bat: ['hbat', 76, 58.3, 14.5, 9.8, 'd'], read: ['p', 78, 85, 34, 2.6] });
-  scene('jelly-bean-jar', 'real/jelly-bean-jar.jpg', 'A big glass jar of jelly beans on a classroom table.', { card: ['p', 76, 62, 40, 3.4] }, null, 'The beans are not meant to be counted.');
+  scene('jelly-bean-jar', 'real/jelly-bean-jar.jpg', 'A big glass jar of jelly beans on a classroom table.', { card: ['p', 76, 62, 40, 3.4], chart: ['ch', 48, 12, 44, 62] }, null, 'The beans are not meant to be counted.');
   scene('soccer-ball-scale', 'real/soccer-ball-scale.jpg', 'A soccer ball on a digital kitchen scale in a science lab.', { disp: ['b', 43, 66.4, 14.2, 5.4, 'l'], card: ['p', 25, 84, 40, 3.2] });
   scene('oven-dial', 'real/oven-dial.jpg', 'A stainless steel oven with a blank digital display between two knobs. The oven light is on.', { disp: ['b', 29, 10.5, 21, 10, 'o'], card: ['p', 50, 93, 44, 3.2] });
   scene('carry-on-bag', 'real/carry-on-bag.jpg', 'A blue carry-on suitcase next to a metal bag sizer with a blank blue sign at an airport.', { sign: ['b', 58, 19.5, 21.5, 13, 'w'], plate: ['b', 58.5, 35.5, 20.5, 10] }, null, 'The handle is pulled up.');
@@ -130,8 +130,8 @@
     { inp: ['b', 12.3, 49.5, 12.5, 17], rule: ['b', 35, 37, 28, 11.5], out: ['b', 74.7, 49.5, 12.5, 17] });
   scene('car-wash-fundraiser', 'real/car-wash-fundraiser.jpg', 'A school car wash fundraiser with soapy cars, buckets, a hose, and a blank sign.', { sign: ['b', 5.5, 37, 19.5, 42] });
   scene('movie-tickets-four', 'real/movie-tickets-four.jpg', 'A movie theater snack counter with two tickets on the counter and a blank sign in a stand.', { stand: ['p', 80, 86, 34, 3.4] }, null, '2 tickets shown');
-  scene('soccer-kick', 'real/soccer-kick.jpg', 'A teen kicks a soccer ball high into the air on a grass field.', { card: ['p', 70, 78, 44, 3.6] }, null, 'Context only; not a measured path.');
-  scene('used-car-lot', 'real/used-car-lot.jpg', 'A gray used car with a blank sticker in the windshield on a car lot.', { card: ['p', 30, 9, 44, 3.4] }, null, 'SUV grille emblems blurred.');
+  scene('soccer-kick', 'real/soccer-kick.jpg', 'A teen kicks a soccer ball high into the air on a grass field.', { card: ['p', 70, 78, 44, 3.6], chart: ['ch', 62, 3, 36, 44] }, null, 'Context only; not a measured path.');
+  scene('used-car-lot', 'real/used-car-lot.jpg', 'A gray used car with a blank sticker in the windshield on a car lot.', { card: ['p', 30, 9, 44, 3.4], chart: ['ch', 1.5, 2, 44, 44] }, null, 'SUV grille emblems blurred.');
   scene('rabbit-farm', 'real/rabbit-farm.jpg', 'Several rabbits on the grass in a fenced pen with a wooden hutch.', { card: ['p', 30, 10, 44, 3.4] });
   scene('theater-seat-rows', 'real/theater-seat-rows.jpg', 'Rows of red theater seats facing a stage with a red curtain.', { card: ['p', 50, 10, 44, 3.4] }, null, 'Photo rows are not a verified pattern.');
   scene('banquet-tables-row', 'real/banquet-tables-row.jpg', 'A long row of tables pushed end to end, with chairs on both sides, in a hall.', { card: ['p', 78, 75, 40, 3.2] });
@@ -3499,6 +3499,102 @@
       h: 'Exponent first.', sol: ['2' + sup(t) + ' = ' + Math.pow(2, t) + '.', '× ' + v + ' = ' + v * Math.pow(2, t) + '.'] };
   });
 
+  /* ================= DRAWN CHARTS (12/13): tables, line graphs, and bar charts drawn by the site ================= */
+  T('ch-j1', ['jelly-bean-jar'], '6.4', 1, function (r) {
+    var g = r.p([2, 3, 5]), n = r.i(6, 9), rows = ['Day|Beans'];
+    for (var d = 1; d <= 4; d++) rows.push(d + '|' + g * Math.pow(2, d - 1)); rows.push(n + '|?');
+    var v = g * Math.pow(2, n - 1);
+    return { v: { g: g, n: n }, q: 'The table shows a made-up bean game that doubles each day. How many beans on day ' + n + '?', ov: { chart: ['table'].concat(rows) },
+      a: v.toLocaleString('en-US') + ' beans', why: 'Each day × 2. Day ' + n + ': ' + g + ' · 2' + sup(n - 1) + ' = ' + v.toLocaleString('en-US') + '.',
+      w: [[(g * Math.pow(2, n)).toLocaleString('en-US') + ' beans', 'Day 1 is ' + g + ' · 2⁰.'], [(g * 8 + g * 8 * (n - 4) / 1).toLocaleString('en-US') + ' beans', 'It doubles; it does not add the same amount.'], [(g * 2 * n) + ' beans', 'Doubling is exponential.']],
+      h: 'Keep doubling from day 4.', sol: ['Day 4: ' + g * 8 + '.', 'Double ' + (n - 4) + ' more times.', v.toLocaleString('en-US') + '.'] };
+  });
+  T('ch-j2', ['jelly-bean-jar'], '6.4', 1, function (r) {
+    var v = r.p([2, 3, 4, 5]), b = r.p([2, 3]), rows = ['Round|Beans'];
+    for (var t = 0; t <= 3; t++) rows.push(t + '|' + v * Math.pow(b, t));
+    return { v: { v: v, b: b }, q: 'Which function fits the table for this made-up bean game?', ov: { chart: ['table'].concat(rows) },
+      a: 'f(t) = ' + v + ' · ' + b + 'ᵗ', why: 'Start (round 0) = ' + v + '; each round × ' + b + '.',
+      w: [['f(t) = ' + b + ' · ' + v + 'ᵗ', 'The start goes in front; the factor is the base.'], ['f(t) = ' + v + ' + ' + b + 't', 'It multiplies, it does not add.'], ['f(t) = ' + v * b + ' · ' + b + 'ᵗ', 'Round 0 is ' + v + ', so a = ' + v + '.']],
+      h: 'a = round 0 value; b = ratio.', sol: ['a = ' + v + '.', 'b = ' + v * b + ' ÷ ' + v + ' = ' + b + '.'] };
+  });
+  T('ch-j3', ['jelly-bean-jar'], '6.4', 1, function (r) {
+    var a = r.p([2, 4, 5]), d = r.p([3, 4, 6]), e = r.i(0, 1), rows = ['Day|Game A|Game B'];
+    for (var t = 0; t <= 4; t++) { var L = a + d * t, X = a * Math.pow(2, t); rows.push(t + '|' + (e ? X : L) + '|' + (e ? L : X)); }
+    var A = (e ? 'Game A' : 'Game B') + ': it doubles each day';
+    return { v: { e: e }, q: 'The table shows two made-up bean games. Which one is exponential?', ov: { chart: ['table'].concat(rows) },
+      a: A, why: 'Exponential: same RATIO each step (× 2). Linear: same DIFFERENCE (+ ' + d + ').',
+      w: [[(e ? 'Game B' : 'Game A') + ': it adds ' + d + ' each day', 'Adding the same amount is linear.'], [(e ? 'Game B' : 'Game A') + ': it doubles each day', 'Check the ratios in each column.'], ['Both: they both grow', 'Linear games grow too, but by adding.']],
+      h: 'Look for × or +.', sol: ['One column adds ' + d + '.', 'The other multiplies by 2.', A + '.'] };
+  });
+  T('ch-j4', ['jelly-bean-jar'], '6.4', 2, function (r) {
+    var c = r.p([[16, 1.5], [32, 1.5], [64, 1.25], [256, 1.25], [10, 2], [100, 1.1]]), v = c[0], b = c[1], rows = ['Round|Beans'];
+    for (var t = 0; t <= 3; t++) rows.push(t + '|' + rnd(v * Math.pow(b, t), 2));
+    var pc = Math.round((b - 1) * 100);
+    return { v: { v: v, b: b }, q: 'By what percent does the made-up bean count grow each round?', ov: { chart: ['table'].concat(rows) },
+      a: pc + '%', why: (v * b) + ' ÷ ' + v + ' = ' + b + ', which is ' + pc + '% more each round.',
+      w: [[Math.round(b * 100) + '%', 'The factor ' + b + ' means 100% + ' + pc + '%.'], [rnd(v * b - v, 2) + '%', 'That is the first increase in beans, not a percent.'], [rnd(b, 2) + '%', 'Change the factor to a percent increase.']],
+      h: 'Ratio, then subtract 1.', sol: ['b = ' + v * b + ' ÷ ' + v + ' = ' + b + '.', b + ' − 1 = ' + rnd(b - 1, 2) + ' = ' + pc + '%.'] };
+  });
+  function carPts(r) { var c = r.p([[20000, 0.8], [25000, 0.8], [20000, 0.9], [30000, 0.9], [25600, 0.75], [16000, 0.75]]), P = c[0], b = c[1], pts = [];
+    for (var t = 0; t <= 3; t++) pts.push(t + ':' + M(Math.round(P * Math.pow(b * 100, t) / Math.pow(100, t)))); return { P: P, b: b, pts: pts }; }
+  T('ch-d1', ['used-car-lot'], '6.5', 2, function (r) {
+    var C = carPts(r), y = r.i(5, 6), V = Math.round(C.P * Math.pow(C.b * 100, y) / Math.pow(100, y));
+    return { v: { P: C.P, b: C.b, y: y }, q: 'The graph shows a made-up car\'s value each year. If the pattern continues, what is it worth in year ' + y + ' (nearest dollar)?', ov: { chart: ['curve', 'Value', 'Year'].concat(C.pts) },
+      a: M(V), why: 'Each year × ' + C.b + '. Year ' + y + ': ' + C.P + '(' + C.b + ')' + sup(y) + ' ≈ ' + M(V) + '.',
+      w: [[M(Math.round(C.P - (C.P - C.P * C.b) * y)), 'It loses ' + Math.round((1 - C.b) * 100) + '% of a SMALLER value each year, not the same dollars.'], [M(Math.round(C.P * Math.pow(C.b, y - 1))), 'That is year ' + (y - 1) + '.'], [M(Math.round(C.P * (1 - C.b) * y)), 'Multiply by ' + C.b + ' each year.']],
+      h: 'Find the ratio from year 0 to year 1.', sol: ['b = ' + C.pts[1].split(':')[1] + ' ÷ ' + M(C.P) + ' = ' + C.b + '.', 'V = ' + C.P + '(' + C.b + ')' + sup(y) + ' ≈ ' + M(V) + '.'] };
+  });
+  T('ch-d2', ['used-car-lot'], '6.4', 1, function (r) {
+    var C = carPts(r), l = Math.round((1 - C.b) * 100);
+    return { v: { P: C.P, b: C.b }, q: 'The graph shows a made-up car\'s value each year. What percent of its value does it lose each year?', ov: { chart: ['curve', 'Value', 'Year'].concat(C.pts) },
+      a: l + '%', why: 'Year 1 ÷ year 0 = ' + C.b + ': it keeps ' + Math.round(C.b * 100) + '% and loses ' + l + '%.',
+      w: [[Math.round(C.b * 100) + '%', 'That is the percent KEPT.'], [M(Math.round(C.P * (1 - C.b))), 'That is the dollars lost in year 1, not a percent.'], [(l * 2) + '%', 'Compare one year to the next.']],
+      h: 'Divide year 1 by year 0.', sol: [C.pts[1].split(':')[1] + ' ÷ ' + M(C.P) + ' = ' + C.b + '.', '1 − ' + C.b + ' = ' + l + '%.'] };
+  });
+  T('ch-d3', ['used-car-lot'], '6.4', 1, function (r) {
+    var C = carPts(r);
+    return { v: { P: C.P, b: C.b }, q: 'The graph shows a made-up car\'s value. Is this linear or exponential decay, and why?', ov: { chart: ['curve', 'Value', 'Year'].concat(C.pts) },
+      a: 'Exponential: it keeps the same fraction (' + C.b + ') each year', why: 'The dollar drops shrink, but each year is ' + C.b + ' times the year before.',
+      w: [['Linear: it drops by the same amount each year', 'Check the drops: they get smaller.'], ['Linear: the graph goes down', 'Both kinds can go down; check ratios.'], ['Exponential growth: it multiplies each year', 'It is going down: decay.']],
+      h: 'Check differences and ratios.', sol: ['Differences change.', 'Ratios stay ' + C.b + '.', 'Exponential decay.'] };
+  });
+  T('ch-d4', ['used-car-lot'], '6.5', 2, function (r) {
+    var C = carPts(r), y = 0, v = C.P; while (v >= C.P / 2) { v *= C.b; y++; }
+    return { v: { P: C.P, b: C.b }, q: 'If the made-up car keeps losing value at the rate shown, in which year is it first worth less than half of its year-0 value?', ov: { chart: ['curve', 'Value', 'Year'].concat(C.pts) },
+      a: 'Year ' + y, why: 'Multiply by ' + C.b + ' each year until below ' + M(C.P / 2) + '.',
+      w: [['Year ' + (y - 1), 'Still worth at least half.'], ['Year ' + (y + 1), 'It is below half a year sooner.'], ['Year ' + (y + 3), 'Keep multiplying by ' + C.b + '.']],
+      h: 'Half is ' + M(C.P / 2) + '.', sol: ['Year ' + (y - 1) + ' ≈ ' + M(Math.round(C.P * Math.pow(C.b, y - 1))) + '.', 'Year ' + y + ' ≈ ' + M(Math.round(C.P * Math.pow(C.b, y))) + '.'] };
+  });
+  function bncBars(r, ask) { var h = r.p([8, 10, 12, 16]), p = r.p([50, 60, 75, 80]), b = ['Drop:' + h]; for (var k = 1; k <= 3; k++) b.push('B' + k + ':' + rnd(h * Math.pow(p / 100, k), 2)); if (ask) b.push('B4:?'); return { h: h, p: p, bars: b }; }
+  T('ch-b1', ['soccer-kick'], '6.5', 1, function (r) {
+    var B = bncBars(r, 1), v = rnd(B.h * Math.pow(B.p / 100, 4), 2);
+    return { v: { h: B.h, p: B.p }, q: 'The bar chart shows a made-up ball\'s bounce heights in feet. If the pattern continues, how high is bounce 4 (nearest hundredth)?', ov: { chart: ['bars', 'Height (ft)'].concat(B.bars) },
+      a: v + ' ft', why: 'Each bounce × ' + B.p / 100 + '. Bounce 4: ' + B.h + '(' + B.p / 100 + ')⁴ ≈ ' + v + '.',
+      w: [[rnd(B.h * Math.pow(B.p / 100, 3) - (B.h - B.h * B.p / 100), 2) + ' ft', 'It loses a percent, not the same feet each time.'], [rnd(B.h * Math.pow(B.p / 100, 3), 2) + ' ft', 'That is bounce 3.'], [rnd(B.h * Math.pow(B.p / 100, 5), 2) + ' ft', 'That is bounce 5.']],
+      h: 'Find the ratio between bars.', sol: ['Ratio: ' + B.p / 100 + '.', 'Bounce 3 × ' + B.p / 100 + ' ≈ ' + v + '.'] };
+  });
+  T('ch-b2', ['soccer-kick'], '6.4', 1, function (r) {
+    var B = bncBars(r, 0);
+    return { v: { h: B.h, p: B.p }, q: 'The bar chart shows a made-up ball\'s bounce heights in feet. What percent of its height does the ball keep each bounce?', ov: { chart: ['bars', 'Height (ft)'].concat(B.bars) },
+      a: B.p + '%', why: 'Bounce 1 ÷ drop = ' + B.p / 100 + ' = ' + B.p + '%.',
+      w: [[(100 - B.p) + '%', 'That is the percent LOST.'], [rnd(B.h - B.h * B.p / 100, 2) + '%', 'That is feet lost, not a percent.'], [rnd(100 * B.h / (B.h * B.p / 100), 1) + '%', 'Divide the bounce by the drop.']],
+      h: 'New ÷ old.', sol: [rnd(B.h * B.p / 100, 2) + ' ÷ ' + B.h + ' = ' + B.p / 100 + '.', B.p + '%.'] };
+  });
+  T('ch-b3', ['soccer-kick'], '6.4', 1, function (r) {
+    var B = bncBars(r, 0), b = B.p / 100;
+    return { v: { h: B.h, p: B.p }, q: 'The bar chart shows a made-up ball\'s bounce heights in feet. Which function gives the height after n bounces?', ov: { chart: ['bars', 'Height (ft)'].concat(B.bars) },
+      a: 'h(n) = ' + B.h + '(' + b + ')ⁿ', why: 'Start ' + B.h + '; × ' + b + ' each bounce.',
+      w: [['h(n) = ' + B.h + '(' + rnd(1 + b, 2) + ')ⁿ', 'The heights shrink: b < 1.'], ['h(n) = ' + B.h + ' − ' + rnd(B.h - B.h * b, 2) + 'n', 'It shrinks by a percent, not the same feet.'], ['h(n) = ' + b + '(' + B.h + ')ⁿ', 'The start goes in front.']],
+      h: 'Start · ratioⁿ.', sol: ['a = ' + B.h + '.', 'b = ' + b + '.'] };
+  });
+  T('ch-b4', ['soccer-kick'], '6.5', 2, function (r) {
+    var B = bncBars(r, 0), n = 0, v = B.h; while (v >= 1) { v *= B.p / 100; n++; } if (n <= 3) return null;
+    return { v: { h: B.h, p: B.p }, q: 'The bar chart shows a made-up ball\'s bounce heights in feet. If the pattern continues, on which bounce is it first under 1 ft?', ov: { chart: ['bars', 'Height (ft)'].concat(B.bars) },
+      a: 'Bounce ' + n, why: 'Keep multiplying by ' + B.p / 100 + ': bounce ' + n + ' ≈ ' + rnd(B.h * Math.pow(B.p / 100, n), 2) + ' ft.',
+      w: [['Bounce ' + (n - 1), 'Still at least 1 ft (≈ ' + rnd(B.h * Math.pow(B.p / 100, n - 1), 2) + ').'], ['Bounce ' + (n + 1), 'It is under 1 ft a bounce sooner.'], ['Bounce ' + (n + 3), 'Keep multiplying by ' + B.p / 100 + '.']],
+      h: 'Keep multiplying.', sol: ['Bounce ' + (n - 1) + ' ≈ ' + rnd(B.h * Math.pow(B.p / 100, n - 1), 2) + '.', 'Bounce ' + n + ' ≈ ' + rnd(B.h * Math.pow(B.p / 100, n), 2) + '.'] };
+  });
+
   /* ================= ENGINE ================= */
   function sceneOk(id) { return SC[id] && !SC[id].missing; }
   function active(tp) { return tp.scenes.some(sceneOk); }
@@ -3528,12 +3624,54 @@
     ls.forEach(function (l) { var len = norm(l).length || 1; fw = Math.min(fw, w * 0.92 / (0.55 * len)); });
     return rnd(Math.max(1.1, Math.min(max || 4.6, fh, fw)), 2);
   }
+  function chartHTML(g, ls) {
+    var md = ls[0], box = '<div class="pgch" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%">';
+    if (md === 'table') {
+      var rows = ls.slice(1).map(function (l) { return l.split('|'); }), cw = 0;
+      rows[0].forEach(function (c0, j) { var m = 0; rows.forEach(function (rw) { m = Math.max(m, norm(rw[j] || '').length); }); cw += m + 1.6; });
+      var fs = rnd(Math.max(1.1, Math.min(4.2, (g[4] * 2 / 3) * 0.78 / (rows.length * 1.5), g[3] * 0.9 / (cw * 0.6))), 2);
+      return box + '<table style="font-size:' + fs + 'cqw">' + rows.map(function (rw, i) { return '<tr>' + rw.map(function (c) { var t = i ? 'td' : 'th'; return '<' + t + (c === '?' ? ' class="q"' : '') + '>' + escH(c) + '</' + t + '>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+    }
+    var H = rnd(100 * g[4] * 2 / (g[3] * 3), 1), X0 = md === 'curve' ? 21 : 17, X1 = md === 'curve' ? 91 : 96, Y0 = 9, Y1 = H - 13, sv = '', pts, ym = 0;
+    if (md === 'curve') {
+      pts = ls.slice(3).map(function (l) { var a = l.split(':'); return { x: +a[0], y: a[1] === '?' ? null : parseFloat(a[1].replace(/[$,]/g, '')), lab: a[1] }; });
+      var xm = 0, xn = 1e9; pts.forEach(function (q) { xm = Math.max(xm, q.x); xn = Math.min(xn, q.x); if (q.y != null) ym = Math.max(ym, q.y); }); ym *= 1.18;
+      var PX = function (x) { return rnd(X0 + (X1 - X0) * (x - xn) / ((xm - xn) || 1), 2); }, PY = function (y) { return rnd(Y1 - (Y1 - Y0) * y / ym, 2); };
+      for (var k = 1; k <= 3; k++) sv += '<line class="gr" x1="' + X0 + '" x2="' + X1 + '" y1="' + PY(ym * k / 4) + '" y2="' + PY(ym * k / 4) + '"/>';
+      sv += '<line class="ax" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/><line class="ax" x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '"/>';
+      var kn = pts.filter(function (q) { return q.y != null; }), d = '';
+      kn.forEach(function (q, i) { var x = PX(q.x), y = PY(q.y); if (!i) { d = 'M' + x + ' ' + y; return; } var a = kn[i - 2] || kn[i - 1], b = kn[i - 1], c = kn[i + 1] || q;
+        d += ' C' + rnd(PX(b.x) + (PX(q.x) - PX(a.x)) / 6, 2) + ' ' + rnd(PY(b.y) + (PY(q.y) - PY(a.y)) / 6, 2) + ' ' + rnd(x - (PX(c.x) - PX(b.x)) / 6, 2) + ' ' + rnd(y - (PY(c.y) - PY(b.y)) / 6, 2) + ' ' + x + ' ' + y; });
+      sv += '<path class="ln" d="' + d + '"/>';
+      pts.forEach(function (q) { var x = PX(q.x); sv += '<text x="' + x + '" y="' + rnd(Y1 + 7, 1) + '" text-anchor="middle">' + q.x + '</text>';
+        if (q.y == null) sv += '<line class="q" x1="' + x + '" y1="' + Y1 + '" x2="' + x + '" y2="' + (Y0 + 4) + '"/><text class="qt" x="' + x + '" y="' + (Y0 + 2) + '" text-anchor="middle">?</text>';
+        else sv += '<circle cx="' + x + '" cy="' + PY(q.y) + '" r="1.5"/><text x="' + Math.max(X0 + 9, Math.min(X1 - 6, x)) + '" y="' + rnd(PY(q.y) - 3.2, 2) + '" text-anchor="middle" class="vl">' + escH(q.lab) + '</text>'; });
+      sv += '<text x="' + rnd((X0 + X1) / 2, 1) + '" y="' + rnd(H - 1, 1) + '" text-anchor="middle" class="tt">' + escH(ls[2]) + '</text><text transform="translate(6 ' + rnd((Y0 + Y1) / 2, 1) + ') rotate(-90)" text-anchor="middle" class="tt">' + escH(ls[1]) + '</text>';
+    } else {
+      pts = ls.slice(2).map(function (l) { var a = l.split(':'); return { c: a[0], y: a[1] === '?' ? null : parseFloat(a[1]), lab: a[1] }; });
+      pts.forEach(function (q) { if (q.y != null) ym = Math.max(ym, q.y); }); ym *= 1.2;
+      var n = pts.length, sl = (X1 - X0) / n, bw = sl * 0.62;
+      sv += '<line class="ax" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
+      pts.forEach(function (q, i) { var cx = X0 + sl * (i + 0.5), x = rnd(cx - bw / 2, 2);
+        if (q.y == null) { var hh = rnd((Y1 - Y0) * 0.22, 2); sv += '<rect class="q" x="' + x + '" y="' + rnd(Y1 - hh, 2) + '" width="' + rnd(bw, 2) + '" height="' + hh + '"/><text class="qt" x="' + rnd(cx, 2) + '" y="' + rnd(Y1 - hh - 2.5, 2) + '" text-anchor="middle">?</text>'; }
+        else { var bh = rnd((Y1 - Y0) * q.y / ym, 2); sv += '<rect class="bar" x="' + x + '" y="' + rnd(Y1 - bh, 2) + '" width="' + rnd(bw, 2) + '" height="' + bh + '"/><text x="' + rnd(cx, 2) + '" y="' + rnd(Y1 - bh - 2, 2) + '" text-anchor="middle" class="vl">' + escH(q.lab) + '</text>'; }
+        sv += '<text x="' + rnd(cx, 2) + '" y="' + rnd(Y1 + 7, 1) + '" text-anchor="middle">' + escH(q.c) + '</text>'; });
+      sv += '<text transform="translate(6 ' + rnd((Y0 + Y1) / 2, 1) + ') rotate(-90)" text-anchor="middle" class="tt">' + escH(ls[1]) + '</text>';
+    }
+    return box + '<svg viewBox="0 0 100 ' + H + '" preserveAspectRatio="xMidYMid meet">' + sv + '</svg></div>';
+  }
+  function chartAlt(ls) {
+    if (ls[0] === 'table') { var rows = ls.slice(1).map(function (l) { return l.split('|'); }); return 'Table (' + rows[0].join(', ') + '): ' + rows.slice(1).map(function (r0) { return r0.join(', '); }).join('; '); }
+    if (ls[0] === 'curve') return 'Graph of ' + ls[1] + ' against ' + ls[2] + ': ' + ls.slice(3).map(function (l) { var a = l.split(':'); return '(' + a[0] + ', ' + a[1] + ')'; }).join(', ');
+    return 'Bar chart of ' + ls[1] + ': ' + ls.slice(2).map(function (l) { return l.replace(':', ' ') ; }).join(', ');
+  }
   function sceneHTML(o, opt) {
     opt = opt || {};
     var s = SC[o.scene], R = s.R, by = {}, h = '', alt = s.alt, labels = [];
     Object.keys(o.ov || {}).forEach(function (k) { var reg = s.map[k] || k; if (!R[reg]) return; by[reg] = (by[reg] || []).concat(lines(o.ov[k])); });
     Object.keys(by).forEach(function (reg) {
-      var g = R[reg], ls = by[reg]; if (!ls.length) return; labels.push(ls.map(norm).join(', '));
+      var g = R[reg], ls = by[reg]; if (!ls.length) return; labels.push(g[0] === 'ch' ? chartAlt(ls) : ls.map(norm).join(', '));
+      if (g[0] === 'ch') { h += chartHTML(g, ls); return; }
       if (g[0] === 'b') { var cap = fit(ls.map(function () { return 'x'; }), g[3], g[4], 4.6), lo = 99; ls.forEach(function (l) { lo = Math.min(lo, fit([l], g[3], 99, cap)); });
         h += '<div class="pgb' + ({ w: ' pgw', c: ' pgc', k: ' pgk', l: ' pgl', o: ' pgo' }[g[5]] || '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + cap + 'cqw">' + ls.map(function (l) { return '<span style="font-size:' + Math.min(fit([l], g[3], 99, cap), lo * 1.35) + 'cqw">' + escH(l) + '</span>'; }).join('') + '</div>'; }
       else if (g[0] === 'bx') { var fb = Math.min(fit(ls, g[3], g[4], 9), 9); h += '<div class="pgb pgw pgbx" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + fb + 'cqw;background:' + g[5] + ';box-shadow:0 0 1.2cqw .6cqw ' + g[5] + '">' + ls.map(function (l) { return '<span>' + escH(l) + '</span>'; }).join('') + '</div>'; }
