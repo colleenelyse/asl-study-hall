@@ -988,7 +988,7 @@
       var g = '<svg xmlns="' + NS + '" viewBox="0 0 300 300" role="img" aria-label="' + sc.title + ' animation"><g class="world">' + (data.road ? roads(data.road) : '') + (data.under || '');
       if (data.signs) (data.signs === 'stop' ? ['south', 'west', 'north', 'east'] : data.signs).forEach(function (f) { g += stopLine(f) + stopSign(f); });
       if (data.lights) { g += light('south', 'green') + light('north', 'green') + light('east', 'red') + light('west', 'red'); }
-      g += data.cars.map(carSvg).join('') + (data.over || '') + '</g>' + (data.hud || '') + '<text x="292" y="16" text-anchor="end" font-family="Arial" font-size="11" font-weight="700" fill="#fff">N ↑</text></svg>';
+      g += data.cars.map(carSvg).join('') + (data.over || '') + '</g>' + (data.hud || '') + (data.noN ? '' : '<text x="292" y="16" text-anchor="end" font-family="Arial" font-size="11" font-weight="700" fill="#fff">N ↑</text>') + '</svg>';
       stage.innerHTML = g; svg = stage.firstChild; world = svg.querySelector('.world');
       cars = data.cars.map(function (c) { var n = svg.querySelector('[data-id="' + c.id + '"]'); return { c: c, n: n, lab: n.querySelector('.lab'), brk: n.querySelectorAll('.brk'), L: n.querySelectorAll('.sL'), R: n.querySelectorAll('.sR') }; });
       [].forEach.call(box.querySelectorAll('[data-p]'), function (b) { b.classList.toggle('main', +b.getAttribute('data-p') === part); });
@@ -1200,7 +1200,124 @@
     camOut(sc, tB, true); var tk = sc.tick; sc.tick = function (svg, t) { setLight(svg, 'Ls', 'r'); setLight(svg, 'Ln', 'r'); setLight(svg, 'Lw', 'g'); setLight(svg, 'Le', 'g'); tk(svg, t); }; return sc;
   } }] };
 
+  // ---------- 2026-12-13 animated explainers for law lessons that had no picture (Colleen: explanations as visual and animated as possible) ----------
+  // No road, no cars: a drawing plus steps that appear on time. SVG words go through TX() (the page does not translate drawings).
+  function TX(x) { var E = window.PERMIT_UI_ES; if (!E || !x) return x; if (E[x]) return E[x]; var nums = x.match(/\d+/g) || [], k = x.replace(/\d+/g, '#'), y = E[k]; if (!y) return x; var i = 0; return y.replace(/#/g, function () { return nums[i++] || ''; }); }   // numbers as #, like the page
+  var BG = '#1e2540', INKW = '#eef1fb', MUTE = '#9aa6c7', OKC = '#3ecf8e', BADC = '#ff6b6b', GOLD = '#f5c537';
+  function tx(x, y, s, size, fill, anchor, w) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" font-family="Arial" font-weight="' + (w || 700) + '" font-size="' + (size || 12) + '" fill="' + (fill || INKW) + '">' + TX(s) + '</text>'; }
+  function stp(cls, inner) { return '<g class="' + cls + '" opacity="0">' + inner + '</g>'; }
+  function steps(list) { return function (svg, t) { list.forEach(function (s) { var g = svg.querySelector('.' + s[0]); if (g) g.setAttribute('opacity', t >= s[1] && t < (s[2] == null ? 1e9 : s[2]) ? 1 : 0); }); }; }
+  function both(a, b) { return function (svg, t) { a(svg, t); b(svg, t); }; }
+  function mark(x, y, ok) { return '<circle cx="' + x + '" cy="' + y + '" r="9" fill="' + (ok ? OKC : BADC) + '"/>' + tx(x, y + 4.5, ok ? '✓' : '✕', 12, '#111'); }
+  function person(x, y, tag, col) { return '<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + (col || '#a685f2') + '" stroke="#fff" stroke-width="1.5"/>' + '<circle cx="' + x + '" cy="' + (y - 4) + '" r="5" fill="#fff" opacity=".9"/><path d="M' + (x - 8) + ',' + (y + 9) + ' Q' + x + ',' + (y - 1) + ' ' + (x + 8) + ',' + (y + 9) + '" fill="#fff" opacity=".9"/>' + (tag ? tx(x, y + 28, tag, 10.5) : ''); }
+  function belt(x, y) { return '<line x1="' + (x - 10) + '" y1="' + (y - 10) + '" x2="' + (x + 10) + '" y2="' + (y + 10) + '" stroke="' + GOLD + '" stroke-width="3" stroke-linecap="round"/>'; }
+  function carTop() { return '<rect x="88" y="34" width="124" height="246" rx="44" fill="#3a4466" stroke="#c9d1ea" stroke-width="2"/><rect x="104" y="64" width="92" height="22" rx="8" fill="#26304f"/>' +
+    [[125, 118], [175, 118], [114, 206], [150, 206], [186, 206]].map(function (p) { return '<rect x="' + (p[0] - 16) + '" y="' + (p[1] - 16) + '" width="32" height="32" rx="7" fill="#2b3454"/>'; }).join(''); }
+  function plain(sc) { sc.cars = sc.cars || []; sc.noN = true; sc.under = '<rect width="300" height="300" fill="' + BG + '"/>' + (sc.under || ''); return sc; }
+
+  S['passengers'] = { title: 'Passenger limits', parts: [
+    { label: 'Permit Phase', make: function () {
+      var g = carTop() + person(125, 118, 'You', '#3d8bfd') + stp('p1', person(175, 118, 'Adult 21+', '#3ecf8e') + mark(192, 102, true)) +
+        stp('p2', person(114, 206, '', '#e8505b') + belt(114, 206)) + stp('p3', person(150, 206, '', '#f5c537') + belt(150, 206)) + stp('p4', person(186, 206, '', '#a685f2') + belt(186, 206)) +
+        stp('p5', person(250, 206, 'No belt', '#888') + mark(266, 190, false));
+      return plain({ under: g, end: 7.5, tick: steps([['p1', 1.0], ['p2', 2.4], ['p3', 2.9], ['p4', 3.4], ['p5', 4.8]]), cap: [
+        [0, 'Permit Phase: you drive with a qualified adult in the front passenger seat.'],
+        [1.0, 'Only one passenger may ride in the front seat.'],
+        [2.4, 'In the back: only as many people as there are seat belts.'],
+        [4.8, 'Three belts, three riders. A fourth person cannot ride.']] });
+    } },
+    { label: 'New license', make: function () {
+      var g = carTop() + person(125, 118, 'You', '#3d8bfd') + stp('q1', person(175, 118, 'Friend, 17', '#3ecf8e') + mark(192, 102, true)) +
+        stp('q2', person(150, 206, 'Friend, 16', '#e8505b') + mark(167, 190, false)) + stp('q3', person(150, 206, 'Sister, 14', '#f5c537') + mark(167, 190, true));
+      return plain({ under: g, end: 8.5, tick: steps([['q1', 1.0], ['q2', 2.6, 4.6], ['q3', 4.6]]), cap: [
+        [0, 'New license: the first 12 months, or until you turn 18 (whichever comes first).'],
+        [1.0, 'One passenger under age 20 is OK.'],
+        [2.6, 'A second friend under 20? Not allowed.'],
+        [4.6, 'Brothers, sisters, stepsiblings, children, and stepchildren do not count toward the limit.'],
+        [6.6, 'After that, the permit rule applies: one in front, and back seat riders only up to the number of belts.']] });
+    } }] };
+
+  S['practice-hours'] = { title: '50 hours of practice', parts: [{ label: '', make: function () {
+    var g = tx(150, 40, 'Practice driving log', 15), cells = [];
+    for (var i = 0; i < 50; i++) { var x = 33 + (i % 10) * 24, y = 62 + Math.floor(i / 10) * 30, night = i % 5 === 4;
+      g += '<rect x="' + (x - 10) + '" y="' + y + '" width="20" height="22" rx="4" fill="#2b3454"/>' + stp('h' + i, '<rect x="' + (x - 10) + '" y="' + y + '" width="20" height="22" rx="4" fill="' + (night ? '#4b5bd6' : GOLD) + '"/>' + tx(x, y + 16, night ? '🌙' : '☀', 11, '#111')); cells.push(['h' + i, 0.6 + i * 0.09]); }
+    g += '<g class="hc">' + tx(90, 240, '', 15, GOLD) + tx(210, 240, '', 15, '#aab4ff') + '</g>';
+    var t1 = 0.6 + 49 * 0.09;
+    return plain({ under: g, end: t1 + 4, tick: both(steps(cells), function (svg, t) { var n = Math.max(0, Math.min(50, Math.floor((t - 0.6) / 0.09) + 1)), tt = svg.querySelectorAll('.hc text');
+      tt[0].textContent = n + ' / 50 ' + TX('hours'); tt[1].textContent = Math.floor(n / 5) + ' / 10 ' + TX('at night'); }), cap: [
+      [0, 'Before your license: at least 50 hours of supervised driving.'],
+      [1.5, 'At least 10 of those hours must be at night.'],
+      [t1 + 0.4, 'These hours are in addition to driver education. Keep a log and bring it, signed, when you apply.']] });
+  } }] };
+
+  S['zero-tolerance'] = { title: 'Under 21: zero tolerance', parts: [{ label: '', make: function () {
+    function gauge(x, lim, label, cls) { var y0 = 250, h = 170, ly = y0 - h * lim / 0.1;
+      return tx(x, 50, label, 13) + '<rect x="' + (x - 20) + '" y="' + (y0 - h) + '" width="40" height="' + h + '" rx="10" fill="#2b3454" stroke="#c9d1ea"/>' +
+        '<rect class="' + cls + '" x="' + (x - 16) + '" y="' + y0 + '" width="32" height="0" rx="7" fill="' + GOLD + '"/>' +
+        '<line x1="' + (x - 30) + '" y1="' + ly + '" x2="' + (x + 30) + '" y2="' + ly + '" stroke="' + BADC + '" stroke-width="3"/>' + tx(x + 33, ly + 4, lim ? '.08' : '0.00', 11, BADC, 'start'); }
+    var g = gauge(85, 0, 'Under 21', 'f1') + gauge(215, 0.08, '21 and older', 'f2') + tx(150, 282, 'Blood alcohol', 11, MUTE, 'middle', 400) +
+      stp('z1', tx(85, 72, 'Suspended', 13, BADC));
+    return plain({ under: g, end: 9, tick: both(steps([['z1', 2.2]]), function (svg, t) { var v = Math.min(0.02, Math.max(0, (t - 1.2) * 0.02)), h = 170 * v / 0.1;
+      ['f1', 'f2'].forEach(function (c) { var r = svg.querySelector('.' + c); r.setAttribute('y', 250 - h); r.setAttribute('height', h); r.setAttribute('fill', c === 'f1' && v > 0 ? BADC : GOLD); }); }), cap: [
+      [0, 'The legal limit is different under 21.'],
+      [1.2, 'A driver has a small amount of alcohol in their blood…'],
+      [2.2, 'Under 21, any trace while driving: license suspended for at least 3 months.'],
+      [5.0, 'A DUI conviction under 21: license revoked for at least 2 years (first offense).'],
+      [7.0, 'Buying, having, or drinking alcohol under 21 can cost your driving privileges even if you were not driving.']] });
+  } }] };
+
+  S['teen-tickets'] = { title: 'The teen ticket rule', parts: [{ label: '', make: function () {
+    function row(y, label, rule, wMonths, ticks, cls) {
+      var g = tx(20, y - 30, label, 13, INKW, 'start') + tx(280, y - 30, rule, 11, MUTE, 'end', 400) + '<rect x="20" y="' + (y - 10) + '" width="260" height="20" rx="6" fill="#2b3454"/>';
+      for (var m = 0; m <= 24; m += 6) g += tx(20 + m * 260 / 24, y + 26, m === 0 ? '0' : m + ' mo', 9, MUTE, 'middle', 400);
+      g += stp(cls + 'w', '<rect x="20" y="' + (y - 14) + '" width="' + (wMonths * 260 / 24) + '" height="28" rx="7" fill="none" stroke="' + GOLD + '" stroke-width="2" stroke-dasharray="5 3"/>');
+      ticks.forEach(function (m, i) { g += stp(cls + i, tx(20 + m * 260 / 24, y + 8, '🎫', 22)); });
+      return g + stp(cls + 's', tx(150, y + 48, 'Suspended', 14, BADC));
+    }
+    var g = row(85, 'Adults', '3 tickets in 12 months', 12, [2, 7, 11], 'a') + row(200, 'Under 21', '2 tickets in 24 months', 24, [3, 21], 'b');
+    return plain({ under: g, end: 9.5, tick: steps([['aw', 0.8], ['a0', 1.4], ['a1', 2.0], ['a2', 2.8], ['as', 3.3], ['bw', 4.6], ['b0', 5.2], ['b1', 6.0], ['bs', 6.5]]), cap: [
+      [0, 'How many tickets before your license is suspended?'],
+      [1.4, 'Adults: 3 traffic convictions within 12 months.'],
+      [4.6, 'Under 21: only 2 traffic violations within any 24 months, even far apart.'],
+      [7.2, 'Under 21 there is also zero tolerance for alcohol.']] });
+  } }] };
+
+  S['crash-report'] = { title: 'When a crash must be reported', parts: [{ label: '', make: function () {
+    var x = 110, y0 = 260, h = 200, ys = function (d) { return y0 - h * d / 2000; };
+    var g = tx(x, 46, 'Damage', 13) + '<rect x="' + (x - 26) + '" y="' + (y0 - h) + '" width="52" height="' + h + '" rx="10" fill="#2b3454" stroke="#c9d1ea"/><rect class="dm" x="' + (x - 22) + '" y="' + y0 + '" width="44" height="0" rx="7" fill="' + GOLD + '"/>' +
+      '<g class="lm"><line x1="' + (x - 36) + '" x2="' + (x + 36) + '" y1="0" y2="0" stroke="' + BADC + '" stroke-width="3"/>' + tx(x + 42, 4, '', 12, BADC, 'start') + '</g>' + tx(x, 286, '', 15, GOLD).replace('<text', '<text class="dv"') +
+      stp('r1', tx(228, 120, 'File a', 14, OKC) + tx(228, 138, 'crash report', 14, OKC)) + stp('r2', tx(228, 170, 'One car has', 12, MUTE, 'middle', 400) + tx(228, 186, 'no insurance', 12, MUTE, 'middle', 400)) +
+      stp('r3', tx(228, 120, 'File a', 14, OKC) + tx(228, 138, 'crash report', 14, OKC));
+    var A = [0.6, 3.0], B = [5.2, 6.6];
+    return plain({ under: g, end: 10.5, tick: both(steps([['r1', 3.0, 4.4], ['r2', 4.4], ['r3', 6.6]]), function (svg, t) {
+      var lim = t < 4.4 ? 1500 : 500, d = t < 4.4 ? 1600 * Math.min(1, Math.max(0, (t - A[0]) / (A[1] - A[0]))) : 700 * Math.min(1, Math.max(0, (t - B[0]) / (B[1] - B[0])));
+      var r = svg.querySelector('.dm'); r.setAttribute('y', ys(d)); r.setAttribute('height', y0 - ys(d)); r.setAttribute('fill', d > lim ? BADC : GOLD);
+      var l = svg.querySelector('.lm'); l.setAttribute('transform', 'translate(0,' + ys(lim) + ')'); l.querySelector('text').textContent = '$' + lim.toLocaleString('en-US');
+      svg.querySelector('.dv').textContent = '$' + Math.round(d / 10) * 10; }), cap: [
+      [0, 'A crash with a death or an injury must always be reported, no matter whose fault it was.'],
+      [0.6, 'With only damage, watch the cost…'],
+      [3.0, 'More than $1,500 of damage: the driver must file a crash report.'],
+      [4.4, 'If any car in the crash has no insurance, the limit drops to $500.'],
+      [8.0, 'A report is also required for any crash involving a school bus.']] });
+  } }] };
+
+  S['summary-suspension'] = { title: 'Fail or refuse the test', parts: [{ label: '', make: function () {
+    var sx = function (mo) { return 96 + mo * 184 / 36; };
+    function bar(y, label, mo, col, cls) { return tx(90, y + 14, label, 11.5, INKW, 'end') + '<rect x="96" y="' + y + '" width="184" height="20" rx="5" fill="#2b3454"/><rect class="' + cls + '" x="96" y="' + y + '" width="0" height="20" rx="5" fill="' + col + '" data-w="' + (sx(mo) - 96) + '"/>' + stp(cls + 't', tx(sx(mo) + (mo > 30 ? -6 : 6), y + 14, mo === 6 ? '6 months' : mo === 12 ? '1 year' : '3 years', 11, mo > 30 ? '#111' : INKW, mo > 30 ? 'end' : 'start')); }
+    var g = tx(150, 40, 'Statutory summary suspension', 14) + tx(20, 74, 'First time', 12, GOLD, 'start') + bar(84, 'Fail (.08+)', 6, GOLD, 'b1') + bar(112, 'Refuse', 12, BADC, 'b2') +
+      tx(20, 160, 'Second offender within 5 years', 12, GOLD, 'start') + bar(170, 'Fail (.08+)', 12, GOLD, 'b3') + bar(198, 'Refuse', 36, BADC, 'b4') +
+      stp('rc', '<rect x="20" y="238" width="260" height="44" rx="8" fill="#2b3454"/>' + tx(150, 256, 'At arrest: a receipt may let you drive 45 days.', 11, INKW, 'middle', 400) + tx(150, 273, 'The suspension starts on day 46.', 11, GOLD));
+    var W = [['b1', 1.0], ['b2', 2.4], ['b3', 4.2], ['b4', 5.6]];
+    return plain({ under: g, end: 11, tick: both(steps(W.map(function (w) { return [w[0] + 't', w[1] + 0.9]; }).concat([['rc', 7.6]])), function (svg, t) {
+      W.forEach(function (w) { var r = svg.querySelector('.' + w[0]); r.setAttribute('width', (+r.getAttribute('data-w') * Math.min(1, Math.max(0, (t - w[1]) / 0.9))).toFixed(1)); }); }), cap: [
+      [0, 'If you are arrested for DUI, the officer asks you to take a test.'],
+      [1.0, 'Fail the test (BAC .08% or more): suspended 6 months.'],
+      [2.4, 'Refuse the test: suspended 1 year. Refusing costs more.'],
+      [4.2, 'A second offender within 5 years: 1 year for failing, 3 years for refusing.'],
+      [7.6, 'This suspension is separate from any DUI conviction in court.']] });
+  } }] };
+
   // 2026-12-12: quiz questions whose explanation has an animation here (checked one by one). 'scene:2' opens on that part.
-  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left"};
+  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left","a10":"passengers","a11":"passengers:1","tf-c3-1":"passengers:1","teen-7":"passengers:1","a6":"practice-hours","a7":"practice-hours","teen-1":"practice-hours","teen-2":"practice-hours","b47":"zero-tolerance","tf-c6-6":"zero-tolerance","teen-13":"zero-tolerance","dui-4":"zero-tolerance","lose-13":"zero-tolerance","a17":"teen-tickets","teen-11":"teen-tickets","lose-4":"teen-tickets","b53":"crash-report","tf-c7-1":"crash-report","crash-3":"crash-report","tf-c6-4":"summary-suspension","dui-6":"summary-suspension","dui-7":"summary-suspension"};
   window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART, forQ: FORQ };
 })();
