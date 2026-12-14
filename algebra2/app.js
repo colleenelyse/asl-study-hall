@@ -653,9 +653,61 @@
     return '<div class="kmx" role="region" aria-label="Trace it on the graph"><h4>🔍 Trace It on the Graph</h4><p class="kmx-sub">Green ✓ is the right reading, pink ✗ is yours. ' + tip + '</p><div style="max-width:440px">' + svg + '</div>' +
       notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (1 + i * 0.5) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
   }
+  /* quadratic "solve" answers with i or square roots: plug both ± values in with complex arithmetic. plus, for "Choose the best method", which method fits and why */
+  function quadOf(q) {
+    var t0 = String(q).replace(/<sup>2<\/sup>/g, '²').replace(/<[^>]+>/g, '').replace(/^.*?\bsolve:?\s*/i, '').split(/\.\s|\.$/)[0].trim(), t = t0.replace(/[−–]/g, '-').replace(/\s+/g, '');
+    var sd = t.split('='); if (sd.length !== 2 || /[^x\d.+\-()²=]/.test(t)) return null;
+    var js = function (e) { return e.replace(/²/g, '**2').replace(/(\d|\))(?=x|\()/g, '$1*').replace(/x(?=\(|\d)/g, 'x*'); }, f;
+    try { f = new Function('x', 'return (' + js(sd[0]) + ')-(' + js(sd[1]) + ');'); f(1); } catch (e) { return null; }
+    var c = f(0), b = (f(1) - f(-1)) / 2, a = (f(1) + f(-1)) / 2 - c; if (!a || [2, 3, -2].some(function (x) { return Math.abs(a * x * x + b * x + c - f(x)) > 1e-9; })) return null;
+    return { a: a, b: b, c: c, txt: t0.replace(/-/g, '−'), sq: /\(x[+-][\d.]+\)²/.test(t) };
+  }
+  function cxTerm(s) { // "3i", "i√3", "2√3", "√29", "(√3)/2", "3/2" → [re, im]
+    s = s.replace(/^\((.*)\)(\/\d+)?$/, '$1$2'); var m = s.match(/^(\d+(?:\.\d+)?)?(i)?(?:√(\d+))?(i)?(?:\/(\d+))?$/); if (!m || !(m[1] || m[2] || m[3] || m[4])) return null;
+    var v = (m[1] ? +m[1] : 1) * (m[3] ? Math.sqrt(+m[3]) : 1) / (m[5] ? +m[5] : 1); return (m[2] || m[4]) ? [0, v] : [v, 0];
+  }
+  function cxAns(t) { // → [[re, im], ...] for "x = (−3 ± √29)/2", "x = ±3i", "x = 1 ± 3i", "x = ±(√3)/2"
+    t = String(t).replace(/<[^>]+>/g, '').replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^x=/, ''); var m, p = '0', q, d = 1;
+    if (t.indexOf('±') < 0) { if (t.replace(/and|only|x=|[\d.\/,-]/g, '')) return null; var L = (t.match(/-?\d+(?:\.\d+)?(?:\/\d+)?/g) || []).map(function (v) { var f = v.split('/'); return [+f[0] / (f[1] ? +f[1] : 1), 0]; }); return L.length ? L : null; }
+    if (/and|only|,/.test(t)) return null;
+    if ((m = t.match(/^\((.*)±(.*)\)\/(\d+)$/))) { p = m[1]; q = m[2]; d = +m[3]; } else if ((m = t.match(/^(.*)±(.*)$/))) { p = m[1] || '0'; q = m[2]; } else return null;
+    if (!/^-?\d+(\.\d+)?$/.test(p)) return null; var Q = cxTerm(q); if (!Q) return null;
+    return [[(+p + Q[0]) / d, Q[1] / d], [(+p - Q[0]) / d, -Q[1] / d]];
+  }
+  function cxFmt(z) { var r = Math.round(z[0] * 100) / 100, i = Math.round(z[1] * 100) / 100, n = function (v) { return v < 0 ? '−' + (-v) : String(v); };
+    if (!i) return n(r); var im = (Math.abs(i) === 1 ? '' : String(Math.abs(i))) + 'i'; return r ? n(r) + (i < 0 ? ' − ' : ' + ') + im : (i < 0 ? '−' : '') + im; }
+  function cxReplay(it, pick, right) {
+    var E = quadOf(it.q); if (!E) return '';
+    var R = cxAns(right), P = cxAns(pick); if (!R || !P) return '';
+    var val = function (z) { var x = z[0], y = z[1]; return [E.a * (x * x - y * y) + E.b * x + E.c, E.a * 2 * x * y + E.b * y]; }, zero = function (w) { return Math.abs(w[0]) < 1e-6 && Math.abs(w[1]) < 1e-6; };
+    if (!R.every(function (z) { return zero(val(z)); })) return '';
+    var rows = [], k = 0, exact = function (z) { return Math.abs(z[0] - Math.round(z[0] * 100) / 100) < 1e-9 && Math.abs(z[1] - Math.round(z[1] * 100) / 100) < 1e-9; };
+    function row(z, tag) { var w = val(z), ok = zero(w); rows.push('<div class="kmx-row ' + (ok ? 'ok' : 'no') + '" style="animation-delay:' + (0.5 + (k++) * 0.9) + 's"><b><span class="kmx-tag">' + tag + '</span>x ' + (exact(z) ? '= ' : '≈ ') + cxFmt(z) + '</b><span class="kmx-math">' + E.txt.replace(/\s*=.*$/, '') + (E.txt.split('=')[1].trim() === '0' ? '' : ' − (' + E.txt.split('=')[1].trim() + ')') + (exact(z) ? ' = ' : ' ≈ ') + cxFmt(w) + '</span><span class="kmx-res">' + (ok ? '✓ Works' : '✗ Not 0') + '</span></div>'); }
+    var pt = String(pick).replace(/<[^>]+>/g, '').replace(/^\s*x\s*=\s*/, ''), rt = String(right).replace(/<[^>]+>/g, '').replace(/^\s*x\s*=\s*/, '');
+    rows.push('<div class="kmx-row no" style="animation-delay:.2s"><b><span class="kmx-tag">Your answer</span>' + pt + '</b><span class="kmx-math"></span><span class="kmx-res">' + (P.length > 1 ? 'Test ' + P.length : 'Test 1') + '</span></div>'); k++;
+    P.forEach(function (z) { row(z, 'Yours'); });
+    rows.push('<div class="kmx-row ok" style="animation-delay:' + (0.5 + k * 0.9) + 's"><b><span class="kmx-tag">The right answer</span>' + rt + '</b><span class="kmx-math"></span><span class="kmx-res"></span></div>'); k++;
+    R.forEach(function (z) { row(z, 'Right'); });
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Check by plugging in"><h4>🔎 Check It: Plug the Answers Back In</h4><p class="kmx-sub">Move everything to one side, then plug in each value. A real solution makes it exactly 0. Remember i² = −1.</p>' + rows.join('') + '</div>';
+  }
+  function methodCard(it) {
+    if (!/best method/i.test(String(it.q))) return ''; var E = quadOf(it.q); if (!E) return '';
+    var d = E.b * E.b - 4 * E.a * E.c, sq = Math.sqrt(Math.abs(d)), best, why;
+    if (!E.b || E.sq) { best = 1; why = E.sq ? 'The square is already alone (or one step away), so undo it with ±√.' : 'There is no x term, so get x² alone and take ±√ of both sides.'; }
+    else if (!E.c) { best = 0; why = 'Every term has an x, so pull out the GCF and set each factor = 0. (Dividing by x would lose x = 0.)'; }
+    else if (d >= 0 && Math.abs(sq - Math.round(sq)) < 1e-9 && [E.a, E.b, E.c].every(function (v) { return Math.abs(v - Math.round(v)) < 1e-9; })) { best = 2; why = 'b² − 4ac = ' + Math.round(d) + ' is a perfect square, so a pair of numbers works: factor.'; }
+    else { best = 3; why = 'b² − 4ac = ' + Math.round(d * 100) / 100 + (d < 0 ? ' is negative' : ' is not a perfect square') + ', so no pair works: use the quadratic formula.'; }
+    var names = ['GCF', 'Square root method', 'Factoring', 'Quadratic formula'];
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Which method fits"><h4>🧭 Which Method Fits ' + E.txt + '?</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">' + names.map(function (n, i) { return '<span style="padding:6px 10px;border-radius:999px;font-weight:700;' + (i === best ? 'background:#6fdc8c;color:#12142a' : 'border:1px solid rgba(255,255,255,.25);opacity:.6') + '">' + (i === best ? '✓ ' : '') + n + '</span>'; }).join('') + '</div><p class="kmx-sub" style="margin:0">' + why + '</p></div>';
+  }
   function mistake(it, pick, right) {
-    var h = '';
-    if (window.KMIST && /^\s*Solve/i.test(String(it.q).replace(/<[^>]+>/g, ''))) h += KMIST.solve(it.q, right, pick);
+    var h = '', qp = String(it.q).replace(/<[^>]+>/g, '');
+    if (window.KMIST && /^\s*Solve/i.test(qp)) h += KMIST.solve(it.q, right, pick);
+    else if (window.KMIST && /^\s*Choose the best method and solve/i.test(qp)) h += KMIST.solve(it.q.replace(/Choose the best method and solve:?/, 'Solve'), right, pick);
+    if (!h) h += cxReplay(it, pick, right);
+    if (h) h = methodCard(it) + h;
     var g = graphReplay(it, pick, right); if (g) return { h: h + g, graph: true };
     if (!h) h += bandReplay(it, pick, right);
     if (!h) h += pathReplay(it, pick, right);
