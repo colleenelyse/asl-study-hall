@@ -1317,7 +1317,88 @@
       [7.6, 'This suspension is separate from any DUI conviction in court.']] });
   } }] };
 
+  // ---------- 2026-12-13 more explainers (equipment, crashes, insurance) ----------
+  function ftRuler(x, yFrom, pxPerFt, maxFt, step) { var g = ''; for (var f = 0; f <= maxFt; f += step) { var y = yFrom - f * pxPerFt; g += wline(x - 5, y, x + 5, y, '#c9d1ea', 1.5) + tx(x - 8, y + 4, f + ' ft', 9, MUTE, 'end', 400); } return g + wline(x, yFrom - maxFt * pxPerFt, x, yFrom, '#c9d1ea', 1.5); }
+
+  S['brake-test'] = { title: 'Brakes must stop the car', parts: [{ label: '', make: function () {
+    var k = 4, line = 262, cA = function (ft) { return line - ft * k + 18.5; };
+    var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="100" y="0" width="140" height="300" fill="' + ROAD + '"/>' + wline(101, 0, 101, 300) + wline(239, 0, 239, 300) + dashes(170, 0, 170, 300).replace(YEL, WHT) +
+      wline(100, line, 240, line, GOLD, 3, '6 4') + '<rect x="2" y="0" width="70" height="300" fill="' + BG + '" opacity=".75"/>' + ftRuler(60, line, k, 60, 10) +
+      stp('fa', wline(110, line - 30 * k, 166, line - 30 * k, OKC, 3) + tx(138, line - 30 * k - 6, '30 ft', 11, OKC)) + stp('fb', wline(174, line - 55 * k, 230, line - 55 * k, OKC, 3) + tx(202, line - 55 * k - 6, '55 ft', 11, OKC));
+    var A = new Car('F', 'blue', lanePath([[138, 420], [138, cA(0)], 'brk', [138, cA(30)], 'stop']), 0), B = new Car('P', 'red', lanePath([[202, 420], [202, cA(0)], 'brk', [202, cA(55)], 'stop']), 0);
+    A.go('brk', '', 95).go('stop', 'out', 95); B.go('brk', '', 95).go('stop', 'out', 95);
+    var tb = A.when(A.path.m.brk), ta = A.t(), tp = B.t();
+    return { under: g, cars: [A, B], noN: true, end: tp + 3, hud: hudBox('bh', 78, 270, 144), tick: both(steps([['fa', ta], ['fb', tp]]), function (svg, t) {
+      hudSet(svg, 'bh', t >= tb - 0.1 && t < tb + 1.2 ? TX('Both cars at 20 mph: brake!') : ''); }), cap: [
+      [0, 'Every car needs two brake systems. Both cars are going 20 mph.'],
+      [tb, 'At the yellow line, F uses the foot brake and P uses the emergency (parking) brake.'],
+      [ta, 'The foot brake must stop the car from 20 mph within 30 feet.'],
+      [tp, 'The emergency (parking) brake must stop it within 55 feet, and hold the car on a hill.']] };
+  } }] };
+
+  S['hit-parked-car'] = { title: 'You hit a parked car', parts: [{ label: '', make: function () {
+    var P = new Car('p', 'gray', lanePath([[201, 150], [201, 149], 'sit']), 0, { label: '' });
+    var A = new Car('A', 'blue', lanePath([[170, 345], [170, 205], 'a', [170, 182, 185, 160], 'hit', [186, 120, 201, 96], [201, 66], 'stop']), 0);
+    A.go('hit', '', 70).wait(0.6).go('stop', 'out', 45); var tH = A.when(A.path.m.hit), tS = A.t();
+    A.sig = [['L', tS + 0.1, 1e9], ['R', tS + 0.1, 1e9]];
+    var W = new Car('w', 'white', lanePath([[222, 70], [222, 140], 'sit']), tS + 0.6, { art: 'pedestrian-green', w: 13, h: 26, label: '', plain: true, hide: true }); W.go('sit', '', 22); var tW = W.t();
+    var note = stp('nt', '<g transform="translate(201,143)"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="#fff" stroke="#111"/><line x1="-5" y1="-2" x2="5" y2="-2" stroke="#555"/><line x1="-5" y1="2" x2="3" y2="2" stroke="#555"/></g>');
+    return { road: 'straight', cars: [P, A, W], over: bumpFx(193, 158) + note, end: tW + 5, hud: hudBox('ph', 8, 8, 150), tick: both(steps([['nt', tW + 0.6]]), function (svg, t) {
+      var b = svg.querySelector('.bump'); if (b) b.setAttribute('opacity', t >= tH && t < tH + 1.2 ? 1 : 0);
+      hudSet(svg, 'ph', t >= tW + 2.2 ? TX('📞 Tell the police') : ''); }), cap: [
+      [0, 'A is driving past a parked car. No one is in it.'],
+      [tH, 'Scrape! A hits the parked car.'],
+      [tH + 0.7, 'Never just drive away. A stops where it is out of traffic.'],
+      [tW, 'The owner is not around, so the driver leaves a note on the car: name, address, phone number, and plate number.'],
+      [tW + 2.2, 'Then notify the police and finish any required reports. Leaving the scene of a crash is a crime.']] };
+  } }] };
+
+  S['insurance-minimums'] = { title: 'Insurance minimums', parts: [{ label: '', make: function () {
+    var rows = [['🤕', 'Injury or death of one person', 25000, 1.0], ['👥', 'Injury or death of more than one person', 50000, 2.6], ['🚗', 'Damage to someone else’s property', 20000, 4.2]];
+    var g = tx(150, 38, 'Liability insurance pays for others', 14);
+    rows.forEach(function (r, i) { var y = 72 + i * 70; g += tx(22, y + 4, r[0], 20, INKW, 'start') + tx(52, y, r[1], 11, INKW, 'start', 400) + '<rect x="52" y="' + (y + 10) + '" width="226" height="22" rx="6" fill="#2b3454"/><rect class="ib' + i + '" x="52" y="' + (y + 10) + '" width="0" height="22" rx="6" fill="' + GOLD + '"/>' + tx(270, y + 26, '', 13, '#111', 'end').replace('<text', '<text class="iv' + i + '"'); });
+    return plain({ under: g, end: 8.5, tick: function (svg, t) { rows.forEach(function (r, i) { var f = Math.min(1, Math.max(0, (t - r[3]) / 1.0)), v = Math.round(r[2] * f / 1000) * 1000;
+      svg.querySelector('.ib' + i).setAttribute('width', (226 * r[2] / 50000 * f).toFixed(1)); svg.querySelector('.iv' + i).textContent = f > 0 ? '$' + v.toLocaleString('en-US') : ''; }); }, cap: [
+      [0, 'Every vehicle driven in Illinois must have liability insurance. It pays for what you cause to other people.'],
+      [1.0, 'At least $25,000 for the injury or death of one person.'],
+      [2.6, 'At least $50,000 when more than one person is hurt or killed.'],
+      [4.2, 'At least $20,000 for damage to someone else’s property.'],
+      [5.8, 'Always carry proof of insurance. A card on your phone counts.']] });
+  } }] };
+
+  function soundScene(kind) {
+    var horn = kind === 'horn', ft = horn ? 200 : 75, k = horn ? 1.1 : 2.8, y0 = 262, yP = y0 - ft * k;
+    var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="110" y="0" width="80" height="300" fill="' + ROAD + '"/>' + dashes(150, 0, 150, 300) +
+      wline(230, yP, 230, y0, '#fff', 1.5, '4 3') + tx(236, (yP + y0) / 2, ft + ' ft', 13, '#fff', 'start') + pic('pedestrian-purple', 218, yP - 24, 13, 26) +
+      '<g class="wv"></g>' + stp('ok', mark(240, yP - 30, true)) + stp('no', mark(240, yP - 30, false));
+    var A = new Car('A', 'blue', lanePath([[170, y0 + 18], [170, y0 + 17], 'sit']), 0, { label: '' });
+    var reach = function (t) { if (horn) return Math.min(ft + 20, (t - 0.6) * 90); if (t < 4.6) return Math.min(ft + 25, (t - 0.6) * 40); return Math.min(ft - 25, (t - 4.6) * 30); };
+    return { under: g, cars: [A], noN: true, end: horn ? 6 : 9.5, tick: both(steps(horn ? [['ok', 3.0]] : [['no', 3.4, 4.6], ['ok', 6.4]]), function (svg, t) {
+      var w = svg.querySelector('.wv'), r = Math.max(0, reach(t)) * k, s = ''; for (var i = 0; i < 3; i++) { var rr = r - i * 14; if (rr > 4) s += '<path d="M' + (170 - rr * 0.6) + ',' + (y0 - rr * 0.8) + ' Q170,' + (y0 - rr * 1.05) + ' ' + (170 + rr * 0.6) + ',' + (y0 - rr * 0.8) + '" fill="none" stroke="' + (horn ? GOLD : '#ff8ad8') + '" stroke-width="3" opacity="' + (1 - i * 0.3) + '"/>'; } w.innerHTML = s; }),
+      cap: horn ? [[0, 'Beep! A car horn must be loud enough to hear from 200 feet.'], [3.0, 'The person 200 feet away hears it. Sirens, whistles, and bells are only for emergency vehicles.']] :
+        [[0, 'Music in the car: how loud is too loud?'], [3.4, 'If it can be heard 75 feet or more away, it is against the law.'], [4.6, 'Turn it down…'], [6.4, 'Now it cannot be heard 75 feet away.']] };
+  }
+  S['horn-distance'] = { title: 'A horn must be heard from 200 feet', parts: [{ label: '', make: function () { return soundScene('horn'); } }] };
+  S['loud-music'] = { title: 'Too loud: heard 75 feet away', parts: [{ label: '', make: function () { return soundScene('music'); } }] };
+
+  S['no-insurance'] = { title: 'Driving without insurance', parts: [{ label: '', make: function () {
+    var sx = function (mo) { return 30 + mo * 240 / 36; };
+    var g = tx(150, 38, 'Convicted of driving without insurance', 13) + '<rect x="30" y="58" width="240" height="20" rx="5" fill="#2b3454"/><rect class="u1" x="30" y="58" width="0" height="20" rx="5" fill="' + BADC + '"/>' +
+      stp('u1t', tx(sx(3) + 6, 72, 'License lost: at least 3 months', 11, INKW, 'start')) +
+      stp('u2', '<rect x="30" y="96" width="112" height="30" rx="8" fill="#2b3454"/>' + tx(86, 116, '💵 $100 fee', 13, GOLD)) + stp('u3', '<rect x="158" y="96" width="112" height="30" rx="8" fill="#2b3454"/>' + tx(214, 116, '🚫 No permit', 13, BADC)) +
+      tx(150, 168, 'After an uninsured crash', 13) + '<rect x="30" y="186" width="240" height="20" rx="5" fill="#2b3454"/><rect class="u4" x="30" y="186" width="0" height="20" rx="5" fill="' + GOLD + '"/>' +
+      stp('u4t', tx(150, 200, 'Prove insurance (SR-22): 3 years', 11, '#111')) + [0, 12, 24, 36].map(function (m) { return tx(sx(m), 224, m === 0 ? '0' : m / 12 + ' yr', 9, MUTE, 'middle', 400); }).join('');
+    return plain({ under: g, end: 10, tick: both(steps([['u1t', 1.6], ['u2', 3.0], ['u3', 4.2], ['u4t', 7.6]]), function (svg, t) {
+      svg.querySelector('.u1').setAttribute('width', (sx(3) - 30) * Math.min(1, Math.max(0, (t - 0.8) / 0.8)));
+      svg.querySelector('.u4').setAttribute('width', 240 * Math.min(1, Math.max(0, (t - 5.6) / 2))); }), cap: [
+      [0, 'Every car must have insurance.'],
+      [0.8, 'Convicted of driving without it: you lose your license for at least 3 months…'],
+      [3.0, '…pay a $100 reinstatement fee…'],
+      [4.2, '…and no driving permit is allowed.'],
+      [5.6, 'After an uninsured crash, you must prove you have insurance (often a form called an SR-22) for 3 years.']] });
+  } }] };
+
   // 2026-12-12: quiz questions whose explanation has an animation here (checked one by one). 'scene:2' opens on that part.
-  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left","a10":"passengers","a11":"passengers:1","tf-c3-1":"passengers:1","teen-7":"passengers:1","a6":"practice-hours","a7":"practice-hours","teen-1":"practice-hours","teen-2":"practice-hours","b47":"zero-tolerance","tf-c6-6":"zero-tolerance","teen-13":"zero-tolerance","dui-4":"zero-tolerance","lose-13":"zero-tolerance","a17":"teen-tickets","teen-11":"teen-tickets","lose-4":"teen-tickets","b53":"crash-report","tf-c7-1":"crash-report","crash-3":"crash-report","tf-c6-4":"summary-suspension","dui-6":"summary-suspension","dui-7":"summary-suspension"};
+  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left","a10":"passengers","a11":"passengers:1","tf-c3-1":"passengers:1","teen-7":"passengers:1","a6":"practice-hours","a7":"practice-hours","teen-1":"practice-hours","teen-2":"practice-hours","b47":"zero-tolerance","tf-c6-6":"zero-tolerance","teen-13":"zero-tolerance","dui-4":"zero-tolerance","lose-13":"zero-tolerance","a17":"teen-tickets","teen-11":"teen-tickets","lose-4":"teen-tickets","b53":"crash-report","tf-c7-1":"crash-report","crash-3":"crash-report","tf-c6-4":"summary-suspension","dui-6":"summary-suspension","dui-7":"summary-suspension","equip-3":"brake-test","crash-7":"hit-parked-car","b56":"insurance-minimums","own-1":"insurance-minimums","own-2":"insurance-minimums","b58":"horn-distance","tf-c12-3":"horn-distance","equip-4":"horn-distance","psl-14":"loud-music","crash-10":"no-insurance","crash-12":"no-insurance"};
   window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART, forQ: FORQ };
 })();
