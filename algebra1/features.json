@@ -1023,6 +1023,15 @@
    ]
   },
   {
+   "id": "picprob",
+   "name": "Picture problems (word problems on real pictures; new numbers each time, in practice, tests, review, and lessons)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "picprob"
+   ]
+  },
+  {
    "id": "word",
    "name": "Word Problems (real-life questions from every unit)",
    "kind": "section",

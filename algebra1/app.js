@@ -58,9 +58,23 @@
       Q[key] = { key: key, u: n, t: x.t, q: x.q, f: x.f, h: x.h, sol: x.sol || [], lvl: x.lvl || 1, wp: !!x.wp, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
     });
   });
+  /* 2026-12-13 picture problems (pgen.js): one Q entry per template; each time it is asked it gets a seed, and the seed makes the numbers.
+     The key 'pg:<template id>' never changes, so missed-question lists and teacher switches keep working when the numbers change. */
+  function pgOn() { return !!(GEO.pgen && unitOpen('picprob')); }
+  if (GEO.pgen) GEO.pgen.list.forEach(function (tp) {
+    var L = LESS[tp.t]; if (!L || !GEO.pgen.active(tp)) return;
+    var key = 'pg:' + tp.id;
+    Q[key] = { key: key, u: L.u, t: tp.t, q: 'Picture problem ' + tp.id, h: '', sol: [], lvl: tp.lvl, wp: true, pg: tp, ch: [] };
+  });
+  function newSeed() { return (Math.random() * 4294967296) >>> 0; }
+  function pgItem(base, seed) {      // the asked version of a picture problem: same shape as a normal question
+    var o = GEO.pgen.inst(base.pg, seed == null ? newSeed() : seed); if (!o) return null;
+    return { key: base.key, u: base.u, t: base.t, lvl: base.lvl, wp: true, q: o.q, h: o.h, sol: o.sol, f: o.f, pic: GEO.pgen.html(o), ch: o.ch, seed: o.seed, pgo: o };
+  }
+  function asked(k, seed) { var b = Q[k]; if (!b) return null; if (b.pg) return pgItem(b, seed); var it = Object.create(b); return it; }
   function qo(t) { return !!(window.ASLF && window.ASLF.qOff && window.ASLF.qOff(t)); } // per-question switch (2026-12-11): a teacher hid this question
   function qb(t, u) { return window.ASLF && window.ASLF.qBtn ? window.ASLF.qBtn(t, u) : ''; }
-  function qOf(filter) { var out = []; for (var k in Q) if (uOpen(Q[k].u) && !qo(Q[k].q) && filter(Q[k])) out.push(Q[k]); return out; }
+  function qOf(filter) { var out = []; for (var k in Q) if (uOpen(Q[k].u) && !qo(Q[k].q) && (!Q[k].pg || pgOn()) && filter(Q[k])) out.push(Q[k]); return out; }
   function lname(id) { var x = LESS[id]; return x ? x.L.h : id; }
 
   /* ---------- progress (this browser only) ---------- */
@@ -80,7 +94,7 @@
     return { k: 'new', label: '○ Not started', n: 0, r: 0 };
   }
   function badge(s) { return '<span class="k-status k-' + s.k + '">' + s.label + '</span>'; }
-  function missKeys(u) { return Object.keys(store.miss).filter(function (k) { return Q[k] && uOpen(Q[k].u) && !qo(Q[k].q) && (!u || Q[k].u === u); }); }
+  function missKeys(u) { return Object.keys(store.miss).filter(function (k) { return Q[k] && uOpen(Q[k].u) && !qo(Q[k].q) && (!Q[k].pg || pgOn()) && (!u || Q[k].u === u); }); }
 
   /* ---------- read aloud ---------- */
   var voice = null, talking = null;
@@ -359,6 +373,36 @@
         sw.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-psty') === v)); }); });
       if (window.KIT && KIT.announce) KIT.announce(v === 'cartoon' ? 'Showing cartoons' : 'Showing photos'); }); });
   }
+  /* 2026-12-13 lesson picture problem: a live example with new numbers on demand (pgen.js) */
+  function pgBox(id) {
+    if (!pgOn()) return '';
+    var tps = GEO.pgen.byLesson(id); if (!tps.length) return '';
+    return '<div class="card pgbox" data-pgl="' + id + '"><div class="label">' + I('lab') + ' Picture Problem' + (window.ASLF && ASLF.mark ? ASLF.mark('picprob') : '') + ' <span class="mute">· ' + tps.length + ' kind' + (tps.length > 1 ? 's' : '') + ', new numbers every time</span></div><div class="pgbody"></div></div>';
+  }
+  function pgWire(id) {
+    var box = app.querySelector('.pgbox'); if (!box) return;
+    var tps = GEO.pgen.byLesson(id), k = Math.floor(Math.random() * tps.length);
+    function draw() {
+      var tp = tps[k % tps.length], o = GEO.pgen.inst(tp, newSeed()); if (!o) return;
+      var ch = shuffle(o.ch), body = box.querySelector('.pgbody');
+      body.innerHTML = '<div class="qgrid hasfig"><div class="qfig">' + GEO.pgen.html(o) + (o.f ? fig(o.f) : '') + '</div><div class="qmain"><div class="k-q">' + glue(o.q) + '</div>' + spk(o.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. '), 'Read Aloud') +
+        '<div role="group">' + ch.map(function (c, i) { return '<button class="k-opt" type="button" data-i="' + i + '"><span class="k-l">' + 'ABCD'[i] + '</span><span>' + c.t + '</span><span class="k-mark"></span></button>'; }).join('') + '</div><div class="pgfb"></div>' +
+        '<div class="row" style="margin-top:10px"><button class="k-btn k-secondary" type="button" data-pgnew>New Numbers</button>' + (tps.length > 1 ? '<button class="k-btn k-tertiary" type="button" data-pgnext>Another Kind of Problem</button>' : '') + '</div></div></div>';
+      symFix(body);
+      var done = false;
+      body.querySelectorAll('.k-opt').forEach(function (b) { b.onclick = function () {
+        if (done) return; done = true; var c = ch[+b.dataset.i], right = ch.filter(function (x) { return x.ok; })[0];
+        body.querySelectorAll('.k-opt').forEach(function (x, i) { x.disabled = true; if (ch[i].ok) { x.classList.add('k-right'); x.querySelector('.k-mark').textContent = '✓ Correct answer'; } else if (x === b) { x.classList.add('k-wrong'); x.querySelector('.k-mark').textContent = '✗ Your answer'; } });
+        var fb = body.querySelector('.pgfb');
+        fb.innerHTML = '<div class="k-fb ' + (c.ok ? 'k-ok' : 'k-no') + '"><p class="k-head">' + (c.ok ? '✓ Correct!' : '✗ Not quite.') + '</p><p class="k-line">' + (c.ok ? '' : '<b>' + c.t + ':</b> ' + c.why + ' ') + '<b>The answer is ' + right.t + '.</b> ' + right.why + '</p>' +
+          (window.KEXPL ? KEXPL.html({ steps: o.sol, answer: right.t, mine: c.ok ? null : { t: c.t }, auto: !c.ok }) : '<ol class="steps">' + o.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') + '</div>';
+        symFix(fb); if (window.KEXPL) KEXPL.wire(fb);
+      }; });
+      body.querySelector('[data-pgnew]').onclick = function () { draw(); };
+      var nx = body.querySelector('[data-pgnext]'); if (nx) nx.onclick = function () { k++; draw(); };
+    }
+    draw();
+  }
   function lessonPage(id) {
     var x = LESS[id]; if (!x) return home();
     var n = x.u, L = x.L, list = U(n).lessons, i = x.i, nextL = list[i + 1];
@@ -374,6 +418,7 @@
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
     if (L.tc && L.tc.length) h += '<div class="tcbox"><div class="label">📚 In your class</div><ul>' + L.tc.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + spk('In your class. ' + L.tc.join('. '), 'Read Aloud') + '</div>';
     if (L.dz) h += '<div class="dzbox"><div class="label">Check it in Desmos</div><p>' + L.dz + '</p><a class="k-btn k-secondary" href="' + DESMOS + '" target="_blank" rel="noopener">Open Desmos</a></div>';
+    h += pgBox(id);
     h += realBoxes(id);      // "See it in real life" (photos.js, 2026-12-13): only pictures that have arrived
     h += '<h3 class="sec">' + I('example') + ' Worked Example' + (L.ex.length > 1 ? 's' : '') + '</h3><p class="mute" style="margin-top:-4px">Try it yourself first, then show one step at a time.</p>';
     L.ex.forEach(function (e, j) {
@@ -391,7 +436,7 @@
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="#/test/' + n + '" data-read>Unit ' + n + ' Practice Test</a>') +
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
     page(h, 'Lesson ' + id);
-    realWire(id);
+    realWire(id); pgWire(id);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
     if (window.KEXPL) KEXPL.wire(app);
     app.querySelectorAll('.ex').forEach(function (ex) {
@@ -421,17 +466,18 @@
     go(null);
     function go(state) {
       var st = state || { id: o.id, keys: o.items.map(function (x) { return x.key; }), i: 0, right: 0, log: [] };
+      if (!st.seeds) st.seeds = st.keys.map(function () { return newSeed(); });      // picture problems: the numbers stay the same on reload
       store.cur = st; save();
       spot.save({ href: location.hash, label: o.title, where: (o.sub ? o.sub + ' · ' : '') + 'Question ' + (st.i + 1) + ' of ' + st.keys.length, u: o.u || 1 });
       show(st);
     }
     function show(st) {
-      var it = Q[st.keys[st.i]]; it = Object.create(it); it.q = glue(it.q); var total;
+      var it = asked(st.keys[st.i], st.seeds[st.i]); if (!it) { st.i++; if (st.i < st.keys.length) return show(st); return finish(st); } it.q = glue(it.q); var total;
       total = st.keys.length; var ch = shuffle(it.ch.map(function (c) { return { t: glue(c.t), o: c.t, ok: c.ok, why: c.why }; })), pick = -1, checked = false;
-      var hasF = !!it.f;
+      var hasF = !!(it.f || it.pic);
       var h = '<div class="k-bar"><a class="k-btn k-tertiary" href="' + o.back[0] + '">← Save and Exit</a><span class="k-name">' + esc(o.sub || '') + ' · <b>' + esc(o.title) + '</b></span><a class="k-btn k-tertiary dzlink" href="' + DESMOS + '" target="_blank" rel="noopener">Desmos ↗</a><span class="k-prog">Question ' + (st.i + 1) + ' of ' + total + '</span></div>' +
         '<div class="k-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + st.i + '" aria-label="Progress"><i style="width:' + (st.i / total * 100) + '%"></i></div>' +
-        '<div class="qcard" style="--uc:' + uc(it.u) + '"><div class="qgrid' + (hasF ? ' hasfig' : '') + '">' + (hasF ? '<div class="qfig">' + fig(it.f) + '</div>' : '') +
+        '<div class="qcard" style="--uc:' + uc(it.u) + '"><div class="qgrid' + (hasF ? ' hasfig' : '') + (it.pic ? ' haspic' : '') + '">' + (hasF ? '<div class="qfig">' + (it.pic ? it.pic + '<button class="k-btn k-tertiary pghide" type="button" aria-pressed="false">Hide Picture</button>' : '') + (it.f ? fig(it.f) : '') + '</div>' : '') +
         '<div class="qmain"><div class="label">Lesson ' + it.t + ' · ' + esc(lname(it.t)) + (it.lvl === 2 ? ' · Challenge' : '') + '</div><div class="k-q" id="qtext">' + it.q + '</div>' + qb(Q[st.keys[st.i]].q, 'Unit ' + it.u) +
         '<div class="spkrow">' + spk(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. '), 'Read Aloud') + '</div>' +
         '<div role="group" aria-labelledby="qtext">' + ch.map(function (c, i) { return '<button class="k-opt" type="button" data-i="' + i + '" aria-pressed="false"><span class="k-l">' + 'ABCD'[i] + '</span><span>' + c.t + '</span><span class="k-mark"></span></button>'; }).join('') + '</div>' +
@@ -439,6 +485,7 @@
         '<div class="k-actions">' + (o.test ? '' : (it.h ? '<button class="k-btn k-secondary" id="hintB" type="button">Show Hint</button>' : '') + stepsBtn(it.t)) + '<span class="k-grow"></span>' +
         '<button class="k-btn k-primary" id="go" type="button" disabled>' + (o.test ? (st.i + 1 < total ? 'Next Question' : 'Finish Test') : 'Check Answer') + '</button></div></div>';
       page(h, o.title);
+      var ph = app.querySelector('.pghide'); if (ph) ph.onclick = function () { var f = app.querySelector('.qfig .pgs'), on = ph.getAttribute('aria-pressed') !== 'true'; f.hidden = on; ph.setAttribute('aria-pressed', String(on)); ph.textContent = on ? 'Show Picture' : 'Hide Picture'; };
       var opts = app.querySelectorAll('.k-opt'), goB = document.getElementById('go'), fbEl = document.getElementById('fb');
       opts.forEach(function (b) {
         b.onclick = function () {
@@ -454,7 +501,7 @@
         if (!checked) {
           if (pick < 0) return;
           var c = ch[pick], right = ch.filter(function (x) { return x.ok; })[0];
-          checked = true; st.log.push({ k: it.key, ok: c.ok, pick: c.o }); if (c.ok) st.right++;
+          checked = true; st.log.push({ k: it.key, ok: c.ok, pick: c.o, s: st.seeds[st.i] }); if (c.ok) st.right++;
           if (o.kind !== 'test-nolog') rec(it, c.ok);
           if (o.test) { advance(); return; }
           opts.forEach(function (x, i) {
@@ -705,10 +752,10 @@
   }
   function reviewList(st, o) {
     return '<h3 class="sec">Review Answers</h3><ul class="rlist">' + st.log.map(function (x, i) {
-      var it = Q[x.k]; if (!it) return '';
+      var it = asked(x.k, x.s); if (!it) return '';
       var right = it.ch.filter(function (c) { return c.ok; })[0], mine = it.ch.filter(function (c) { return c.t === x.pick; })[0];
       return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
-        (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
+        (it.pic || '') + (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
           '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
         (function () { var mx = x.ok ? { h: '', graph: false } : mistake(it, x.pick, right.t); return mx.h + (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + (mx.graph ? '' : gmove(it.t, it.q, right.t, false, it.f)); })() + '</details></li>';
     }).join('') + '</ul>';
@@ -966,7 +1013,7 @@
   /* ================= 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ================= */
   function kitOn(id, g) { return !!window[g] && unitOpen(id); }
   function kFig(f) { try { return f ? GEO.fig(f) : ''; } catch (e) { return ''; } }
-  function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: kFig(it.f) }; }      // right answer first here; the kit shuffles
+  function kItem(it) { if (it.pg) { it = pgItem(it); if (!it) return null; return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: it.pic + (it.f ? kFig(it.f) : '') }; } return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: kFig(it.f) }; }      // right answer first here; the kit shuffles
   function arcadeTiles(post) { return kitOn('arcade', 'KARC') ? [{ href: '#/arcade/drag' + post, name: KARC.tile('rocket', 'drag').name, sub: KARC.tile('rocket', 'drag').sub }, { href: '#/arcade/cones' + post, name: KARC.tile('rocket', 'cones').name, sub: KARC.tile('rocket', 'cones').sub }] : []; }
   function kitTool(p) {
     var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALLU.filter(ready).filter(uOpen), bk = u ? ['#/u/' + u, 'Unit ' + u] : ['#/', 'All Units'];
@@ -974,10 +1021,10 @@
     page('<div id="kit-tool"></div>', p[0] === 'arcade' ? (window.KARC ? KARC.tile('rocket', p[1]).name : 'Arcade') : p[0] === 'present' ? 'Present the cards' : 'Print a practice test');
     var el = document.getElementById('kit-tool');
     if (p[0] === 'arcade' && kitOn('arcade', 'KARC')) return KARC.mount(el, { theme: 'rocket', game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: bk, readAloud: true, other: '#/arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
-      items: qOf(function (x) { return !u || x.u === u; }).map(kItem) });
+      items: qOf(function (x) { return !u || x.u === u; }).map(kItem).filter(Boolean) });
     if (p[0] === 'present' && kitOn('present', 'KPRES') && u) return KPRES.mount(el, { title: 'Unit ' + u + ' flashcards', back: bk, readAloud: true, labels: ['Term', 'Meaning'],
       cards: U(u).cards.filter(function (c) { return !qo(c[0]); }).map(function (c) { return [c[0] + (c[2] ? '<div>' + kFig(c[2]) + '</div>' : ''), c[1]]; }) });
-    if (p[0] === 'printtest' && kitOn('printtest', 'KPRINT')) return KPRINT.mount(el, { title: 'Algebra 1 practice test', back: ['#/final', 'Final Review'], units: units.map(function (n) { return { id: n, name: 'Unit ' + n + ': ' + UNITS[n].name, items: qOf(function (x) { return x.u === n; }).map(kItem) }; }) });
+    if (p[0] === 'printtest' && kitOn('printtest', 'KPRINT')) return KPRINT.mount(el, { title: 'Algebra 1 practice test', back: ['#/final', 'Final Review'], units: units.map(function (n) { return { id: n, name: 'Unit ' + n + ': ' + UNITS[n].name, items: qOf(function (x) { return x.u === n; }).map(kItem).filter(Boolean) }; }) });
     home();
   }
 
