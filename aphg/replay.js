@@ -108,11 +108,89 @@
         { n: 'Hoyt sector model', re: /sector model|\bhoyt/, f: 'Wedges that grow outward from the CBD along transportation lines.', a: ['Wedges along roads and rail'] },
         { n: 'Harris-Ullman multiple nuclei model', re: /multiple nuclei|harris/, f: 'Several centers (nodes), like a university or airport, each with its own activities.', a: ['Several separate centers'] },
         { n: 'Galactic city (peripheral) model', re: /galactic|peripheral model/, f: 'A ring road with edge cities around a central city.', a: ['Edge cities around a beltway'] },
-        { n: 'Latin American city model', re: /latin american/, f: 'A wealthy spine runs from the CBD, with squatter settlements on the edge.', a: ['Wealthy spine; poorest at the edge'] }] }
+        { n: 'Latin American city model', re: /latin american/, f: 'A wealthy spine runs from the CBD, with squatter settlements on the edge.', a: ['Wealthy spine; poorest at the edge'] }] },
+    /* 2026-12-13: Units 1-4 mix-ups for the Semester 1 final */
+    { id: 'location', name: 'Ways to describe where a place is', type: 'set', ctx: /location|\bsite\b|situation|where/i,
+      keys: ['What it describes'], items: [
+        { n: 'Absolute location', re: /^absolute( location)?$/, f: 'The exact spot on Earth: latitude and longitude, or a street address.', a: ['Exact coordinates or address'] },
+        { n: 'Relative location', re: /^relative( location)?$/, f: 'Where a place is compared with other places: near a river, two blocks from the station.', a: ['Position compared with other places'] },
+        { n: 'Site', re: /^site\b|^its site\b/, f: 'The physical character of the place itself: its landforms, water, soil, and climate.', a: ['The land of the place itself'] },
+        { n: 'Situation', re: /^situation\b|^its situation\b/, f: 'How the place connects to the places around it: trade routes, nearby cities, and resources.', a: ['Its connections to other places'] }] },
+    { id: 'region', name: 'Kinds of regions', type: 'set', ctx: /region/i,
+      keys: ['What ties it together'], items: [
+        { n: 'Formal (uniform) region', re: /^(formal|uniform)( \(uniform\))?( region)?$/, f: 'An area where most people share one measurable trait, like a language or a climate. Example: the Corn Belt.', a: ['A shared, measurable trait'] },
+        { n: 'Functional (nodal) region', re: /^(functional|nodal)( \(nodal\))?( region)?$/, f: 'An area tied to a center (node) by movement or service. Example: a pizza place’s delivery area, a TV station’s viewing area.', a: ['Links to one center (node)'] },
+        { n: 'Perceptual (vernacular) region', re: /^(perceptual|vernacular)( \(vernacular\))?( region)?$/, f: 'An area people believe exists, with fuzzy borders that people disagree about. Example: the South, the Midwest.', a: ['What people feel or believe'] }] },
+    { id: 'determ', name: 'How people and the environment interact', type: 'set', ctx: /environment|climate|physical|nature/i,
+      keys: ['Who is in charge'], items: [
+        { n: 'Environmental determinism', re: /determinism/, f: 'The idea that the physical environment controls how people and cultures develop. Geographers reject it today.', a: ['The environment decides'] },
+        { n: 'Possibilism', re: /possibilism/, f: 'The environment sets limits, but people choose how to use it and can change it with technology.', a: ['People choose within limits'] }] },
+    { id: 'density', name: 'Three ways to measure population density', type: 'set', ctx: /density|people per|per square/i,
+      keys: ['People divided by', 'What it tells you'], items: [
+        { n: 'Arithmetic density', re: /^arithmetic/, f: 'Total people ÷ total land area. Easy to find, but it hides where people really live.', a: ['All land', 'A rough average'] },
+        { n: 'Physiological density', re: /^physiological/, f: 'Total people ÷ arable (farmable) land. A high number means a lot of pressure on the land to grow food.', a: ['Farmable land', 'Pressure on farmland'] },
+        { n: 'Agricultural density', re: /^agricultural density|^agricultural$/, f: 'Farmers ÷ arable land. A high number means many farmers and little machinery, often a less developed country.', a: ['Farmable land (only farmers counted)', 'How developed farming is'] }] },
+    { id: 'natal', name: 'Population policies', type: 'set', ctx: /polic|birth|fertil|children|population/i,
+      keys: ['Goal'], items: [
+        { n: 'Pronatalist policy', re: /^pro-?natalist( polic(y|ies))?$/, f: 'Tries to RAISE the birth rate, with baby bonuses, paid leave, or cheap childcare. Example: France.', a: ['More births'] },
+        { n: 'Antinatalist policy', re: /^anti-?natalist( polic(y|ies))?$/, f: 'Tries to LOWER the birth rate, with birth control, education, or limits. Example: China’s one-child policy.', a: ['Fewer births'] },
+        { n: 'Immigration policy', re: /^immigration polic/, f: 'Controls who may move into the country; it does not directly change the birth rate.', a: ['Controls who moves in'] }] },
+    { id: 'pushpull', name: 'What shapes a move (migration)', type: 'set', ctx: /migra|move|moving|immigra|emigra|relocat/i,
+      keys: ['Where it is', 'What it does'], items: [
+        { n: 'Push factor', re: /^push( factors?)?$/, f: 'Something at home that makes people want to leave: war, drought, no jobs.', a: ['At the origin (home)', 'Pushes people out'] },
+        { n: 'Pull factor', re: /^pull( factors?)?$/, f: 'Something at the destination that draws people there: jobs, safety, family.', a: ['At the destination', 'Draws people in'] },
+        { n: 'Intervening obstacle', re: /intervening obstacle/, f: 'Something along the way that slows or blocks the move: distance, cost, a border wall, visa laws.', a: ['Along the way', 'Slows or stops the move'] },
+        { n: 'Intervening opportunity', re: /intervening opportunit/, f: 'A chance along the way, like a job in a closer city, that makes the migrant stop before the planned destination.', a: ['Along the way', 'Makes the migrant stop early'] }] },
+    { id: 'forced', name: 'Refugees, IDPs, asylum seekers, and guest workers', type: 'set', ctx: /migra|flee|refugee|asylum|displac|forced/i,
+      keys: ['Crossed a border?', 'Status'], items: [
+        { n: 'Refugee', re: /^refugees?\b/, f: 'Forced to flee war or persecution and has crossed into another country, where they are protected by international law.', a: ['Yes', 'Recognized and protected'] },
+        { n: 'Internally displaced person (IDP)', re: /internally displaced|^idps?\b/, f: 'Forced to flee but still inside their own country.', a: ['No', 'Still in their own country'] },
+        { n: 'Asylum seeker', re: /asylum/, f: 'Has asked another country for protection and is waiting to hear if they will be accepted as a refugee.', a: ['Yes', 'Waiting for a decision'] },
+        { n: 'Guest worker', re: /guest worker/, f: 'Moves by choice to work in another country for a while, with permission.', a: ['Yes', 'Chose to move, for work'] }] },
+    { id: 'language', name: 'How languages are grouped (biggest to smallest)', type: 'steps', ctx: /language|dialect|speak/i,
+      keys: ['Size'], items: [
+        { n: 'Language family', re: /language family|^family\b|^indo-european( family)?$/, f: 'The biggest group: languages from one very old ancestor, like Indo-European.', a: ['Biggest'] },
+        { n: 'Language branch', re: /language branch|^branch\b|^germanic( branch)?$|^romance( branch)?$/, f: 'A large part of a family whose languages share a more recent ancestor, like Germanic or Romance.', a: ['Big'] },
+        { n: 'Language group', re: /language group|^group\b/, f: 'Languages in a branch that are closely related, like West Germanic (English, German, Dutch).', a: ['Smaller'] },
+        { n: 'Dialect', re: /^dialects?\b|regional dialect/, f: 'A regional version of ONE language, with its own accent, words, or grammar.', a: ['Smallest: one language'] }] },
+    { id: 'blend', name: 'What happens when cultures meet', type: 'set', ctx: /cultur|tradition|immigra|religio|custom|blend/i,
+      keys: ['What happens to the original culture'], items: [
+        { n: 'Acculturation', re: /^acculturation/, f: 'A group adopts some traits of another culture but keeps its own.', a: ['Kept, with some new traits added'] },
+        { n: 'Assimilation', re: /^assimilation/, f: 'A group gives up its own culture and fully takes on the other one.', a: ['Mostly lost'] },
+        { n: 'Syncretism', re: /^syncretism/, f: 'Traits from two cultures blend into something new. Example: Día de los Muertos, Tex-Mex food.', a: ['Blended into something new'] },
+        { n: 'Multiculturalism', re: /^multiculturalism/, f: 'Many cultures live side by side, each keeping its identity.', a: ['Kept, side by side with others'] }] },
+    { id: 'religion', name: 'Kinds of religions', type: 'set', ctx: /religio|faith|spread|convert/i,
+      keys: ['Who can join', 'How it spreads'], items: [
+        { n: 'Universalizing religion', re: /universaliz/, f: 'Welcomes anyone and looks for new followers. Examples: Christianity, Islam, Buddhism.', a: ['Anyone', 'Far, by relocation and expansion'] },
+        { n: 'Ethnic religion', re: /^ethnic( religion)?s?$|^ethnic religion/, f: 'Tied to one people and place; members are usually born into it. Examples: Hinduism, Judaism.', a: ['Mostly born into it', 'Mostly stays in its hearth'] }] },
+    { id: 'converge', name: 'Cultural convergence and divergence', type: 'set', ctx: /cultur/i, bad: /time-space/,
+      keys: ['Direction'], items: [
+        { n: 'Cultural convergence', re: /^cultural convergence|^convergence/, f: 'Cultures become MORE alike through contact, trade, and media.', a: ['More alike'] },
+        { n: 'Cultural divergence', re: /^cultural divergence|^divergence/, f: 'Cultures become MORE different, often because they are cut off from each other.', a: ['More different'] }] },
+    { id: 'forces', name: 'Forces on a state', type: 'set', ctx: /unit|divid|together|apart|force|stat|countr|nation/i,
+      keys: ['Effect on the state'], items: [
+        { n: 'Centripetal force', re: /centripetal/, f: 'Pulls a country TOGETHER: a shared language, a national holiday, a strong leader, a common enemy.', a: ['Unites it'] },
+        { n: 'Centrifugal force', re: /centrifugal/, f: 'Pulls a country APART: religious or ethnic conflict, separatist movements, poor connections.', a: ['Divides it'] }] },
+    { id: 'nation', name: 'States and nations', type: 'set', ctx: /nation|state|sovereign|countr|kurd|korea/i,
+      keys: ['Nations', 'States'], items: [
+        { n: 'Nation-state', re: /^nation-? ?states?\b/, f: 'One nation that mostly has its own state. Examples: Japan, Iceland.', a: ['One', 'One'] },
+        { n: 'Multinational state', re: /multi-?national state/, f: 'One state with two or more nations inside. Examples: Russia, the United Kingdom.', a: ['Many', 'One'] },
+        { n: 'Multistate nation', re: /multi-?state nation/, f: 'One nation spread across two or more states. Example: Koreans in North and South Korea.', a: ['One', 'Two or more'] },
+        { n: 'Stateless nation', re: /stateless/, f: 'A nation with no state of its own. Examples: the Kurds, the Palestinians.', a: ['One', 'None of its own'] },
+        { n: 'Autonomous region', re: /^autonomous|^semi-autonomous/, f: 'Part of a state with its own government for many local matters, like Iraqi Kurdistan or Greenland.', a: ['Usually one', 'Part of a larger state'] }] },
+    { id: 'gov', name: 'How a state shares power', type: 'set', ctx: /govern|power|state|countr|region|local/i,
+      keys: ['Where most power is'], items: [
+        { n: 'Unitary state', re: /^unitary/, f: 'Most power is held by the central government. Examples: France, Japan.', a: ['Central government'] },
+        { n: 'Federal state', re: /^federal( state)?s?$|^federal state/, f: 'Power is shared between the central government and states or provinces. Examples: the United States, Germany, India.', a: ['Shared with states or provinces'] }] },
+    { id: 'gerry', name: 'Kinds of gerrymandering', type: 'set', ctx: /gerrymander|district|redistrict|vote/i,
+      keys: ['What happens to a group’s voters'], items: [
+        { n: 'Cracking', re: /^cracking|crack/, f: 'Splits a group’s voters across many districts so they are outvoted in each.', a: ['Spread thin across districts'] },
+        { n: 'Packing', re: /^packing|pack/, f: 'Crowds a group’s voters into one district so they win it big but lose everywhere else.', a: ['Squeezed into one district'] },
+        { n: 'Stacking', re: /^stacking|stack/, f: 'Combines a group with a larger, opposing group in one district so they are outvoted.', a: ['Joined with a bigger opposing group'] }] }
   ];
   function which(model, t) { var hit = -1; for (var k = 0; k < model.items.length; k++) if (model.items[k].re.test(t)) { if (hit >= 0) return -1; hit = k; } return hit; }
   function find(it, pick, right) {
-    var q = plain(it.q), p = plain(pick.t).trim(), r = plain(right.t).trim();
+    var q = plain(it.q), p = plain(pick.t).trim().replace(/^(a|an|the)\s+/, ''), r = plain(right.t).trim().replace(/^(a|an|the)\s+/, '');
     if (NEG.test(q)) return null;
     for (var m = 0; m < M.length; m++) {
       var mo = M[m]; if (mo.ctx && !mo.ctx.test(q + ' ' + r)) continue;   // the question (or its right answer) must be about this model if (mo.not && mo.not.test(q)) continue;
