@@ -158,6 +158,12 @@
   scene('computer-chip', 'real/computer-chip.jpg', 'A tiny computer chip resting on a fingertip.', { card: ['p', 72, 82, 44, 3.4] });
   scene('sun-earth', 'real/sun-earth.jpg', 'The Sun on the left and a small Earth on the right, in space.', { card: ['p', 72, 85, 44, 3.4] }, null, 'Not to scale.');
   scene('red-blood-cells', 'real/red-blood-cells.jpg', 'Many round red blood cells seen under a microscope, with one larger purple-stained white blood cell.', { card: ['p', 50, 90, 46, 3.4] });
+  scene('triangle-garden', 'real/triangle-garden.jpg', 'A triangle-shaped flower bed with sides labeled x + 3, x + 3, and 2x − 1.', { card: ['p', 82, 12, 26, 3.6] });
+  scene('cardboard-window', 'real/cardboard-window.jpg', 'A cardboard rectangle (x + 6 by x + 4) with a window (x + 2 by x) cut out, leaving a 2-unit border.', { card: ['p', 45, 45, 22, 3.4] });
+  scene('photo-frame', 'real/photo-frame.jpg', 'A wooden frame, x + 6 by x + 4, with a 3-unit border around a lake photo that is x by x − 2.', { card: ['p', 50, 92, 30, 3.4] });
+  scene('poster-wall', 'real/poster-wall.jpg', 'A blank blue poster, x + 4 wide and x + 2 tall.', { card: ['p', 55, 50, 34, 4] });
+  scene('garden-path-around', 'real/garden-path-around.jpg', 'A square garden of side x with a gravel path of width w on all sides; the whole square is x + 2w.', { card: ['p', 90, 60, 17, 3] });
+  scene('patio-bigger', 'real/patio-bigger.jpg', 'A square dark-gray patio seen from above, with a strip of light pavers added along the right side and the bottom.', { top: ['p', 42.6, 8, 10, 3.6], left: ['p', 24, 40, 10, 3.6], addR: ['p', 73.3, 40, 12, 2.8], addB: ['p', 50, 86, 14, 3], side: ['p', 90, 50, 18, 3] });
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -3593,6 +3599,248 @@
       a: 'Bounce ' + n, why: 'Keep multiplying by ' + B.p / 100 + ': bounce ' + n + ' ≈ ' + rnd(B.h * Math.pow(B.p / 100, n), 2) + ' ft.',
       w: [['Bounce ' + (n - 1), 'Still at least 1 ft (≈ ' + rnd(B.h * Math.pow(B.p / 100, n - 1), 2) + ').'], ['Bounce ' + (n + 1), 'It is under 1 ft a bounce sooner.'], ['Bounce ' + (n + 3), 'Keep multiplying by ' + B.p / 100 + '.']],
       h: 'Keep multiplying.', sol: ['Bounce ' + (n - 1) + ' ≈ ' + rnd(B.h * Math.pow(B.p / 100, n - 1), 2) + '.', 'Bounce ' + n + ' ≈ ' + rnd(B.h * Math.pow(B.p / 100, n), 2) + '.'] };
+  });
+
+  /* ================= BANK 15 (batch 26): polynomial diagrams (triangle, cardboard window, photo frame, poster, garden path, patio); town held ================= */
+  T('b26-t1', ['triangle-garden'], '7.1', 1, function (r) {
+    return { v: {}, q: 'A triangle garden has sides x + 3, x + 3, and 2x − 1 feet. Write its perimeter in simplest form.', ov: {},
+      a: '4x + 5', why: '(x + 3) + (x + 3) + (2x − 1) = 4x + 5.',
+      w: [['4x + 6', '3 + 3 − 1 = 5.'], ['2x + 5', 'x + x + 2x = 4x.'], ['4x + 7', 'The −1 subtracts.']],
+      h: 'Add x terms, then numbers.', sol: ['x + x + 2x = 4x.', '3 + 3 − 1 = 5.', '4x + 5.'] };
+  });
+  T('b26-t2', ['triangle-garden'], '1.1', 1, function (r) {
+    var x = r.i(3, 15);
+    return { v: { x: x }, q: 'The garden\'s sides are x + 3, x + 3, and 2x − 1 feet. Find the perimeter when x = ' + x + '.', ov: { card: 'x = ' + x },
+      a: (4 * x + 5) + ' ft', why: 'Sides: ' + (x + 3) + ', ' + (x + 3) + ', ' + (2 * x - 1) + '. Sum: ' + (4 * x + 5) + '.',
+      w: [[(4 * x + 6) + ' ft', '2x − 1 = ' + (2 * x - 1) + '.'], [(3 * x + 5) + ' ft', 'There are 4 x\'s in all.'], [(2 * x + 5) + ' ft', 'Add all three sides.']],
+      h: 'Perimeter = 4x + 5.', sol: ['4(' + x + ') + 5 = ' + (4 * x + 5) + ' ft.'] };
+  });
+  T('b26-t3', ['triangle-garden'], '2.2', 1, function (r) {
+    var x = r.i(3, 15), P = 4 * x + 5;
+    return { v: { x: x, P: P }, q: 'The garden\'s sides are x + 3, x + 3, and 2x − 1 feet, and its perimeter is ' + P + ' feet. Find x.', ov: { card: 'Perimeter ' + P + ' ft' },
+      a: 'x = ' + x, why: '4x + 5 = ' + P + ' → 4x = ' + (P - 5) + ' → x = ' + x + '.',
+      w: [['x = ' + rnd((P + 5) / 4, 2), 'Subtract 5.'], ['x = ' + rnd(P / 4, 2), 'Subtract 5 first.'], ['x = ' + (P - 5), 'Then divide by 4.']],
+      h: '4x + 5 = ' + P + '.', sol: ['4x = ' + (P - 5) + '.', 'x = ' + x + '.'] };
+  });
+  T('b26-t4', ['triangle-garden'], '2.3', 2, function (r) {
+    return { v: {}, q: 'The garden\'s sides are x + 3, x + 3, and 2x − 1. For what x are all three sides equal?', ov: {},
+      a: 'x = 4 (every side is 7)', why: 'x + 3 = 2x − 1 → 4 = x. Each side: 7.',
+      w: [['x = 2 (every side is 5)', 'Check: 2(2) − 1 = 3, not 5.'], ['x = 3 (every side is 6)', 'Check: 2(3) − 1 = 5, not 6.'], ['No value works', 'Solve x + 3 = 2x − 1.']],
+      h: 'Set x + 3 = 2x − 1.', sol: ['x + 3 = 2x − 1.', '4 = x.', 'Sides: 7, 7, 7.'] };
+  });
+  T('b26-t5', ['triangle-garden'], '7.1', 1, function (r) {
+    var x = r.i(6, 15), sym = r.i(0, 1);
+    return { v: { x: x, sym: sym }, q: 'How much longer is the base (2x − 1) than a slanted side (x + 3)?' + (sym ? ' Write it in simplest form.' : ' Use x = ' + x + '.'), ov: sym ? {} : { card: 'x = ' + x },
+      a: sym ? 'x − 4' : (x - 4) + ' ft', why: '(2x − 1) − (x + 3) = 2x − 1 − x − 3 = x − 4' + (sym ? '.' : ' = ' + (x - 4) + '.'),
+      w: sym ? [['x + 2', 'Subtract BOTH terms of x + 3.'], ['3x + 2', 'Subtract, do not add.'], ['x − 2', '−1 − 3 = −4.']] : [[(x + 2) + ' ft', 'Subtract both terms of x + 3.'], [(3 * x + 2) + ' ft', 'Subtract the sides.'], [(x - 2) + ' ft', '−1 − 3 = −4.']],
+      h: 'Distribute the minus.', sol: ['2x − 1 − x − 3.', 'x − 4' + (sym ? '.' : ' = ' + (x - 4) + '.')] };
+  });
+  T('b26-t6', ['triangle-garden'], '7.2', 2, function (r) {
+    return { v: {}, q: 'The base is 2x − 1 and a slanted side is x + 3. Multiply them: (2x − 1)(x + 3).', ov: {},
+      a: '2x² + 5x − 3', why: '2x² + 6x − x − 3 = 2x² + 5x − 3.',
+      w: [['2x² − 3', 'Include the middle terms 6x and −x.'], ['2x² + 7x − 3', '6x − x = 5x.'], ['2x² + 5x + 3', '(−1)(3) = −3.']],
+      h: 'FOIL.', sol: ['2x · x = 2x².', '2x · 3 + (−1)x = 5x.', '(−1)(3) = −3.'] };
+  });
+  T('b26-c1', ['cardboard-window'], '7.2', 1, function (r) {
+    return { v: {}, q: 'The cardboard is (x + 6) by (x + 4). Expand its outer area.', ov: {},
+      a: 'x² + 10x + 24', why: 'x² + 4x + 6x + 24 = x² + 10x + 24.',
+      w: [['x² + 24', 'Include 4x + 6x.'], ['x² + 10x + 10', '6 × 4 = 24.'], ['2x + 10', 'Multiply, do not add.']],
+      h: 'FOIL.', sol: ['x · x = x².', '4x + 6x = 10x.', '6 · 4 = 24.'] };
+  });
+  T('b26-c2', ['cardboard-window'], '7.2', 1, function (r) {
+    return { v: {}, q: 'The window cut out of the cardboard is (x + 2) by x. Write its area.', ov: {},
+      a: 'x² + 2x', why: 'x(x + 2) = x² + 2x.',
+      w: [['x² + 2', 'Multiply x by 2 too.'], ['2x + 2', 'x · x = x².'], ['x² + 2x + 2', 'There is no constant term.']],
+      h: 'Distribute.', sol: ['x · x + x · 2.', 'x² + 2x.'] };
+  });
+  T('b26-c3', ['cardboard-window'], '7.1', 2, function (r) {
+    return { v: {}, q: 'Outer: (x + 6)(x + 4). Window: x(x + 2). Write the area of the cardboard that is left.', ov: {},
+      a: '8x + 24', why: '(x² + 10x + 24) − (x² + 2x) = 8x + 24.',
+      w: [['12x + 24', 'Subtract 2x, do not add.'], ['2x² + 12x + 24', 'Subtract the window.'], ['8x + 22', 'The window has no constant term.']],
+      h: 'Outer − window.', sol: ['x² + 10x + 24 − x² − 2x.', '8x + 24.'] };
+  });
+  T('b26-c4', ['cardboard-window'], '1.1', 1, function (r) {
+    var x = r.i(4, 20);
+    return { v: { x: x }, q: 'The cardboard left around the window has area 8x + 24 square inches. Find it when x = ' + x + '.', ov: { card: 'x = ' + x },
+      a: (8 * x + 24) + ' in²', why: 'Outer ' + (x + 6) + ' × ' + (x + 4) + ' = ' + (x + 6) * (x + 4) + '; window ' + (x + 2) + ' × ' + x + ' = ' + x * (x + 2) + '; left ' + (8 * x + 24) + '.',
+      w: [[(x + 6) * (x + 4) + ' in²', 'Subtract the window.'], [x * (x + 2) + ' in²', 'That is the window.'], [(8 * x + 2) + ' in²', '8(' + x + ') + 24.']],
+      h: 'Substitute x = ' + x + '.', sol: ['8(' + x + ') = ' + 8 * x + '.', '+ 24 = ' + (8 * x + 24) + ' in².'] };
+  });
+  T('b26-c5', ['cardboard-window'], '7.4', 1, function (r) {
+    return { v: {}, q: 'Factor the cardboard\'s area, 8x + 24, using the GCF.', ov: {},
+      a: '8(x + 3)', why: 'GCF of 8 and 24 is 8: 8x ÷ 8 = x, 24 ÷ 8 = 3.',
+      w: [['4(2x + 6)', '4 is a factor, but not the GREATEST.'], ['8(x + 24)', 'Divide 24 by 8 too.'], ['8x(1 + 3)', 'Only 8 divides both terms.']],
+      h: 'Greatest common factor.', sol: ['GCF = 8.', '8(x + 3).'] };
+  });
+  T('b26-c6', ['cardboard-window'], '2.2', 1, function (r) {
+    var x = r.i(4, 20), A = 8 * x + 24;
+    return { v: { x: x, A: A }, q: 'The cardboard left around the window (area 8x + 24) is ' + A + ' square inches. Find x.', ov: { card: 'Left: ' + A + ' in²' },
+      a: 'x = ' + x, why: '8x + 24 = ' + A + ' → 8x = ' + (A - 24) + ' → x = ' + x + '.',
+      w: [['x = ' + rnd(A / 8, 2), 'Subtract 24 first.'], ['x = ' + (A - 24), 'Then divide by 8.'], ['x = ' + rnd((A + 24) / 8, 2), 'Subtract 24, do not add.']],
+      h: 'Undo + 24, then × 8.', sol: ['8x = ' + (A - 24) + '.', 'x = ' + x + '.'] };
+  });
+  T('b26-f1', ['photo-frame'], '7.2', 1, function (r) {
+    return { v: {}, q: 'The photo is x by (x − 2). Write its area.', ov: {},
+      a: 'x² − 2x', why: 'x(x − 2) = x² − 2x.',
+      w: [['x² − 2', 'Multiply x by −2 too.'], ['x² + 2x', 'x · (−2) = −2x.'], ['2x − 2', 'x · x = x².']],
+      h: 'Distribute.', sol: ['x² − 2x.'] };
+  });
+  T('b26-f2', ['photo-frame'], '7.1', 2, function (r) {
+    return { v: {}, q: 'Outer: (x + 6)(x + 4). Photo: x(x − 2). Write the area of the wooden frame.', ov: {},
+      a: '12x + 24', why: '(x² + 10x + 24) − (x² − 2x) = 12x + 24.',
+      w: [['8x + 24', '10x − (−2x) = 12x.'], ['2x² + 8x + 24', 'Subtract the photo.'], ['12x + 22', 'The photo has no constant term.']],
+      h: 'Outer − photo; watch the signs.', sol: ['x² + 10x + 24 − x² + 2x.', '12x + 24.'] };
+  });
+  T('b26-f3', ['photo-frame'], '7.4', 1, function (r) {
+    return { v: {}, q: 'Factor the frame\'s area, 12x + 24, using the GCF.', ov: {},
+      a: '12(x + 2)', why: 'GCF 12: 12x ÷ 12 = x, 24 ÷ 12 = 2.',
+      w: [['6(2x + 4)', '6 is not the GREATEST common factor.'], ['12(x + 24)', 'Divide 24 by 12.'], ['3(4x + 8)', 'Use the greatest factor, 12.']],
+      h: 'GCF of 12 and 24.', sol: ['GCF = 12.', '12(x + 2).'] };
+  });
+  T('b26-f4', ['photo-frame'], '1.1', 1, function (r) {
+    var x = r.i(5, 20);
+    return { v: { x: x }, q: 'The frame\'s area is 12x + 24 square inches. Find it when x = ' + x + '.', ov: { card: 'x = ' + x },
+      a: (12 * x + 24) + ' in²', why: 'Outer ' + (x + 6) * (x + 4) + ' − photo ' + x * (x - 2) + ' = ' + (12 * x + 24) + '.',
+      w: [[(x + 6) * (x + 4) + ' in²', 'Subtract the photo.'], [x * (x - 2) + ' in²', 'That is the photo.'], [(12 * x + 2) + ' in²', '12(' + x + ') + 24.']],
+      h: 'Substitute.', sol: ['12(' + x + ') + 24 = ' + (12 * x + 24) + ' in².'] };
+  });
+  T('b26-f5', ['photo-frame'], '1.1', 1, function (r) {
+    var x = r.i(5, 20);
+    return { v: { x: x }, q: 'The photo is x by (x − 2) inches. What is its area when x = ' + x + '?', ov: { card: 'x = ' + x },
+      a: x * (x - 2) + ' in²', why: x + ' × ' + (x - 2) + ' = ' + x * (x - 2) + '.',
+      w: [[(x + 6) * (x + 4) + ' in²', 'That is the outer rectangle.'], [(x * x - 2) + ' in²', x + ' × ' + (x - 2) + '.'], [(4 * x - 4) + ' in²', 'That is the perimeter.']],
+      h: 'Length × width.', sol: [x + ' − 2 = ' + (x - 2) + '.', x + ' × ' + (x - 2) + ' = ' + x * (x - 2) + '.'] };
+  });
+  T('b26-f6', ['photo-frame'], '2.2', 2, function (r) {
+    var x = r.i(5, 20), A = 12 * x + 24;
+    return { v: { x: x, A: A }, q: 'The wood in the frame (area 12x + 24) covers ' + A + ' square inches. How wide is the photo (x)?', ov: { card: 'Frame: ' + A + ' in²' },
+      a: 'x = ' + x + ' in', why: '12x + 24 = ' + A + ' → 12x = ' + (A - 24) + ' → x = ' + x + '.',
+      w: [['x = ' + rnd(A / 12, 2) + ' in', 'Subtract 24 first.'], ['x = ' + (x - 2) + ' in', 'That is the photo\'s height.'], ['x = ' + (x + 6) + ' in', 'That is the outer width.']],
+      h: 'Solve 12x + 24 = ' + A + '.', sol: ['12x = ' + (A - 24) + '.', 'x = ' + x + '.'] };
+  });
+  T('b26-p1', ['poster-wall'], '7.2', 1, function (r) {
+    return { v: {}, q: 'A poster is (x + 4) by (x + 2). Expand its area.', ov: {},
+      a: 'x² + 6x + 8', why: 'x² + 2x + 4x + 8.',
+      w: [['x² + 8', 'Include 2x + 4x.'], ['x² + 6x + 6', '4 × 2 = 8.'], ['2x + 6', 'Multiply, do not add.']],
+      h: 'FOIL.', sol: ['x² + 2x + 4x + 8.', 'x² + 6x + 8.'] };
+  });
+  T('b26-p2', ['poster-wall'], '7.1', 1, function (r) {
+    return { v: {}, q: 'A poster is (x + 4) by (x + 2). Write its perimeter.', ov: {},
+      a: '4x + 12', why: '2(x + 4) + 2(x + 2) = 4x + 12.',
+      w: [['2x + 6', 'Count all four sides.'], ['x² + 6x + 8', 'That is the area.'], ['4x + 6', '2 · 4 + 2 · 2 = 12.']],
+      h: 'Add all four sides.', sol: ['2(x + 4) = 2x + 8.', '2(x + 2) = 2x + 4.', '4x + 12.'] };
+  });
+  T('b26-p3', ['poster-wall'], '7.5', 1, function (r) {
+    return { v: {}, q: 'A poster\'s area is x² + 6x + 8. Factor it to find its sides.', ov: {},
+      a: '(x + 2)(x + 4)', why: '2 · 4 = 8 and 2 + 4 = 6.',
+      w: [['(x + 1)(x + 8)', '1 + 8 = 9, not 6.'], ['(x + 6)(x + 8)', 'Find numbers that multiply to 8 and add to 6.'], ['(x − 2)(x − 4)', 'The signs are +.']],
+      h: 'Multiply to 8, add to 6.', sol: ['2 · 4 = 8; 2 + 4 = 6.', '(x + 2)(x + 4).'] };
+  });
+  T('b26-p4', ['poster-wall'], '1.1', 1, function (r) {
+    var x = r.i(10, 30);
+    return { v: { x: x }, q: 'The poster is (x + 4) by (x + 2) inches. What is its area when x = ' + x + '?', ov: { card: 'x = ' + x },
+      a: (x + 4) * (x + 2) + ' in²', why: (x + 4) + ' × ' + (x + 2) + ' = ' + (x + 4) * (x + 2) + '.',
+      w: [[(x * x + 8) + ' in²', 'Include the 6x.'], [(4 * x + 12) + ' in²', 'That is the perimeter.'], [(x * x + 6 * x) + ' in²', 'Add 8.']],
+      h: 'Multiply the sides.', sol: [(x + 4) + ' × ' + (x + 2) + ' = ' + (x + 4) * (x + 2) + ' in².'] };
+  });
+  T('b26-p5', ['poster-wall'], '8.3', 2, function (r) {
+    var x = r.i(6, 30), A = (x + 4) * (x + 2);
+    return { v: { x: x, A: A }, q: 'A poster that is (x + 4) by (x + 2) inches has area ' + A + ' square inches. Find x.', ov: { card: 'Area ' + A + ' in²' },
+      a: 'x = ' + x, why: x + ' + 4 = ' + (x + 4) + ' and ' + x + ' + 2 = ' + (x + 2) + '; ' + (x + 4) + ' × ' + (x + 2) + ' = ' + A + '. (The other root is negative.)',
+      w: [['x = ' + (x + 2), 'Then the sides would be ' + (x + 6) + ' × ' + (x + 4) + '.'], ['x = ' + rnd(Math.sqrt(A), 2), 'That makes a square; the sides differ by 2.'], ['x = −' + (x + 6), 'A length cannot be negative.']],
+      h: 'x² + 6x + 8 = ' + A + '.', sol: ['x² + 6x + ' + (8 - A) + ' = 0.', '(x − ' + x + ')(x + ' + (x + 6) + ') = 0.', 'x = ' + x + '.'] };
+  });
+  T('b26-p6', ['poster-wall'], '2.2', 1, function (r) {
+    var x = r.i(8, 30), P = 4 * x + 12;
+    return { v: { x: x, P: P }, q: 'The (x + 4) by (x + 2) poster has a perimeter of ' + P + ' inches. Find x.', ov: { card: 'Perimeter ' + P + ' in' },
+      a: 'x = ' + x, why: '4x + 12 = ' + P + ' → x = ' + x + '.',
+      w: [['x = ' + rnd(P / 4, 2), 'Subtract 12 first.'], ['x = ' + rnd((P - 6) / 2, 2), 'Perimeter counts all 4 sides: 4x + 12.'], ['x = ' + (x + 4), 'That is the longer side.']],
+      h: '4x + 12 = ' + P + '.', sol: ['4x = ' + (P - 12) + '.', 'x = ' + x + '.'] };
+  });
+  T('b26-g1', ['garden-path-around'], '7.3', 1, function (r) {
+    var w = r.i(1, 5);
+    return { v: { w: w }, q: 'A square garden has side x feet and a path ' + w + ' ft wide all around (w = ' + w + '). Expand the total area (x + ' + 2 * w + ')².', ov: { card: 'w = ' + w + ' ft' },
+      a: poly(1, 4 * w, 4 * w * w), why: '(x + ' + 2 * w + ')² = x² + 2(' + 2 * w + ')x + ' + 2 * w + '² = ' + poly(1, 4 * w, 4 * w * w) + '.',
+      w: [[poly(1, 0, 4 * w * w), 'Do not forget the middle term.'], [poly(1, 2 * w, 4 * w * w), 'The middle term is 2 · ' + 2 * w + 'x.'], [poly(1, 4 * w, 2 * w), 'Square ' + 2 * w + '.']],
+      h: '(a + b)² = a² + 2ab + b².', sol: ['a = x, b = ' + 2 * w + '.', poly(1, 4 * w, 4 * w * w) + '.'] };
+  });
+  T('b26-g2', ['garden-path-around'], '7.1', 2, function (r) {
+    var w = r.i(1, 5);
+    return { v: { w: w }, q: 'With w = ' + w + ', the total area is (x + ' + 2 * w + ')² and the garden is x². Write the area of the path alone.', ov: { card: 'w = ' + w + ' ft' },
+      a: poly(0, 4 * w, 4 * w * w), why: poly(1, 4 * w, 4 * w * w) + ' − x² = ' + poly(0, 4 * w, 4 * w * w) + '.',
+      w: [[String(4 * w * w), 'Keep the ' + 4 * w + 'x term.'], [poly(1, 4 * w, 4 * w * w), 'Subtract the garden, x².'], [poly(0, 2 * w, w * w), 'Expand (x + ' + 2 * w + ')² first.']],
+      h: 'Total − garden.', sol: ['(x + ' + 2 * w + ')² = ' + poly(1, 4 * w, 4 * w * w) + '.', '− x² → ' + poly(0, 4 * w, 4 * w * w) + '.'] };
+  });
+  T('b26-g3', ['garden-path-around'], '7.4', 1, function (r) {
+    var w = r.i(2, 5), g = 4 * w;
+    return { v: { w: w }, q: 'With w = ' + w + ', the path\'s area is ' + poly(0, 4 * w, 4 * w * w) + '. Factor it using the GCF.', ov: { card: 'w = ' + w + ' ft' },
+      a: g + '(x + ' + w + ')', why: 'GCF ' + g + ': ' + 4 * w + 'x ÷ ' + g + ' = x; ' + 4 * w * w + ' ÷ ' + g + ' = ' + w + '.',
+      w: [[g + '(x + ' + 4 * w * w + ')', 'Divide ' + 4 * w * w + ' by ' + g + ' too.'], ['4(' + w + 'x + ' + w * w + ')', '4 is not the GREATEST common factor.'], [w + '(4x + ' + 4 * w + ')', 'Pull out the greatest factor, ' + g + '.']],
+      h: 'GCF of both terms.', sol: ['GCF = ' + g + '.', g + '(x + ' + w + ').'] };
+  });
+  T('b26-g4', ['garden-path-around'], '8.4', 2, function (r) {
+    var w = r.i(1, 4), x = r.i(5, 20), A = (x + 2 * w) * (x + 2 * w);
+    return { v: { w: w, x: x, A: A }, q: 'The garden plus a ' + w + '-ft path (w = ' + w + ') covers ' + A + ' square feet. How long is the garden\'s side, x?', ov: { card: ['w = ' + w + ' ft', 'Total ' + A + ' ft²'] },
+      a: x + ' ft', why: '(x + ' + 2 * w + ')² = ' + A + ' → x + ' + 2 * w + ' = ' + (x + 2 * w) + ' → x = ' + x + '.',
+      w: [[(x + 2 * w) + ' ft', 'That is the whole side with the path.'], [(x + w) + ' ft', 'The path is on BOTH sides: subtract 2w.'], [rnd(A / 4, 1) + ' ft', 'Take the square root.']],
+      h: 'Square root, then subtract ' + 2 * w + '.', sol: ['√' + A + ' = ' + (x + 2 * w) + '.', (x + 2 * w) + ' − ' + 2 * w + ' = ' + x + '.'] };
+  });
+  T('b26-g5', ['garden-path-around'], '1.1', 1, function (r) {
+    var w = r.i(1, 4), x = r.i(5, 20);
+    return { v: { w: w, x: x }, q: 'The garden is ' + x + ' ft on a side with a ' + w + '-ft path all around (x = ' + x + ', w = ' + w + '). What is the area of the path?', ov: { card: ['x = ' + x + ' ft', 'w = ' + w + ' ft'] },
+      a: ((x + 2 * w) * (x + 2 * w) - x * x) + ' ft²', why: (x + 2 * w) + '² − ' + x + '² = ' + (x + 2 * w) * (x + 2 * w) + ' − ' + x * x + '.',
+      w: [[(x + 2 * w) * (x + 2 * w) + ' ft²', 'Subtract the garden.'], [((x + w) * (x + w) - x * x) + ' ft²', 'The outer side is x + 2w.'], [(4 * x * w) + ' ft²', 'Include the corners: + 4w².']],
+      h: 'Outer square − garden.', sol: ['Outer: ' + (x + 2 * w) + '² = ' + (x + 2 * w) * (x + 2 * w) + '.', '− ' + x * x + ' = ' + ((x + 2 * w) * (x + 2 * w) - x * x) + '.'] };
+  });
+  T('b26-g6', ['garden-path-around'], '7.3', 1, function (r) {
+    var w = r.i(1, 4);
+    return { v: { w: w }, q: 'A student says (x + ' + 2 * w + ')² = x² + ' + 4 * w * w + '. Is that right?', ov: { card: 'w = ' + w + ' ft' },
+      a: 'No: it is missing the middle term ' + 4 * w + 'x', why: '(x + ' + 2 * w + ')² = ' + poly(1, 4 * w, 4 * w * w) + '. The ' + 4 * w + 'x is the two side strips.',
+      w: [['Yes: square each term', 'Squaring a sum is not squaring each term.'], ['No: it should be x² + ' + 2 * w * 2, 'Square ' + 2 * w + ': ' + 4 * w * w + ' is right.'], ['Yes, when x is big', 'It is wrong for every positive x.']],
+      h: 'Expand (x + ' + 2 * w + ')(x + ' + 2 * w + ').', sol: ['x² + ' + 2 * w + 'x + ' + 2 * w + 'x + ' + 4 * w * w + '.', poly(1, 4 * w, 4 * w * w) + '.'] };
+  });
+  function patOv(w, side) { return { top: 'x', left: 'x', addR: 'w = ' + w, addB: 'w = ' + w, side: side || 'x + ' + w }; }
+  T('b26-q1', ['patio-bigger'], '7.3', 1, function (r) {
+    var w = r.i(2, 6);
+    return { v: { w: w }, q: 'A square patio (side x) is made ' + w + ' ft longer on two sides, so the new side is x + ' + w + '. Expand the new area.', ov: patOv(w),
+      a: poly(1, 2 * w, w * w), why: '(x + ' + w + ')² = x² + ' + 2 * w + 'x + ' + w * w + '.',
+      w: [[poly(1, 0, w * w), 'Include the two strips: ' + 2 * w + 'x.'], [poly(1, w, w * w), 'There are two strips, so 2 · ' + w + 'x.'], [poly(1, 2 * w, 2 * w), w + '² = ' + w * w + '.']],
+      h: '(a + b)² = a² + 2ab + b².', sol: ['x² + 2(' + w + ')x + ' + w + '².', poly(1, 2 * w, w * w) + '.'] };
+  });
+  T('b26-q2', ['patio-bigger'], '7.1', 1, function (r) {
+    var w = r.i(2, 6);
+    return { v: { w: w }, q: 'The patio grows from x by x to (x + ' + w + ') by (x + ' + w + '). Write the area of the NEW pavers (the light L-shape).', ov: patOv(w),
+      a: poly(0, 2 * w, w * w), why: poly(1, 2 * w, w * w) + ' − x² = ' + poly(0, 2 * w, w * w) + '.',
+      w: [[poly(0, w, w * w), 'Two strips of ' + w + 'x.'], [poly(1, 2 * w, w * w), 'Subtract the old patio.'], [poly(0, 2 * w, 0), 'Add the corner square, ' + w * w + '.']],
+      h: 'New − old.', sol: ['(x + ' + w + ')² − x².', poly(0, 2 * w, w * w) + '.'] };
+  });
+  T('b26-q3', ['patio-bigger'], '7.4', 1, function (r) {
+    var w = r.i(2, 6);
+    return { v: { w: w }, q: 'With w = ' + w + ', the new pavers have area ' + poly(0, 2 * w, w * w) + '. Factor out the GCF.', ov: patOv(w),
+      a: w + '(2x + ' + w + ')', why: 'GCF ' + w + ': ' + 2 * w + 'x ÷ ' + w + ' = 2x; ' + w * w + ' ÷ ' + w + ' = ' + w + '.',
+      w: [[w + '(2x + ' + w * w + ')', 'Divide ' + w * w + ' by ' + w + '.'], [2 * w + '(x + ' + w * w + ')', w * w + ' is not divisible by ' + 2 * w + ' that way.'], ['(x + ' + w + ')²', 'That is the whole patio.']],
+      h: 'GCF of ' + 2 * w + ' and ' + w * w + '.', sol: ['GCF = ' + w + '.', w + '(2x + ' + w + ').'] };
+  });
+  T('b26-q4', ['patio-bigger'], '8.4', 2, function (r) {
+    var w = r.i(2, 6), x = r.i(8, 20), A = (x + w) * (x + w);
+    return { v: { w: w, x: x, A: A }, q: 'After adding ' + w + ' ft on two sides, the patio covers ' + A + ' square feet. How long was the old side x?', ov: patOv(w, A + ' ft² in all'),
+      a: x + ' ft', why: '(x + ' + w + ')² = ' + A + ' → x + ' + w + ' = ' + (x + w) + ' → x = ' + x + '.',
+      w: [[(x + w) + ' ft', 'That is the new side.'], [(x - w) + ' ft', 'Subtract ' + w + ' only once.'], [rnd(A / 4, 1) + ' ft', 'Take the square root.']],
+      h: 'Square root, then subtract ' + w + '.', sol: ['√' + A + ' = ' + (x + w) + '.', 'x = ' + x + '.'] };
+  });
+  T('b26-q5', ['patio-bigger'], '1.1', 1, function (r) {
+    var w = r.i(2, 6), x = r.i(8, 20), add = 2 * w * x + w * w;
+    return { v: { w: w, x: x }, q: 'The old patio is ' + x + ' ft square (x = ' + x + '). It grows ' + w + ' ft on two sides. How many square feet of new pavers are needed?', ov: patOv(w, 'x = ' + x),
+      a: add + ' ft²', why: '2(' + w + ')(' + x + ') + ' + w + '² = ' + 2 * w * x + ' + ' + w * w + ' = ' + add + '.',
+      w: [[(2 * w * x) + ' ft²', 'Add the corner square, ' + w * w + '.'], [(x + w) * (x + w) + ' ft²', 'That is the whole new patio.'], [(w * x + w * w) + ' ft²', 'There are two strips.']],
+      h: 'New − old, or 2wx + w².', sol: [(x + w) + '² − ' + x + '² = ' + (x + w) * (x + w) + ' − ' + x * x + '.', '= ' + add + ' ft².'] };
+  });
+  T('b26-q6', ['patio-bigger'], '1.1', 1, function (r) {
+    var w = r.i(2, 6), x = r.i(8, 20);
+    return { v: { w: w, x: x }, q: 'The old ' + x + '-ft square patio (x = ' + x + ') grows ' + w + ' ft on two sides. How much longer is the new perimeter than the old?', ov: patOv(w, 'x = ' + x),
+      a: 4 * w + ' ft', why: 'New 4(' + (x + w) + ') = ' + 4 * (x + w) + '; old 4(' + x + ') = ' + 4 * x + '; difference ' + 4 * w + '.',
+      w: [[2 * w + ' ft', 'Each of the 4 sides grows by ' + w + '.'], [4 * (x + w) + ' ft', 'That is the new perimeter.'], [(2 * w * x + w * w) + ' ft', 'That is the new area.']],
+      h: 'New − old perimeter.', sol: ['4(x + ' + w + ') − 4x = ' + 4 * w + '.'] };
   });
 
   /* ================= ENGINE ================= */
