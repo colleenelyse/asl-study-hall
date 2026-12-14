@@ -234,6 +234,17 @@
    ]
   },
   {
+   "added": "2026-12-13",
+   "id": "u2.lab-motion",
+   "name": "Major muscles: Muscle in Motion",
+   "short": "Muscle in Motion",
+   "kind": "activity",
+   "parent": "u2",
+   "match": [
+    "lab/motion"
+   ]
+  },
+  {
    "id": "u3",
    "name": "Muscle structure",
    "kind": "unit",

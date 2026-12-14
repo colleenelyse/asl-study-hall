@@ -253,4 +253,82 @@
       show();
     }
   };
+
+  /* ---------- 4. Muscle in Motion (Unit 4, major muscles) ----------
+     Moves, prime movers, and antagonists come from AN.muscles (data.js: does, anti, g). */
+  var MOVES = [
+    ['Lift your arm out to the side, like making a snow angel.', 'abduction', ['delt'], ['lat']],
+    ['Pull your arm down to your side, like pulling down on a rope.', 'adduction', ['lat'], ['delt']],
+    ['Bend your elbow, like a biceps curl.', 'flexion', ['biceps'], ['triceps']],
+    ['Straighten your elbow, like pushing up from a push-up.', 'extension', ['triceps'], ['biceps']],
+    ['Move your thigh out to the side, like a big side step.', 'abduction', ['glutmed'], ['addlong']],
+    ['Squeeze your thighs together.', 'adduction', ['addlong'], ['glutmed']],
+    ['Straighten your knee, like kicking a ball.', 'extension', ['rectfem', 'vastlat', 'vastmed', 'vastint'], ['bicfem', 'semit', 'semim']],
+    ['Bend your knee, bringing your heel toward your buttock.', 'flexion', ['bicfem', 'semit', 'semim'], ['rectfem', 'vastlat', 'vastmed', 'vastint']],
+    ['Pull your toes up toward your shin.', 'dorsiflexion', ['tibant'], ['gastroc', 'soleus']],
+    ['Point your toes, like standing on tiptoe.', 'plantar flexion', ['gastroc'], ['tibant']]
+  ];
+  L.motion = {
+    name: 'Muscle in Motion', emoji: '🏃', sec: 'major', sub: 'Watch a move, tap the muscle that does it and the one that relaxes',
+    lead: 'Watch the move. First tap the <b>prime mover</b> (the main muscle that does it) on the front or back body. Then tap its <b>antagonist</b>, the muscle that relaxes and stretches so the move can happen.',
+    run: function (host, k) {
+      if (!AN.muscles || !AN.art || !AN.art.body) return missing(host);
+      var MUS = {}; AN.muscles.forEach(function (m) { MUS[m.id] = m; });
+      var qs = shuffle(MOVES), i = 0, firstTry = 0, step = 0, tries = 0;
+      host.innerHTML = '<div class="labrow"><div class="labmain mmpics"><div class="dtrow"><figure><figcaption class="small">Front</figcaption><div id="mmf"></div></figure><figure><figcaption class="small">Back</figcaption><div id="mmb"></div></figure></div></div>' +
+        '<div class="actside"><div class="small" id="mmn"></div><div class="mmmove" id="mmv"></div><p class="dtq" id="mmq"></p><div class="labstep" id="mmm" aria-live="polite"></div><div class="labctl" id="mmx"></div></div></div>';
+      function draw() { $(host, '#mmf').innerHTML = AN.art.body('f', { labels: false }); $(host, '#mmb').innerHTML = AN.art.body('b', { labels: false }); }
+      function mark(ids, cls) { ids.forEach(function (id) { host.querySelectorAll('.mus[data-p="' + id + '"]').forEach(function (g) { g.classList.add(cls); }); }); }
+      function names(ids) { var seen = {}, o = []; ids.forEach(function (id) { var m = MUS[id]; if (!m) return; var n = m.g === 'quad' ? 'quadriceps' : m.g === 'ham' ? 'hamstrings' : m.name; if (!seen[n]) { seen[n] = 1; o.push(n); } }); return o.join(' / '); }
+      function who(ids) { return ids.length > 1 || /quadriceps|hamstrings| \/ /.test(names(ids)) ? 'This muscle group' : 'This muscle'; }
+      function show() {
+        if (i >= qs.length) {
+          $(host, '#mmv').innerHTML = ''; $(host, '#mmn').textContent = '';
+          $(host, '#mmq').innerHTML = '<b>' + firstTry + ' of ' + (qs.length * 2) + ' taps right on the first try.</b>';
+          $(host, '#mmm').innerHTML = 'Muscles work in pairs: when the <b>prime mover</b> contracts, its <b>antagonist</b> relaxes. For the opposite move, they switch jobs.';
+          $(host, '#mmx').innerHTML = '<button type="button" class="btn primary" id="again">↻ Play again</button>';
+          $(host, '#again').onclick = function () { L.motion.run(host, k); };
+          return;
+        }
+        var q = qs[i]; step = 0; tries = 0; draw();
+        $(host, '#mmn').textContent = 'Move ' + (i + 1) + ' of ' + qs.length;
+        var anim = /thigh|knee/.test(q[0]) ? '' : '<div style="max-width:170px;margin:0 auto">' + AN.art.move(q[1]) + '</div>';
+        $(host, '#mmv').innerHTML = anim + '<div class="' + (anim ? 'small' : 'mmword') + '" style="text-align:center">' + (anim ? '' : 'The move: ') + cap(q[1]) + '</div>';
+        $(host, '#mmq').innerHTML = q[0] + '<br><b>Step 1:</b> tap the <b>prime mover</b>.';
+        $(host, '#mmm').innerHTML = ''; $(host, '#mmx').innerHTML = '';
+      }
+      function tap(id) {
+        if (i >= qs.length || step > 1) return;
+        var q = qs[i], want = step === 0 ? q[2] : q[3], m = MUS[id];
+        if (!m) return;
+        host.querySelectorAll('.mus.wrong').forEach(function (g) { g.classList.remove('wrong'); });
+        if (want.indexOf(id) >= 0) {
+          if (!tries) firstTry++;
+          mark(want, step === 0 ? 'right' : 'hl');
+          if (step === 0) {
+            $(host, '#mmm').innerHTML = '✅ Yes: the <b>' + k.esc(names(want)) + '</b>. ' + who(want) + ' ' + k.esc(MUS[want[0]].does.replace(/ \((prime mover|synergist)\)/, '')) + '.';
+            $(host, '#mmq').innerHTML = q[0] + '<br><b>Step 2:</b> now tap its <b>antagonist</b>, the muscle that relaxes.';
+            step = 1; tries = 0;
+          } else {
+            $(host, '#mmm').innerHTML += '<br>✅ Yes: the <b>' + k.esc(names(want)) + '</b>. ' + who(want) + ' relaxes and stretches. Its own job is the opposite move: it ' + k.esc(MUS[want[0]].does.replace(/ \((prime mover|synergist)\)/, '')) + '.';
+            step = 2;
+            $(host, '#mmx').innerHTML = '<button type="button" class="btn primary" id="mmnext">Next move ▶</button>';
+            var nb = $(host, '#mmnext'); nb.onclick = function () { i++; show(); }; nb.focus();
+          }
+          return;
+        }
+        tries++;
+        mark([id], 'wrong');
+        var msg;
+        if (step === 0 && q[3].indexOf(id) >= 0) msg = 'That is the <b>antagonist</b>: it relaxes during this move. Which muscle pulls to make it happen?';
+        else if (step === 1 && q[2].indexOf(id) >= 0) msg = 'That is the prime mover you already found. Which muscle on the <b>other side</b> of the joint relaxes?';
+        else if (m.g && MUS[want[0]] && m.g === MUS[want[0]].g) msg = 'Close: the <b>' + k.esc(m.name) + '</b> helps with this move (a <b>synergist</b>), but it is not the main one. Try again.';
+        else msg = 'That is the <b>' + k.esc(m.name) + '</b>: it ' + k.esc(m.does.replace(/ \((prime mover|synergist)\)/, '')) + '. Try again.';
+        if (tries >= 3) { mark(want, 'hl'); msg += ' <b>Hint:</b> the glowing muscle is the answer. Tap it.'; }
+        $(host, '#mmm').innerHTML = (step === 1 ? $(host, '#mmm').innerHTML.split('<br>❌')[0] + '<br>' : '') + '❌ ' + msg;
+      }
+      host.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.mus'); if (g) tap(g.getAttribute('data-p')); });
+      show();
+    }
+  };
 })();
