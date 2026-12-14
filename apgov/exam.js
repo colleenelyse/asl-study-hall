@@ -150,7 +150,8 @@
     g += '<path d="M-16 -40 Q-17 -78 0 -80 Q17 -78 16 -40 Z" fill="' + sh + '"/>';
     var ar = o.arm || 'down';
     g += ar === 'up' ? '<path d="M-14 -72 L-26 -100"/><path d="M14 -72 L26 -100"/>' : ar === 'out' ? '<path d="M-14 -72 L-38 -60"/><path d="M14 -72 L38 -66"/>' : ar === 'point' ? '<path d="M-14 -72 L-24 -44"/><path d="M14 -72 L42 -84"/>' : '<path d="M-14 -72 L-22 -44"/><path d="M14 -72 L22 -44"/>';
-    g += '<circle cx="0" cy="-94" r="14" fill="#f6e3cf"/><circle cx="-5" cy="-96" r="1.6" fill="#222"/><circle cx="5" cy="-96" r="1.6" fill="#222"/>' + (o.mouth === 'o' ? '<circle cx="0" cy="-88" r="3" fill="#222"/>' : o.mouth === 'sad' ? '<path d="M-5 -86 Q0 -90 5 -86"/>' : '<path d="M-5 -89 Q0 -85 5 -89"/>');
+    var SK = ['#f6e3cf', '#e8b98f', '#b27b52', '#8a5636'];   // vary skin tones (her rule); fixed per position so a drawing never changes
+    g += '<circle cx="0" cy="-94" r="14" fill="' + (o.skin || SK[Math.abs(Math.round(x / 37)) % 4]) + '"/><circle cx="-5" cy="-96" r="1.6" fill="#222"/><circle cx="5" cy="-96" r="1.6" fill="#222"/>' + (o.mouth === 'o' ? '<circle cx="0" cy="-88" r="3" fill="#222"/>' : o.mouth === 'sad' ? '<path d="M-5 -86 Q0 -90 5 -86"/>' : '<path d="M-5 -89 Q0 -85 5 -89"/>');
     if (o.hat === 'top') g += '<rect x="-12" y="-128" width="24" height="22" fill="#333"/><line x1="-19" y1="-106" x2="19" y2="-106"/>';
     if (o.sleep) g += '</g>' + t(x + 14 * k, y - 112 * k, 'z z z', { fs: 14 * k, w: 700 }) + '<g>';
     g += '</g>';
