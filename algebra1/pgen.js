@@ -117,6 +117,12 @@
     { prices: ['b', 47.5, 54.5, 12, 25] });
   scene('drone-battery-alt', 'real/drone-battery-alt.jpg', 'A drone on a rock overlooking a lake, next to its battery pack.',
     { bat: ['hbat', 76, 58.3, 14.5, 9.8, 'd'], read: ['p', 78, 85, 34, 2.6] });
+  scene('jelly-bean-jar', 'real/jelly-bean-jar.jpg', 'A big glass jar of jelly beans on a classroom table.', { card: ['p', 76, 62, 40, 3.4] }, null, 'The beans are not meant to be counted.');
+  scene('soccer-ball-scale', 'real/soccer-ball-scale.jpg', 'A soccer ball on a digital kitchen scale in a science lab.', { disp: ['b', 43, 66.4, 14.2, 5.4, 'l'], card: ['p', 25, 84, 40, 3.2] });
+  scene('oven-dial', 'real/oven-dial.jpg', 'A stainless steel oven with a blank digital display between two knobs. The oven light is on.', { disp: ['b', 29, 10.5, 21, 10, 'o'], card: ['p', 50, 93, 44, 3.2] });
+  scene('carry-on-bag', 'real/carry-on-bag.jpg', 'A blue carry-on suitcase next to a metal bag sizer with a blank blue sign at an airport.', { sign: ['b', 58, 19.5, 21.5, 13, 'w'], plate: ['b', 58.5, 35.5, 20.5, 10] }, null, 'The handle is pulled up.');
+  scene('school-vans', 'real/school-vans.jpg', 'Three white passenger vans parked in front of a brick school.', { card: ['p', 70, 75, 46, 3.4] }, null, '3 vans');
+  scene('lawn-mowing', 'real/lawn-mowing.jpg', 'A teen in safety glasses pushes a red lawn mower across a big green lawn.', { card: ['p', 72, 55, 44, 3.4] });
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -1188,6 +1194,268 @@
       h: 'Change in temperature ÷ change in time.', sol: ['Change: ' + b + ' − ' + a + ' = ' + (b - a) + '°F.', 'Time: ' + h + ' hours.', 'Rate: ' + (b - a) + ' ÷ ' + h + ' = ' + rt + '°F per hour.'] };
   });
 
+  /* ================= BANK 05 (batch 16): jelly beans, soccer ball scale, oven, carry-on, vans, lawn ================= */
+  function pm2(a, b, u) { return a + u + ' or ' + b + u; }
+  T('b16-j01', ['jelly-bean-jar'], '2.5', 1, function (r) {
+    var n = r.i(15, 35) * 10, d = r.p([10, 15, 20, 25]);
+    return { v: { n: n, d: d }, q: 'The jar really holds ' + n + ' jelly beans. Which two guesses are exactly ' + d + ' beans off?', ov: { card: 'Actual count: ' + n },
+      a: (n - d) + ' and ' + (n + d), why: '|g − ' + n + '| = ' + d + ' → g = ' + n + ' − ' + d + ' or ' + n + ' + ' + d + '.',
+      w: [[(n + d) + ' only', 'A guess can be too low, too.'], [(n - 2 * d) + ' and ' + (n + 2 * d), 'Those are ' + 2 * d + ' off.'], [(n - d) + ' through ' + (n + d), '"Exactly ' + d + ' off" is two guesses, not everything between.'], [(n - d) + ' only', 'A guess can be too high, too.']],
+      h: 'Go ' + d + ' down and ' + d + ' up from ' + n + '.', sol: ['|g − ' + n + '| = ' + d + '.', 'g = ' + n + ' − ' + d + ' = ' + (n - d) + '.', 'g = ' + n + ' + ' + d + ' = ' + (n + d) + '.'] };
+  });
+  T('b16-j02', ['jelly-bean-jar'], '2.4', 1, function (r) {
+    var n = r.i(15, 35) * 10, d = r.p([10, 15, 20, 25]);
+    return { v: { n: n, d: d }, q: 'The jar holds ' + n + ' beans. Guesses within ' + d + ' beans (including exactly ' + d + ' off) win a prize. Which guesses g win?', ov: { card: ['Actual count: ' + n, 'Win: within ' + d] },
+      a: (n - d) + ' ≤ g ≤ ' + (n + d), why: '|g − ' + n + '| ≤ ' + d + ' → ' + (n - d) + ' ≤ g ≤ ' + (n + d) + '.',
+      w: [[(n - d) + ' &lt; g &lt; ' + (n + d), 'Exactly ' + d + ' off still wins: ≤.'], ['g &lt; ' + (n - d) + ' or g &gt; ' + (n + d), 'Those guesses lose.'], [n + ' ≤ g ≤ ' + (n + d), 'Guesses below ' + n + ' can win too.']],
+      h: 'Within ' + d + ' of ' + n + ', both ends included.', sol: ['|g − ' + n + '| ≤ ' + d + '.', '−' + d + ' ≤ g − ' + n + ' ≤ ' + d + '.', (n - d) + ' ≤ g ≤ ' + (n + d) + '.'] };
+  });
+  T('b16-j03', ['jelly-bean-jar'], '2.4', 2, function (r) {
+    var n = r.i(15, 35) * 10, d = r.p([10, 15, 20, 25]);
+    return { v: { n: n, d: d }, q: 'The jar holds ' + n + ' beans. Which guesses g are MORE than ' + d + ' beans off?', ov: { card: 'Actual count: ' + n },
+      a: 'g &lt; ' + (n - d) + ' or g &gt; ' + (n + d), why: '|g − ' + n + '| &gt; ' + d + ' splits into g − ' + n + ' &lt; −' + d + ' or g − ' + n + ' &gt; ' + d + '.',
+      w: [['g ≤ ' + (n - d) + ' or g ≥ ' + (n + d), 'Exactly ' + d + ' off is not MORE than ' + d + '.'], [(n - d) + ' &lt; g &lt; ' + (n + d), 'Those are the close guesses.'], ['g &gt; ' + (n + d), 'Guesses that are too low count too.']],
+      h: '"More than" a distance: OR, strict.', sol: ['|g − ' + n + '| &gt; ' + d + '.', 'g &lt; ' + n + ' − ' + d + ' = ' + (n - d) + '.', 'or g &gt; ' + n + ' + ' + d + ' = ' + (n + d) + '.'] };
+  });
+  T('b16-j04', ['jelly-bean-jar'], '2.5', 1, function (r) {
+    var n = r.i(15, 35) * 10, d = r.p([10, 15, 20, 25]);
+    return { v: { n: n, d: d }, q: 'A guess of ' + n + ' beans was off by exactly ' + d + '. How many beans could be in the jar?', ov: { card: ['Guess: ' + n, 'Off by ' + d] },
+      a: pm2(n - d, n + d, ' beans'), why: 'The count is ' + d + ' less or ' + d + ' more than the guess: ' + (n - d) + ' or ' + (n + d) + '.',
+      w: [[(n + d) + ' beans only', 'The guess could have been too high, too.'], [(n - d) + ' beans only', 'The guess could have been too low, too.'], [pm2(n - 2 * d, n + 2 * d, ' beans'), 'Off by ' + d + ', not ' + 2 * d + '.']],
+      h: '|c − ' + n + '| = ' + d + '.', sol: ['|c − ' + n + '| = ' + d + '.', 'c = ' + (n + d) + ' or c = ' + (n - d) + '.'] };
+  });
+  T('b16-j05', ['jelly-bean-jar'], '2.5', 1, function (r) {
+    var n = r.i(15, 35) * 10, e1 = r.i(5, 25), e2 = e1 + r.i(2, 12), A = r.name(), B = r.name(); if (A === B) return null;
+    var g1 = n + (r.i(0, 1) ? e1 : -e1), g2 = n + (r.i(0, 1) ? e2 : -e2);
+    return { v: { n: n, g1: g1, g2: g2 }, q: 'The jar holds ' + n + ' beans. ' + A + ' guessed ' + g1 + ' and ' + B + ' guessed ' + g2 + '. Who was closer?', ov: { card: 'Actual count: ' + n },
+      a: A + ', off by ' + e1, why: '|' + g1 + ' − ' + n + '| = ' + e1 + ' and |' + g2 + ' − ' + n + '| = ' + e2 + '. Smaller error wins: ' + A + '.',
+      w: [[B + ', off by ' + e2, e2 + ' is more than ' + e1 + '.'], ['They are equally close', A + ' is off by ' + e1 + ', ' + B + ' by ' + e2 + '.'], [B + ', off by ' + Math.abs(g2 - g1), 'Compare each guess with ' + n + ', not with each other.']],
+      h: 'Find each distance from ' + n + '.', sol: [A + ': |' + g1 + ' − ' + n + '| = ' + e1 + '.', B + ': |' + g2 + ' − ' + n + '| = ' + e2 + '.', e1 + ' &lt; ' + e2 + ': ' + A + ' was closer.'] };
+  });
+  T('b16-j06', ['jelly-bean-jar'], '2.4', 2, function (r) {
+    var n = r.i(15, 35) * 10, d = r.p([10, 15, 20, 25]);
+    return { v: { n: n, d: d }, q: 'The jar holds ' + n + ' beans. Whole-number guesses within ' + d + ' (ends included) win. How many different guesses win?', ov: { card: ['Actual count: ' + n, 'Win: within ' + d] },
+      a: (2 * d + 1) + ' guesses', why: (n - d) + ' through ' + (n + d) + ': ' + (n + d) + ' − ' + (n - d) + ' + 1 = ' + (2 * d + 1) + '.',
+      w: [[2 * d + ' guesses', 'Count both ends: add 1.'], [(d + 1) + ' guesses', 'Guesses can be too low OR too high.'], [(2 * d - 1) + ' guesses', 'Both ends win, so include them.']],
+      h: 'List the range, then count whole numbers in it.', sol: ['Winning guesses: ' + (n - d) + ' to ' + (n + d) + '.', 'Count: ' + (n + d) + ' − ' + (n - d) + ' + 1.', '= ' + (2 * d + 1) + '.'] };
+  });
+  T('b16-s01', ['soccer-ball-scale'], '2.5', 1, function (r) {
+    var m = r.p([420, 425, 430, 435, 440]), d = r.p([5, 10, 15]);
+    return { v: { m: m, d: d }, q: 'For a class check, the target mass is ' + m + ' g. A ball is exactly ' + d + ' g off. What could it weigh?', ov: { card: 'Target ' + m + ' g' },
+      a: pm2(m - d, m + d, ' g'), why: '|w − ' + m + '| = ' + d + ' → w = ' + (m - d) + ' or ' + (m + d) + '.',
+      w: [[(m + d) + ' g only', 'It could be lighter, too.'], [(m - d) + ' g only', 'It could be heavier, too.'], [(m - d) + ' g to ' + (m + d) + ' g', 'Exactly ' + d + ' g off is two masses, not a range.']],
+      h: 'Two cases: + ' + d + ' and − ' + d + '.', sol: ['|w − ' + m + '| = ' + d + '.', 'w = ' + (m + d) + ' or w = ' + (m - d) + '.'] };
+  });
+  T('b16-s02', ['soccer-ball-scale'], '2.4', 1, function (r) {
+    var m = r.p([420, 425, 430, 435, 440]), d = r.p([5, 10, 15]);
+    return { v: { m: m, d: d }, q: 'A class check accepts balls within ' + d + ' g of ' + m + ' g, ends included. Which masses w pass?', ov: { card: ['Target ' + m + ' g', '± ' + d + ' g'] },
+      a: (m - d) + ' ≤ w ≤ ' + (m + d), why: '|w − ' + m + '| ≤ ' + d + ' → ' + (m - d) + ' ≤ w ≤ ' + (m + d) + '.',
+      w: [[(m - d) + ' &lt; w &lt; ' + (m + d), 'The ends pass: ≤.'], ['w ≤ ' + (m - d) + ' or w ≥ ' + (m + d), 'Those fail (except the ends).'], [m + ' ≤ w ≤ ' + (m + d), 'Lighter balls can pass too.']],
+      h: 'Target minus and plus ' + d + '.', sol: [m + ' − ' + d + ' = ' + (m - d) + '.', m + ' + ' + d + ' = ' + (m + d) + '.', (m - d) + ' ≤ w ≤ ' + (m + d) + '.'] };
+  });
+  T('b16-s03', ['soccer-ball-scale'], '2.4', 1, function (r) {
+    var m = r.p([420, 425, 430, 435, 440]), d = r.p([5, 10, 15]), z = r.i(1, 10), w = z <= 2 ? m - d : z <= 4 ? m + d : z <= 6 ? m - d - r.i(1, 12) : z <= 8 ? m + d + r.i(1, 12) : m + r.i(1 - d, d - 1);
+    var A = w < m - d ? 'No, it is too light' : w > m + d ? 'No, it is too heavy' : 'Yes, it passes';
+    return { v: { m: m, d: d, w: w }, q: 'The target is ' + m + ' g, give or take ' + d + ' g (ends included). The scale reads ' + w + ' g. Does the ball pass?', ov: { disp: w + ' g', card: ['Target ' + m + ' g', '± ' + d + ' g'] },
+      a: A, why: '|' + w + ' − ' + m + '| = ' + Math.abs(w - m) + (Math.abs(w - m) <= d ? ' ≤ ' + d + ': it passes.' : ' &gt; ' + d + ': it fails.'),
+      w: [['Yes, it passes', 'Compare |' + w + ' − ' + m + '| with ' + d + '.'], ['No, it is too light', 'Is ' + w + ' below ' + (m - d) + '?'], ['No, it is too heavy', 'Is ' + w + ' above ' + (m + d) + '?'], ['No, it is exactly at the limit', 'The limits are included.']].filter(function (x) { return x[0] !== A; }),
+      h: 'How far is ' + w + ' from ' + m + '?', sol: ['Distance: |' + w + ' − ' + m + '| = ' + Math.abs(w - m) + ' g.', 'Allowed: ' + d + ' g.', A + '.'] };
+  });
+  T('b16-s04', ['soccer-ball-scale'], '2.5', 1, function (r) {
+    var m = r.p([420, 425, 430, 435, 440]), w = m + r.i(-20, 20); if (w === m) return null; var e = Math.abs(w - m);
+    return { v: { m: m, w: w }, q: 'The target is ' + m + ' g. The scale reads ' + w + ' g. What is the error (how far off it is)?', ov: { disp: w + ' g', card: 'Target ' + m + ' g' },
+      a: e + ' g', why: '|' + w + ' − ' + m + '| = |' + N(w - m) + '| = ' + e + ' g. Error is a distance, so it is never negative.',
+      w: [[N(-e) + ' g', 'A distance is never negative: use absolute value.'], [(w + m) + ' g', 'Subtract, do not add.'], [2 * e + ' g', 'The difference is ' + e + '.']],
+      h: '|reading − target|.', sol: [w + ' − ' + m + ' = ' + N(w - m) + '.', '|' + N(w - m) + '| = ' + e + ' g.'] };
+  });
+  T('b16-s05', ['soccer-ball-scale'], '1.1', 1, function (r) {
+    var w = r.p([420, 425, 430, 435, 440]), n = r.p([4, 5, 6, 8, 10, 12]);
+    return { v: { w: w, n: n }, q: 'Each ball weighs ' + w + ' g. What is the total mass of ' + n + ' balls?', ov: { disp: w + ' g' },
+      a: (w * n).toLocaleString('en-US') + ' g', why: w + ' × ' + n + ' = ' + (w * n).toLocaleString('en-US') + ' g.',
+      w: [[(w + n) + ' g', 'Multiply; do not add.'], [(w * (n - 1)).toLocaleString('en-US') + ' g', 'That is ' + (n - 1) + ' balls.'], [rnd(w * n / 1000, 2) + ' g', 'That is in kilograms, not grams.']],
+      h: 'Mass of one × number of balls.', sol: [w + ' × ' + n + ' = ' + (w * n).toLocaleString('en-US') + ' g.'] };
+  });
+  T('b16-s06', ['soccer-ball-scale'], '2.2', 1, function (r) {
+    var b = r.i(25, 45) * 100, w = r.p([420, 425, 430, 435, 440]), n = Math.floor(b / w); if (b % w === 0) return null;
+    return { v: { b: b, w: w }, q: 'A bag can hold at most ' + b.toLocaleString('en-US') + ' g. Each ball weighs ' + w + ' g. What is the most balls it can hold?', ov: { disp: w + ' g', card: 'Bag limit ' + b.toLocaleString('en-US') + ' g' },
+      a: n + ' balls', why: w + 'n ≤ ' + b + ' → n ≤ ' + rnd(b / w, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' balls', 'That is ' + (w * (n + 1)).toLocaleString('en-US') + ' g, over the limit.'], [rnd(b / w, 2) + ' balls', 'Balls are whole: round down.'], [(b - w).toLocaleString('en-US') + ' balls', 'Divide by ' + w + '; do not subtract.']],
+      h: 'Write ' + w + 'n ≤ ' + b + '.', sol: [w + 'n ≤ ' + b + '.', 'n ≤ ' + rnd(b / w, 2) + '.', 'Round down: ' + n + ' balls.'] };
+  });
+  T('b16-o01', ['oven-dial'], '2.5', 1, function (r) {
+    var t = r.p([325, 350, 375, 400, 425]), d = r.p([5, 10, 15, 20]);
+    return { v: { t: t, d: d }, q: 'An oven is set to ' + t + '°F. Its real temperature is exactly ' + d + '°F away from that. What could it be?', ov: { disp: 'SET ' + t + '°F' },
+      a: pm2(t - d, t + d, '°F'), why: '|x − ' + t + '| = ' + d + ' → x = ' + (t - d) + ' or ' + (t + d) + '.',
+      w: [[(t + d) + '°F only', 'It could be cooler, too.'], [(t - d) + '°F only', 'It could be hotter, too.'], [(t - d) + '°F to ' + (t + d) + '°F', 'Exactly ' + d + '° away is two temperatures.']],
+      h: 'Two cases.', sol: ['|x − ' + t + '| = ' + d + '.', 'x = ' + (t + d) + ' or x = ' + (t - d) + '.'] };
+  });
+  T('b16-o02', ['oven-dial'], '2.4', 1, function (r) {
+    var t = r.p([325, 350, 375, 400, 425]), d = r.p([5, 10, 15, 20]);
+    return { v: { t: t, d: d }, q: 'A test allows the oven to be within ' + d + '°F of its ' + t + '°F setting, ends included. Which temperatures x are allowed?', ov: { disp: 'SET ' + t + '°F', card: 'Allowed: ± ' + d + '°F' },
+      a: (t - d) + ' ≤ x ≤ ' + (t + d), why: '|x − ' + t + '| ≤ ' + d + ' → ' + (t - d) + ' ≤ x ≤ ' + (t + d) + '.',
+      w: [[(t - d) + ' &lt; x &lt; ' + (t + d), 'The ends are allowed: ≤.'], ['x &lt; ' + (t - d) + ' or x &gt; ' + (t + d), 'Those fail.'], [t + ' ≤ x ≤ ' + (t + d), 'Cooler is allowed too.']],
+      h: 'Setting ± ' + d + '.', sol: [(t - d) + ' ≤ x ≤ ' + (t + d) + '.'] };
+  });
+  T('b16-o03', ['oven-dial'], '2.4', 2, function (r) {
+    var t = r.p([325, 350, 375, 400, 425]), d = r.p([5, 10, 15, 20]);
+    return { v: { t: t, d: d }, q: 'An oven FAILS a test if it is more than ' + d + '°F away from its ' + t + '°F setting. When does it fail?', ov: { disp: 'SET ' + t + '°F', card: 'Fails if more than ' + d + '°F off' },
+      a: 'x &lt; ' + (t - d) + ' or x &gt; ' + (t + d), why: '|x − ' + t + '| &gt; ' + d + ': too cool OR too hot, strict.',
+      w: [['x ≤ ' + (t - d) + ' or x ≥ ' + (t + d), 'Exactly ' + d + '° off is not MORE than ' + d + '.'], [(t - d) + ' &lt; x &lt; ' + (t + d), 'That is when it passes.'], ['x &gt; ' + (t + d), 'Too cool also fails.']],
+      h: 'More than a distance: OR.', sol: ['|x − ' + t + '| &gt; ' + d + '.', 'x &lt; ' + (t - d) + ' or x &gt; ' + (t + d) + '.'] };
+  });
+  T('b16-o04', ['oven-dial'], '2.5', 1, function (r) {
+    var t = r.p([325, 350, 375, 400]), a = t + r.i(-30, 30); if (a === t) return null; var e = Math.abs(a - t);
+    return { v: { t: t, a: a }, q: 'The oven is set to ' + t + '°F, but a thermometer inside reads ' + a + '°F. How far off is it?', ov: { disp: 'SET ' + t + '°F', card: 'Inside: ' + a + '°F' },
+      a: e + '°F', why: '|' + a + ' − ' + t + '| = ' + e + '°F.',
+      w: [[N(-e) + '°F', 'A distance is never negative.'], [(a + t) + '°F', 'Subtract, do not add.'], [2 * e + '°F', 'The difference is ' + e + '.']],
+      h: '|reading − setting|.', sol: [a + ' − ' + t + ' = ' + N(a - t) + '.', '|' + N(a - t) + '| = ' + e + '°F.'] };
+  });
+  T('b16-o05', ['oven-dial'], '1.6', 1, function (r) {
+    var t = r.p([300, 325, 350, 375, 400, 425, 450]), C = rnd((t - 32) * 5 / 9, 1);
+    return { v: { t: t }, q: 'The oven is set to ' + t + '°F. Use C = 5(F − 32)/9 to find the setting in °C, to the nearest tenth.', ov: { disp: 'SET ' + t + '°F' },
+      a: C + '°C', why: '(' + t + ' − 32) × 5 ÷ 9 = ' + (t - 32) + ' × 5 ÷ 9 = ' + C + '°C.',
+      w: [[rnd(t * 5 / 9 - 32, 1) + '°C', 'Subtract 32 first.'], [rnd((t - 32) * 9 / 5, 1) + '°C', 'Use 5/9 to get °C.'], [(t - 32) + '°C', 'Multiply by 5/9 too.']],
+      h: 'Subtract 32, then × 5/9.', sol: [t + ' − 32 = ' + (t - 32) + '.', (t - 32) + ' × 5 = ' + 5 * (t - 32) + '.', '÷ 9 ≈ ' + C + '°C.'] };
+  });
+  T('b16-o06', ['oven-dial'], '4.6', 1, function (r) {
+    var s = r.p([65, 70, 75]), rt = r.p([15, 20, 25]), t = r.p([325, 350, 375, 400]), m = rnd((t - s) / rt, 1);
+    return { v: { s: s, r: rt, t: t }, q: 'In a simple model, the oven starts at ' + s + '°F and heats ' + rt + '°F a minute. About how long until it reaches ' + t + '°F? (nearest tenth)', ov: { disp: 'SET ' + t + '°F', card: ['Starts ' + s + '°F', '+' + rt + '°F a minute'] },
+      a: m + ' minutes', why: s + ' + ' + rt + 'x = ' + t + ' → x = ' + (t - s) + ' ÷ ' + rt + ' ≈ ' + m + '.',
+      w: [[rnd(t / rt, 1) + ' minutes', 'Start from ' + s + '°F, not 0.'], [rnd((t + s) / rt, 1) + ' minutes', 'Subtract the starting temperature.'], [(t - s) + ' minutes', 'That is degrees. Divide by ' + rt + '.']],
+      h: 'Start + rate × minutes = target.', sol: [s + ' + ' + rt + 'x = ' + t + '.', rt + 'x = ' + (t - s) + '.', 'x = ' + (t - s) + ' ÷ ' + rt + ' ≈ ' + m + ' minutes.'] };
+  });
+  function bagSign(b) { return ['Carry-on limit', b + ' lb']; }
+  T('b16-c01', ['carry-on-bag'], '2.1', 1, function (r) {
+    var b = r.p([15, 18, 20, 22, 25]);
+    return { v: { b: b }, q: 'A made-up airline says a carry-on can weigh at most ' + b + ' lb. Which inequality shows the allowed weights w?', ov: { sign: bagSign(b) },
+      a: '0 ≤ w ≤ ' + b, why: '"At most ' + b + '" includes ' + b + ', and a weight cannot be negative: 0 ≤ w ≤ ' + b + '.',
+      w: [['w ≥ ' + b, '"At most" means no more than.'], ['0 &lt; w &lt; ' + b, 'Exactly ' + b + ' lb is allowed.'], ['w = ' + b, 'Anything up to ' + b + ' lb is allowed.']],
+      h: '"At most" is ≤.', sol: ['At most ' + b + ': w ≤ ' + b + '.', 'Not negative: w ≥ 0.', '0 ≤ w ≤ ' + b + '.'] };
+  });
+  T('b16-c02', ['carry-on-bag'], '2.6', 1, function (r) {
+    var s = r.p([6, 8, 10]), w = r.p([1, 2, 3]), b = r.p([15, 18, 20, 22]), n = Math.floor((b - s) / w); if ((b - s) % w === 0 || n < 1) return null;
+    return { v: { s: s, w: w, b: b }, q: 'The bag weighs ' + s + ' lb before books go in. Each book weighs ' + w + ' lb. The limit is ' + b + ' lb. What is the most books you can add?', ov: { sign: bagSign(b), plate: ['Bag: ' + s + ' lb', 'Book: ' + w + ' lb each'] },
+      a: n + ' books', why: s + ' + ' + w + 'n ≤ ' + b + ' → n ≤ ' + rnd((b - s) / w, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' books', 'That makes ' + (s + w * (n + 1)) + ' lb.'], [Math.floor(b / w) + ' books', 'The bag already weighs ' + s + ' lb.'], [(b - s) + ' books', 'That is pounds. Divide by ' + w + '.']],
+      h: 'Bag + books ≤ limit.', sol: [s + ' + ' + w + 'n ≤ ' + b + '.', w + 'n ≤ ' + (b - s) + '.', 'n ≤ ' + rnd((b - s) / w, 2) + ': ' + n + ' books.'] };
+  });
+  T('b16-c03', ['carry-on-bag'], '2.2', 1, function (r) {
+    var b = r.p([18, 20, 22, 25]), s = r.i(9, 16); if (s >= b) return null;
+    return { v: { b: b, s: s }, q: 'The carry-on limit is ' + b + ' lb, and the bag weighs ' + s + ' lb now. How much more weight can you add?', ov: { sign: bagSign(b), plate: 'Bag: ' + s + ' lb' },
+      a: 'Up to ' + (b - s) + ' lb', why: s + ' + x ≤ ' + b + ' → x ≤ ' + (b - s) + '.',
+      w: [['Up to ' + (b + s) + ' lb', 'Subtract the bag\'s weight.'], ['At least ' + (b - s) + ' lb', 'The limit is a maximum.'], ['Up to ' + b + ' lb', 'The bag already weighs ' + s + ' lb.']],
+      h: 'Limit − what is there.', sol: [s + ' + x ≤ ' + b + '.', 'x ≤ ' + (b - s) + ' lb.'] };
+  });
+  T('b16-c04', ['carry-on-bag'], '2.6', 1, function (r) {
+    var b = r.p([15, 18, 20]), w = r.i(b + 1, 26);
+    return { v: { b: b, w: w }, q: 'The carry-on limit is ' + b + ' lb. The bag weighs ' + w + ' lb. What is the least weight you must take out?', ov: { sign: bagSign(b), plate: 'Bag: ' + w + ' lb' },
+      a: (w - b) + ' lb', why: w + ' − x ≤ ' + b + ' → x ≥ ' + (w - b) + '.',
+      w: [[(w + b) + ' lb', 'Subtract the limit from the bag\'s weight.'], [(w - b + 1) + ' lb', 'Exactly ' + b + ' lb is allowed.'], [b + ' lb', 'You need to remove only the extra.']],
+      h: 'How much over the limit is it?', sol: [w + ' − x ≤ ' + b + '.', 'x ≥ ' + (w - b) + ' lb.'] };
+  });
+  T('b16-c05', ['carry-on-bag'], '2.4', 2, function (r) {
+    var H = r.p([21, 22]), Wd = r.p([14, 15]), D = r.p([8, 9]), a = r.p([20, 21, 22, 23]), c = r.p([13, 14, 15, 16]), e = r.p([8, 9, 10]);
+    var bad = []; if (a > H) bad.push('too tall'); if (c > Wd) bad.push('too wide'); if (e > D) bad.push('too deep');
+    var A = bad.length ? 'No: ' + bad.join(' and ') : 'Yes, it fits all three', opts = ['Yes, it fits all three', 'No: too tall', 'No: too wide', 'No: too deep', 'No: too tall and too wide', 'No: too wide and too deep', 'No: too tall and too deep', 'No: too tall and too wide and too deep'].filter(function (x) { return x !== A; });
+    return { v: { H: H, W: Wd, D: D, a: a, c: c, e: e }, q: 'A made-up airline allows bags up to ' + H + ' in. tall, ' + Wd + ' in. wide, and ' + D + ' in. deep. A bag is ' + a + ' × ' + c + ' × ' + e + ' in. (tall × wide × deep). Does it fit?', ov: { sign: ['Max size', H + ' × ' + Wd + ' × ' + D + ' in.'], plate: ['Bag', a + ' × ' + c + ' × ' + e + ' in.'] },
+      a: A, why: 'Tall: ' + a + (a <= H ? ' ≤ ' : ' &gt; ') + H + '. Wide: ' + c + (c <= Wd ? ' ≤ ' : ' &gt; ') + Wd + '. Deep: ' + e + (e <= D ? ' ≤ ' : ' &gt; ') + D + '. All three must be true (AND).',
+      w: [r.p(opts.slice(0, 4)), r.p(opts.slice(4, 6)), opts[6]].concat([opts[0]]).map(function (x) { return [x, 'Check each one: ' + a + ' vs ' + H + ', ' + c + ' vs ' + Wd + ', ' + e + ' vs ' + D + '.']; }),
+      h: 'Compare each measurement with its limit. Equal is OK.', sol: ['Tall: ' + a + ' ≤ ' + H + '? ' + (a <= H ? 'Yes.' : 'No.'), 'Wide: ' + c + ' ≤ ' + Wd + '? ' + (c <= Wd ? 'Yes.' : 'No.'), 'Deep: ' + e + ' ≤ ' + D + '? ' + (e <= D ? 'Yes.' : 'No.'), A + '.'] };
+  });
+  T('b16-c06', ['carry-on-bag'], '5.6', 2, function (r) {
+    var s = r.p([6, 8, 10]), v = r.p([8, 10, 12]), w = r.p([1, 2]), u = r.p([1, 2, 3]), b = r.p([18, 20, 22]), A = Math.floor((b - s) / w), V = Math.floor(v / u), n = Math.min(A, V); if (A === V) return null;
+    return { v: { s: s, v: v, w: w, u: u, b: b }, q: 'The bag weighs ' + s + ' lb and has ' + v + ' L of space left. Each item weighs ' + w + ' lb and takes ' + u + ' L. The limit is ' + b + ' lb. What is the most items you can add?', ov: { sign: bagSign(b), plate: ['Bag: ' + s + ' lb', 'Space: ' + v + ' L'] },
+      a: n + ' items', why: 'Weight: ' + s + ' + ' + w + 'n ≤ ' + b + ' → n ≤ ' + A + '. Space: ' + u + 'n ≤ ' + v + ' → n ≤ ' + V + '. Both must hold: ' + n + '.',
+      w: [[Math.max(A, V) + ' items', 'Both limits apply. Use the smaller.'], [(A + V) + ' items', 'Do not add the limits. Use the smaller one.'], [(n + 1) + ' items', 'That breaks one of the limits.']],
+      h: 'Find the weight limit and the space limit. Which is smaller?', sol: ['Weight: n ≤ ' + rnd((b - s) / w, 2) + ' → ' + A + '.', 'Space: n ≤ ' + rnd(v / u, 2) + ' → ' + V + '.', 'Both: ' + n + ' items.'] };
+  });
+  T('b16-v01', ['school-vans'], '2.6', 1, function (r) {
+    var n = r.i(25, 61), s = r.p([6, 7, 8]), k = Math.ceil(n / s); if (n % s === 0) return null;
+    return { v: { n: n, s: s }, q: n + ' students are going on a field trip. Each van has ' + s + ' seats for students. How many vans are needed?', ov: { card: [n + ' students', s + ' student seats a van'] },
+      a: k + ' vans', why: n + ' ÷ ' + s + ' ≈ ' + rnd(n / s, 2) + '. A part of a van still needs a whole van: ' + k + '.',
+      w: [[(k - 1) + ' vans', 'That leaves ' + (n - s * (k - 1)) + ' students behind.'], [rnd(n / s, 2) + ' vans', 'Vans are whole: round up.'], [(n - s) + ' vans', 'Divide, do not subtract.']],
+      h: 'Divide, then round UP.', sol: [n + ' ÷ ' + s + ' ≈ ' + rnd(n / s, 2) + '.', 'Round up: ' + k + ' vans.'] };
+  });
+  T('b16-v02', ['school-vans'], '1.1', 1, function (r) {
+    var s = r.p([6, 7, 8, 9, 10]);
+    return { v: { s: s }, q: 'Each of the 3 vans in the picture has ' + s + ' seats for students. What is the most students they can carry?', ov: { card: s + ' student seats a van' },
+      a: 3 * s + ' students', why: '3 vans × ' + s + ' seats = ' + 3 * s + '.',
+      w: [[(s + 3) + ' students', 'Multiply: 3 × ' + s + '.'], [s + ' students', 'That is one van.'], [4 * s + ' students', 'Count the vans: 3.']],
+      h: 'Count the vans.', sol: ['3 vans.', '3 × ' + s + ' = ' + 3 * s + ' students.'] };
+  });
+  T('b16-v03', ['school-vans'], '2.6', 2, function (r) {
+    var s = r.p([6, 7, 8]), n = r.i(26, 60), k = Math.ceil(n / s) - 3; if (k < 1 || n % s === 0) return null;
+    return { v: { s: s, n: n }, q: 'The 3 vans in the picture each have ' + s + ' student seats. ' + n + ' students are going. How many MORE vans are needed?', ov: { card: [n + ' students', s + ' student seats a van'] },
+      a: k + ' more vans', why: n + ' ÷ ' + s + ' ≈ ' + rnd(n / s, 2) + ' → ' + (k + 3) + ' vans in all. 3 are here, so ' + k + ' more.',
+      w: [[(k + 3) + ' more vans', 'That is the total. 3 vans are already here.'], [(k - 1 > 0 ? k - 1 : k + 1) + ' more vans', 'Round up: ' + (k + 3) + ' vans in all.'], [Math.ceil((n - 3) / s) + ' more vans', 'The 3 vans hold ' + 3 * s + ' students, not 3.']],
+      h: 'Total vans needed, minus the 3 you have.', sol: ['Total: ' + n + ' ÷ ' + s + ' ≈ ' + rnd(n / s, 2) + ' → ' + (k + 3) + '.', 'More: ' + (k + 3) + ' − 3 = ' + k + '.'] };
+  });
+  T('b16-v04', ['school-vans'], '2.3', 1, function (r) {
+    var b = r.p([500, 650, 800]), f = r.p([50, 100]), rt = r.p([75, 100, 125]), n = Math.floor((b - f) / rt); if ((b - f) % rt === 0) return null;
+    return { v: { b: b, f: f, r: rt }, q: 'The trip budget is ' + M(b) + '. There is a ' + M(f) + ' fixed cost, and each van costs ' + M(rt) + '. What is the most vans the trip can afford?', ov: { card: ['Budget ' + M(b), 'Van ' + M(rt) + ' each'] },
+      a: n + ' vans', why: f + ' + ' + rt + 'v ≤ ' + b + ' → v ≤ ' + rnd((b - f) / rt, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' vans', 'That costs ' + M(f + rt * (n + 1)) + '.'], [Math.floor(b / rt) + ' vans', 'Pay the ' + M(f) + ' fixed cost first.'], [rnd((b - f) / rt, 2) + ' vans', 'Vans are whole: round down.'], [(b - f) + ' vans', 'That is dollars left. Divide by ' + M(rt) + '.']],
+      h: 'Fixed cost + vans ≤ budget.', sol: [f + ' + ' + rt + 'v ≤ ' + b + '.', rt + 'v ≤ ' + (b - f) + '.', 'v ≤ ' + rnd((b - f) / rt, 2) + ': ' + n + ' vans.'] };
+  });
+  T('b16-v05', ['school-vans'], '1.1', 1, function (r) {
+    var s = r.p([6, 7, 8, 9]), n = r.i(10, 3 * s - 1);
+    return { v: { s: s, n: n }, q: 'The 3 vans in the picture each have ' + s + ' student seats. ' + n + ' students already have seats. How many seats are left?', ov: { card: [s + ' student seats a van', n + ' seats taken'] },
+      a: (3 * s - n) + ' seats', why: '3 × ' + s + ' − ' + n + ' = ' + 3 * s + ' − ' + n + ' = ' + (3 * s - n) + '.',
+      w: [[(s - n > 0 ? s - n : 3 * s + n) + ' seats', s - n > 0 ? 'There are 3 vans.' : 'Subtract the taken seats.'], [(3 * (s - n) > 0 ? 3 * (s - n) : 3 + s - n + 30) + ' seats', 'Find all the seats first: 3 × ' + s + '.'], [(3 * s - n + 3) + ' seats', 'Check: 3 × ' + s + ' = ' + 3 * s + '.']],
+      h: 'All seats − taken seats.', sol: ['All seats: 3 × ' + s + ' = ' + 3 * s + '.', 'Left: ' + 3 * s + ' − ' + n + ' = ' + (3 * s - n) + '.'] };
+  });
+  T('b16-v06', ['school-vans'], '5.6', 2, function (r) {
+    var n = r.i(25, 50), s = r.p([6, 7, 8]), rt = r.p([80, 100, 120]), b = r.p([400, 500, 600, 700, 800]); if (n % s === 0) return null; var V = Math.ceil(n / s), C = V * rt, Vf = V - 1;
+    function say(ok, v) { return (ok ? 'Yes: ' : 'No: ') + v + ' vans cost ' + M(v * rt); }
+    return { v: { n: n, s: s, r: rt, b: b }, q: n + ' students are going, with ' + s + ' student seats per van. Each van costs ' + M(rt) + ', and the van budget is ' + M(b) + '. Can they afford enough vans?', ov: { card: [n + ' students · ' + s + ' a van', M(rt) + ' a van · budget ' + M(b)] },
+      a: say(C <= b, V), why: 'Vans: ' + n + ' ÷ ' + s + ' ≈ ' + rnd(n / s, 2) + ' → ' + V + '. Cost: ' + V + ' × ' + rt + ' = ' + M(C) + (C <= b ? ' ≤ ' : ' &gt; ') + M(b) + '.',
+      w: [[say(Vf * rt <= b, Vf), 'You rounded down: ' + Vf + ' vans leave students behind.'], [say(C > b, V), 'Compare ' + M(C) + ' with ' + M(b) + '.'], [say((V + 1) * rt <= b, V + 1), V + ' vans are enough.']],
+      h: 'How many vans? Then what do they cost?', sol: [n + ' ÷ ' + s + ' ≈ ' + rnd(n / s, 2) + ' → ' + V + ' vans.', V + ' × ' + rt + ' = ' + M(C) + '.', M(C) + (C <= b ? ' ≤ ' : ' &gt; ') + M(b) + ': ' + (C <= b ? 'yes.' : 'no.')] };
+  });
+  T('b16-m01', ['lawn-mowing'], '2.6', 2, function (r) {
+    var p = r.p([25, 30, 35]), c = r.p([3, 5, 7]), f = r.p([20, 40, 60]), g = r.p([100, 150, 200, 250]), m = p - c, n = Math.ceil((g + f) / m); if ((g + f) % m === 0) return null;
+    return { v: { p: p, c: c, f: f, g: g }, q: 'A teen charges ' + M(p) + ' a lawn, spends ' + M(c) + ' a lawn on gas, and paid ' + M(f) + ' for supplies. How many lawns to make at least ' + M(g) + ' profit?', ov: { card: [M(p) + ' a lawn', 'Goal: ' + M(g) + ' profit'] },
+      a: n + ' lawns', why: m + 'n − ' + f + ' ≥ ' + g + ' → n ≥ ' + rnd((g + f) / m, 2) + '. Round up: ' + n + '.',
+      w: [[Math.ceil(g / m) + ' lawns', 'Pay back the ' + M(f) + ' supplies too.'], [Math.ceil((g + f) / p) + ' lawns', 'Each lawn costs ' + M(c) + ' in gas.'], [(n - 1) + ' lawns', 'You rounded down; that is short of the goal.']],
+      h: 'Profit = (' + p + ' − ' + c + ')n − ' + f + '.', sol: ['Per lawn: ' + p + ' − ' + c + ' = ' + m + '.', m + 'n − ' + f + ' ≥ ' + g + '.', m + 'n ≥ ' + (g + f) + '.', 'n ≥ ' + rnd((g + f) / m, 2) + ': ' + n + ' lawns.'] };
+  });
+  T('b16-m02', ['lawn-mowing'], '2.2', 1, function (r) {
+    var t = r.p([30, 40, 45]), s = r.p([15, 30, 45]), b = r.p([180, 240, 300]), n = Math.floor((b - s) / t); if ((b - s) % t === 0) return null;
+    return { v: { t: t, s: s, b: b }, q: 'Each lawn takes ' + t + ' minutes. Travel and setup take ' + s + ' minutes in all. There are ' + b + ' minutes free. How many whole lawns fit?', ov: { card: [t + ' min a lawn', b + ' min free'] },
+      a: n + ' lawns', why: s + ' + ' + t + 'n ≤ ' + b + ' → n ≤ ' + rnd((b - s) / t, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' lawns', 'That takes ' + (s + t * (n + 1)) + ' minutes.'], [Math.floor(b / t) + ' lawns', 'Take out the ' + s + ' minutes of setup.'], [rnd((b - s) / t, 2) + ' lawns', 'Whole lawns only: round down.']],
+      h: 'Setup + lawns ≤ time.', sol: [s + ' + ' + t + 'n ≤ ' + b + '.', t + 'n ≤ ' + (b - s) + '.', 'n ≤ ' + rnd((b - s) / t, 2) + ': ' + n + ' lawns.'] };
+  });
+  T('b16-m03', ['lawn-mowing'], '4.6', 1, function (r) {
+    var p = r.p([25, 30, 35]), c = r.p([3, 5, 7]), f = r.p([20, 40, 60]), m = p - c;
+    return { v: { p: p, c: c, f: f }, q: 'A teen charges ' + M(p) + ' a lawn, spends ' + M(c) + ' a lawn on gas, and paid ' + M(f) + ' for supplies. Which function gives the profit P for n lawns?', ov: { card: M(p) + ' a lawn' },
+      a: 'P(n) = ' + m + 'n − ' + f, why: 'Each lawn earns ' + p + ' − ' + c + ' = ' + m + '. Supplies are paid once: − ' + f + '.',
+      w: [['P(n) = ' + p + 'n − ' + f, 'Subtract the ' + M(c) + ' gas per lawn.'], ['P(n) = ' + m + 'n + ' + f, 'Supplies are a cost.'], ['P(n) = ' + f + 'n − ' + m, 'The ' + M(f) + ' is paid once.']],
+      h: '(price − cost per lawn) × n − one-time cost.', sol: ['Per lawn: ' + m + '.', 'P(n) = ' + m + 'n − ' + f + '.'] };
+  });
+  T('b16-m04', ['lawn-mowing'], '2.3', 1, function (r) {
+    var p = r.p([25, 30, 35]), c = r.p([3, 5, 7]), f = r.p([40, 60, 90, 120]), m = p - c, n = Math.ceil(f / m); if (f % m === 0) return null;
+    return { v: { p: p, c: c, f: f }, q: 'A teen charges ' + M(p) + ' a lawn and spends ' + M(c) + ' a lawn on gas. Supplies cost ' + M(f) + '. What is the fewest lawns to avoid losing money?', ov: { card: M(p) + ' a lawn' },
+      a: n + ' lawns', why: m + 'n − ' + f + ' ≥ 0 → n ≥ ' + rnd(f / m, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' lawns', 'That still loses ' + M(f - m * (n - 1)) + '.'], [Math.ceil(f / p) + ' lawns', 'Each lawn earns only ' + M(m) + ' after gas.'], [rnd(f / m, 2) + ' lawns', 'Whole lawns: round up.'], [f + ' lawns', 'That is dollars. Divide by ' + M(m) + '.']],
+      h: 'Profit ≥ 0.', sol: [m + 'n − ' + f + ' ≥ 0.', 'n ≥ ' + rnd(f / m, 2) + '.', 'Round up: ' + n + ' lawns.'] };
+  });
+  T('b16-m05', ['lawn-mowing'], '2.3', 1, function (r) {
+    var p = r.p([25, 30, 35]), rt = r.p([12, 15, 18]), h = r.p([4, 6, 8]), n = Math.ceil(rt * h / p); if ((rt * h) % p === 0) return null;
+    return { v: { p: p, r: rt, h: h }, q: 'Mowing pays ' + M(p) + ' a lawn. Another job pays ' + M(rt) + ' an hour for ' + h + ' hours. How many lawns earn at least as much?', ov: { card: M(p) + ' a lawn' },
+      a: n + ' lawns', why: 'The other job: ' + rt + ' × ' + h + ' = ' + M(rt * h) + '. ' + p + 'n ≥ ' + rt * h + ' → n ≥ ' + rnd(rt * h / p, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' lawns', 'That earns ' + M(p * (n - 1)) + ', less than ' + M(rt * h) + '.'], [Math.ceil(rt / p * 1) + ' lawns', 'Compare with all ' + h + ' hours: ' + M(rt * h) + '.'], [rnd(rt * h / p, 2) + ' lawns', 'Whole lawns: round up.']],
+      h: 'Find what the other job pays in all.', sol: ['Other job: ' + rt + ' × ' + h + ' = ' + M(rt * h) + '.', p + 'n ≥ ' + rt * h + '.', 'n ≥ ' + rnd(rt * h / p, 2) + ': ' + n + ' lawns.'] };
+  });
+  T('b16-m06', ['lawn-mowing'], '5.6', 2, function (r) {
+    var t = r.p([30, 40, 45]), p = r.p([20, 25, 30]), b = r.p([120, 180, 240]), g = r.p([80, 120, 160]), lo = Math.ceil(g / p), hi = Math.floor(b / t);
+    var A = lo <= hi ? (lo === hi ? 'Exactly ' + lo + ' lawns' : lo + ' to ' + hi + ' lawns') : 'None: not enough time to reach ' + M(g);
+    var w = [[Math.floor(g / p) + ' to ' + Math.ceil(b / t) + ' lawns', 'Round the money goal UP and the time limit DOWN.'], [hi + ' to ' + lo + ' lawns', 'The money goal gives the smallest number; time gives the largest.'], ['0 to ' + hi + ' lawns', 'You also need at least ' + M(g) + ': ' + lo + ' lawns or more.'], [lo <= hi ? 'None: not enough time to reach ' + M(g) : lo + ' to ' + (lo + 2) + ' lawns', lo <= hi ? lo + ' lawns fit in ' + b + ' minutes.' : 'Only ' + hi + ' lawns fit in ' + b + ' minutes.']];
+    return { v: { t: t, p: p, b: b, g: g }, q: 'Each lawn takes ' + t + ' minutes and earns ' + M(p) + '. The teen has ' + b + ' minutes and wants at least ' + M(g) + '. How many lawns work?', ov: { card: [t + ' min · ' + M(p) + ' a lawn', b + ' min · goal ' + M(g)] },
+      a: A, why: 'Money: ' + p + 'n ≥ ' + g + ' → n ≥ ' + lo + '. Time: ' + t + 'n ≤ ' + b + ' → n ≤ ' + hi + '. ' + A + '.', w: w,
+      h: 'One inequality for money, one for time.', sol: ['Money: n ≥ ' + rnd(g / p, 2) + ' → ' + lo + '.', 'Time: n ≤ ' + rnd(b / t, 2) + ' → ' + hi + '.', A + '.'] };
+  });
+
   /* ================= ENGINE ================= */
   function sceneOk(id) { return SC[id] && !SC[id].missing; }
   function active(tp) { return tp.scenes.some(sceneOk); }
@@ -1224,7 +1492,7 @@
     Object.keys(by).forEach(function (reg) {
       var g = R[reg], ls = by[reg]; if (!ls.length) return; labels.push(ls.map(norm).join(', '));
       if (g[0] === 'b') { var cap = fit(ls.map(function () { return 'x'; }), g[3], g[4], 4.6), lo = 99; ls.forEach(function (l) { lo = Math.min(lo, fit([l], g[3], 99, cap)); });
-        h += '<div class="pgb' + ({ w: ' pgw', c: ' pgc', k: ' pgk', l: ' pgl' }[g[5]] || '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + cap + 'cqw">' + ls.map(function (l) { return '<span style="font-size:' + Math.min(fit([l], g[3], 99, cap), lo * 1.35) + 'cqw">' + escH(l) + '</span>'; }).join('') + '</div>'; }
+        h += '<div class="pgb' + ({ w: ' pgw', c: ' pgc', k: ' pgk', l: ' pgl', o: ' pgo' }[g[5]] || '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + cap + 'cqw">' + ls.map(function (l) { return '<span style="font-size:' + Math.min(fit([l], g[3], 99, cap), lo * 1.35) + 'cqw">' + escH(l) + '</span>'; }).join('') + '</div>'; }
       else if (g[0] === 'bx') { var fb = Math.min(fit(ls, g[3], g[4], 9), 9); h += '<div class="pgb pgw pgbx" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + fb + 'cqw;background:' + g[5] + ';box-shadow:0 0 1.2cqw .6cqw ' + g[5] + '">' + ls.map(function (l) { return '<span>' + escH(l) + '</span>'; }).join('') + '</div>'; }
       else if (g[0] === 'hbat') { var hv = parseFloat(ls[0]), on = !isNaN(hv);
         h += '<div class="pghb' + (g[5] === 'd' ? ' pghd' : '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%">' + (on ? '<s style="width:' + Math.max(0, Math.min(100, hv)) + '%"></s>' : '') + '<em style="font-size:' + (g[4] * 0.42) + 'cqw">' + escH(on ? ls[0] : '?') + '</em></div>'; }
