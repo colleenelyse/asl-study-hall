@@ -2964,6 +2964,186 @@
       h: 'Fee + rate × m ≤ budget.', sol: [rt + 'm ≤ ' + (B - a) + '.', 'm ≤ ' + rnd((B - a) / rt, 2) + '.', 'Round down: ' + n + '.'] };
   });
 
+  /* ================= BANK 12 (batch 23): two jobs, field-trip vans, chips & smoothies, punch; all 5 batch-23 pictures held (printed words), so these use earlier pictures ================= */
+  function jobT(id, scene, J1, J2, lsn) {
+    function rates(r) { var a = r.p([10, 12, 15]), b = r.p([14, 18, 20, 25]); return a === b ? null : [a, b]; }
+    function cd(a, b, more) { var o = [J1 + ' ' + M(a) + '/hr', J2 + ' ' + M(b) + '/hr']; return { card: more ? o.concat(more) : o }; }
+    T(id + '1', [scene], lsn, 2, function (r) {
+      var R = rates(r); if (!R) return null; var a = R[0], b = R[1], x = r.i(2, 9), y = r.i(2, 9); if (x === y) return null; var H = x + y, E = a * x + b * y;
+      return { v: { a: a, b: b, H: H, E: E }, q: 'A teen works ' + H + ' hours in all: ' + J1.toLowerCase() + ' at ' + M(a) + '/hour and ' + J2.toLowerCase() + ' at ' + M(b) + '/hour. They earn ' + M(E) + '. How many hours at each job?', ov: cd(a, b, [H + ' hr, ' + M(E)]),
+        a: x + ' hr ' + J1.toLowerCase() + ', ' + y + ' hr ' + J2.toLowerCase(), why: 'x + y = ' + H + ', ' + a + 'x + ' + b + 'y = ' + E + '. Substitute y = ' + H + ' − x: ' + (a - b) + 'x = ' + (E - b * H) + ' → x = ' + x + '.',
+        w: [[y + ' hr ' + J1.toLowerCase() + ', ' + x + ' hr ' + J2.toLowerCase(), 'Check: ' + a + '(' + y + ') + ' + b + '(' + x + ') = ' + (a * y + b * x) + '.'], [(x + 1) + ' hr ' + J1.toLowerCase() + ', ' + (y - 1) + ' hr ' + J2.toLowerCase(), 'That earns ' + M(a * (x + 1) + b * (y - 1)) + '.'], [rnd(H / 2, 1) + ' hr ' + J1.toLowerCase() + ', ' + rnd(H / 2, 1) + ' hr ' + J2.toLowerCase(), 'The pay tells you it is not an even split.']],
+        h: 'Hours equation + pay equation.', sol: ['y = ' + H + ' − x.', a + 'x + ' + b + '(' + H + ' − x) = ' + E + '.', 'x = ' + x + ', y = ' + y + '.'] };
+    });
+    T(id + '2', [scene], '1.1', 1, function (r) {
+      var R = rates(r); if (!R) return null; var a = R[0], b = R[1], x = r.i(2, 9), y = r.i(2, 9); if (x === y) return null;
+      return { v: { a: a, b: b, x: x, y: y }, q: 'A teen works ' + x + ' hours ' + J1.toLowerCase() + ' at ' + M(a) + '/hour and ' + y + ' hours ' + J2.toLowerCase() + ' at ' + M(b) + '/hour. What is the total pay (before taxes)?', ov: cd(a, b),
+        a: M(a * x + b * y), why: a + '(' + x + ') + ' + b + '(' + y + ') = ' + M(a * x) + ' + ' + M(b * y) + ' = ' + M(a * x + b * y) + '.',
+        w: [[M(a * y + b * x), 'Each job\'s rate goes with its own hours.'], [M((a + b) * (x + y)), 'Multiply each rate by its own hours.'], [M(a * x + b), 'There are ' + y + ' hours at ' + M(b) + '.']],
+        h: 'Rate × hours for each job.', sol: [M(a * x) + ' + ' + M(b * y) + ' = ' + M(a * x + b * y) + '.'] };
+    });
+    T(id + '3', [scene], '5.6', 1, function (r) {
+      var R = rates(r); if (!R) return null; var a = R[0], b = R[1], H = r.p([10, 12, 15]), G = r.p([150, 180, 200]);
+      return { v: { a: a, b: b, H: H, G: G }, q: 'A teen can work at most ' + H + ' hours (u hours ' + J1.toLowerCase() + ' at ' + M(a) + ', v hours ' + J2.toLowerCase() + ' at ' + M(b) + ') and wants at least ' + M(G) + '. Which system fits?', ov: cd(a, b, ['≤ ' + H + ' hr, ≥ ' + M(G)]),
+        a: 'u + v ≤ ' + H + ' and ' + a + 'u + ' + b + 'v ≥ ' + G, why: '"At most" hours → ≤. "At least" pay → ≥.',
+        w: [['u + v ≥ ' + H + ' and ' + a + 'u + ' + b + 'v ≤ ' + G, 'The signs are flipped.'], ['u + v ≤ ' + G + ' and ' + a + 'u + ' + b + 'v ≥ ' + H, 'Hours go with ' + H + '; pay goes with ' + G + '.'], ['u + v ≤ ' + H + ' and ' + b + 'u + ' + a + 'v ≥ ' + G, 'u is ' + J1.toLowerCase() + ' at ' + M(a) + '.']],
+        h: 'At most → ≤; at least → ≥.', sol: ['Hours: u + v ≤ ' + H + '.', 'Pay: ' + a + 'u + ' + b + 'v ≥ ' + G + '.'] };
+    });
+    T(id + '4', [scene], '5.6', 2, function (r) {
+      var R = rates(r); if (!R) return null; var a = R[0], b = R[1], H = r.p([10, 12, 15]), G = r.p([150, 180, 200]), u = r.i(2, 10), v = r.i(2, 10), hr = u + v <= H, pay = a * u + b * v >= G;
+      var A = hr && pay ? 'Yes: both goals are met' : !hr && !pay ? 'No: too many hours and too little pay' : !hr ? 'No: too many hours' : 'No: not enough pay';
+      return { v: { a: a, b: b, H: H, G: G, u: u, v: v }, q: J1 + ' pays ' + M(a) + '/hour and ' + J2.toLowerCase() + ' ' + M(b) + '/hour. A teen can work at most ' + H + ' hours and wants at least ' + M(G) + '. Does ' + u + ' hours ' + J1.toLowerCase() + ' and ' + v + ' hours ' + J2.toLowerCase() + ' work?', ov: cd(a, b, ['≤ ' + H + ' hr, ≥ ' + M(G)]),
+        a: A, why: 'Hours: ' + (u + v) + (hr ? ' ≤ ' : ' > ') + H + '. Pay: ' + M(a * u + b * v) + (pay ? ' ≥ ' : ' < ') + M(G) + '.',
+        w: ['Yes: both goals are met', 'No: too many hours', 'No: not enough pay', 'No: too many hours and too little pay'].filter(function (s) { return s !== A; }).map(function (s) { return [s, 'Check both: ' + (u + v) + ' hours and ' + M(a * u + b * v) + '.']; }),
+        h: 'Test both inequalities.', sol: [u + ' + ' + v + ' = ' + (u + v) + ' hours.', a + '(' + u + ') + ' + b + '(' + v + ') = ' + M(a * u + b * v) + '.', A + '.'] };
+    });
+    T(id + '5', [scene], '5.6', 2, function (r) {
+      var R = rates(r); if (!R) return null; var a = R[0], b = R[1], H = r.p([10, 12, 15]), m = r.p([2, 3]), hi = Math.max(a, b), lo = Math.min(a, b), P = hi * (H - m) + lo * m;
+      return { v: { a: a, b: b, H: H, m: m }, q: 'A teen has ' + H + ' hours for ' + J1.toLowerCase() + ' (' + M(a) + '/hour) and ' + J2.toLowerCase() + ' (' + M(b) + '/hour), with at least ' + m + ' hours at each. What is the most they can earn?', ov: cd(a, b, [H + ' hr, ≥ ' + m + ' hr each']),
+        a: M(P), why: 'Give the minimum ' + m + ' hours to the ' + M(lo) + ' job and the other ' + (H - m) + ' to the ' + M(hi) + ' job: ' + M(P) + '.',
+        w: [[M(hi * H), 'Each job needs at least ' + m + ' hours.'], [M(lo * (H - m) + hi * m), 'Put the extra hours on the better-paying job.'], [M((a + b) / 2 * H), 'An even split earns less.']],
+        h: 'Most hours on the better-paying job.', sol: [M(hi) + ' × ' + (H - m) + ' = ' + M(hi * (H - m)) + '.', M(lo) + ' × ' + m + ' = ' + M(lo * m) + '.', 'Total ' + M(P) + '.'] };
+    });
+    T(id + '6', [scene], '1.1', 1, function (r) {
+      var R = rates(r); if (!R) return null; var a = R[0], b = R[1], h = r.i(3, 10), d = Math.abs(a - b);
+      return { v: { a: a, b: b, h: h }, q: J1 + ' pays ' + M(a) + '/hour and ' + J2.toLowerCase() + ' pays ' + M(b) + '/hour. For ' + h + ' hours of each, how much more does the better job earn?', ov: cd(a, b),
+        a: M(d * h), why: '(' + Math.max(a, b) + ' − ' + Math.min(a, b) + ') × ' + h + ' = ' + M(d * h) + '.',
+        w: [[M(d), 'That is for 1 hour.'], [M((a + b) * h), 'Subtract the rates.'], [M(Math.max(a, b) * h), 'That is the better job\'s whole pay.']],
+        h: 'Difference per hour × hours.', sol: [M(d) + ' more per hour.', '× ' + h + ' = ' + M(d * h) + '.'] };
+    });
+  }
+  jobT('b23-d', 'dog-walker', 'Babysitting', 'Dog walking', '5.5');
+  jobT('b23-g', 'lawn-mowing', 'Mowing', 'Tutoring', '5.5');
+  T('b23-v1', ['school-vans'], '5.2', 1, function (r) {
+    var k = r.p([4, 5, 6, 7]), a = r.i(3, 8), N = (k + 1) * a;
+    return { v: { k: k, N: N }, q: 'A field trip has ' + N + ' riders (not counting drivers). There are ' + k + ' times as many students as adult chaperones. How many of each?', ov: { card: [N + ' riders', k + ' students per adult'] },
+      a: k * a + ' students, ' + a + ' adults', why: 's = ' + k + 'a, s + a = ' + N + ' → ' + (k + 1) + 'a = ' + N + ' → a = ' + a + '.',
+      w: [[a + ' students, ' + k * a + ' adults', 'There are more students.'], [rnd(N / k, 2) + ' students, ' + rnd(N - N / k, 2) + ' adults', 'Substitute s = ' + k + 'a.'], [(N - k) + ' students, ' + k + ' adults', k + ' is the ratio, not the adults.']],
+      h: 'Substitute s = ' + k + 'a.', sol: [k + 'a + a = ' + N + '.', 'a = ' + a + '.', 's = ' + k * a + '.'] };
+  });
+  T('b23-v2', ['school-vans'], '3.2', 1, function (r) {
+    var F = r.p([150, 200, 250, 325]), s = r.p([4, 5, 6, 8]), n = r.i(20, 45);
+    return { v: { F: F, s: s, n: n }, q: 'Transportation costs ' + M(F) + ' plus ' + M(s) + ' per student. What does it cost for ' + n + ' students?', ov: { card: [M(F) + ' + ' + M(s) + ' per student'] },
+      a: M(F + s * n), why: F + ' + ' + s + '(' + n + ') = ' + M(F + s * n) + '.',
+      w: [[M((F + s) * n), 'The ' + M(F) + ' is paid once.'], [M(s * n), 'Add the ' + M(F) + '.'], [M(F + s + n), 'Multiply ' + s + ' × ' + n + '.']],
+      h: 'Fixed + rate × students.', sol: [s + ' × ' + n + ' = ' + s * n + '.', '+ ' + F + ' = ' + M(F + s * n) + '.'] };
+  });
+  T('b23-v3', ['school-vans'], '2.2', 1, function (r) {
+    var F = r.p([150, 200, 250, 325]), s = r.p([4, 5, 6, 8]), n = r.i(20, 45), C = F + s * n;
+    return { v: { F: F, s: s, C: C }, q: 'Transportation costs ' + M(F) + ' plus ' + M(s) + ' per student. The bill is ' + M(C) + '. How many students went?', ov: { card: [M(F) + ' + ' + M(s) + ' per student', 'Bill ' + M(C)] },
+      a: n + ' students', why: F + ' + ' + s + 'n = ' + C + ' → ' + s + 'n = ' + (C - F) + ' → n = ' + n + '.',
+      w: [[rnd(C / s, 2) + ' students', 'Subtract the ' + M(F) + ' first.'], [(C - F) + ' students', 'Then divide by ' + s + '.'], [rnd((C + F) / s, 2) + ' students', 'Subtract ' + F + '; do not add.']],
+      h: 'Undo + then ×.', sol: [s + 'n = ' + C + ' − ' + F + ' = ' + (C - F) + '.', 'n = ' + n + '.'] };
+  });
+  T('b23-v4', ['school-vans'], '2.2', 1, function (r) {
+    var c = r.p([12, 14, 15]), N = r.i(40, 100), v = Math.ceil(N / c); if (N % c === 0) return null;
+    return { v: { c: c, N: N }, q: 'A bigger trip has ' + N + ' riders. Each van has ' + c + ' passenger seats. What is the fewest vans needed?', ov: { card: [N + ' riders', c + ' seats per van'] },
+      a: v + ' vans', why: N + ' ÷ ' + c + ' ≈ ' + rnd(N / c, 2) + '. Round up: ' + v + '.',
+      w: [[(v - 1) + ' vans', 'That leaves ' + (N - c * (v - 1)) + ' riders behind.'], [rnd(N / c, 2) + ' vans', 'Whole vans only.'], [(N - c) + ' vans', 'Divide.']],
+      h: 'Divide and round UP.', sol: [N + ' ÷ ' + c + ' ≈ ' + rnd(N / c, 2) + '.', 'Round up: ' + v + '.'] };
+  });
+  T('b23-v5', ['school-vans'], '2.2', 1, function (r) {
+    var F = r.p([150, 200, 250, 325]), s = r.p([4, 6, 8]), B = r.p([500, 600, 750]), n = Math.floor((B - F) / s); if ((B - F) % s === 0) return null;
+    return { v: { F: F, s: s, B: B }, q: 'Transportation costs ' + M(F) + ' plus ' + M(s) + ' per student. The budget is ' + M(B) + '. What is the most students that can go?', ov: { card: [M(F) + ' + ' + M(s) + ' per student', 'Budget ' + M(B)] },
+      a: n + ' students', why: F + ' + ' + s + 'n ≤ ' + B + ' → n ≤ ' + rnd((B - F) / s, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' students', 'That costs ' + M(F + s * (n + 1)) + '.'], [Math.floor(B / s) + ' students', 'Pay the ' + M(F) + ' first.'], [rnd((B - F) / s, 2) + ' students', 'Whole students only.']],
+      h: 'Fixed + rate × n ≤ budget.', sol: [s + 'n ≤ ' + (B - F) + '.', 'n ≤ ' + rnd((B - F) / s, 2) + '.', 'Round down: ' + n + '.'] };
+  });
+  T('b23-v6', ['school-vans'], '2.2', 2, function (r) {
+    var F = r.p([100, 150, 200]), s = r.p([2, 3, 5]), c = r.p([12, 14, 15]), n = r.i(30, 80), v = Math.ceil(n / c); if (n % c === 0) return null;
+    return { v: { F: F, s: s, c: c, n: n }, q: 'Each van holds ' + c + ' students and costs ' + M(F) + ', plus ' + M(s) + ' per student. What is the cheapest cost for ' + n + ' students?', ov: { card: [M(F) + ' per van + ' + M(s) + ' per student', c + ' students per van'] },
+      a: M(F * v + s * n), why: 'Vans: ' + n + ' ÷ ' + c + ' → ' + v + '. ' + F + '(' + v + ') + ' + s + '(' + n + ') = ' + M(F * v + s * n) + '.',
+      w: [[M(F * (v - 1) + s * n), (v - 1) + ' vans are not enough.'], [M(F + s * n), 'You need ' + v + ' vans.'], [M(F * v), 'Add ' + M(s) + ' per student.']],
+      h: 'Find the vans first.', sol: ['Vans: ' + v + '.', F + ' × ' + v + ' = ' + F * v + '.', '+ ' + s * n + ' = ' + M(F * v + s * n) + '.'] };
+  });
+  function snP(r) { return [r.p([100, 150, 200]), r.p([350, 400, 500])]; }
+  function snC(p, q, more) { var o = ['Chips ' + M(p / 100), 'Smoothie ' + M(q / 100)]; return { card: more ? o.concat(more) : o }; }
+  T('b23-s1', ['smoothie-shop-job'], '5.6', 1, function (r) {
+    var P = snP(r), p = P[0], q = P[1], B = r.p([20, 25, 30]);
+    return { v: { p: p, q: q, B: B }, q: 'Chips are ' + M(p / 100) + ' and smoothies ' + M(q / 100) + '. Which inequality shows buying x chips and y smoothies with at most ' + M(B) + '?', ov: snC(p, q, ['At most ' + M(B)]),
+      a: (p / 100) + 'x + ' + (q / 100) + 'y ≤ ' + B, why: 'Cost of chips + cost of smoothies must be at most ' + B + '.',
+      w: [[(p / 100) + 'x + ' + (q / 100) + 'y ≥ ' + B, '"At most" means ≤.'], [(q / 100) + 'x + ' + (p / 100) + 'y ≤ ' + B, 'x is chips at ' + M(p / 100) + '.'], ['x + y ≤ ' + B, 'This counts items, not dollars.']],
+      h: 'Price × count, at most → ≤.', sol: [(p / 100) + 'x + ' + (q / 100) + 'y ≤ ' + B + '.'] };
+  });
+  T('b23-s2', ['smoothie-shop-job'], '1.1', 1, function (r) {
+    var P = snP(r), p = P[0], q = P[1], B = r.p([12, 20, 24, 30]), c = Math.floor(100 * B / p), s = Math.floor(100 * B / q); if (c === s) return null;
+    return { v: { p: p, q: q, B: B }, q: 'With ' + M(B) + ', how many chips could you buy if you bought only chips (' + M(p / 100) + ' each)? Only smoothies (' + M(q / 100) + ')?', ov: snC(p, q, ['Budget ' + M(B)]),
+      a: c + ' chips or ' + s + ' smoothies', why: B + ' ÷ ' + p / 100 + ' → ' + c + '. ' + B + ' ÷ ' + q / 100 + ' → ' + s + '.',
+      w: [[s + ' chips or ' + c + ' smoothies', 'Chips are cheaper, so you get more of them.'], [Math.ceil(100 * B / p) + ' chips or ' + Math.ceil(100 * B / q) + ' smoothies', 'Round down: you cannot go over budget.'], [(c + s) + ' chips or ' + (c + s) + ' smoothies', 'Each price gives its own count.']],
+      h: 'Budget ÷ price, round down.', sol: ['Chips: ' + c + '.', 'Smoothies: ' + s + '.'] };
+  });
+  T('b23-s3', ['smoothie-shop-job'], '5.5', 2, function (r) {
+    var P = snP(r), p = P[0], q = P[1], x = r.i(2, 8), y = r.i(1, 6), N = x + y, C = p * x + q * y; if (x === y) return null;
+    return { v: { p: p, q: q, N: N, C: C }, q: 'A group buys ' + N + ' items (chips at ' + M(p / 100) + ', smoothies at ' + M(q / 100) + ') for ' + M(C / 100) + '. How many of each?', ov: snC(p, q, [N + ' items, ' + M(C / 100)]),
+      a: x + ' chips, ' + y + ' smoothies', why: 'x + y = ' + N + ', ' + p / 100 + 'x + ' + q / 100 + 'y = ' + C / 100 + '. Substitute y = ' + N + ' − x → x = ' + x + '.',
+      w: [[y + ' chips, ' + x + ' smoothies', 'Check the money.'], [(x + 1) + ' chips, ' + (y - 1) + ' smoothies', 'That costs ' + M((p * (x + 1) + q * (y - 1)) / 100) + '.'], [rnd(N / 2, 1) + ' chips, ' + rnd(N / 2, 1) + ' smoothies', 'Use the total cost.']],
+      h: 'Count equation + money equation.', sol: ['y = ' + N + ' − x.', (p / 100) + 'x + ' + (q / 100) + '(' + N + ' − x) = ' + C / 100 + '.', 'x = ' + x + ', y = ' + y + '.'] };
+  });
+  T('b23-s4', ['smoothie-shop-job'], '5.6', 1, function (r) {
+    var P = snP(r), p = P[0], q = P[1], B = r.p([15, 20, 25]), x = r.i(2, 8), y = r.i(1, 5), c = p * x + q * y, ok = c <= 100 * B;
+    return { v: { p: p, q: q, B: B, x: x, y: y }, q: 'You have ' + M(B) + '. Can you buy ' + x + ' chips (' + M(p / 100) + ') and ' + y + ' smoothies (' + M(q / 100) + ')?', ov: snC(p, q, ['Budget ' + M(B)]),
+      a: ok ? 'Yes: it costs ' + M(c / 100) : 'No: it costs ' + M(c / 100),
+      why: p / 100 + '(' + x + ') + ' + q / 100 + '(' + y + ') = ' + M(c / 100) + (ok ? ' ≤ ' : ' > ') + M(B) + '.',
+      w: [[ok ? 'No: it costs ' + M(c / 100) : 'Yes: it costs ' + M(c / 100), 'Compare ' + M(c / 100) + ' with ' + M(B) + '.'], [(ok ? 'No' : 'Yes') + ': it costs ' + M((p * y + q * x) / 100), 'Each price goes with its own item.'], [(ok ? 'Yes' : 'No') + ': it costs ' + M((p + q) * (x + y) / 100), 'Price × its own count.']],
+      h: 'Find the cost, compare with the budget.', sol: ['Cost: ' + M(c / 100) + '.', ok ? 'Within budget.' : 'Over budget.'] };
+  });
+  T('b23-s5', ['smoothie-shop-job'], '2.2', 1, function (r) {
+    var P = snP(r), p = P[0], q = P[1], B = r.p([15, 20, 25]), y = r.i(1, 3), L = 100 * B - q * y, n = Math.floor(L / p); if (L % p === 0 || n < 1) return null;
+    return { v: { p: p, q: q, B: B, y: y }, q: 'You have ' + M(B) + ' and must buy ' + y + ' smoothie' + (y > 1 ? 's' : '') + ' at ' + M(q / 100) + '. How many ' + M(p / 100) + ' chips can you also buy?', ov: snC(p, q, ['Budget ' + M(B)]),
+      a: n + ' chips', why: 'Left: ' + M(L / 100) + '. ÷ ' + p / 100 + ' ≈ ' + rnd(L / p, 2) + ' → ' + n + '.',
+      w: [[(n + 1) + ' chips', 'That goes over budget.'], [Math.floor(100 * B / p) + ' chips', 'Pay for the smoothies first.'], [rnd(L / p, 2) + ' chips', 'Whole bags only.']],
+      h: 'Smoothies first, then divide.', sol: [M(B) + ' − ' + M(q * y / 100) + ' = ' + M(L / 100) + '.', 'Round down: ' + n + '.'] };
+  });
+  T('b23-s6', ['smoothie-shop-job'], '5.6', 1, function (r) {
+    var P = snP(r), p = P[0], q = P[1], N = r.p([8, 10, 12]), B = r.p([25, 30, 40]);
+    return { v: { p: p, q: q, N: N, B: B }, q: 'A group wants at least ' + N + ' snacks and has ' + M(B) + '. Chips are ' + M(p / 100) + ' and smoothies ' + M(q / 100) + '. Which system fits (x chips, y smoothies)?', ov: snC(p, q, ['≥ ' + N + ' snacks', '≤ ' + M(B)]),
+      a: 'x + y ≥ ' + N + ' and ' + p / 100 + 'x + ' + q / 100 + 'y ≤ ' + B, why: 'At least ' + N + ' items (≥); at most ' + M(B) + ' (≤).',
+      w: [['x + y ≤ ' + N + ' and ' + p / 100 + 'x + ' + q / 100 + 'y ≥ ' + B, 'The signs are flipped.'], ['x + y ≥ ' + B + ' and ' + p / 100 + 'x + ' + q / 100 + 'y ≤ ' + N, 'Items go with ' + N + '; dollars with ' + B + '.'], ['x + y ≥ ' + N + ' and ' + q / 100 + 'x + ' + p / 100 + 'y ≤ ' + B, 'x is chips at ' + M(p / 100) + '.']],
+      h: 'Count inequality + money inequality.', sol: ['x + y ≥ ' + N + '.', (p / 100) + 'x + ' + (q / 100) + 'y ≤ ' + B + '.'] };
+  });
+  T('b23-u1', ['party-snacks'], '5.5', 2, function (r) {
+    var c = r.p([20, 30, 40]), d = r.p([60, 80, 100]), T0 = r.p([4, 6, 8]), x = r.i(1, T0 - 1), y = T0 - x, Pn = c * x + d * y; if (Pn % T0 || x === y) return null; var P = Pn / T0;
+    return { v: { c: c, d: d, T0: T0, P: P }, q: 'Make ' + T0 + ' quarts of punch from a ' + c + '% juice drink and a ' + d + '% juice drink. The punch should be ' + P + '% juice. How many quarts of each?', ov: { card: [c + '% + ' + d + '% → ' + P + '%', T0 + ' quarts'] }, note: 'Made-up juice percents.',
+      a: x + ' qt of ' + c + '%, ' + y + ' qt of ' + d + '%', why: 'x + y = ' + T0 + ', ' + c + 'x + ' + d + 'y = ' + P + '(' + T0 + ') = ' + Pn + '. Substitute → x = ' + x + '.',
+      w: [[y + ' qt of ' + c + '%, ' + x + ' qt of ' + d + '%', 'Check: ' + c + '(' + y + ') + ' + d + '(' + x + ') = ' + (c * y + d * x) + ', not ' + Pn + '.'], [rnd(T0 / 2, 1) + ' qt of each', 'An even mix makes ' + (c + d) / 2 + '%.'], [(x + 1) + ' qt of ' + c + '%, ' + (y - 1) + ' qt of ' + d + '%', 'That makes ' + rnd((c * (x + 1) + d * (y - 1)) / T0, 1) + '%.']],
+      h: 'Juice equation: ' + c + 'x + ' + d + 'y = ' + P + ' × ' + T0 + '.', sol: ['y = ' + T0 + ' − x.', c + 'x + ' + d + '(' + T0 + ' − x) = ' + Pn + '.', 'x = ' + x + ', y = ' + y + '.'] };
+  });
+  T('b23-u2', ['party-snacks'], '1.1', 2, function (r) {
+    var c = r.p([20, 25, 30]), d = r.p([60, 75, 100]), x = r.i(1, 4), y = r.i(1, 4); if (x === y) return null; var P = rnd((c * x + d * y) / (x + y), 1);
+    return { v: { c: c, d: d, x: x, y: y }, q: 'Mix ' + x + ' qt of a ' + c + '% juice drink with ' + y + ' qt of a ' + d + '% juice drink. What percent of the mix is juice (nearest tenth)?', ov: { card: [x + ' qt at ' + c + '%', y + ' qt at ' + d + '%'] }, note: 'Made-up juice percents.',
+      a: P + '%', why: 'Juice: ' + c / 100 + '(' + x + ') + ' + d / 100 + '(' + y + ') = ' + rnd((c * x + d * y) / 100, 2) + ' qt of ' + (x + y) + ' qt → ' + P + '%.',
+      w: [[rnd((c + d) / 2, 1) + '%', 'Weight by the quarts; the amounts differ.'], [rnd((c * y + d * x) / (x + y), 1) + '%', 'Each percent goes with its own quarts.'], [(c + d) + '%', 'Percents do not add.']],
+      h: 'Total juice ÷ total mix.', sol: ['Juice: ' + rnd((c * x + d * y) / 100, 2) + ' qt.', '÷ ' + (x + y) + ' = ' + P + '%.'] };
+  });
+  T('b23-u3', ['party-snacks'], '1.1', 1, function (r) {
+    var x = r.i(1, 4), y = r.i(1, 5), k = r.p([2, 3, 4]); if (x === y) return null;
+    return { v: { x: x, y: y, k: k }, q: 'A punch uses cranberry and pineapple drinks in the ratio ' + x + ':' + y + '. Each part is ' + k + ' cups. How many cups of each?', ov: { card: ['Ratio ' + x + ':' + y, k + ' cups per part'] },
+      a: k * x + ' cups cranberry, ' + k * y + ' cups pineapple', why: k + ' × ' + x + ' = ' + k * x + '; ' + k + ' × ' + y + ' = ' + k * y + '.',
+      w: [[k * y + ' cups cranberry, ' + k * x + ' cups pineapple', 'Cranberry is the first number.'], [(k + x) + ' cups cranberry, ' + (k + y) + ' cups pineapple', 'Multiply by ' + k + '.'], [x + ' cups cranberry, ' + y + ' cups pineapple', 'Each part is ' + k + ' cups.']],
+      h: 'Parts × cups per part.', sol: [x + ' × ' + k + ' = ' + k * x + '.', y + ' × ' + k + ' = ' + k * y + '.'] };
+  });
+  T('b23-u4', ['party-snacks'], '1.1', 1, function (r) {
+    var a = r.p([3, 4, 5]), b = r.p([2, 3, 6]), x = r.i(2, 6), y = r.i(2, 6); if (a === b || x === y) return null;
+    return { v: { a: a, b: b, x: x, y: y }, q: 'Cranberry bottles are ' + M(a) + ' and pineapple bottles ' + M(b) + '. What do ' + x + ' cranberry and ' + y + ' pineapple bottles cost?', ov: { card: ['Cranberry ' + M(a), 'Pineapple ' + M(b)] },
+      a: M(a * x + b * y), why: a + '(' + x + ') + ' + b + '(' + y + ') = ' + M(a * x + b * y) + '.',
+      w: [[M(a * y + b * x), 'Each price goes with its own bottles.'], [M((a + b) * (x + y)), 'Price × its own count.'], [M(a * x + b), 'There are ' + y + ' pineapple bottles.']],
+      h: 'Price × count for each.', sol: [M(a * x) + ' + ' + M(b * y) + ' = ' + M(a * x + b * y) + '.'] };
+  });
+  T('b23-u5', ['party-snacks'], '5.5', 2, function (r) {
+    var a = r.p([3, 4, 5]), b = r.p([2, 6]), x = r.i(2, 8), y = r.i(2, 8), N = x + y, B = a * x + b * y; if (a === b || x === y) return null;
+    return { v: { a: a, b: b, N: N, B: B }, q: 'A planner buys ' + N + ' bottles (cranberry ' + M(a) + ', pineapple ' + M(b) + ') for ' + M(B) + '. How many of each?', ov: { card: ['Cranberry ' + M(a), 'Pineapple ' + M(b), N + ' bottles, ' + M(B)] },
+      a: x + ' cranberry, ' + y + ' pineapple', why: 'c + p = ' + N + ', ' + a + 'c + ' + b + 'p = ' + B + '. Substitute p = ' + N + ' − c → c = ' + x + '.',
+      w: [[y + ' cranberry, ' + x + ' pineapple', 'Check the money.'], [(x + 1) + ' cranberry, ' + (y - 1) + ' pineapple', 'That costs ' + M(a * (x + 1) + b * (y - 1)) + '.'], [rnd(N / 2, 1) + ' cranberry, ' + rnd(N / 2, 1) + ' pineapple', 'Use the total cost.']],
+      h: 'Count + money equations.', sol: ['p = ' + N + ' − c.', a + 'c + ' + b + '(' + N + ' − c) = ' + B + '.', 'c = ' + x + ', p = ' + y + '.'] };
+  });
+  T('b23-u6', ['party-snacks'], '2.2', 1, function (r) {
+    var T0 = r.p([3, 4, 5]), Q = r.i(10, 30), n = Math.ceil(Q / T0); if (Q % T0 === 0) return null;
+    return { v: { T0: T0, Q: Q }, q: 'One batch of punch makes ' + T0 + ' quarts. How many batches are needed for at least ' + Q + ' quarts?', ov: { card: [T0 + ' qt per batch', 'Need ' + Q + ' qt'] },
+      a: n + ' batches', why: Q + ' ÷ ' + T0 + ' ≈ ' + rnd(Q / T0, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' batches', 'That makes only ' + T0 * (n - 1) + ' quarts.'], [rnd(Q / T0, 2) + ' batches', 'Whole batches only.'], [Q * T0 + ' batches', 'Divide.']],
+      h: 'Divide, round UP.', sol: [Q + ' ÷ ' + T0 + ' ≈ ' + rnd(Q / T0, 2) + '.', n + ' batches.'] };
+  });
+
   /* ================= ENGINE ================= */
   function sceneOk(id) { return SC[id] && !SC[id].missing; }
   function active(tp) { return tp.scenes.some(sceneOk); }
