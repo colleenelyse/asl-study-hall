@@ -153,6 +153,7 @@
     '.ka-spk{min-height:44px;padding:4px 12px;border-radius:10px;border:2px solid var(--ka-line);background:transparent;color:var(--ka-ink);font-weight:700;font-size:15px;line-height:1;font-family:inherit;cursor:pointer}.ka-spk:hover{border-color:var(--ka-acc)}' +
     '.ka-qt{font-size:clamp(20px,2.4vw,24px);font-weight:700;line-height:1.4;margin:4px 0 12px}' +
     '.ka-pic{text-align:center;margin:0 0 10px}.ka-pic img,.ka-pic svg{max-width:100%;max-height:240px;border-radius:10px}' +
+    '.ka-pic .pgs{max-width:min(100%,520px);margin:0 auto 10px;text-align:left}.ka-pic .pgi img,.ka-pic .pgi svg{max-width:none;max-height:none;border-radius:0}' +   /* photo frames with labels on them (Algebra 1 picture problems) keep their own shape: never squeeze the photo (2026-12-14) */
     '.ka-opt{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;text-align:left;margin:0 0 8px;padding:12px 14px;border:2px solid var(--ka-line);border-radius:12px;background:var(--ka-card2);color:var(--ka-ink);font-size:17px;line-height:1.4;font-family:inherit;cursor:pointer}' +
     '.ka-opt:hover:not([disabled]){border-color:var(--ka-acc)}.ka-opt[disabled]{cursor:default}.ka-opt .ka-l{flex:0 0 32px;height:32px;border-radius:50%;border:2px solid var(--ka-line);display:flex;align-items:center;justify-content:center;font-weight:800}' +
     '.ka-opt .ka-mk{margin-left:auto;font-weight:800;white-space:nowrap}.ka-opt.ok{border-color:var(--ka-good);background:var(--ka-goodbg)}.ka-opt.no{border-color:var(--ka-bad);background:var(--ka-badbg)}' +

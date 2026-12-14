@@ -954,6 +954,15 @@
    "match": [
     "solo"
    ]
+  },
+  {
+   "id": "scratch",
+   "name": "✏️ Scratch Paper (write on the screen)",
+   "kind": "section",
+   "added": "2026-12-14",
+   "match": [
+    "scratch-paper"
+   ]
   }
  ]
 }

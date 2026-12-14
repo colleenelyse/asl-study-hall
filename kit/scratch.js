@@ -1,7 +1,8 @@
-/* asl.cool/algebra2 — ✏️ Scratch Paper (2026-12-11). Write right on the screen with a stylus, finger, or mouse.
+/* asl.cool shared kit — ✏️ Scratch Paper (2026-12-11; one shared file for every math site since 2026-12-14: Algebra 1, Algebra 2, Geometry, AP Micro, Chem). Write right on the screen with a stylus, finger, or mouse.
    Pen, marker, eraser, 4 colors; paper: see-through (write on the question), grid lines, or blank graph paper with the question pinned on top.
    "Click the page" keeps the ink but lets clicks reach the page (answer buttons). Undo, Clear. Nothing is saved or sent anywhere:
    the ink is cleared when the question or page changes. Once a stylus is used, finger and palm touches are ignored (palm rejection).
+   Sits above the yellow Teacher view bar when a teacher is signed in. Works in the arcade games too (ink clears on each new question).
    Teacher Portal switch: 'scratch'. Plain ES5, no libraries. */
 (function () {
   var CSS = '#scrBtn{position:fixed;left:14px;bottom:14px;z-index:62;display:flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid var(--k-line,#3a3f6b);background:var(--k-surface2,#23264a);color:var(--k-ink,#fff);font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}#scrBtn:hover{border-color:var(--k-accent,#4fd1c5)}' +
@@ -45,7 +46,7 @@
       else if (a === 'undo') { strokes.pop(); redraw(); }
       else if (a === 'clear') { strokes = []; redraw(); }
       else if (a === 'close') close();
-      else if (a === 'move') document.body.classList.toggle('scr-top');
+      else if (a === 'move') { document.body.classList.toggle('scr-top'); check(); }
       sync();
     });
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
@@ -55,14 +56,15 @@
     new MutationObserver(function () { clearTimeout(check.t); check.t = setTimeout(check, 120); }).observe(document.body, { childList: true, subtree: true, characterData: true });
     check();
   }
-  function keyNow() { var q = document.querySelector('#qtext') || document.querySelector('.stp .prob') || document.querySelector('main h2, h2'); return location.hash + '|' + (q ? q.textContent : ''); }
+  function keyNow() { var q = document.querySelector('#ka-read .ka-qt') || document.querySelector('#qtext') || document.querySelector('.stp .prob') || document.querySelector('main h2, h2'); return location.hash + '|' + (q ? q.textContent : ''); }
   function check() {
     if (!btn) return;
-    var hide = hidden(); btn.style.display = hide || on ? 'none' : ''; pad(hide);
+    var hide = hidden(), L = lift(); btn.style.display = hide || on ? 'none' : ''; btn.style.bottom = (14 + L) + 'px'; bar.style.bottom = L && !document.body.classList.contains('scr-top') ? (10 + L) + 'px' : ''; pad(hide);
     if (hide && on) close();
     var k = keyNow(); if (k !== pageKey) { pageKey = k; if (strokes.length) { strokes = []; redraw(); } if (on) { size(); setPin(); } }
   }
-  function pad(hide) { var top = on && document.body.classList.contains('scr-top'), h = on ? bar.offsetHeight + 24 : 70; document.body.style.paddingBottom = hide ? '' : (top ? '70px' : h + 'px'); if (on) size(); }
+  function lift() { var t = document.getElementById('aslf-bar'); return t && t.getClientRects().length ? t.offsetHeight + 10 : 0; }   /* the Teacher view bar sits in the same corner */
+  function pad(hide) { var top = on && document.body.classList.contains('scr-top'), h = (on ? bar.offsetHeight + 24 : 70) + lift(); document.body.style.paddingBottom = hide ? '' : (top ? '70px' : h + 'px'); if (on) size(); }
   function sync() {
     pad(hidden());
     [].forEach.call(bar.querySelectorAll('[data-a]'), function (t) { var a = t.getAttribute('data-a'); if (/^(pen|marker|eraser)$/.test(a)) t.setAttribute('aria-pressed', String(tool === a)); });
@@ -119,6 +121,6 @@
   function avgP(p) { var t = 0; for (var i = 0; i < p.length; i++) t += p[i][2]; return t / p.length; }
   function redraw() { if (!cx) return; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); strokes.forEach(function (s) { strokeOn(cx, s, 0); }); }
 
-  window.ALG2SCRATCH = { open: function () { if (!on) open(); }, close: function () { if (on) close(); }, _state: function () { return { on: on, tool: tool, color: color, paper: paper, strokes: strokes.length, penSeen: penSeen, W: W, H: H }; } };
+  window.KSCRATCH = window.ALG2SCRATCH = { open: function () { if (!on) open(); }, close: function () { if (on) close(); }, _state: function () { return { on: on, tool: tool, color: color, paper: paper, strokes: strokes.length, penSeen: penSeen, W: W, H: H }; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
