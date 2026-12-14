@@ -702,6 +702,89 @@
     if (window.KMIST) KMIST.css();
     return '<div class="kmx" role="region" aria-label="Which method fits"><h4>🧭 Which Method Fits ' + E.txt + '?</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">' + names.map(function (n, i) { return '<span style="padding:6px 10px;border-radius:999px;font-weight:700;' + (i === best ? 'background:#6fdc8c;color:#12142a' : 'border:1px solid rgba(255,255,255,.25);opacity:.6') + '">' + (i === best ? '✓ ' : '') + n + '</span>'; }).join('') + '</div><p class="kmx-sub" style="margin:0">' + why + '</p></div>';
   }
+  /* tables: function tables (f(a), f(x) = c, f + g, f(g(a)), rate of change) and piecewise tables (which row does x fit?). green ✓ right cells, pink ✗ where your number came from */
+  function tbNum(t) { var u = String(t).replace(/<[^>]+>/g, '').replace(/[−–]/g, '-').replace(/[$,]/g, '').replace(/°F per minute|per minute/, '').trim(); return /^-?\d+(\.\d+)?$/.test(u) ? +u : NaN; }
+  function tbFmt(n) { n = Math.round(n * 1000) / 1000; return n < 0 ? '−' + (-n) : String(n); }
+  function tableReplay(it, pick, right) {
+    var tm = String(it.q).match(/<table[\s\S]*?<\/table>/); if (!tm) return '';
+    var R = tbNum(right), P = tbNum(pick); if (isNaN(R) || isNaN(P) || R === P) return '';
+    var text = String(it.q).replace(tm[0], ' ').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-').trim(), box = document.createElement('div'); box.innerHTML = tm[0];
+    var trs = [].slice.call(box.querySelectorAll('tr')).map(function (tr) { return [].slice.call(tr.children).map(function (c) { return c.textContent.trim(); }); });
+    var G = 'background:rgba(111,220,140,.28);outline:3px solid #6fdc8c;outline-offset:-3px;font-weight:800', Pk = 'background:rgba(255,123,143,.22);outline:3px dashed #ff7b8f;outline-offset:-3px;font-weight:800';
+    var rows = [], notes = [], k = 0, hl = {}, tip = '';
+    function row(cls, tag, body, res) { rows.push('<div class="kmx-row ' + cls + '" style="animation-delay:' + (0.5 + (k++) * 0.7) + 's"><b><span class="kmx-tag">' + tag + '</span>' + body + '</b><span class="kmx-math"></span><span class="kmx-res">' + res + '</span></div>'); }
+    function draw() { return '<div style="overflow-x:auto;margin:8px 0"><table class="dt" style="border-collapse:collapse">' + trs.map(function (r, i) { return '<tr>' + r.map(function (c, j) { var tg = (i === 0 && !piece) || j === 0 && !piece ? 'th' : (piece && i === 0 ? 'th' : 'td'); return '<' + tg + ' style="padding:6px 10px;border:1px solid rgba(255,255,255,.18);' + (hl[i + ',' + j] || '') + '">' + c.replace(/</g, '&lt;') + '</' + tg + '>'; }).join('') + '</tr>'; }).join('') + '</table></div>'; }
+    var piece = /equation/i.test((trs[0] || [])[0] || '') && /domain/i.test((trs[0] || [])[1] || ''), m;
+    if (piece) {
+      m = text.match(/(?:Evaluate|Find)\s+([a-zA-Z])\((-?\d+(?:\.\d+)?)\)\.?\s*$/); if (!m) return '';
+      var a = +m[2], fn = m[1], vr = null;
+      var fits = function (d) { d = d.replace(/[−–]/g, '-'); var mm, c = function (op, l, r) { return op === '<' ? l < r : op === '≤' ? l <= r : op === '>' ? l > r : l >= r; };
+        if ((mm = d.match(/^(-?[\d.]+)\s*(<|≤)\s*([a-z])\s*(<|≤)\s*(-?[\d.]+)$/))) { vr = mm[3]; return c(mm[2], +mm[1], a) && c(mm[4], a, +mm[5]); }
+        if ((mm = d.match(/^([a-z])\s*(<|≤|>|≥)\s*(-?[\d.]+)$/))) { vr = mm[1]; return c(mm[2], a, +mm[3]); } return null; };
+      var ev = function (e) { var js = e.replace(/[−–]/g, '-').replace(/²/g, '**2').replace(/(^|[^a-z])[a-z](?![a-z])/g, '$1v').replace(/\|([^|]+)\|/g, 'abs($1)').replace(/(\d|\))\s*(?=[va(])/g, '$1*').replace(/v\s*\(/g, 'v*('); try { return new Function('v', 'var abs=Math.abs;return ' + js + ';')(a); } catch (e2) { return NaN; } };
+      var sub = function (e) { var s2 = a < 0 ? '(' + tbFmt(a) + ')' : tbFmt(a); return e.replace(/(\d)([a-z])\b/g, '$1(' + tbFmt(a) + ')').replace(/\b[a-z]\b/g, s2); };
+      var info = trs.slice(1).map(function (r) { return { e: r[0], d: r[1], f: fits(r[1]), v: ev(r[0]) }; });
+      if (info.some(function (o) { return o.f === null || isNaN(o.v); })) return '';
+      var hit = info.filter(function (o) { return o.f; }); if (hit.length !== 1 || Math.abs(hit[0].v - R) > 1e-9) return '';
+      var mine = info.filter(function (o) { return !o.f && Math.abs(o.v - P) < 1e-9; })[0];
+      info.forEach(function (o, i) { var ii = i + 1; if (o.f) { hl[ii + ',0'] = G; hl[ii + ',1'] = G; } else if (o === mine) { hl[ii + ',0'] = Pk; hl[ii + ',1'] = Pk; }
+        row(o.f ? 'ok' : o === mine ? 'no' : '', o.d + ': ' + (o.f ? '✓ ' + tbFmt(a) + ' fits here' : tbFmt(a) + ' is not in this part'), (/[a-z]/.test(o.e) ? sub(o.e) + ' = ' : '') + tbFmt(o.v), o.f ? '✓ Use this row' : o === mine ? '✗ Your answer' : ''); });
+      notes.push(mine ? '✗ Your answer comes from the ' + mine.e + ' row, but ' + vr + ' = ' + tbFmt(a) + ' is not in ' + mine.d + '. It fits ' + hit[0].d + ', so use ' + hit[0].e + '.' : '✗ Check the arithmetic: ' + vr + ' = ' + tbFmt(a) + ' fits ' + hit[0].d + ', and ' + (/[a-z]/.test(hit[0].e) ? sub(hit[0].e) + ' = ' : '') + tbFmt(R) + '.');
+      tip = 'First find the row whose domain contains ' + vr + ' = ' + tbFmt(a) + '. Only that row\'s equation counts. Watch &lt; vs ≤ at the edges.';
+    } else {
+      var lab = trs.map(function (r) { return r[0]; }), X = trs[0].slice(1).map(tbNum), nm = {};
+      if (X.some(isNaN)) return '';
+      lab.forEach(function (l, i) { var mm = l.match(/^([a-z])\(x\)$/); nm[mm ? mm[1] : (i === 1 ? 'y' : l)] = i; });
+      var col = function (x) { for (var j = 0; j < X.length; j++) if (X[j] === x) return j + 1; return -1; }, at = function (f, x) { var j = col(x); return j < 0 || nm[f] == null ? NaN : tbNum(trs[nm[f]][j]); };
+      var where = function (v, skip) { var out = []; trs.forEach(function (r, i) { r.slice(1).forEach(function (c, j) { if (tbNum(c) === v && skip.indexOf(i + ',' + (j + 1)) < 0) out.push([i, j + 1]); }); }); return out.sort(function (p1, p2) { return (p1[0] === 0) - (p2[0] === 0); }); };
+      var says = function (c) { return c[0] === 0 ? 'an x-value' : lab[c[0]].replace('(x)', '(' + tbFmt(X[c[1] - 1]) + ')'); };
+      if ((m = text.match(/Find\s+([a-z])\((-?\d+(?:\.\d+)?)\)\.?$/))) {
+        var f = m[1], a2 = +m[2], j = col(a2); if (j < 0 || at(f, a2) !== R) return '';
+        hl['0,' + j] = G; hl[nm[f] + ',' + j] = G; var w = where(P, [nm[f] + ',' + j])[0];
+        if (w) hl[w[0] + ',' + w[1]] = Pk;
+        row('ok', 'Go to x = ' + tbFmt(a2) + ', then down to the ' + f + '(x) row', f + '(' + tbFmt(a2) + ') = ' + tbFmt(R), '✓');
+        notes.push(!w ? '✗ ' + tbFmt(P) + ' is not in the ' + f + '(x) row under x = ' + tbFmt(a2) + '.' : w[0] === 0 ? '✗ ' + tbFmt(P) + ' is ' + (w[1] === j ? 'the x you start with' : 'an x-value') + '. ' + f + '(' + tbFmt(a2) + ') is the number UNDER x = ' + tbFmt(a2) + '.' : '✗ ' + tbFmt(P) + ' is ' + says(w) + ': ' + (w[1] !== j ? 'the wrong column.' : 'the wrong row.'));
+        tip = f + '(' + tbFmt(a2) + ') means: find ' + tbFmt(a2) + ' in the x row, then read straight down.';
+      } else if ((m = text.match(/If\s+([a-z])\(x\)\s*=\s*(-?\d+(?:\.\d+)?),\s*what is x/))) {
+        var f2 = m[1], c = +m[2], j2 = col(R); if (j2 < 0 || at(f2, R) !== c) return '';
+        hl[nm[f2] + ',' + j2] = G; hl['0,' + j2] = G; var jp = col(P);
+        if (jp > 0) { hl['0,' + jp] = Pk; hl[nm[f2] + ',' + jp] = Pk; }
+        else { var w2 = where(P, [])[0]; if (w2) hl[w2[0] + ',' + w2[1]] = Pk; }
+        row('ok', 'Find ' + tbFmt(c) + ' in the ' + f2 + '(x) row, then read the x above it', 'x = ' + tbFmt(R), '✓');
+        notes.push(jp > 0 ? '✗ At x = ' + tbFmt(P) + ', ' + f2 + '(x) = ' + tbFmt(at(f2, P)) + ', not ' + tbFmt(c) + '.' : '✗ ' + tbFmt(P) + ' is an output in the ' + f2 + '(x) row. The question gives you the output (' + tbFmt(c) + ') and asks for the input x.');
+        tip = 'Here the output is given. Work backwards: find it in the bottom row, then go UP to x.';
+      } else if ((m = text.match(/Find\s+\(([a-z])\s*(\+|−|-|·)?\s*([a-z])\)\((-?\d+)\)/))) {
+        var A = m[1], op = m[2] || '·', B = m[3], a3 = +m[4], j3 = col(a3), va = at(A, a3), vb = at(B, a3); if (j3 < 0 || isNaN(va) || isNaN(vb)) return '';
+        var calc = function (o, u, v) { return o === '+' ? u + v : o === '·' ? u * v : u - v; }; if (calc(op, va, vb) !== R) return '';
+        var opS = op === '-' ? '−' : op; hl['0,' + j3] = G; hl[nm[A] + ',' + j3] = G; hl[nm[B] + ',' + j3] = G;
+        row('ok', 'Both values come from the x = ' + tbFmt(a3) + ' column', A + '(' + tbFmt(a3) + ') ' + opS + ' ' + B + '(' + tbFmt(a3) + ') = ' + tbFmt(va) + ' ' + opS + ' ' + (vb < 0 ? '(' + tbFmt(vb) + ')' : tbFmt(vb)) + ' = ' + tbFmt(R), '✓');
+        var alt = [['+', A + ' + ' + B, va + vb], ['−', A + ' − ' + B, va - vb], ['−', B + ' − ' + A, vb - va], ['·', A + ' · ' + B, va * vb]].filter(function (z) { return z[2] === P; })[0];
+        notes.push(alt ? '✗ ' + tbFmt(P) + ' is (' + alt[1] + ')(' + tbFmt(a3) + '). The question asks for (' + A + ' ' + opS + ' ' + B + ')(' + tbFmt(a3) + ').' : '✗ ' + tbFmt(P) + ' does not come from the x = ' + tbFmt(a3) + ' column. Use only that column.');
+        tip = '(' + A + ' ' + opS + ' ' + B + ')(' + tbFmt(a3) + ') means ' + A + '(' + tbFmt(a3) + ') ' + opS + ' ' + B + '(' + tbFmt(a3) + '): both from the same column.';
+      } else if ((m = text.match(/Find\s+([a-z])\(([a-z])\((-?\d+)\)\)/)) || (m = text.match(/Find\s+\(([a-z])\s*∘\s*([a-z])\)\((-?\d+)\)/))) {
+        var O = m[1], I = m[2], a4 = +m[3], b = at(I, a4), r4 = at(O, b); if (isNaN(b) || r4 !== R) return '';
+        hl['0,' + col(a4)] = G; hl[nm[I] + ',' + col(a4)] = G; hl['0,' + col(b)] = G; hl[nm[O] + ',' + col(b)] = G;
+        row('ok', 'Step 1: the inside first', I + '(' + tbFmt(a4) + ') = ' + tbFmt(b), '→ ' + tbFmt(b));
+        row('ok', 'Step 2: that answer goes into ' + O, O + '(' + tbFmt(b) + ') = ' + tbFmt(R), '✓');
+        var sw = at(I, at(O, a4));
+        notes.push(P === b ? '✗ ' + tbFmt(P) + ' is only the inside step. Feed it into ' + O + ' next.' : P === at(O, a4) ? '✗ ' + tbFmt(P) + ' is ' + O + '(' + tbFmt(a4) + '): you started with the outside function. Start with ' + I + ' (the inside).' : P === sw ? '✗ ' + tbFmt(P) + ' is ' + I + '(' + O + '(' + tbFmt(a4) + ')): the inside and outside are swapped.' : '✗ Follow the two steps: ' + I + ' first, then ' + O + '.');
+        tip = 'Work from the inside out: ' + I + '(' + tbFmt(a4) + ') first, then put that number into ' + O + '.';
+      } else if (/rate of change/i.test(text) && (m = text.match(/from\s+(?:x\s*=\s*)?(-?\d+)\s+to\s+(?:x\s*=\s*)?(-?\d+)/))) {
+        var x1 = +m[1], x2 = +m[2], j5 = col(x1), j6 = col(x2); if (j5 < 0 || j6 < 0) return '';
+        var y1 = tbNum(trs[1][j5]), y2 = tbNum(trs[1][j6]), dy = y2 - y1, dx = x2 - x1; if (Math.abs(dy / dx - R) > 1e-9) return '';
+        hl['0,' + j5] = G; hl['0,' + j6] = G; hl['1,' + j5] = G; hl['1,' + j6] = G;
+        row('ok', 'Change in ' + lab[1], tbFmt(y2) + ' − ' + (y1 < 0 ? '(' + tbFmt(y1) + ')' : tbFmt(y1)) + ' = ' + tbFmt(dy), '');
+        row('ok', 'Change in ' + lab[0], tbFmt(x2) + ' − ' + (x1 < 0 ? '(' + tbFmt(x1) + ')' : tbFmt(x1)) + ' = ' + tbFmt(dx), '');
+        row('ok', 'Rate = change in ' + lab[1].replace(/\s*\(.*\)/, '') + ' ÷ change in ' + lab[0].replace(/\s*\(.*\)/, ''), tbFmt(dy) + ' ÷ ' + tbFmt(dx) + ' = ' + tbFmt(R), '✓');
+        notes.push(P === -R ? '✗ Sign: ' + lab[1] + ' went ' + (dy < 0 ? 'DOWN' : 'UP') + ', so the rate is ' + (dy < 0 ? 'negative' : 'positive') + '.' : P === dy ? '✗ ' + tbFmt(P) + ' is just the change in ' + lab[1] + '. Divide it by the change in ' + lab[0] + '.' : Math.abs(P - dx / dy) < 1e-9 ? '✗ Flipped: the change in ' + lab[1] + ' goes on top.' : '✗ Use the two highlighted columns: change on top ÷ change across.');
+        tip = 'Average rate of change = (change in the output) ÷ (change in the input), using the two columns asked for.';
+      } else return '';
+    }
+    if (!notes.length) return '';
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Read it from the table"><h4>📋 Read It From the Table</h4><p class="kmx-sub">Green ✓ cells give the right answer' + (/dashed/.test(JSON.stringify(hl)) ? '; the pink ✗ cell is where your number came from' : '') + '. ' + tip + '</p>' + draw() + rows.join('') +
+      notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (0.6 + (k + i) * 0.7) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
+  }
   function mistake(it, pick, right) {
     var h = '', qp = String(it.q).replace(/<[^>]+>/g, '');
     if (window.KMIST && /^\s*Solve/i.test(qp)) h += KMIST.solve(it.q, right, pick);
@@ -712,6 +795,7 @@
     if (!h) h += bandReplay(it, pick, right);
     if (!h) h += pathReplay(it, pick, right);
     if (!h) h += traceReplay(it, pick, right);
+    if (!h) h += tableReplay(it, pick, right);
     if (!h) h += ptReplay(it, pick, right);
     return { h: h, graph: false };
   }
