@@ -164,6 +164,14 @@
   scene('poster-wall', 'real/poster-wall.jpg', 'A blank blue poster, x + 4 wide and x + 2 tall.', { card: ['p', 55, 50, 34, 4] });
   scene('garden-path-around', 'real/garden-path-around.jpg', 'A square garden of side x with a gravel path of width w on all sides; the whole square is x + 2w.', { card: ['p', 90, 60, 17, 3] });
   scene('patio-bigger', 'real/patio-bigger.jpg', 'A square dark-gray patio seen from above, with a strip of light pavers added along the right side and the bottom.', { top: ['p', 42.6, 8, 10, 3.6], left: ['p', 24, 40, 10, 3.6], addR: ['p', 73.3, 40, 12, 2.8], addB: ['p', 50, 86, 14, 3], side: ['p', 90, 50, 18, 3] });
+  scene('drone-launch', 'real/drone-launch.jpg', 'A white camera drone hovering in a blue sky over a grassy field with trees.', { chart: ['ch', 44, 5, 53, 56], card: ['p', 70, 88, 50, 3.4] });
+  scene('rectangular-garden', 'real/rectangular-garden.jpg', 'A rectangular garden bed seen from above: a lawn inside a wooden border planted with flowers.', { top: ['p', 50, 6.5, 22, 3.6], left: ['p', 22, 48, 14, 3.6], card: ['p', 50, 92, 40, 3.4] });
+  scene('lawn-extension', 'real/lawn-extension.jpg', 'A backyard lawn seen from above, with dashed strips showing where it will be extended on the right and bottom.', { W: ['b', 41.6, 14.1, 12.3, 5.9], A: ['b', 82.5, 14.1, 7.3, 5], H: ['b', 5.6, 45, 9.1, 5.9], B: ['b', 4.8, 74.5, 7.1, 5.1] });
+  scene('ball-toss', 'real/ball-toss.jpg', 'A teen throws a ball across a field; a dashed arc shows its path.', { card: ['p', 26, 12, 44, 3.4] });
+  scene('drone-trajectory', 'real/drone-trajectory.jpg', 'A drone shown at several points along an arched flight path over a field, with height and time axes.', { card: ['p', 78, 9, 40, 3.2] }, null, 'Not to scale.');
+  scene('garden-shed-corner', 'real/garden-shed-corner.jpg', 'A square green garden with a small square shed in its top-right corner.', { side: ['p', 50, 80, 8, 4], side2: ['p', 24, 44, 8, 4], shed: ['p', 65.4, 7, 8, 3.6], card: ['p', 86, 50, 22, 3.4] }, null, 'Not to scale.');
+  scene('square-picture', 'real/square-picture.jpg', 'A square painting of hills in a wooden frame.', { outer: ['p', 50, 80, 16, 4], inner: ['p', 50, 66, 8, 3.6], card: ['p', 86, 50, 24, 3.4] }, null, 'Not to scale.');
+  scene('basketball-court-sketch', 'real/basketball-court-sketch.jpg', 'A simple sketch of a basketball court from above.', { len: ['p', 50, 14, 20, 4], wid: ['p', 6.5, 50, 12, 3.4], card: ['p', 50, 89, 30, 3.6] }, null, 'Not to scale.');
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -3841,6 +3849,364 @@
       a: 4 * w + ' ft', why: 'New 4(' + (x + w) + ') = ' + 4 * (x + w) + '; old 4(' + x + ') = ' + 4 * x + '; difference ' + 4 * w + '.',
       w: [[2 * w + ' ft', 'Each of the 4 sides grows by ' + w + '.'], [4 * (x + w) + ' ft', 'That is the new perimeter.'], [(2 * w * x + w * w) + ' ft', 'That is the new area.']],
       h: 'New − old perimeter.', sol: ['4(x + ' + w + ') − 4x = ' + 4 * w + '.'] };
+  });
+
+  /* ================= BANK 16 (batch 27): drone, garden bed, lawn extension, ball toss, drone arc, shed, square picture, court ================= */
+  function tq(a, b, c, v) { v = v || 't'; return poly(a, b, c).replace(/x/g, v); }
+  function drV(r) { return { a: r.p([2, 4]), T: r.p([4, 6, 8, 10]) }; }
+  function drCard(D) { return { card: 'h(t) = ' + D.a + 't(' + D.T + ' − t)' }; }
+  function drPts(D) { var o = []; for (var t = 0; t <= D.T; t++) o.push(t + ':' + (t === D.T / 2 ? '?' : D.a * t * (D.T - t))); return o; }
+  var DRN = 'A made-up flight plan; heights in feet, time in seconds.';
+  T('b27-d1', ['drone-launch'], '7.4', 1, function (r) {
+    var D = drV(r), aT = D.a * D.T;
+    return { v: D, q: 'A drone\'s height is h(t) = −' + D.a + 't² + ' + aT + 't. Factor it completely.', ov: { card: 'h(t) = −' + D.a + 't² + ' + aT + 't' }, note: DRN,
+      a: D.a + 't(' + D.T + ' − t)', why: 'GCF ' + D.a + 't: −' + D.a + 't² ÷ ' + D.a + 't = −t; ' + aT + 't ÷ ' + D.a + 't = ' + D.T + '.',
+      w: [['t(' + aT + ' − ' + D.a + 't)', 'Not complete: ' + D.a + ' is still common.'], [D.a + 't(' + D.T + ' + t)', 'The t² term is negative.'], [D.a + '(' + D.T + 't − t)', 'Pull out t too.']],
+      h: 'GCF of both terms.', sol: ['GCF = ' + D.a + 't.', D.a + 't(' + D.T + ' − t).'] };
+  });
+  T('b27-d2', ['drone-launch'], '8.3', 1, function (r) {
+    var D = drV(r);
+    return { v: D, q: 'A drone\'s height is h(t) = ' + D.a + 't(' + D.T + ' − t). When does it land again (after t = 0)?', ov: drCard(D), note: DRN,
+      a: D.T + ' seconds', why: 'h = 0 when t = 0 or ' + D.T + ' − t = 0, so t = ' + D.T + '.',
+      w: [[D.T / 2 + ' seconds', 'That is when it is highest.'], [D.a + ' seconds', D.a + ' is never 0; set each factor with t to 0.'], [D.a * D.T + ' seconds', 'Set ' + D.T + ' − t = 0.']],
+      h: 'Zero-product property.', sol: ['t = 0 or t = ' + D.T + '.', 'Lands at ' + D.T + ' s.'] };
+  });
+  T('b27-d3', ['drone-launch'], '8.1', 1, function (r) {
+    var D = drV(r);
+    return { v: D, q: 'A drone\'s height is h(t) = ' + D.a + 't(' + D.T + ' − t). At what time is it highest?', ov: drCard(D), note: DRN,
+      a: D.T / 2 + ' seconds', why: 'The zeros are 0 and ' + D.T + '; the top is halfway: ' + D.T / 2 + '.',
+      w: [[D.T + ' seconds', 'That is when it lands.'], [D.T / 4 + ' seconds', 'Halfway between 0 and ' + D.T + '.'], [D.a * D.T / 2 + ' seconds', 'Average the zeros: (0 + ' + D.T + ') ÷ 2.']],
+      h: 'Halfway between the zeros.', sol: ['Zeros 0 and ' + D.T + '.', 't = ' + D.T / 2 + '.'] };
+  });
+  T('b27-d4', ['drone-launch'], '8.1', 2, function (r) {
+    var D = drV(r), m = D.a * D.T * D.T / 4;
+    return { v: D, q: 'A drone\'s height is h(t) = ' + D.a + 't(' + D.T + ' − t). What is its greatest height?', ov: drCard(D), note: DRN,
+      a: m + ' ft', why: 'At t = ' + D.T / 2 + ': ' + D.a + '(' + D.T / 2 + ')(' + D.T / 2 + ') = ' + m + '.',
+      w: [[D.a * D.T * D.T + ' ft', 'Use t = ' + D.T / 2 + ', the top.'], [D.T / 2 + ' ft', 'That is the time of the top.'], [D.a * D.T / 2 + ' ft', 'Multiply all three: ' + D.a + ' · ' + D.T / 2 + ' · ' + D.T / 2 + '.']],
+      h: 'Plug in the top time.', sol: ['t = ' + D.T / 2 + '.', 'h = ' + m + ' ft.'] };
+  });
+  T('b27-d5', ['drone-launch'], '8.1', 1, function (r) {
+    var D = drV(r);
+    return { v: D, q: 'The graph shows a drone\'s height each second (the top is hidden). The path is symmetric. At what time is it highest?', ov: { chart: ['curve', 'Height (ft)', 'Time (s)'].concat(drPts(D)) }, note: DRN,
+      a: D.T / 2 + ' seconds', why: 'Matching heights sit the same distance from the middle; the middle is t = ' + D.T / 2 + '.',
+      w: [[D.T + ' seconds', 'That is when it lands (height 0).'], [(D.T / 2 + 1) + ' seconds', 'Check: heights at ' + (D.T / 2 - 1) + ' and ' + (D.T / 2 + 1) + ' match.'], [D.T / 4 + ' seconds', 'Look for the line of symmetry.']],
+      h: 'Find the line of symmetry.', sol: ['h(0) = h(' + D.T + ') = 0.', 'Middle: t = ' + D.T / 2 + '.'] };
+  });
+  T('b27-d6', ['drone-launch'], '8.2', 2, function (r) {
+    var D = drV(r), m = D.a * D.T * D.T / 4;
+    return { v: D, q: 'The graph shows h(t) = ' + D.a + 't(' + D.T + ' − t) each second, with the top hidden. How high is the top?', ov: { chart: ['curve', 'Height (ft)', 'Time (s)'].concat(drPts(D)) }, note: DRN,
+      a: m + ' ft', why: 'Top at t = ' + D.T / 2 + ': ' + D.a + '(' + D.T / 2 + ')(' + D.T / 2 + ') = ' + m + '.',
+      w: [[D.a * (D.T / 2 - 1) * (D.T / 2 + 1) + ' ft', 'That is t = ' + (D.T / 2 - 1) + ', not the top.'], [D.T / 2 + ' ft', 'That is the time, not the height.'], [D.a * D.T * D.T + ' ft', 'Use t = ' + D.T / 2 + '.']],
+      h: 'Plug in the middle time.', sol: ['t = ' + D.T / 2 + '.', D.a + ' · ' + D.T / 2 + ' · ' + D.T / 2 + ' = ' + m + '.'] };
+  });
+  T('b27-d7', ['drone-launch'], '8.3', 2, function (r) {
+    var D = drV(r), t1 = r.i(1, D.T / 2 - 1), H = D.a * t1 * (D.T - t1);
+    return { v: { a: D.a, T: D.T, H: H }, q: 'A drone\'s height is h(t) = ' + D.a + 't(' + D.T + ' − t). At what times is it ' + H + ' ft high?', ov: drCard(D), note: DRN,
+      a: 't = ' + t1 + ' and t = ' + (D.T - t1), why: D.a + 't(' + D.T + ' − t) = ' + H + ' → t² − ' + D.T + 't + ' + H / D.a + ' = 0 → (t − ' + t1 + ')(t − ' + (D.T - t1) + ') = 0.',
+      w: [['t = ' + t1 + ' only', 'It passes that height going up AND coming down.'], ['t = ' + (D.T - t1) + ' only', 'It is there twice.'], ['t = ' + D.T / 2, 'That is the top.']],
+      h: 'Set h(t) = ' + H + ' and factor.', sol: ['t² − ' + D.T + 't + ' + H / D.a + ' = 0.', 't = ' + t1 + ' or ' + (D.T - t1) + '.'] };
+  });
+  T('b27-d8', ['drone-launch'], '8.2', 1, function (r) {
+    var D = drV(r), k = r.i(1, D.T - 1);
+    return { v: { a: D.a, T: D.T, k: k }, q: 'A drone\'s height is h(t) = ' + D.a + 't(' + D.T + ' − t). Find h(' + k + ').', ov: drCard(D), note: DRN,
+      a: D.a * k * (D.T - k) + ' ft', why: D.a + ' · ' + k + ' · ' + (D.T - k) + ' = ' + D.a * k * (D.T - k) + '.',
+      w: [[D.a * k * D.T + ' ft', 'Compute ' + D.T + ' − ' + k + ' first.'], [k * (D.T - k) + ' ft', 'Multiply by ' + D.a + ' too.'], [(D.a * k - D.T + k) + ' ft', 'Multiply the factors.']],
+      h: 'Substitute t = ' + k + '.', sol: [D.T + ' − ' + k + ' = ' + (D.T - k) + '.', D.a + ' · ' + k + ' · ' + (D.T - k) + ' = ' + D.a * k * (D.T - k) + '.'] };
+  });
+  function gdV(r) { var p = r.i(3, 9), q = r.i(1, 6); return p === q ? null : { p: p, q: q }; }
+  function gdOv(G, more) { var o = { top: 'x + ' + G.p, left: 'x + ' + G.q }; if (more) o.card = more; return o; }
+  T('b27-g1', ['rectangular-garden'], '7.2', 1, function (r) {
+    var G = gdV(r); if (!G) return null;
+    return { v: G, q: 'A garden bed is (x + ' + G.p + ') by (x + ' + G.q + ') feet. Expand its area.', ov: gdOv(G),
+      a: poly(1, G.p + G.q, G.p * G.q), why: 'x² + ' + G.q + 'x + ' + G.p + 'x + ' + G.p * G.q + '.',
+      w: [[poly(1, 0, G.p * G.q), 'Include the middle terms.'], [poly(1, G.p * G.q, G.p + G.q), 'The numbers ADD for the x term, MULTIPLY for the constant.'], [poly(0, 2, G.p + G.q), 'x · x = x².']],
+      h: 'FOIL.', sol: ['x² + ' + (G.p + G.q) + 'x + ' + G.p * G.q + '.'] };
+  });
+  T('b27-g2', ['rectangular-garden'], '7.5', 1, function (r) {
+    var G = gdV(r); if (!G) return null;
+    return { v: G, q: 'A garden bed has area ' + poly(1, G.p + G.q, G.p * G.q) + ' square feet. Factor to find its side lengths.', ov: { card: 'Area ' + poly(1, G.p + G.q, G.p * G.q) },
+      a: '(x + ' + Math.min(G.p, G.q) + ')(x + ' + Math.max(G.p, G.q) + ')', why: Math.min(G.p, G.q) + ' · ' + Math.max(G.p, G.q) + ' = ' + G.p * G.q + '; sum ' + (G.p + G.q) + '.',
+      w: [['(x + 1)(x + ' + G.p * G.q + ')', '1 + ' + G.p * G.q + ' ≠ ' + (G.p + G.q) + '.'], ['(x + ' + (G.p + G.q) + ')(x + ' + G.p * G.q + ')', 'Find two numbers that multiply to ' + G.p * G.q + '.'], ['(x − ' + Math.min(G.p, G.q) + ')(x − ' + Math.max(G.p, G.q) + ')', 'Both signs are +.']],
+      h: 'Multiply to ' + G.p * G.q + ', add to ' + (G.p + G.q) + '.', sol: ['(x + ' + Math.min(G.p, G.q) + ')(x + ' + Math.max(G.p, G.q) + ').'] };
+  });
+  T('b27-g3', ['rectangular-garden'], '1.1', 1, function (r) {
+    var G = gdV(r); if (!G) return null; var x = r.i(4, 20);
+    return { v: { p: G.p, q: G.q, x: x }, q: 'The bed is (x + ' + G.p + ') by (x + ' + G.q + ') feet. Find its area when x = ' + x + '.', ov: gdOv(G, 'x = ' + x),
+      a: (x + G.p) * (x + G.q) + ' ft²', why: (x + G.p) + ' × ' + (x + G.q) + ' = ' + (x + G.p) * (x + G.q) + '.',
+      w: [[(x * x + G.p * G.q) + ' ft²', 'Include the middle terms.'], [2 * (2 * x + G.p + G.q) + ' ft²', 'That is the perimeter.'], [(x + G.p) * x + ' ft²', 'The width is ' + (x + G.q) + '.']],
+      h: 'Length × width.', sol: [(x + G.p) + ' × ' + (x + G.q) + ' = ' + (x + G.p) * (x + G.q) + '.'] };
+  });
+  T('b27-g4', ['rectangular-garden'], '7.1', 1, function (r) {
+    var G = gdV(r); if (!G) return null;
+    return { v: G, q: 'The bed is (x + ' + G.p + ') by (x + ' + G.q + ') feet. Write the length of edging needed to go all the way around.', ov: gdOv(G),
+      a: poly(0, 4, 2 * (G.p + G.q)), why: '2(x + ' + G.p + ') + 2(x + ' + G.q + ') = ' + poly(0, 4, 2 * (G.p + G.q)) + '.',
+      w: [[poly(0, 2, G.p + G.q), 'Count all four sides.'], [poly(1, G.p + G.q, G.p * G.q), 'That is the area.'], [poly(0, 4, G.p + G.q), 'Each number appears twice.']],
+      h: 'Perimeter = 2L + 2W.', sol: ['2x + ' + 2 * G.p + ' + 2x + ' + 2 * G.q + '.', poly(0, 4, 2 * (G.p + G.q)) + '.'] };
+  });
+  T('b27-g5', ['rectangular-garden'], '8.3', 2, function (r) {
+    var G = gdV(r); if (!G) return null; var x = r.i(3, 15), A = (x + G.p) * (x + G.q);
+    return { v: { p: G.p, q: G.q, A: A }, q: 'A (x + ' + G.p + ') by (x + ' + G.q + ') bed has area ' + A + ' square feet. Find x.', ov: gdOv(G, 'Area ' + A + ' ft²'),
+      a: 'x = ' + x, why: '(' + (x + G.p) + ')(' + (x + G.q) + ') = ' + A + '. The other solution is negative.',
+      w: [['x = ' + (x + 1), 'Check: ' + (x + 1 + G.p) * (x + 1 + G.q) + '.'], ['x = ' + rnd(Math.sqrt(A), 2), 'The bed is not a square.'], ['x = −' + (x + G.p + G.q), 'A length cannot be negative.']],
+      h: 'x² + ' + (G.p + G.q) + 'x + ' + G.p * G.q + ' = ' + A + '.', sol: ['x² + ' + (G.p + G.q) + 'x − ' + (A - G.p * G.q) + ' = 0.', '(x − ' + x + ')(x + ' + (x + G.p + G.q) + ') = 0.', 'x = ' + x + '.'] };
+  });
+  T('b27-g6', ['rectangular-garden'], '7.1', 2, function (r) {
+    var G = gdV(r); if (!G) return null;
+    return { v: G, q: 'The bed is (x + ' + G.p + ') by (x + ' + G.q + '). If x grows by 1 foot, how much does the area grow? Write it in terms of x.', ov: gdOv(G),
+      a: poly(0, 2, G.p + G.q + 1), why: '(x + ' + (G.p + 1) + ')(x + ' + (G.q + 1) + ') − (x + ' + G.p + ')(x + ' + G.q + ') = ' + poly(0, 2, G.p + G.q + 1) + '.',
+      w: [['1', 'Both sides grow, so the area grows more than 1.'], [poly(0, 2, G.p + G.q), 'Include the 1 × 1 corner.'], [poly(0, 1, G.p + G.q + 1), 'Each side adds a strip: 2x.']],
+      h: 'New area − old area.', sol: ['New: ' + poly(1, G.p + G.q + 2, (G.p + 1) * (G.q + 1)) + '.', 'Old: ' + poly(1, G.p + G.q, G.p * G.q) + '.', 'Difference: ' + poly(0, 2, G.p + G.q + 1) + '.'] };
+  });
+  function lwV(r) { return { p: r.p([4, 6, 8]), a: r.i(2, 5), b: r.i(2, 4) }; }
+  function lwOv(L) { return { W: 'x + ' + L.p, H: 'x', A: String(L.a), B: String(L.b) }; }
+  T('b27-l1', ['lawn-extension'], '7.2', 1, function (r) {
+    var L = lwV(r), w = L.p + L.a;
+    return { v: L, q: 'A lawn is (x + ' + L.p + ') by x feet. It gets ' + L.a + ' ft longer and ' + L.b + ' ft deeper (the dashed strips). Expand the new area.', ov: lwOv(L),
+      a: poly(1, w + L.b, w * L.b), why: '(x + ' + w + ')(x + ' + L.b + ') = ' + poly(1, w + L.b, w * L.b) + '.',
+      w: [[poly(1, L.p + L.b, L.p * L.b), 'Add the ' + L.a + ' ft to the length too.'], [poly(1, w, 0), 'That is the old depth.'], [poly(1, w + L.b, w + L.b), 'Multiply ' + w + ' × ' + L.b + '.']],
+      h: 'New sides: x + ' + w + ' and x + ' + L.b + '.', sol: ['(x + ' + w + ')(x + ' + L.b + ').', poly(1, w + L.b, w * L.b) + '.'] };
+  });
+  T('b27-l2', ['lawn-extension'], '7.1', 2, function (r) {
+    var L = lwV(r), w = L.p + L.a;
+    return { v: L, q: 'The lawn grows ' + L.a + ' ft longer and ' + L.b + ' ft deeper: from (x + ' + L.p + ') by x to (x + ' + w + ') by (x + ' + L.b + '). Write the area of the added strips.', ov: lwOv(L),
+      a: poly(0, L.a + L.b, w * L.b), why: poly(1, w + L.b, w * L.b) + ' − (' + poly(1, L.p, 0) + ') = ' + poly(0, L.a + L.b, w * L.b) + '.',
+      w: [[poly(0, L.a + L.b, L.a * L.b), 'The bottom strip is (x + ' + w + ') long.'], [poly(1, w + L.b, w * L.b), 'Subtract the old lawn.'], [poly(0, L.a + L.b, 0), 'Keep the constant ' + w * L.b + '.']],
+      h: 'New − old.', sol: ['New: ' + poly(1, w + L.b, w * L.b) + '.', 'Old: ' + poly(1, L.p, 0) + '.', 'Added: ' + poly(0, L.a + L.b, w * L.b) + '.'] };
+  });
+  T('b27-l3', ['lawn-extension'], '1.1', 1, function (r) {
+    var L = lwV(r), w = L.p + L.a, x = r.i(10, 30), add = (x + w) * (x + L.b) - x * (x + L.p);
+    return { v: { p: L.p, a: L.a, b: L.b, x: x }, q: 'The lawn is (x + ' + L.p + ') by x with x = ' + x + '. It grows ' + L.a + ' ft longer and ' + L.b + ' ft deeper. How many square feet of new sod are needed?', ov: lwOv(L),
+      a: add + ' ft²', why: 'New ' + (x + w) + ' × ' + (x + L.b) + ' = ' + (x + w) * (x + L.b) + '; old ' + (x + L.p) + ' × ' + x + ' = ' + x * (x + L.p) + '.',
+      w: [[(x + w) * (x + L.b) + ' ft²', 'Subtract the old lawn.'], [(L.a * x + L.b * (x + L.p)) + ' ft²', 'The bottom strip includes the corner.'], [(L.a + L.b) * x + ' ft²', 'Include ' + w * L.b + '.']],
+      h: 'New − old.', sol: [(x + w) * (x + L.b) + ' − ' + x * (x + L.p) + ' = ' + add + '.'] };
+  });
+  T('b27-l4', ['lawn-extension'], '7.1', 1, function (r) {
+    var L = lwV(r), w = L.p + L.a;
+    return { v: L, q: 'The (x + ' + L.p + ') by x lawn grows ' + L.a + ' ft longer and ' + L.b + ' ft deeper, to (x + ' + w + ') by (x + ' + L.b + '). Write its new perimeter.', ov: lwOv(L),
+      a: poly(0, 4, 2 * (w + L.b)), why: '2(x + ' + w + ') + 2(x + ' + L.b + ').',
+      w: [[poly(0, 4, 2 * (L.p + L.b)), 'Include the ' + L.a + ' ft added to the length.'], [poly(0, 2, w + L.b), 'Count all four sides.'], [poly(0, 4, 2 * L.p), 'Use the NEW sides.']],
+      h: '2L + 2W.', sol: [poly(0, 4, 2 * (w + L.b)) + '.'] };
+  });
+  function btV(r) { return { v: r.p([24, 32, 40, 48]), h: r.p([4, 5, 6]) }; }
+  function btCard(B) { return { card: 'h(t) = −16t² + ' + B.v + 't + ' + B.h }; }
+  var BTN = 'A made-up model; feet and seconds.';
+  T('b27-b1', ['ball-toss'], '8.2', 1, function (r) {
+    var B = btV(r), t = r.p([0.5, 1]), y = -16 * t * t + B.v * t + B.h;
+    return { v: { v: B.v, h: B.h, t: t }, q: 'A ball\'s height is h(t) = −16t² + ' + B.v + 't + ' + B.h + '. Find h(' + t + ').', ov: btCard(B), note: BTN,
+      a: y + ' ft', why: '−16(' + t * t + ') + ' + B.v * t + ' + ' + B.h + ' = ' + y + '.',
+      w: [[(16 * t * t + B.v * t + B.h) + ' ft', '−16t² is negative.'], [(-16 * t * 2 + B.v * t + B.h) + ' ft', 'Square t: t² = ' + t * t + '.'], [(B.v * t + B.h) + ' ft', 'Include −16t².']],
+      h: 'Substitute.', sol: ['−16(' + t * t + ') = ' + (-16 * t * t) + '.', '+ ' + B.v * t + ' + ' + B.h + ' = ' + y + '.'] };
+  });
+  T('b27-b2', ['ball-toss'], '8.1', 1, function (r) {
+    var B = btV(r), tm = B.v / 32;
+    return { v: B, q: 'A ball\'s height is h(t) = −16t² + ' + B.v + 't + ' + B.h + '. When is it highest? (t = −b ÷ 2a)', ov: btCard(B), note: BTN,
+      a: tm + ' s', why: '−' + B.v + ' ÷ (2 · −16) = ' + tm + '.',
+      w: [[B.v / 16 + ' s', 'Divide by 2a = −32.'], [rnd(B.h / 32, 3) + ' s', 'Use b = ' + B.v + '.'], [-tm + ' s', 'Watch the signs: −b ÷ 2a.']],
+      h: 't = −b / 2a.', sol: ['a = −16, b = ' + B.v + '.', 't = ' + tm + '.'] };
+  });
+  T('b27-b3', ['ball-toss'], '8.2', 2, function (r) {
+    var B = btV(r), tm = B.v / 32, m = -16 * tm * tm + B.v * tm + B.h;
+    return { v: B, q: 'A ball\'s height is h(t) = −16t² + ' + B.v + 't + ' + B.h + '. What is its greatest height?', ov: btCard(B), note: BTN,
+      a: m + ' ft', why: 'Top at t = ' + tm + ': h = ' + m + '.',
+      w: [[tm + ' ft', 'That is the time.'], [(B.v * tm + B.h) + ' ft', 'Include −16t².'], [(m - B.h) + ' ft', 'Add the starting ' + B.h + ' ft.']],
+      h: 'Find t, then h(t).', sol: ['t = ' + tm + '.', 'h(' + tm + ') = ' + m + ' ft.'] };
+  });
+  T('b27-b4', ['ball-toss'], '8.2', 1, function (r) {
+    var B = btV(r);
+    return { v: B, q: 'In h(t) = −16t² + ' + B.v + 't + ' + B.h + ', what does ' + B.h + ' mean?', ov: btCard(B), note: BTN,
+      a: 'The ball starts ' + B.h + ' ft above the ground', why: 'h(0) = ' + B.h + ': the height when t = 0, as it leaves her hand.',
+      w: [['The ball lands after ' + B.h + ' seconds', 'That would be a zero of h.'], ['The greatest height is ' + B.h + ' ft', 'The top is higher than the start.'], ['The ball goes up ' + B.h + ' ft per second', 'Speed goes with t.']],
+      h: 'What is h(0)?', sol: ['h(0) = ' + B.h + '.', 'Starting height.'] };
+  });
+  T('b27-b5', ['ball-toss'], '8.5', 2, function (r) {
+    var B = btV(r), tl = rnd((B.v + Math.sqrt(B.v * B.v + 64 * B.h)) / 32, 2);
+    return { v: B, q: 'A ball\'s height is h(t) = −16t² + ' + B.v + 't + ' + B.h + '. Use the quadratic formula: when does it hit the ground (nearest hundredth)?', ov: btCard(B), note: BTN,
+      a: tl + ' s', why: 't = (−' + B.v + ' ± √(' + B.v * B.v + ' + ' + 64 * B.h + ')) ÷ (−32). The positive answer is ' + tl + '.',
+      w: [[rnd(B.v / 16, 2) + ' s', 'That ignores the ' + B.h + ' ft start.'], [rnd((B.v - Math.sqrt(B.v * B.v + 64 * B.h)) / -32, 2) + ' s', 'Choose the positive time... check the sign.'], [rnd(B.v / 32, 2) + ' s', 'That is the top, not the landing.']],
+      h: 'a = −16, b = ' + B.v + ', c = ' + B.h + '.', sol: ['b² − 4ac = ' + B.v * B.v + ' + ' + 64 * B.h + ' = ' + (B.v * B.v + 64 * B.h) + '.', 't = (' + B.v + ' + √' + (B.v * B.v + 64 * B.h) + ') ÷ 32 ≈ ' + tl + '.'] };
+  });
+  T('b27-b6', ['ball-toss'], '8.1', 1, function (r) {
+    var B = btV(r);
+    return { v: B, q: 'Why does the graph of h(t) = −16t² + ' + B.v + 't + ' + B.h + ' open downward?', ov: btCard(B), note: BTN,
+      a: 'The t² coefficient, −16, is negative', why: 'a < 0 makes a parabola open down.',
+      w: [['The constant ' + B.h + ' is positive', 'The constant moves the graph up or down.'], ['The ' + B.v + 't term is positive', 'Only a, the t² number, sets the direction.'], ['All parabolas open down', 'If a > 0 it opens up.']],
+      h: 'Look at a.', sol: ['a = −16 < 0.', 'Opens down.'] };
+  });
+  function trV(r) { var a = r.p([1, 2, 4]), p = r.i(2, 6); return { a: a, p: p, q: a * p * p }; }
+  function trCard(V) { return { card: 'h(t) = −' + (V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² + ' + V.q }; }
+  T('b27-t1', ['drone-trajectory'], '8.1', 1, function (r) {
+    var V = trV(r);
+    return { v: V, q: 'A drone flies h(t) = −' + (V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² + ' + V.q + '. What is the vertex?', ov: trCard(V), note: DRN,
+      a: '(' + V.p + ', ' + V.q + ')', why: 'Vertex form −a(t − h)² + k has vertex (h, k).',
+      w: [['(−' + V.p + ', ' + V.q + ')', '(t − ' + V.p + ') means h = +' + V.p + '.'], ['(' + V.q + ', ' + V.p + ')', 'Time first, height second.'], ['(' + V.p + ', −' + V.q + ')', 'k = +' + V.q + '.']],
+      h: 'Read (h, k).', sol: ['h = ' + V.p + ', k = ' + V.q + '.'] };
+  });
+  T('b27-t2', ['drone-trajectory'], '8.1', 1, function (r) {
+    var V = trV(r);
+    return { v: V, q: 'For h(t) = −' + (V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² + ' + V.q + ', what is the axis of symmetry?', ov: trCard(V), note: DRN,
+      a: 't = ' + V.p, why: 'The axis passes through the vertex: t = ' + V.p + '.',
+      w: [['t = −' + V.p, 'Sign of (t − ' + V.p + ').'], ['h = ' + V.q, 'That is the top height, a horizontal line.'], ['t = ' + V.q, 'Use the time of the vertex.']],
+      h: 'Vertical line through the vertex.', sol: ['Vertex (' + V.p + ', ' + V.q + ').', 't = ' + V.p + '.'] };
+  });
+  T('b27-t3', ['drone-trajectory'], '8.4', 2, function (r) {
+    var V = trV(r);
+    return { v: V, q: 'The drone launches and lands on the ground. Using h(t) = −' + (V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² + ' + V.q + ', when does it land?', ov: trCard(V), note: DRN,
+      a: 't = ' + 2 * V.p + ' s', why: '(t − ' + V.p + ')² = ' + V.q / V.a + ' → t − ' + V.p + ' = ±' + V.p + ' → t = 0 or ' + 2 * V.p + '.',
+      w: [['t = ' + V.p + ' s', 'That is the top.'], ['t = ' + rnd(V.p + Math.sqrt(V.q), 2) + ' s', 'Divide ' + V.q + ' by ' + V.a + ' first.'], ['t = 0 s', 'That is the launch.']],
+      h: 'Set h = 0, take square roots.', sol: [(V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² = ' + V.q + '.', '(t − ' + V.p + ')² = ' + V.p * V.p + '.', 't = 0 or ' + 2 * V.p + '.'] };
+  });
+  T('b27-t4', ['drone-trajectory'], '8.2', 2, function (r) {
+    var V = trV(r);
+    return { v: V, q: 'Write h(t) = −' + (V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² + ' + V.q + ' in standard form.', ov: trCard(V), note: DRN,
+      a: tq(-V.a, 2 * V.a * V.p, 0), why: '−' + V.a + '(t² − ' + 2 * V.p + 't + ' + V.p * V.p + ') + ' + V.q + ' = ' + tq(-V.a, 2 * V.a * V.p, 0) + '.',
+      w: [[tq(-V.a, 2 * V.a * V.p, 2 * V.q), 'Distribute the −' + V.a + ' to ' + V.p * V.p + ' too.'], [tq(-V.a, V.a * V.p, 0), '(t − ' + V.p + ')² has middle term −' + 2 * V.p + 't.'], [tq(-V.a, 0, V.q - V.a * V.p * V.p + 2 * V.q), 'Include the t term.']],
+      h: 'Square, distribute, combine.', sol: ['(t − ' + V.p + ')² = t² − ' + 2 * V.p + 't + ' + V.p * V.p + '.', '× −' + V.a + ', + ' + V.q + '.', tq(-V.a, 2 * V.a * V.p, 0) + '.'] };
+  });
+  T('b27-t5', ['drone-trajectory'], '8.2', 1, function (r) {
+    var V = trV(r), k = r.i(1, 2 * V.p - 1); if (k === V.p) return null; var y = V.q - V.a * (k - V.p) * (k - V.p);
+    return { v: { a: V.a, p: V.p, q: V.q, k: k }, q: 'For h(t) = −' + (V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² + ' + V.q + ', find h(' + k + ').', ov: trCard(V), note: DRN,
+      a: y + ' ft', why: '(' + k + ' − ' + V.p + ')² = ' + (k - V.p) * (k - V.p) + '; ' + V.q + ' − ' + V.a * (k - V.p) * (k - V.p) + ' = ' + y + '.',
+      w: [[(V.q + V.a * (k - V.p) * (k - V.p)) + ' ft', 'The squared part is subtracted.'], [(V.q - V.a * (k - V.p)) + ' ft', 'Square (' + k + ' − ' + V.p + ').'], [V.q + ' ft', 'That is only at t = ' + V.p + '.']],
+      h: 'Parentheses, square, multiply, subtract.', sol: [(k - V.p) + '² = ' + (k - V.p) * (k - V.p) + '.', y + ' ft.'] };
+  });
+  T('b27-t6', ['drone-trajectory'], '8.1', 1, function (r) {
+    var V = trV(r), d = r.i(1, V.p - 1);
+    return { v: { p: V.p, d: d }, q: 'The flight h(t) = −' + (V.a === 1 ? '' : V.a) + '(t − ' + V.p + ')² + ' + V.q + ' is symmetric. The drone is at some height at t = ' + (V.p - d) + '. At what other time is it at the same height?', ov: trCard(V), note: DRN,
+      a: 't = ' + (V.p + d), why: (V.p - d) + ' is ' + d + ' before the axis t = ' + V.p + '; the match is ' + d + ' after.',
+      w: [['t = ' + (V.p - d + V.p), 'Mirror across t = ' + V.p + ': ' + V.p + ' + ' + d + '.'], ['t = ' + (2 * V.p), 'That is the landing.'], ['t = ' + d, 'Mirror across the axis t = ' + V.p + '.']],
+      h: 'Mirror across the axis.', sol: ['Axis t = ' + V.p + '.', V.p + ' + ' + d + ' = ' + (V.p + d) + '.'] };
+  });
+  function shV(r) { return { s: r.i(2, 7) }; }
+  function shOv(S, more) { var o = { side: 'x', side2: 'x', shed: String(S.s) }; if (more) o.card = more; return o; }
+  T('b27-s1', ['garden-shed-corner'], '7.3', 1, function (r) {
+    var S = shV(r);
+    return { v: S, q: 'A square garden x ft on a side has a square shed ' + S.s + ' ft on a side in one corner. Write the garden area NOT under the shed.', ov: shOv(S),
+      a: poly(1, 0, -S.s * S.s), why: 'x² − ' + S.s + '² = ' + poly(1, 0, -S.s * S.s) + '.',
+      w: [[poly(1, 0, -2 * S.s), S.s + '² = ' + S.s * S.s + ', not ' + 2 * S.s + '.'], [poly(1, -S.s, 0), 'Subtract the shed\'s area, ' + S.s + '².'], ['(x − ' + S.s + ')²', 'That is a different square.']],
+      h: 'Garden − shed.', sol: ['x² − ' + S.s * S.s + '.'] };
+  });
+  T('b27-s2', ['garden-shed-corner'], '7.6', 1, function (r) {
+    var S = shV(r);
+    return { v: S, q: 'With a ' + S.s + '-ft shed, the open garden area is x² − ' + S.s * S.s + '. Factor it.', ov: shOv(S),
+      a: '(x − ' + S.s + ')(x + ' + S.s + ')', why: 'Difference of squares: a² − b² = (a − b)(a + b).',
+      w: [['(x − ' + S.s + ')²', 'That gives a middle term.'], ['(x + ' + S.s + ')²', 'That gives + ' + S.s * S.s + '.'], ['(x − ' + S.s * S.s + ')(x + 1)', S.s * S.s + ' = ' + S.s + '².']],
+      h: 'a² − b².', sol: [S.s * S.s + ' = ' + S.s + '².', '(x − ' + S.s + ')(x + ' + S.s + ').'] };
+  });
+  T('b27-s3', ['garden-shed-corner'], '1.1', 1, function (r) {
+    var S = shV(r), x = r.i(S.s + 5, 30);
+    return { v: { s: S.s, x: x }, q: 'The garden is ' + x + ' ft square (x = ' + x + ') with a ' + S.s + '-ft square shed. How much open garden is left?', ov: shOv(S, 'x = ' + x),
+      a: (x * x - S.s * S.s) + ' ft²', why: x + '² − ' + S.s + '² = ' + x * x + ' − ' + S.s * S.s + '.',
+      w: [[x * x + ' ft²', 'Subtract the shed.'], [(x - S.s) * (x - S.s) + ' ft²', 'The shed is only in one corner.'], [(x * x - 2 * S.s) + ' ft²', S.s + '² = ' + S.s * S.s + '.']],
+      h: 'x² − s².', sol: [x * x + ' − ' + S.s * S.s + ' = ' + (x * x - S.s * S.s) + '.'] };
+  });
+  T('b27-s4', ['garden-shed-corner'], '6.1', 1, function (r) {
+    var S = shV(r), x = S.s * r.i(2, 5);
+    return { v: { s: S.s, x: x }, q: 'What fraction of a ' + x + '-ft square garden (x = ' + x + ') is covered by a ' + S.s + '-ft square shed?', ov: shOv(S, 'x = ' + x),
+      a: fr(S.s * S.s, x * x), why: S.s * S.s + ' ÷ ' + x * x + ' = ' + fr(S.s * S.s, x * x) + '.',
+      w: [[fr(S.s, x), 'Compare AREAS: square both.'], [fr(S.s * S.s, x * x - S.s * S.s), 'Divide by the WHOLE garden.'], [fr(x * x - S.s * S.s, x * x), 'That is the part NOT covered.']],
+      h: 'Shed area ÷ garden area.', sol: [S.s + '² = ' + S.s * S.s + '; ' + x + '² = ' + x * x + '.', fr(S.s * S.s, x * x) + '.'] };
+  });
+  T('b27-s5', ['garden-shed-corner'], '7.1', 2, function (r) {
+    var S = shV(r);
+    return { v: S, q: 'The open garden (not the shed) is an L-shape. Its outline follows the garden\'s edge and wraps around the ' + S.s + '-ft shed. What is its perimeter?', ov: shOv(S),
+      a: '4x', why: 'The two shed sides inside replace the two garden pieces they cut off: same total, 4x.',
+      w: [[poly(0, 4, -2 * S.s), 'The shed\'s two inside sides are added back.'], [poly(0, 4, -4 * S.s), 'Only two shed sides were cut, and both are added back.'], [poly(0, 4, 2 * S.s), 'Moving the corner in keeps the same length.']],
+      h: 'Slide the inner corner out.', sol: ['Outer edges: 4x − 2(' + S.s + ').', 'Shed edges inside: + 2(' + S.s + ').', '4x.'] };
+  });
+  T('b27-s6', ['garden-shed-corner'], '8.4', 2, function (r) {
+    var S = shV(r), x = r.i(S.s + 3, 25), A = x * x - S.s * S.s;
+    return { v: { s: S.s, A: A }, q: 'With a ' + S.s + '-ft shed in the corner, ' + A + ' square feet of garden are open. How long is the garden\'s side?', ov: shOv(S, 'Open: ' + A + ' ft²'),
+      a: x + ' ft', why: 'x² − ' + S.s * S.s + ' = ' + A + ' → x² = ' + x * x + ' → x = ' + x + '.',
+      w: [[rnd(Math.sqrt(A), 2) + ' ft', 'Add the shed\'s ' + S.s * S.s + ' first.'], [(x * x) + ' ft', 'Take the square root.'], [(x + S.s) + ' ft', 'Solve x² = ' + x * x + '.']],
+      h: 'Add ' + S.s * S.s + ', then √.', sol: ['x² = ' + A + ' + ' + S.s * S.s + ' = ' + x * x + '.', 'x = ' + x + '.'] };
+  });
+  function spV(r) { return { w: r.i(1, 4) }; }
+  function spOv(P, more) { var o = { outer: 'x + ' + 2 * P.w, inner: 'x' }; if (more) o.card = more; return o; }
+  T('b27-q1', ['square-picture'], '7.3', 1, function (r) {
+    var P = spV(r);
+    return { v: P, q: 'A square picture x in. wide has a ' + P.w + '-in frame on every side, so the outside is x + ' + 2 * P.w + '. Expand the outside area.', ov: spOv(P),
+      a: poly(1, 4 * P.w, 4 * P.w * P.w), why: '(x + ' + 2 * P.w + ')² = x² + ' + 4 * P.w + 'x + ' + 4 * P.w * P.w + '.',
+      w: [[poly(1, 0, 4 * P.w * P.w), 'Include the middle term.'], [poly(1, 2 * P.w, 4 * P.w * P.w), 'Middle: 2 · ' + 2 * P.w + 'x.'], [poly(1, 4 * P.w, 2 * P.w), 'Square ' + 2 * P.w + '.']],
+      h: '(a + b)².', sol: [poly(1, 4 * P.w, 4 * P.w * P.w) + '.'] };
+  });
+  T('b27-q2', ['square-picture'], '7.6', 1, function (r) {
+    var P = spV(r), k = 2 * P.w;
+    return { v: P, q: 'A framed square picture has area ' + poly(1, 2 * k, k * k) + '. Factor it to find the outside side length.', ov: { inner: 'x', card: 'Area ' + poly(1, 2 * k, k * k) },
+      a: '(x + ' + k + ')²', why: k * k + ' = ' + k + '² and ' + 2 * k + 'x = 2 · ' + k + ' · x: a perfect square.',
+      w: [['(x + ' + k * k + ')²', 'Take √' + k * k + ' = ' + k + '.'], ['(x + ' + 2 * k + ')²', 'Halve the middle: ' + k + '.'], ['(x − ' + k + ')(x + ' + k + ')', 'That gives x² − ' + k * k + '.']],
+      h: 'Perfect square trinomial.', sol: ['√' + k * k + ' = ' + k + '.', '(x + ' + k + ')².'] };
+  });
+  T('b27-q3', ['square-picture'], '1.1', 1, function (r) {
+    var P = spV(r), x = r.i(6, 24);
+    return { v: { w: P.w, x: x }, q: 'The picture is ' + x + ' in. wide (x = ' + x + ') with a ' + P.w + '-in frame, so the outside is x + ' + 2 * P.w + '. What is the area of the whole framed picture?', ov: spOv(P, 'x = ' + x),
+      a: (x + 2 * P.w) * (x + 2 * P.w) + ' in²', why: (x + 2 * P.w) + '² = ' + (x + 2 * P.w) * (x + 2 * P.w) + '.',
+      w: [[(x + P.w) * (x + P.w) + ' in²', 'The frame is on BOTH sides: + ' + 2 * P.w + '.'], [x * x + ' in²', 'That is just the picture.'], [(x * x + 4 * P.w * P.w) + ' in²', 'Include the middle term.']],
+      h: 'Side x + ' + 2 * P.w + ', squared.', sol: [x + ' + ' + 2 * P.w + ' = ' + (x + 2 * P.w) + '.', (x + 2 * P.w) + '² = ' + (x + 2 * P.w) * (x + 2 * P.w) + '.'] };
+  });
+  T('b27-q4', ['square-picture'], '7.1', 1, function (r) {
+    var P = spV(r);
+    return { v: P, q: 'The framed picture is x + ' + 2 * P.w + ' on each side. Write its outside perimeter.', ov: spOv(P),
+      a: poly(0, 4, 8 * P.w), why: '4(x + ' + 2 * P.w + ') = ' + poly(0, 4, 8 * P.w) + '.',
+      w: [[poly(0, 4, 2 * P.w), 'Distribute the 4.'], [poly(0, 4, 4 * P.w), 'Each side is x + ' + 2 * P.w + '.'], [poly(1, 4 * P.w, 4 * P.w * P.w), 'That is the area.']],
+      h: '4 × side.', sol: ['4(x + ' + 2 * P.w + ').', poly(0, 4, 8 * P.w) + '.'] };
+  });
+  T('b27-q5', ['square-picture'], '7.1', 2, function (r) {
+    var P = spV(r);
+    return { v: P, q: 'Write the area of the ' + P.w + '-in wooden frame alone (outside x + ' + 2 * P.w + ', picture x).', ov: spOv(P),
+      a: poly(0, 4 * P.w, 4 * P.w * P.w), why: '(x + ' + 2 * P.w + ')² − x² = ' + poly(0, 4 * P.w, 4 * P.w * P.w) + '.',
+      w: [[String(4 * P.w * P.w), 'Keep the ' + 4 * P.w + 'x.'], [poly(1, 4 * P.w, 4 * P.w * P.w), 'Subtract the picture.'], [poly(0, 4 * P.w, 0), 'Include the 4 corners: ' + 4 * P.w * P.w + '.']],
+      h: 'Outside − picture.', sol: [poly(1, 4 * P.w, 4 * P.w * P.w) + ' − x².', poly(0, 4 * P.w, 4 * P.w * P.w) + '.'] };
+  });
+  T('b27-q6', ['square-picture'], '8.4', 1, function (r) {
+    var P = spV(r), x = r.i(6, 24), A = (x + 2 * P.w) * (x + 2 * P.w);
+    return { v: { w: P.w, A: A }, q: 'With a ' + P.w + '-in frame (outside x + ' + 2 * P.w + '), the whole piece covers ' + A + ' square inches. How wide is the picture itself (x)?', ov: spOv(P, 'Total ' + A + ' in²'),
+      a: x + ' in.', why: '√' + A + ' = ' + (x + 2 * P.w) + '; − ' + 2 * P.w + ' = ' + x + '.',
+      w: [[(x + 2 * P.w) + ' in.', 'That is the outside.'], [(x + P.w) + ' in.', 'Subtract the frame on BOTH sides.'], [rnd(A / 4, 1) + ' in.', 'Take the square root.']],
+      h: '√, then − ' + 2 * P.w + '.', sol: ['√' + A + ' = ' + (x + 2 * P.w) + '.', 'x = ' + x + '.'] };
+  });
+  function ctV(r) { return { a: r.p([1, 3, 5, 7]), b: r.i(1, 6) }; }
+  function ctOv(C, more) { var o = { len: '2x + ' + C.a, wid: 'x + ' + C.b }; if (more) o.card = more; return o; }
+  T('b27-c1', ['basketball-court-sketch'], '7.2', 1, function (r) {
+    var C = ctV(r);
+    return { v: C, q: 'A court sketch is (2x + ' + C.a + ') by (x + ' + C.b + ') units. Expand its area.', ov: ctOv(C),
+      a: poly(2, 2 * C.b + C.a, C.a * C.b), why: '2x² + ' + 2 * C.b + 'x + ' + C.a + 'x + ' + C.a * C.b + '.',
+      w: [[poly(2, C.a + C.b, C.a * C.b), '2x · ' + C.b + ' = ' + 2 * C.b + 'x.'], [poly(1, 2 * C.b + C.a, C.a * C.b), '2x · x = 2x².'], [poly(2, 0, C.a * C.b), 'Include the middle terms.']],
+      h: 'FOIL.', sol: ['2x² + ' + 2 * C.b + 'x + ' + C.a + 'x + ' + C.a * C.b + '.', poly(2, 2 * C.b + C.a, C.a * C.b) + '.'] };
+  });
+  T('b27-c2', ['basketball-court-sketch'], '7.6', 2, function (r) {
+    var C = ctV(r), m = 2 * C.b + C.a; if (C.a === C.b) return null;
+    return { v: C, q: 'A rectangle has area ' + poly(2, m, C.a * C.b) + '. Factor it.', ov: { card: 'Area ' + poly(2, m, C.a * C.b) },
+      a: '(2x + ' + C.a + ')(x + ' + C.b + ')', why: 'Check: 2x · ' + C.b + ' + ' + C.a + ' · x = ' + m + 'x.',
+      w: [['(2x + ' + C.b + ')(x + ' + C.a + ')', 'That middle term is ' + (2 * C.a + C.b) + 'x.'], ['(x + ' + C.a + ')(x + ' + C.b + ')', 'That gives x², not 2x².'], ['2(x + ' + C.a + ')(x + ' + C.b + ')', 'That gives ' + 2 * C.a * C.b + ' at the end.']],
+      h: 'Try (2x + _)(x + _).', sol: ['(2x + ' + C.a + ')(x + ' + C.b + ').', 'Middle: ' + 2 * C.b + 'x + ' + C.a + 'x = ' + m + 'x.'] };
+  });
+  T('b27-c3', ['basketball-court-sketch'], '1.1', 1, function (r) {
+    var C = ctV(r), x = r.i(5, 20);
+    return { v: { a: C.a, b: C.b, x: x }, q: 'The court is (2x + ' + C.a + ') by (x + ' + C.b + '). Find its area when x = ' + x + '.', ov: ctOv(C, 'x = ' + x),
+      a: (2 * x + C.a) * (x + C.b) + ' sq units', why: (2 * x + C.a) + ' × ' + (x + C.b) + ' = ' + (2 * x + C.a) * (x + C.b) + '.',
+      w: [[(2 * x + C.a) * x + ' sq units', 'The width is ' + (x + C.b) + '.'], [2 * (3 * x + C.a + C.b) + ' sq units', 'That is the perimeter.'], [(2 * x * x + C.a * C.b) + ' sq units', 'Include the middle terms.']],
+      h: 'Length × width.', sol: [(2 * x + C.a) + ' × ' + (x + C.b) + '.', '= ' + (2 * x + C.a) * (x + C.b) + '.'] };
+  });
+  T('b27-c4', ['basketball-court-sketch'], '7.1', 1, function (r) {
+    var C = ctV(r);
+    return { v: C, q: 'The court is (2x + ' + C.a + ') by (x + ' + C.b + '). Write its perimeter.', ov: ctOv(C),
+      a: poly(0, 6, 2 * (C.a + C.b)), why: '2(2x + ' + C.a + ') + 2(x + ' + C.b + ') = ' + poly(0, 6, 2 * (C.a + C.b)) + '.',
+      w: [[poly(0, 3, C.a + C.b), 'Count all four sides.'], [poly(0, 4, 2 * (C.a + C.b)), '2 · 2x + 2 · x = 6x.'], [poly(0, 6, C.a + C.b), 'Double each number.']],
+      h: '2L + 2W.', sol: ['4x + ' + 2 * C.a + ' + 2x + ' + 2 * C.b + '.', poly(0, 6, 2 * (C.a + C.b)) + '.'] };
+  });
+  T('b27-c5', ['basketball-court-sketch'], '8.3', 2, function (r) {
+    var C = ctV(r), x = r.i(3, 15), A = (2 * x + C.a) * (x + C.b);
+    return { v: { a: C.a, b: C.b, A: A }, q: 'A (2x + ' + C.a + ') by (x + ' + C.b + ') court has area ' + A + '. Find x.', ov: ctOv(C, 'Area ' + A),
+      a: 'x = ' + x, why: '(' + (2 * x + C.a) + ')(' + (x + C.b) + ') = ' + A + '. The other solution is negative.',
+      w: [['x = ' + (x + 1), 'Check: ' + (2 * x + 2 + C.a) * (x + 1 + C.b) + '.'], ['x = ' + (x - 1), 'Check: ' + (2 * x - 2 + C.a) * (x - 1 + C.b) + '.'], ['x = ' + rnd(Math.sqrt(A / 2), 2), 'Solve the quadratic exactly.']],
+      h: 'Set the area equal and solve.', sol: [poly(2, 2 * C.b + C.a, C.a * C.b - A) + ' = 0.', 'x = ' + x + '.'] };
+  });
+  T('b27-c6', ['basketball-court-sketch'], '7.1', 1, function (r) {
+    var C = ctV(r);
+    return { v: C, q: 'How much longer is the court (2x + ' + C.a + ') than it is wide (x + ' + C.b + ')?', ov: ctOv(C),
+      a: poly(0, 1, C.a - C.b), why: '(2x + ' + C.a + ') − (x + ' + C.b + ') = ' + poly(0, 1, C.a - C.b) + '.',
+      w: [[poly(0, 1, C.a + C.b), 'Subtract ' + C.b + '.'], [poly(0, 3, C.a + C.b), 'Subtract, do not add.'], [poly(0, 2, C.a - C.b), 'Subtract the x too.']],
+      h: 'Distribute the minus.', sol: ['2x + ' + C.a + ' − x − ' + C.b + '.', poly(0, 1, C.a - C.b) + '.'] };
   });
 
   /* ================= ENGINE ================= */
