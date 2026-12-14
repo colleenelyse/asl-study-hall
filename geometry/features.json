@@ -271,6 +271,18 @@
     "p/3.6"
    ]
   },
+ {
+  "id": "u3.l3.7",
+  "name": "Lesson 3.7: Crook Problems and the Parallel Postulate",
+  "short": "Lesson 3.7: Crook Problems and the Parallel Postulate",
+  "kind": "activity",
+  "parent": "u3",
+  "added": "2026-12-14",
+  "match": [
+   "l/3.7",
+   "p/3.7"
+  ]
+ },
   {
    "id": "u3.test",
    "name": "Unit 3 Practice Test",
@@ -585,6 +597,111 @@
     "test/6"
    ]
   },
+ {
+  "id": "u7",
+  "name": "Unit 7: Quadrilaterals",
+  "kind": "unit",
+  "added": "2026-12-14",
+  "match": [
+   "u/7",
+   "p/7"
+  ]
+ },
+ {
+  "id": "u7.l7.1",
+  "name": "Lesson 7.1: Parallelograms",
+  "short": "Lesson 7.1: Parallelograms",
+  "kind": "activity",
+  "parent": "u7",
+  "added": "2026-12-14",
+  "match": [
+   "l/7.1",
+   "p/7.1"
+  ]
+ },
+ {
+  "id": "u7.l7.2",
+  "name": "Lesson 7.2: Rectangles",
+  "short": "Lesson 7.2: Rectangles",
+  "kind": "activity",
+  "parent": "u7",
+  "added": "2026-12-14",
+  "match": [
+   "l/7.2",
+   "p/7.2"
+  ]
+ },
+ {
+  "id": "u7.l7.3",
+  "name": "Lesson 7.3: Rhombi and Squares",
+  "short": "Lesson 7.3: Rhombi and Squares",
+  "kind": "activity",
+  "parent": "u7",
+  "added": "2026-12-14",
+  "match": [
+   "l/7.3",
+   "p/7.3"
+  ]
+ },
+ {
+  "id": "u7.l7.4",
+  "name": "Lesson 7.4: Kites",
+  "short": "Lesson 7.4: Kites",
+  "kind": "activity",
+  "parent": "u7",
+  "added": "2026-12-14",
+  "match": [
+   "l/7.4",
+   "p/7.4"
+  ]
+ },
+ {
+  "id": "u7.l7.5",
+  "name": "Lesson 7.5: Trapezoids and Isosceles Trapezoids",
+  "short": "Lesson 7.5: Trapezoids and Isosceles Trapezoids",
+  "kind": "activity",
+  "parent": "u7",
+  "added": "2026-12-14",
+  "match": [
+   "l/7.5",
+   "p/7.5"
+  ]
+ },
+ {
+  "id": "u7.l7.6",
+  "name": "Lesson 7.6: The Quadrilateral Family",
+  "short": "Lesson 7.6: The Quadrilateral Family",
+  "kind": "activity",
+  "parent": "u7",
+  "added": "2026-12-14",
+  "match": [
+   "l/7.6",
+   "p/7.6"
+  ]
+ },
+ {
+  "id": "u7.test",
+  "name": "Unit 7 Practice Test",
+  "short": "Practice Test",
+  "kind": "activity",
+  "parent": "u7",
+  "added": "2026-12-14",
+  "match": [
+   "test/7"
+  ]
+ },
+ {
+  "id": "myclass",
+  "name": "My Class (Prep, Accel, Honors units)",
+  "kind": "section",
+  "added": "2026-12-14",
+  "match": [
+   "myclass",
+   "c",
+   "cp",
+   "ct"
+  ]
+ },
   {
    "id": "final",
    "name": "Semester 1 Final Review",

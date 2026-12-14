@@ -4,7 +4,7 @@
 (function () {
   var app = document.getElementById('app');
   var KEY = 'aslcool-geometry-v1';
-  var store = { read: {}, tq: {}, miss: {}, best: {}, cards: {}, daily: {}, cur: null, finalU: null, exam: null, sheetU: null };
+  var store = { read: {}, tq: {}, miss: {}, best: {}, cards: {}, daily: {}, cur: null, finalU: null, exam: null, sheetU: null, course: null, finalC: null };
   try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in store) if (sv[k] != null) store[k] = sv[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   var spot = window.KIT ? KIT.spot('geometry') : { save: function () {}, get: function () { return null; } };
@@ -21,9 +21,39 @@
     { n: 3, name: 'Parallel and Perpendicular Lines', blurb: 'Angles made by a transversal, proving lines parallel, slope, and equations of lines.' },
     { n: 4, name: 'Transformations', blurb: 'Translations, reflections, rotations, dilations, and what they tell us about congruence and similarity.' },
     { n: 5, name: 'Congruent Triangles', blurb: 'The triangle angle sum, isosceles triangles, SSS, SAS, ASA, AAS, HL, and CPCTC.' },
-    { n: 6, name: 'Relationships Within Triangles', blurb: 'Bisectors, medians, altitudes, midsegments, and triangle inequalities.' }
+    { n: 6, name: 'Relationships Within Triangles', blurb: 'Bisectors, medians, altitudes, midsegments, and triangle inequalities.' },
+    { n: 7, name: 'Quadrilaterals', blurb: 'Parallelograms, rectangles, rhombi, squares, kites, and trapezoids, with the if-then reason for every step.' }
   ];
-  var ALLU = [1, 2, 3, 4, 5, 6];
+  var ALLU = [1, 2, 3, 4, 5, 6, 7];
+  /* 2026-12-14 MY CLASS: the LTHS Geometry courses on Canvas (geometry-materials/CANVAS-COURSES.md). A course is the class's own units,
+     in the class's order and with the class's names, built from this site's lessons. Lesson ids never change; a course only regroups them. */
+  var COURSES = {
+    prep: { name: 'Geometry Prep', units: [
+      { k: '1A', name: 'Algebra Review and Tools for Geometry (Segments)', les: ['1.1', '1.2', '1.3', '2.3'] },
+      { k: '1B', name: 'Tools for Geometry and Angles', les: ['1.5', '1.6'] },
+      { k: '2', name: 'Drawing Conclusions', les: ['2.1', '2.4', '2.5', '2.6'] },
+      { k: '3', name: 'Triangles', les: ['5.1', '6.5', '5.4', '6.3'] },
+      { k: '4', name: 'Congruent Triangles', les: ['5.2', '5.3', '5.5', '5.6', '5.7'] },
+      { k: '5', name: 'Parallel Lines', les: ['3.1', '3.2', '3.7', '3.3'] },
+      { k: '6', name: 'Quadrilaterals', les: ['7.1', '7.2', '7.3', '7.4', '7.5', '7.6'] }
+    ] },
+    accel: { name: 'Geometry Accel', units: [
+      { k: '1', name: 'Algebra Review and Tools of Geometry', les: ['1.1', '1.2', '1.3', '2.3', '1.5', '1.6'] },
+      { k: '2', name: 'Logical Arguments and Proof', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
+      { k: '3', name: 'Relationships in Triangles', les: ['5.1', '6.4', '6.3'] },
+      { k: '4', name: 'Congruent Triangles', les: ['5.2', '5.3', '5.5', '5.6', '5.7', '5.4'] },
+      { k: '5', name: 'Parallel and Perpendicular Lines', les: ['3.1', '3.2', '3.3', '3.7', '3.4'] },
+      { k: '6', name: 'Special Quadrilaterals', les: ['7.1', '7.2', '7.3', '7.4', '7.5', '7.6'] }
+    ] },
+    honors: { name: 'Geometry Honors', units: [
+      { k: '1', name: 'Introduction to Geometry', les: ['1.1', '1.2', '1.3', '2.3', '1.5', '1.6'] },
+      { k: '2', name: 'Basic Concepts and Proof', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
+      { k: '3', name: 'Congruent Triangles', les: ['5.1', '5.2', '5.3', '5.5', '5.6', '5.7', '5.4', '6.5'] },
+      { k: '4', name: 'Lines in the Plane', les: ['6.4', '3.5', '3.6', '6.1', '6.2', '6.3'] },
+      { k: '5', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '5.8'] }
+    ] }
+  };
+  function course() { return store.course && COURSES[store.course] && (!window.ASLF || window.ASLF.show('myclass') !== false) ? COURSES[store.course] : null; }      // Teacher Portal switch 'myclass'
   // drawn unit icons (24×24 line art, like the kit's activity icons)
   var UICON = {
     1: '<path d="M3 18L21 6"/><circle cx="7" cy="15.3" r="1.6" fill="currentColor"/><circle cx="16" cy="9.3" r="1.6" fill="currentColor"/><path d="M4 21h6"/>',
@@ -31,7 +61,8 @@
     3: '<path d="M2 8h20M2 15h20M8 21L16 2"/>',
     4: '<path d="M3 20l4-7 4 7z" fill="currentColor" fill-opacity=".25"/><path d="M13 11l4-7 4 7z"/><path d="M9 10c1-3 3-4.5 5-5" stroke-dasharray="2 2"/><path d="M12.6 4.2l1.6.8-.8 1.6"/>',
     5: '<path d="M2 19l4-12 5 12z"/><path d="M13 19l4-12 5 12z"/><path d="M3.3 13.6l1.6.6M14.3 13.6l1.6.6"/>',
-    6: '<path d="M3 20L12 4l9 16z"/><path d="M12 4v16" stroke-dasharray="2 2"/><path d="M7.5 12h9"/>'
+    6: '<path d="M3 20L12 4l9 16z"/><path d="M12 4v16" stroke-dasharray="2 2"/><path d="M7.5 12h9"/>',
+    7: '<path d="M7 5h14l-4 14H3z"/><path d="M7 5l10 14M21 5L3 19" stroke-dasharray="2 2"/>'
   };
   function uicon(n, size) { return '<svg viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + UICON[n] + '</svg>'; }
   function uc(n) { return 'var(--u' + n + ')'; }
@@ -52,6 +83,9 @@
     });
   });
   function qOf(filter) { var out = []; for (var k in Q) if (uOpen(Q[k].u) && !qo(Q[k].q) && filter(Q[k])) out.push(Q[k]); return out; }
+  function lessonShown(id) { var AF = window.ASLF; return !!LESS[id] && uOpen(LESS[id].u) && !(AF && AF.hit && !(AF.teacher && !AF.preview) && AF.hit('#/l/' + id)); }
+  function cunit(k) { var c = course(); if (!c) return null; for (var i = 0; i < c.units.length; i++) if (c.units[i].k === k) return c.units[i]; return null; }
+  function cles(cu) { return cu.les.filter(lessonShown); }
   function lname(id) { var x = LESS[id]; return x ? x.L.h : id; }
 
   /* ---------- progress (this browser only) ---------- */
@@ -223,6 +257,40 @@
     page(KPATH.render({ base: '#/go', all: '#/all', key: 'geometry', path: path || [], tree: tree, top: nextCard() }) +
       '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>');
   }
+  /* ================= MY CLASS (2026-12-14) ================= */
+  function cOf(id) { var c = course(); if (!c) return null; for (var i = 0; i < c.units.length; i++) if (c.units[i].les.indexOf(id) >= 0) return c.units[i]; return null; }
+  function myClassPage() {
+    var h = back('#/', 'Home') + '<div class="card"><h2>🏫 My Class</h2><p class="lead">Pick your Geometry class. Then the units, the Final Review, and Am I Ready? use your class\'s own units, in your class\'s order.</p><div class="ways">' +
+      Object.keys(COURSES).map(function (k) { return '<button type="button" class="way" data-c="' + k + '"><span class="wi">' + I('book') + '</span><span><b>' + esc(COURSES[k].name) + (store.course === k ? ' ✓' : '') + '</b><small>' + COURSES[k].units.length + ' units: ' + COURSES[k].units.map(function (u) { return u.k; }).join(', ') + '</small></span></button>'; }).join('') +
+      '<button type="button" class="way" data-c=""><span class="wi">' + I('book') + '</span><span><b>Another class' + (!store.course ? ' ✓' : '') + '</b><small>Use this site\'s own units (1 to 7)</small></span></button></div>' +
+      '<p class="mute" style="margin-top:12px">Your choice is saved in this browser only.</p></div>';
+    page(h, 'My Class');
+    app.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-c') || null; save(); location.hash = '#/'; }; });
+  }
+  function cunitPage(k) {
+    var c = course(), cu = cunit(k); if (!c || !cu) return homeAll();
+    var ids = cles(cu), n = ids.length ? LESS[ids[0]].u : 1, rd = ids.filter(function (id) { return store.read[id]; }).length, best = store.best['c' + store.course + cu.k];
+    var h = back('#/', 'Home') + '<div class="card" style="--uc:' + uc(n) + '"><div class="un" style="color:' + uc(n) + '">' + esc(c.name) + '</div><h2>Unit ' + esc(cu.k) + ': ' + esc(cu.name) + '</h2><p class="mute">' + rd + ' of ' + ids.length + ' lessons read</p>' +
+      (ids.length ? '<ul class="list" style="--uc:' + uc(n) + '">' + ids.map(function (id) { var x = LESS[id].L; return '<li class="litem"><span class="lnum">' + id + '</span><span class="lname"><a href="#/l/' + id + '">' + esc(x.h) + '</a></span>' + badge(tstat(id)) +
+        '<span class="row"><a class="k-btn k-secondary" href="#/l/' + id + '">Lesson</a><a class="k-btn k-secondary" href="#/p/' + id + '">Practice</a></span></li>'; }).join('') + '</ul>' : '<p>Your teacher hasn\'t opened these lessons yet.</p>') + '</div>' +
+      (ids.length ? '<div class="k-next"><p class="k-why">Mixed Practice shows a hint and the steps after every question. The Practice Test saves your answers for the end.</p><div class="row">' + btn('#/cp/' + cu.k, 'Mixed Practice', 'primary') + btn('#/ct/' + cu.k, 'Unit ' + esc(cu.k) + ' Practice Test', 'secondary') + '</div>' + (best != null ? '<p class="mute">Practice Test best: ' + best + '%</p>' : '') + '</div>' : '');
+    page(h, 'Unit ' + cu.k);
+  }
+  function cunitRun(k, test) {
+    var cu = cunit(k); if (!cu) return homeAll();
+    runQuiz({ id: (test ? 'ct' : 'cp') + store.course + cu.k, title: test ? 'Unit ' + cu.k + ' Practice Test' : 'Unit ' + cu.k + ' Mixed Practice', sub: cu.name, items: spreadIds(cles(cu), test ? 20 : 12), back: ['#/c/' + cu.k, 'Unit ' + cu.k], test: test, kind: test ? 'test' : 'mixed', bestKey: test ? 'c' + store.course + cu.k : null });
+  }
+  function classBlock() {
+    if (!on2('myclass')) return '';
+    var c = course();
+    if (!c) return '<section class="card myc"><div class="ntxt"><b>🏫 Which Geometry class are you in?</b><span class="where">Pick your class to see your own units, in your class\'s order, and a final review that matches.</span></div><a class="k-btn k-secondary" href="#/myclass">Pick my class</a></section>';
+    return '<div class="label sec">' + esc(c.name) + ' units <a class="k-btn k-tertiary" href="#/myclass" style="font-size:.85rem">Change my class</a></div><div class="units">' + c.units.map(function (cu) {
+      var ids = cles(cu), n = ids.length ? LESS[ids[0]].u : 1, rd = ids.filter(function (id) { return store.read[id]; }).length;
+      if (!ids.length) return '';
+      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/c/' + cu.k + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + esc(cu.k) + '</div><h3>' + esc(cu.name) + '</h3><p>' + ids.map(function (id) { return esc(LESS[id].L.h); }).join(' · ') + '</p>' +
+        '<span class="k-status ' + (rd === ids.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + ids.length + ' lessons read</span></div></a>';
+    }).join('') + '</div>';
+  }
   function homeAll() {
     var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
@@ -233,7 +301,8 @@
       (on2('word') && GEO.words ? way('#/word', 'lab', 'Real-World Word Problems', 'Everyday pictures with a diagram, a hint, and the full explanation') : '') +
       way('#/daily', 'review', 'Daily 10', dailyDone() ? 'Done today ✓ · do another round any time' : '10 questions picked for you, about 5 minutes') +
       way('#/missed', 'review', 'Practice Missed Questions' + (nm ? ' (' + nm + ')' : ''), nm ? 'Get each one right twice to clear it' : 'Questions you miss will wait here') + '</div>';
-    h += '<div class="label sec">Units</div><div class="units">' + ALLU.map(function (n) {
+    h += classBlock();
+    h += '<div class="label sec">' + (course() ? 'Every unit on this site' : 'Units') + '</div><div class="units">' + ALLU.map(function (n) {
       var u = UNITS[n], L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length, best = store.best['t' + n];
       if (!ready(n)) return '<div class="utile" style="--uc:' + uc(n) + ';opacity:.6"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>Coming soon.</p></div></div>';
       return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
@@ -294,9 +363,10 @@
   /* ================= LESSON ================= */
   function lessonPage(id) {
     var x = LESS[id]; if (!x) return home();
-    var n = x.u, L = x.L, list = U(n).lessons, i = x.i, nextL = list[i + 1];
+    var n = x.u, L = x.L, list = U(n).lessons, i = x.i, nextL = list[i + 1], cuL = cOf(id);
+    if (cuL) { list = cles(cuL).map(function (q) { return LESS[q].L; }); i = Math.max(0, cles(cuL).indexOf(id)); nextL = list[i + 1]; }      // My Class order
     spot.save({ href: '#/l/' + id, label: 'Lesson ' + id + ': ' + L.h, where: 'Unit ' + n + ' · ' + UNITS[n].name + ' · Lesson ' + (i + 1) + ' of ' + list.length, u: n });
-    var h = '<div class="k-bar"><a class="k-btn k-tertiary" href="#/u/' + n + '">← Return to Unit</a><span class="k-name">Unit ' + n + ' · <b>' + esc(UNITS[n].name) + '</b></span><span class="k-prog">Lesson ' + (i + 1) + ' of ' + list.length + '</span></div>' +
+    var cu0 = cOf(id), h = '<div class="k-bar"><a class="k-btn k-tertiary" href="' + (cu0 ? '#/c/' + cu0.k : '#/u/' + n) + '">← Return to Unit</a><span class="k-name">Unit ' + (cu0 ? cu0.k : n) + ' · <b>' + esc(cu0 ? cu0.name : UNITS[n].name) + '</b></span><span class="k-prog">Lesson ' + (i + 1) + ' of ' + list.length + '</span></div>' +
       '<article class="lesson" style="--uc:' + uc(n) + '"><div class="label">Lesson ' + id + '</div><h2>' + L.h + '</h2>' +
       '<div class="goal">' + L.goal + '</div><div class="spkrow">' + spk(L.h + '. ' + L.goal + '. ' + L.b.map(function (b) { return typeof b === 'object' ? b.t : b; }).join('. '), 'Read Aloud') + '</div>';
     if (L.f) h += '<div style="margin:0 0 16px">' + fig(L.f) + '</div>';
@@ -329,7 +399,7 @@
     if (GEO.words && on2('word') && GEO.words.forLesson(id)) { var wn = GEO.words.forLesson(id); h += '<div class="sec">' + way('#/word/' + id, 'lab', 'Real-world word problem' + (wn > 1 ? 's' : '') + ' (' + wn + ')', 'Everyday pictures with a diagram, a hint, and the full explanation') + '</div>'; }
     labsFor(n).filter(function (k) { return GEO.labs[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/lab/' + k, 'lab', 'Try it: ' + GEO.labs[k].name, GEO.labs[k].blurb) + '</div>'; });
     h += '<div class="k-next sec"><p class="k-why">Ready? Practice ' + id + ' with hints and step-by-step answers.</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '" data-read>' + I('practice') + ' Practice This Lesson</a>' +
-      (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="#/test/' + n + '" data-read>Unit ' + n + ' Practice Test</a>') +
+      (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="' + (cuL ? '#/ct/' + cuL.k : '#/test/' + n) + '" data-read>Unit ' + (cuL ? cuL.k : n) + ' Practice Test</a>') +
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
     page(h, 'Lesson ' + id); gaInit(); if (window.KEXPL) KEXPL.wire(app);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
@@ -517,7 +587,7 @@
     if (/^\d+$/.test(arg)) { var u = +arg; return runQuiz({ id: 'p' + u, title: 'Mixed Practice', sub: 'Unit ' + u, u: u, items: spread([u], 12), back: ['#/u/' + u, 'Return to Unit'], kind: 'mixed' }); }
     var x = LESS[arg]; if (!x) return home();
     store.read[arg] = store.read[arg] || 0; save();
-    runQuiz({ id: 'l' + arg, title: 'Practice ' + arg, sub: 'Unit ' + x.u, u: x.u, lesson: arg, items: lessonSet(arg, 10), back: ['#/u/' + x.u, 'Return to Unit'], kind: 'lesson' });
+    runQuiz({ id: 'l' + arg, title: 'Practice ' + arg, sub: 'Unit ' + x.u, u: x.u, lesson: arg, items: lessonSet(arg, 10), back: [cOf(arg) ? '#/c/' + cOf(arg).k : '#/u/' + x.u, 'Return to Unit'], kind: 'lesson' });
   }
   function testRoute(u) { runQuiz({ id: 't' + u, title: 'Unit ' + u + ' Practice Test', sub: 'Unit ' + u, u: u, items: spread([u], 20), back: ['#/u/' + u, 'Return to Unit'], test: true, kind: 'test', bestKey: 't' + u }); }
   function missedRoute(u) {
@@ -544,10 +614,11 @@
 
   /* ================= FINAL ================= */
   function finalPage() {
-    var avail = ALLU.filter(ready).filter(uOpen), sel = store.finalU || avail.filter(function (n) { return n <= 5; });
+    var avail = groups(), sel = selGroups().map(function (g) { return g.v; }), cc = course();
     if (!avail.length) { page(back('#/', 'All Units') + '<div class="card"><h2>Semester 1 Final Review</h2><p>Your teacher hasn\'t opened any units for this yet.</p></div>', 'Final Review'); return; }
     var h = back('#/', 'All Units') + '<div class="card"><h2>' + I('test') + ' Semester 1 Final Review</h2><p class="lead">Pick the units on your final. Questions are mixed evenly across every lesson in those units.</p>' +
-      '<div class="label">Units on my final</div><div class="chk" id="uset">' + avail.map(function (n) { return '<label><input type="checkbox" value="' + n + '"' + (sel.indexOf(n) >= 0 ? ' checked' : '') + '> Unit ' + n + ': ' + UNITS[n].name + '</label>'; }).join('') + '</div>' +
+      (cc ? '<p class="mute">Showing the units of <b>' + esc(cc.name) + '</b>. <a href="#/myclass">Change my class</a></p>' : '') +
+      '<div class="label">Units on my final</div><div class="chk" id="uset">' + avail.map(function (g) { return '<label><input type="checkbox" value="' + esc(g.v) + '"' + (sel.indexOf(g.v) >= 0 ? ' checked' : '') + '> ' + esc(g.label) + '</label>'; }).join('') + '</div>' +
       '<div class="label sec" style="margin-top:24px">How many questions?</div><div class="chk" id="nset">' + [20, 30, 40].map(function (k) { return '<label><input type="radio" name="n" value="' + k + '"' + (k === 30 ? ' checked' : '') + '> ' + k + ' questions</label>'; }).join('') + '</div>' +
       '<div class="k-next" style="margin-top:24px"><p class="k-why">Final Review shows a hint and the full steps after every question. Practice Final saves the answers for the end, like the real test.</p><div class="row"><button class="k-btn k-primary" id="fr" type="button">Start Final Review</button><button class="k-btn k-secondary" id="pf" type="button">Take a Practice Final</button></div></div>' +
       (on2('ready') || on2('sheet') ? '<p style="margin-top:16px" class="row">' + (on2('ready') ? btn('#/ready', '📋 Am I Ready? (study plan)', 'secondary') : '') + (on2('sheet') ? btn('#/sheet', '📄 Formula and Theorem Sheet', 'secondary') : '') + '</p>' : '') +
@@ -555,18 +626,18 @@
       (kitOn('printtest', 'KPRINT') ? '<p style="margin-top:16px">' + btn('#/printtest', '🖨️ Print a practice test', 'secondary') + ' <span class="mute">Paper test with an answer key, new questions each time.</span></p>' : '') + '</div>';
     page(h, 'Final Review');
     function go(test) {
-      var us = [].map.call(app.querySelectorAll('#uset input:checked'), function (i) { return +i.value; });
+      var us = [].map.call(app.querySelectorAll('#uset input:checked'), function (i) { return i.value; });
       if (!us.length) { alert('Pick at least one unit.'); return; }
-      store.finalU = us; save();
+      setSel(us);
       var n = +app.querySelector('#nset input:checked').value;
-      location.hash = '#/' + (test ? 'pfinal' : 'freview') + '/' + us.join('') + '/' + n;
+      location.hash = '#/' + (test ? 'pfinal' : 'freview') + '/' + us.join('.') + '/' + n;
     }
     document.getElementById('fr').onclick = function () { go(false); };
     document.getElementById('pf').onclick = function () { go(true); };
   }
   function finalRun(test, us, n) {
-    var units = String(us).split('').map(Number).filter(ready).filter(uOpen);
-    runQuiz({ id: (test ? 'pf' : 'fr') + us + n, title: test ? 'Practice Final' : 'Final Review', sub: 'Units ' + units.join(', '), items: spread(units, +n || 30), back: ['#/final', 'Final Review'], test: test, kind: test ? 'test' : 'final', bestKey: test ? 'final' : null });
+    var gs = parseSel(us);
+    runQuiz({ id: (test ? 'pf' : 'fr') + (store.course || '') + us + n, title: test ? 'Practice Final' : 'Final Review', sub: (course() ? course().name + ', ' : '') + 'Units ' + gs.map(function (g) { return g.v; }).join(', '), items: spreadIds(idsOf(gs), +n || 30), back: ['#/final', 'Final Review'], test: test, kind: test ? 'test' : 'final', bestKey: test ? 'final' : null });
   }
 
   /* ================= AM I READY? + STUDY PLAN (2026-12-12) =================
@@ -581,6 +652,26 @@
     if (p >= 0.7) return { k: 'yel', cls: 'k-going', label: '◐ Almost', o: 2 };
     return { k: 'red', cls: 'k-more', label: '! Needs work', o: 0 };
   }
+  /* 2026-12-14: the final review works on GROUPS of lessons: this site's units, or the units of the class picked in My Class */
+  function groups() {
+    var c = course();
+    if (c) return c.units.map(function (cu) { var ids = cles(cu); return { v: cu.k, label: 'Unit ' + cu.k + ': ' + cu.name, ids: ids, n: ids.length ? LESS[ids[0]].u : 1 }; }).filter(function (g) { return g.ids.length; });
+    return ALLU.filter(ready).filter(uOpen).map(function (n) { return { v: String(n), label: 'Unit ' + n + ': ' + UNITS[n].name, ids: U(n).lessons.map(function (L) { return L.id; }).filter(lessonShown), n: n, site: 1 }; });
+  }
+  function selGroups() {
+    var all = groups(), c = course(), want = c ? (store.finalC && store.finalC[store.course]) : (store.finalU || ALLU.filter(function (n) { return n <= 5; })).map(String);
+    var out = want ? all.filter(function (g) { return want.indexOf(g.v) >= 0; }) : all;
+    return out.length ? out : all;
+  }
+  function setSel(vals) { if (course()) { store.finalC = store.finalC || {}; store.finalC[store.course] = vals; } else store.finalU = vals.map(Number); save(); }
+  function parseSel(us) { var want = String(us || '').indexOf('.') >= 0 || course() ? String(us || '').split('.') : String(us || '').split(''); var all = groups(), out = all.filter(function (g) { return want.indexOf(g.v) >= 0; }); return out.length ? out : selGroups(); }
+  function idsOf(gs) { var ids = []; gs.forEach(function (g) { ids = ids.concat(g.ids); }); return ids; }
+  function spreadIds(ids, n) {
+    var pools = {}; ids.forEach(function (id) { pools[id] = shuffle(qOf(function (q) { return q.t === id; })); });
+    var out = [], round = 0;
+    while (out.length < n && round < 50) { shuffle(ids.slice()).forEach(function (id) { if (out.length < n && pools[id][round]) out.push(pools[id][round]); }); round++; }
+    return shuffle(out);
+  }
   function finalUnits() { var avail = ALLU.filter(ready).filter(uOpen), sel = (store.finalU || avail.filter(function (n) { return n <= 5; })).filter(function (n) { return avail.indexOf(n) >= 0; }); return sel.length ? sel : avail; }
   function dayDiff(a, b) { var A = new Date(a + 'T12:00:00'), B = new Date(b + 'T12:00:00'); return Math.round((B - A) / 864e5); }
   function niceDay(s) { var d = new Date(s + 'T12:00:00'); return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ', ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()] + ' ' + d.getDate(); }
@@ -592,15 +683,16 @@
       (s.k === 'red' ? '<a class="k-btn k-secondary" href="#/l/' + id + '">Lesson</a>' : '') + '<a class="k-btn k-primary" href="#/p/' + id + '">Practice</a></span></li>';
   }
   function readyPage() {
-    var units = finalUnits(), avail = ALLU.filter(ready).filter(uOpen), AF = window.ASLF;
+    var gsel = selGroups(), avail = groups(), selv = gsel.map(function (g) { return g.v; });
     if (!avail.length) { page(back('#/', 'Home') + '<div class="card"><h2>Am I Ready?</h2><p>Your teacher hasn\'t opened any units yet.</p></div>', 'Am I Ready?'); return; }
-    var ids = []; units.forEach(function (n) { U(n).lessons.forEach(function (L) { if (!(AF && AF.hit && !(AF.teacher && !AF.preview) && AF.hit('#/l/' + L.id))) ids.push(L.id); }); });
+    var ids = idsOf(gsel);
     var cnt = { grn: 0, yel: 0, red: 0, gray: 0 }; ids.forEach(function (id) { cnt[rstat(id).k]++; });
     var todo = ids.filter(function (id) { return rstat(id).k !== 'grn'; }).sort(function (a, b) { return rstat(a).o - rstat(b).o || ORDER.indexOf(a) - ORDER.indexOf(b); });
     var gray = ids.filter(function (id) { return rstat(id).k === 'gray'; }), nm = missKeys().length, tdy = today(), ex = store.exam, left = ex ? dayDiff(tdy, ex) : null;
     var pct = ids.length ? Math.round(cnt.grn / ids.length * 100) : 0;
     var h = back('#/', 'Home') + '<div class="card rp"><h2>📋 Am I Ready?</h2><p class="lead">Every lesson on your final gets a color from your own answers on this device. Then you get a study plan, day by day, with the lessons you need most first.</p>' +
-      '<div class="label">Units on my final</div><div class="chk" id="ruset">' + avail.map(function (n) { return '<label><input type="checkbox" value="' + n + '"' + (units.indexOf(n) >= 0 ? ' checked' : '') + '> Unit ' + n + ': ' + UNITS[n].name + '</label>'; }).join('') + '</div>' +
+      (course() ? '<p class="mute">Showing the units of <b>' + esc(course().name) + '</b>. <a href="#/myclass">Change my class</a></p>' : '') +
+      '<div class="label">Units on my final</div><div class="chk" id="ruset">' + avail.map(function (g) { return '<label><input type="checkbox" value="' + esc(g.v) + '"' + (selv.indexOf(g.v) >= 0 ? ' checked' : '') + '> ' + esc(g.label) + '</label>'; }).join('') + '</div>' +
       '<div class="rp-date"><label for="rdate"><b>My final is on</b></label> <input type="date" id="rdate" value="' + esc(ex || '') + '" min="' + tdy + '">' + (ex ? ' <button type="button" class="k-btn k-tertiary" id="rclear">Clear the date</button>' : '') +
       (left != null && left > 0 ? '<span class="rp-left">' + left + ' day' + (left === 1 ? '' : 's') + ' to go</span>' : '') + '</div>' +
       '<div class="rp-meter" role="img" aria-label="' + cnt.grn + ' ready, ' + cnt.yel + ' almost, ' + cnt.red + ' need work, ' + cnt.gray + ' not checked yet, out of ' + ids.length + ' lessons">' +
@@ -610,7 +702,7 @@
     // quick check for lessons with no answers yet
     if (gray.length) {
       var n10 = Math.min(10, gray.length);
-      h += '<div class="k-next sec"><p class="k-why">Start here: ' + gray.length + ' lesson' + (gray.length > 1 ? 's have' : ' has') + ' no answers yet, so we can\'t tell how you\'re doing. The Quick Check asks 2 questions from each of ' + (n10 < gray.length ? 'the first ' + n10 : 'them') + ' (about ' + Math.max(2, Math.round(n10 * 2 * 0.6)) + ' minutes).</p><div class="row"><a class="k-btn k-primary" href="#/check/' + units.join('') + '">Take the Quick Check</a></div></div>';
+      h += '<div class="k-next sec"><p class="k-why">Start here: ' + gray.length + ' lesson' + (gray.length > 1 ? 's have' : ' has') + ' no answers yet, so we can\'t tell how you\'re doing. The Quick Check asks 2 questions from each of ' + (n10 < gray.length ? 'the first ' + n10 : 'them') + ' (about ' + Math.max(2, Math.round(n10 * 2 * 0.6)) + ' minutes).</p><div class="row"><a class="k-btn k-primary" href="#/check/' + selv.join('.') + '">Take the Quick Check</a></div></div>';
     }
     // today + the plan
     function lastDay(label) {
@@ -643,25 +735,26 @@
     h += '<div class="card"><h2 style="font-size:1.25rem">' + I('review') + ' My study plan</h2>' + plan +
       '<p class="mute" style="margin-top:12px">Your plan updates every time you practice: lessons you finish turn green and drop off, and the rest move up.</p></div>';
     // lesson colors by unit
-    h += '<h3 class="sec">Every lesson on your final</h3>' + units.map(function (n) {
-      return '<details class="card rp-unit" style="--uc:' + uc(n) + '"><summary><span style="color:' + uc(n) + '">' + uicon(n, 26) + '</span> <b>Unit ' + n + ': ' + UNITS[n].name + '</b> <span class="mute">' +
-        U(n).lessons.filter(function (L) { return rstat(L.id).k === 'grn'; }).length + ' of ' + U(n).lessons.length + ' ready</span>' + (store.best['t' + n] != null ? ' <span class="mute">· Test best ' + store.best['t' + n] + '%</span>' : '') + '</summary>' +
-        '<ul class="list">' + U(n).lessons.map(function (L) { var s = rstat(L.id); return '<li class="litem"><span class="lnum">' + L.id + '</span><span class="lname"><a href="#/l/' + L.id + '">' + esc(L.h) + '</a></span><span class="k-status ' + s.cls + '">' + s.label + '</span><span class="row"><a class="k-btn k-secondary" href="#/p/' + L.id + '">Practice</a></span></li>'; }).join('') + '</ul></details>';
+    h += '<h3 class="sec">Every lesson on your final</h3>' + gsel.map(function (g) {
+      var n = g.n, GL = g.ids.map(function (id) { return LESS[id].L; });
+      return '<details class="card rp-unit" style="--uc:' + uc(n) + '"><summary><span style="color:' + uc(n) + '">' + uicon(n, 26) + '</span> <b>' + esc(g.label) + '</b> <span class="mute">' +
+        GL.filter(function (L) { return rstat(L.id).k === 'grn'; }).length + ' of ' + GL.length + ' ready</span>' + (g.site && store.best['t' + n] != null ? ' <span class="mute">· Test best ' + store.best['t' + n] + '%</span>' : '') + '</summary>' +
+        '<ul class="list">' + GL.map(function (L) { var s = rstat(L.id); return '<li class="litem"><span class="lnum">' + L.id + '</span><span class="lname"><a href="#/l/' + L.id + '">' + esc(L.h) + '</a></span><span class="k-status ' + s.cls + '">' + s.label + '</span><span class="row"><a class="k-btn k-secondary" href="#/p/' + L.id + '">Practice</a></span></li>'; }).join('') + '</ul></details>';
     }).join('');
     h += '<p class="foot">Colors come only from answers on this device. Nothing is sent anywhere.</p>';
     page(h, 'Am I Ready?');
     app.querySelectorAll('#ruset input').forEach(function (b) { b.addEventListener('change', function () {
-      var us = [].map.call(app.querySelectorAll('#ruset input:checked'), function (i) { return +i.value; });
+      var us = [].map.call(app.querySelectorAll('#ruset input:checked'), function (i) { return i.value; });
       if (!us.length) { b.checked = true; alert('Pick at least one unit.'); return; }
-      store.finalU = us; save(); readyPage(); var f = app.querySelector('#ruset input[value="' + b.value + '"]'); if (f) f.focus();
+      setSel(us); readyPage(); var f = app.querySelector('#ruset input[value="' + b.value + '"]'); if (f) f.focus();
     }); });
     var di = document.getElementById('rdate');
     di.addEventListener('change', function () { if (/^\d{4}-\d\d-\d\d$/.test(di.value)) { store.exam = di.value; save(); readyPage(); var x = document.getElementById('rdate'); if (x) x.focus(); if (window.KIT && KIT.announce) KIT.announce('Study plan made'); } });
     var rc = document.getElementById('rclear'); if (rc) rc.onclick = function () { store.exam = null; save(); readyPage(); };
   }
   function checkRoute(us) {
-    var units = String(us || '').split('').map(Number).filter(ready).filter(uOpen); if (!units.length) units = finalUnits();
-    var ids = []; units.forEach(function (n) { U(n).lessons.forEach(function (L) { if (rstat(L.id).k === 'gray') ids.push(L.id); }); });
+    var gs = us ? parseSel(us) : selGroups(), units = gs.map(function (g) { return g.v; });
+    var ids = idsOf(gs).filter(function (id) { return rstat(id).k === 'gray'; });
     var items = []; ids.slice(0, 10).forEach(function (id) { items = items.concat(lessonSet(id, 2)); });
     runQuiz({ id: 'ck' + units.join(''), title: 'Quick Check', sub: 'Units ' + units.join(', '), items: items, back: ['#/ready', 'Am I Ready?'], kind: 'check' });
   }
@@ -674,7 +767,8 @@
     3: ['Corresponding angles', 'Alternate interior angles', 'Alternate exterior angles', 'Consecutive interior angles', 'Corresponding Angles Theorem', 'Alternate Interior Angles Theorem', 'Alternate Exterior Angles Theorem', 'Consecutive Interior Angles Theorem', 'Corresponding Angles Converse', 'Alternate Interior Angles Converse', 'Alternate Exterior Angles Converse', 'Consecutive Interior Angles Converse', 'Transitive Property of Parallel Lines', 'Linear Pair Perpendicular Theorem', 'Perpendicular Transversal Theorem', 'Lines Perpendicular to a Transversal Theorem', 'Slope formula', 'Slope of a horizontal line', 'Slope of a vertical line', 'Slopes of parallel lines', 'Slopes of perpendicular lines', 'Slope-intercept form', 'Point-slope form'],
     4: ['Translation rule', 'Reflect in the x-axis', 'Reflect in the y-axis', 'Reflect in y = x', 'Reflect in y = −x', 'Rotate 90° (about the origin)', 'Rotate 180° (about the origin)', 'Rotate 270° (about the origin)', 'Rigid motion (isometry)', 'Composition', 'Glide reflection', 'Dilation', 'Scale factor k', 'Similar figures (~)'],
     5: ['Triangle Sum Theorem', 'Exterior Angle Theorem', 'Right triangle acute angles', 'Third Angles Theorem', 'SAS', 'SSS', 'ASA', 'AAS', 'HL', 'SSA and AAA', 'Base Angles Theorem', 'Converse of the Base Angles Theorem', 'CPCTC'],
-    6: ['Perpendicular Bisector Theorem', 'Converse of the Perpendicular Bisector Theorem', 'Angle Bisector Theorem', 'Converse of the Angle Bisector Theorem', 'Circumcenter', 'Incenter', 'Centroid Theorem (2 : 1)', 'Orthocenter', 'Triangle Midsegment Theorem', 'Longest side ↔ largest angle', 'Triangle Inequality Theorem', 'Third side range', 'Hinge Theorem', 'Converse of the Hinge Theorem']
+    6: ['Perpendicular Bisector Theorem', 'Converse of the Perpendicular Bisector Theorem', 'Angle Bisector Theorem', 'Converse of the Angle Bisector Theorem', 'Circumcenter', 'Incenter', 'Centroid Theorem (2 : 1)', 'Orthocenter', 'Triangle Midsegment Theorem', 'Longest side ↔ largest angle', 'Triangle Inequality Theorem', 'Third side range', 'Hinge Theorem', 'Converse of the Hinge Theorem'],
+    7: ['Parallelogram', 'If parallelogram, then… (sides)', 'If parallelogram, then… (angles)', 'If parallelogram, then… (diagonals)', 'Consecutive angles', 'Rectangle', 'If rectangle, then…', 'Rhombus', 'If rhombus, then…', 'Square', 'If square, then…', 'Kite', 'If kite, then…', 'Quadrilateral angle sum', 'Trapezoid', 'If trapezoid, then…', 'Isosceles trapezoid', 'If isosceles trapezoid, then…', 'Which shapes have ≅ diagonals?', 'Which shapes have ⊥ diagonals?']
   };
   function sheetTag(nm) {
     if (/Postulate/.test(nm)) return 'Postulate';
@@ -891,6 +985,10 @@
       case 'missed': return missedRoute(p[1]);
       case 'daily': return dailyRoute();
       case 'final': return finalPage();
+      case 'myclass': return on2('myclass') ? myClassPage() : home();
+      case 'c': return on2('myclass') ? cunitPage(p[1]) : home();
+      case 'cp': return on2('myclass') ? cunitRun(p[1], false) : home();
+      case 'ct': return on2('myclass') ? cunitRun(p[1], true) : home();
       case 'freview': return finalRun(false, p[1], p[2]);
       case 'pfinal': return finalRun(true, p[1], p[2]);
       case 'ready': return on2('ready') ? readyPage() : home();

@@ -60,6 +60,34 @@
     P: { P: [4, 4], F: [4, 0], Q: [7.5, 0], _a: [0, 0], _b: [9, 0] }, l: ['_a_b'], s: ['PF', ['PQ', 'dash']], rt: ['PF_b'], at: { P: 'n', F: 's', Q: 's' },
     txt: [[2.4, 2.1, 'shortest', 13, 'a']] };
 
+  /* 3.7 crook figures (2026-12-14). Two horizontal parallel lines (top at y = 5, bottom at y = 0) and a bent path between them.
+     The path starts on the top line, bends at a point to the right, and comes back to the bottom line.
+     o.a = the angle the top piece makes with the top line (measured on the right side), o.b = same for the bottom piece.
+     The bend angle is then o.a + o.b. Labels: o.la, o.lb, o.lv (the bend). o.outA = label the top angle on the LEFT side (180 − a) instead.
+     o.split = draw the dashed third parallel line through the bend and label its two pieces. */
+  function CRK(o) {
+    var G = 5, vx = 6, vy = o.vy || 2.5, a = o.a * Math.PI / 180, b = o.b * Math.PI / 180;
+    var P = { _a: [0, G], _b: [9, G], _e: [0, 0], _f: [9, 0], _v: [vx, vy],
+      _u: [Math.round((vx - (G - vy) / Math.tan(a)) * 100) / 100, G], _w: [Math.round((vx - vy / Math.tan(b)) * 100) / 100, 0] };
+    var f = { P: P, l: ['_a_b', '_e_f'], s: [['_u_v_w', 'e']], par: [['_a_b', 1, 0.85], ['_e_f', 1, 0.85]], ang: [],
+      txt: [[9.6, G + 0.4, 'ℓ'], [9.6, 0.4, 'm']] };
+    if (o.la != null) f.ang.push(o.outA ? ['_a_u_v', o.la, 1, 'b', 34] : ['_b_u_v', o.la, 1, 'b', 34]);
+    if (o.lb != null) f.ang.push(['_f_w_v', o.lb, 1, 'a', 34]);
+    if (o.lv != null) f.ang.push(['_u_v_w', o.lv, 1, 'c', o.split ? 46 : 30]);
+    if (o.split) {
+      P._c = [0, vy]; P._d = [9, vy];
+      f.l.push(['_c_d', 'ddash']); f.par.push(['_c_d', 1, 0.85]); f.txt.push([9.6, vy + 0.4, 'k', 15, 'd']);
+      f.ang.push(['_u_v_c', o.a + '°', 1, 'b', 30], ['_c_v_w', o.b + '°', 1, 'a', 30]);
+    }
+    f.alt = o.alt;
+    return f;
+  }
+  var CRMAIN = CRK({ a: 40, b: 35, la: '40°', lb: '35°', lv: '1', alt: 'Two horizontal parallel lines, ℓ on top and m below, marked with arrows. A bent path goes from line ℓ down and to the right to a bend point, then back down and to the left to line m. The top piece makes a 40 degree angle with line ℓ. The bottom piece makes a 35 degree angle with line m. Angle 1 is the angle at the bend.' });
+  var CRSPLIT = CRK({ a: 40, b: 35, la: '40°', lb: '35°', split: true, alt: 'The same crook picture with a dashed line k drawn through the bend, parallel to ℓ and m. Line k splits the bend angle into a 40 degree piece on top and a 35 degree piece on the bottom.' });
+  var PPOST = { alt: 'A horizontal line m with a point P above it. A dashed line through P is drawn parallel to m, with matching arrows.',
+    P: { P: [4.5, 3], _a: [0, 0], _b: [9, 0], _c: [0, 3], _d: [9, 3] }, l: ['_a_b', ['_c_d', 'adash']], par: [['_a_b', 1, 0.8], ['_c_d', 1, 0.8]],
+    txt: [[9.6, 0.4, 'm']], at: { P: 'n' } };
+
   GEO.U[3] = {
     lessons: [
       /* ---------------- 3.1 ---------------- */
@@ -267,7 +295,42 @@
               'Add 4: <i>y</i> = −2<i>x</i> + 10.'],
             a: '<i>y</i> − 4 = −2(<i>x</i> − 3), which is <i>y</i> = −2<i>x</i> + 10' }
         ],
-        tips: ['Parallel: copy the slope. Perpendicular: flip it and change the sign. Then always find a new b.'] }
+        tips: ['Parallel: copy the slope. Perpendicular: flip it and change the sign. Then always find a new b.'] },
+      /* ---------------- 3.7 ---------------- */
+      { id: '3.7', h: 'Crook Problems and the Parallel Postulate',
+        goal: 'Use the Parallel Postulate and alternate interior angles to find the angle at the bend between two parallel lines.',
+        f: CRMAIN,
+        b: [
+          { t: '<b>Parallel Postulate:</b> through a point not on a line, there is <b>exactly one</b> line parallel to the given line.', f: PPOST },
+          'A <b>crook problem</b> has two parallel lines and a bent path between them, like a bent elbow. The question asks for the angle at the bend.',
+          '<b>Crook rule:</b> the angle at the bend = the top angle + the bottom angle. Use the two angles on the SAME side as the bend’s opening.',
+          { t: 'Why it works: draw a third line <i>k</i> through the bend, parallel to ℓ and <i>m</i>. (The Parallel Postulate says there is exactly one.) Now each piece of the bend is an alternate interior angle with an angle you know.', f: CRSPLIT },
+          'Reason for each piece: If lines are ∥, then alternate interior angles are ≅. Then add the pieces (Angle Addition Postulate).',
+          'If a given angle is on the other side of the path (it looks big), find its supplement first: 180 − that angle.',
+          'Find-x crooks: write top + bottom = bend, then solve.'
+        ],
+        ex: [
+          { q: 'ℓ ∥ <i>m</i>. The top piece makes a 40° angle with ℓ, and the bottom piece makes a 35° angle with <i>m</i>. Find m∠1.', f: CRSPLIT,
+            steps: ['Draw line <i>k</i> through the bend, parallel to ℓ and <i>m</i>.',
+              'The top part of ∠1 = 40°. Reason: If lines are ∥, then alternate interior angles are ≅.',
+              'The bottom part of ∠1 = 35°, for the same reason.',
+              'm∠1 = 40 + 35 = 75° (Angle Addition Postulate).'],
+            a: 'm∠1 = 75°' },
+          { q: 'ℓ ∥ <i>m</i>. The top angle is (2x)°, the bottom angle is (x + 15)°, and the bend is 105°. Solve for x and find each angle.',
+            f: CRK({ a: 60, b: 45, la: '(2x)°', lb: '(x + 15)°', lv: '105°', alt: 'Crook between parallel lines ℓ and m. The top angle is 2x degrees, the bottom angle is x plus 15 degrees, and the bend angle is 105 degrees.' }),
+            steps: ['Crook rule: top + bottom = bend.',
+              '2x + (x + 15) = 105, so 3x + 15 = 105.',
+              'Subtract 15: 3x = 90. Divide by 3: x = 30.',
+              'Top = 2(30) = 60°. Bottom = 30 + 15 = 45°. Check: 60 + 45 = 105. ✓'],
+            a: 'x = 30; the angles are 60° and 45°' },
+          { q: 'ℓ ∥ <i>m</i>. The top angle is shown on the OTHER side of the path: 130°. The bottom angle is 28°. Find m∠1.',
+            f: CRK({ a: 50, b: 28, la: '130°', outA: true, lb: '28°', lv: '1', alt: 'Crook between parallel lines ℓ and m. At line ℓ, the angle on the left side of the path is 130 degrees. At line m, the bottom angle on the right side is 28 degrees. Angle 1 is at the bend.' }),
+            steps: ['The 130° angle is on the far side of the path. The angle on the bend’s side is its supplement: 180 − 130 = 50° (linear pair).',
+              'Now use the crook rule with 50° and 28°.',
+              'm∠1 = 50 + 28 = 78°.'],
+            a: 'm∠1 = 78°' }
+        ],
+        tips: ['Crook = add. Bend angle = top + bottom.', 'Stuck? Draw the third parallel line through the bend. It turns one hard angle into two easy ones.'] }
     ],
 
     traps: [
@@ -280,7 +343,8 @@
       ['Forgetting the sign', 'For a perpendicular slope, flip the fraction AND change the sign. 3/4 becomes −4/3, not 4/3.'],
       ['Subtracting a negative', 'In the slope formula, 3 − (−2) = 3 + 2 = 5. Write the parentheses so you do not lose the sign.'],
       ['Slope 0 or undefined?', 'Horizontal (flat) lines have slope 0. Vertical lines have undefined slope. Think: you can walk on a flat floor (0), but not up a wall (undefined).'],
-      ['Keeping the old b', 'A parallel or perpendicular line through a new point needs a new y-intercept. Plug the point in and solve for b.']
+      ['Keeping the old b', 'A parallel or perpendicular line through a new point needs a new y-intercept. Plug the point in and solve for b.'],
+      ['Crook: subtract or add?', 'The angle at the bend of a crook is the SUM of the top and bottom angles. If a given angle looks big, it is on the other side: use 180 minus it first.']
     ],
 
     cards: [
@@ -314,7 +378,10 @@
       ['Opposite reciprocal', 'Flip the fraction and change its sign. The opposite reciprocal of −4 is 1/4.'],
       ['Slope-intercept form', '<i>y</i> = <i>mx</i> + <i>b</i>. <i>m</i> = slope, <i>b</i> = y-intercept. Example: <i>y</i> = 2<i>x</i> + 3 has slope 2 and crosses the y-axis at 3.'],
       ['Point-slope form', '<i>y</i> − <i>y</i><sub>1</sub> = <i>m</i>(<i>x</i> − <i>x</i><sub>1</sub>). Example: slope 4 through (2, 5): <i>y</i> − 5 = 4(<i>x</i> − 2).'],
-      ['y-intercept', 'Where a line crosses the y-axis. It is the <i>b</i> in <i>y</i> = <i>mx</i> + <i>b</i>.']
+      ['y-intercept', 'Where a line crosses the y-axis. It is the <i>b</i> in <i>y</i> = <i>mx</i> + <i>b</i>.'],
+      ['Parallel Postulate', 'Through a point not on a line, there is exactly one line parallel to the given line.', PPOST],
+      ['Crook problem', 'A bent path between two parallel lines. The angle at the bend = top angle + bottom angle. Example: 40° and 35° make a 75° bend.', CRMAIN],
+      ['Crook trick', 'Draw a third parallel line through the bend. Alternate interior angles split the bend into two angles you already know.', CRSPLIT]
     ],
 
     q: [
@@ -890,7 +957,103 @@
           'Right slope, but <i>b</i> is wrong: 3 = −2 + <i>b</i> means add 2, so <i>b</i> = 5.',
           'That flips but forgets to change the sign.'],
         h: 'Get the perpendicular slope first. Then plug in (4, 3) to find b.',
-        sol: ['Opposite reciprocal of 2: −1/2.', '3 = (−1/2)(4) + <i>b</i>, so 3 = −2 + <i>b</i>.', '<i>b</i> = 5.', '<i>y</i> = −1/2<i>x</i> + 5. Check: −2 + 5 = 3.'], lvl: 2 }
+        sol: ['Opposite reciprocal of 2: −1/2.', '3 = (−1/2)(4) + <i>b</i>, so 3 = −2 + <i>b</i>.', '<i>b</i> = 5.', '<i>y</i> = −1/2<i>x</i> + 5. Check: −2 + 5 = 3.'], lvl: 2 },
+      /* ===== 3.7 ===== */
+      { t: '3.7', q: 'ℓ ∥ <i>m</i>. Find m∠1.',
+        f: CRK({ a: 45, b: 30, la: '45°', lb: '30°', lv: '1', alt: 'Crook between parallel lines ℓ and m. The top angle is 45 degrees, the bottom angle is 30 degrees, and angle 1 is at the bend.' }),
+        c: ['75°', '105°', '15°', '37.5°'],
+        w: ['Draw a parallel line through the bend. Alternate interior angles split ∠1 into 45° and 30°, so m∠1 = 75°.',
+          '105° is 180 − 75. The bend angle is the sum itself, not its supplement.',
+          '15° is 45 − 30. Add the two angles; do not subtract.',
+          '37.5° is the average of 45 and 30. The bend angle is the whole sum.'],
+        h: 'Draw a third line through the bend, parallel to ℓ and m.',
+        sol: ['Draw line <i>k</i> through the bend, parallel to ℓ and <i>m</i>.', 'If lines are ∥, then alternate interior angles are ≅: the pieces of ∠1 are 45° and 30°.', 'm∠1 = 45 + 30 = 75°.'], lvl: 1 },
+      { t: '3.7', q: 'ℓ ∥ <i>m</i>. Find m∠1.',
+        f: CRK({ a: 50, b: 62, la: '50°', lb: '62°', lv: '1', alt: 'Crook between parallel lines ℓ and m. The top angle is 50 degrees, the bottom angle is 62 degrees, and angle 1 is at the bend.' }),
+        c: ['112°', '68°', '12°', '248°'],
+        w: ['Crook rule: 50 + 62 = 112°.',
+          '68° is 180 − 112. The bend angle is the sum, not its supplement.',
+          '12° is 62 − 50. Add, do not subtract.',
+          '248° is 360 − 112. That is the angle around the outside of the bend.'],
+        h: 'Bend angle = top + bottom.',
+        sol: ['Crook rule (third parallel line + alternate interior angles): top + bottom = bend.', 'm∠1 = 50 + 62 = 112°.'], lvl: 1 },
+      { t: '3.7', q: 'ℓ ∥ <i>m</i>. The bend angle is 100° and the top angle is 35°. Find x.',
+        f: CRK({ a: 35, b: 65, la: '35°', lb: 'x°', lv: '100°', alt: 'Crook between parallel lines ℓ and m. The top angle is 35 degrees, the bottom angle is x degrees, and the bend angle is 100 degrees.' }),
+        c: ['65', '135', '80', '55'],
+        w: ['35 + x = 100, so x = 100 − 35 = 65.',
+          '135 is 100 + 35. The bend is the sum, so subtract to find a missing piece.',
+          '80 is 180 − 100. That treats the bend like a linear pair.',
+          '55 is 90 − 35. The pieces add to the bend (100°), not to 90°.'],
+        h: 'Top + bottom = bend. Which one is missing?',
+        sol: ['Crook rule: 35 + x = 100.', 'Subtract 35: x = 65.'], lvl: 1 },
+      { t: '3.7', q: 'ℓ ∥ <i>m</i>. The top angle is (3x − 5)°, the bottom angle is (2x + 15)°, and the bend is 100°. Solve for x.',
+        f: CRK({ a: 49, b: 51, la: '(3x − 5)°', lb: '(2x + 15)°', lv: '100°', alt: 'Crook between parallel lines ℓ and m. The top angle is 3x minus 5 degrees, the bottom angle is 2x plus 15 degrees, and the bend angle is 100 degrees.' }),
+        c: ['x = 18', 'x = 22', 'x = 34', 'x = 49'],
+        w: ['(3x − 5) + (2x + 15) = 100 → 5x + 10 = 100 → 5x = 90 → x = 18.',
+          'That added 10 instead of subtracting: 5x = 110.',
+          'That set the sum equal to 180. The pieces add to the bend, 100°.',
+          '49 is the top angle, 3(18) − 5. The question asks for x.'],
+        h: 'Write top + bottom = 100. Combine like terms first.',
+        sol: ['Crook rule: (3x − 5) + (2x + 15) = 100.', 'Combine: 5x + 10 = 100.', 'Subtract 10: 5x = 90. Divide by 5: x = 18.', 'Check: 49 + 51 = 100. ✓'], lvl: 2 },
+      { t: '3.7', q: 'ℓ ∥ <i>m</i>. The 140° angle is on the far side of the path. Find m∠1.',
+        f: CRK({ a: 40, b: 30, la: '140°', outA: true, lb: '30°', lv: '1', alt: 'Crook between parallel lines ℓ and m. At line ℓ, the angle on the left side of the path is 140 degrees. The bottom angle is 30 degrees. Angle 1 is at the bend.' }),
+        c: ['70°', '170°', '110°', '40°'],
+        w: ['The angle on the bend’s side is 180 − 140 = 40°. Then 40 + 30 = 70°.',
+          '170° adds 140 + 30. The 140° angle is on the wrong side; use its supplement first.',
+          '110° is 140 − 30. Find the supplement of 140°, then add.',
+          '40° is only the top piece. Add the bottom piece too.'],
+        h: 'The 140° angle is outside the bend. What angle makes a straight line with it?',
+        sol: ['Linear pair: the top angle on the bend’s side is 180 − 140 = 40°.', 'Crook rule: m∠1 = 40 + 30 = 70°.'], lvl: 2 },
+      { t: '3.7', q: 'Point P is not on line <i>m</i>. How many lines go through P and are parallel to <i>m</i>?', f: PPOST,
+        c: ['Exactly one', 'None', 'Exactly two', 'Infinitely many'],
+        w: ['That is the Parallel Postulate.',
+          'There is always one: slide line <i>m</i> straight up until it reaches P.',
+          'A second line through P would have to tilt, and then it would cross <i>m</i>.',
+          'Infinitely many lines go through P, but only one of them never meets <i>m</i>.'],
+        h: 'Think of the Parallel Postulate.',
+        sol: ['Parallel Postulate: through a point not on a line, there is exactly one line parallel to the given line.', 'So there is exactly one.'], lvl: 1 },
+      { t: '3.7', q: 'In a crook problem, why do we draw a third line through the bend, parallel to ℓ and <i>m</i>?', f: CRSPLIT,
+        c: ['It splits the bend into two angles that are alternate interior angles with angles we know.', 'It makes the bend a right angle.', 'It creates vertical angles that equal the bend.', 'It makes a linear pair, so the bend is 180° minus the top angle.'],
+        w: ['Each piece of the bend matches a given angle by alternate interior angles, so we just add.',
+          'Drawing a line does not change the size of the bend.',
+          'The new pieces match the given angles as alternate interior angles, not vertical angles.',
+          'The bend is the SUM of two angles, not 180 minus one of them.'],
+        h: 'Look at the two pieces of the bend after the new line is drawn.',
+        sol: ['The new line <i>k</i> is parallel to ℓ, so the top piece is an alternate interior angle with the top angle.', '<i>k</i> is parallel to <i>m</i>, so the bottom piece is an alternate interior angle with the bottom angle.', 'Add the two pieces to get the bend.'], lvl: 1 },
+      { t: '3.7', q: 'Line <i>k</i> is drawn through the bend, parallel to ℓ. The top piece of the bend now equals the 40° angle at ℓ. Which reason justifies this?', f: CRSPLIT,
+        c: ['If lines are ∥, then alternate interior angles are ≅.', 'If lines are ∥, then consecutive interior angles are supplementary.', 'Vertical angles are ≅.', 'If two angles form a linear pair, then they are supplementary.'],
+        w: ['The top piece and the 40° angle are on opposite sides of the path, between ℓ and <i>k</i>: alternate interior angles.',
+          'The two angles are equal, not adding to 180°.',
+          'Vertical angles share a vertex. These angles are at two different points.',
+          'A linear pair shares a vertex and adds to 180°. These angles are equal and at different points.'],
+        h: 'The path is a transversal between ℓ and k. Where are the two angles?',
+        sol: ['The top piece of the path is a transversal of ℓ and <i>k</i>.', 'The two 40° angles are between ℓ and <i>k</i>, on opposite sides of the path.', 'Reason: If lines are ∥, then alternate interior angles are ≅.'], lvl: 2 },
+      { t: '3.7', q: 'ℓ ∥ <i>m</i>. The top angle is 34°, the bottom angle is 48°, and the bend is (4x + 2)°. Solve for x.',
+        f: CRK({ a: 34, b: 48, la: '34°', lb: '48°', lv: '(4x + 2)°', alt: 'Crook between parallel lines ℓ and m. The top angle is 34 degrees, the bottom angle is 48 degrees, and the bend angle is 4x plus 2 degrees.' }),
+        c: ['x = 20', 'x = 21', 'x = 82', 'x = 44.5'],
+        w: ['4x + 2 = 34 + 48 = 82, so 4x = 80 and x = 20.',
+          'That added 2 instead of subtracting: 4x = 84.',
+          '82 is the bend angle. Solve for x.',
+          'That set 4x + 2 = 180. The bend equals the sum of the two angles, 82°.'],
+        h: 'First find the bend from the crook rule. Then set it equal to 4x + 2.',
+        sol: ['Crook rule: bend = 34 + 48 = 82°.', '4x + 2 = 82.', 'Subtract 2: 4x = 80. Divide by 4: x = 20.'], lvl: 2 },
+      { t: '3.7', q: 'Two streets on a map are parallel. A bike path leaves the north street at a 25° angle, bends once, and meets the south street at a 65° angle (both on the bend’s side). What is the angle at the bend?',
+        f: CRK({ a: 25, b: 65, la: '25°', lb: '65°', lv: '?', alt: 'Two parallel streets, ℓ on top and m below. A bike path makes a 25 degree angle with the top street, bends, and makes a 65 degree angle with the bottom street. The bend angle is marked with a question mark.' }),
+        c: ['90°', '40°', '270°', '45°'],
+        w: ['Crook rule: 25 + 65 = 90°. The path makes a right-angle turn.',
+          '40° is 65 − 25. Add the angles.',
+          '270° is the angle around the outside of the bend (360 − 90).',
+          '45° is the average. The bend is the full sum.'],
+        h: 'This is a crook problem. Bend = top + bottom.',
+        sol: ['The streets are parallel lines and the path is a crook.', 'Bend = 25 + 65 = 90°.'], lvl: 1 },
+      { t: '3.7', q: 'Which statement is the Parallel Postulate?',
+        c: ['Through a point not on a line, there is exactly one line parallel to the given line.', 'Two lines that never meet are parallel.', 'If two lines are parallel, then alternate interior angles are ≅.', 'Through any two points, there is exactly one line.'],
+        w: ['That is the Parallel Postulate.',
+          'Skew lines never meet but are not parallel. Also, this is not the postulate.',
+          'That is the Alternate Interior Angles Theorem, not the Parallel Postulate.',
+          'That is a different postulate. It is about two points, not parallel lines.'],
+        h: 'The Parallel Postulate is about a point and a line.',
+        sol: ['Parallel Postulate: through a point not on a line, there is exactly one line parallel to the given line.'], lvl: 1 }
     ]
   };
 })();
