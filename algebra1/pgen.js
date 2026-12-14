@@ -3325,6 +3325,180 @@
       h: 'Divide: subtract exponents.', sol: ['−' + k + ' − (−6) = ' + (6 - k) + '.', pw(10, 6 - k) + '.'] };
   });
 
+  /* ================= BANK 14 (batch 25): exponential growth & decay on earlier pictures; all 6 batch-25 infographics held ================= */
+  T('b25-i1', ['two-savings-jars'], '6.5', 1, function (r) {
+    var P = r.p([100, 200, 500, 1000]), rt = r.p([2, 3, 4, 5, 6]), t = r.i(2, 10), A = rnd(P * Math.pow(1 + rt / 100, t), 2);
+    return { v: { P: P, rt: rt, t: t }, q: 'The right jar\'s ' + M(P) + ' goes into an account earning ' + rt + '% a year, compounded yearly. How much is there after ' + t + ' years (nearest cent)?', ov: { right: ['Start ' + M(P), rt + '% a year'] },
+      a: M(A), why: P + '(1.' + (rt < 10 ? '0' : '') + rt + ')' + sup(t) + ' ≈ ' + M(A) + '.',
+      w: [[M(P * (1 + rt * t / 100)), 'That is simple interest; compounding earns interest on interest.'], [M(rnd(P * Math.pow(1 + rt / 100, t - 1), 2)), 'Raise to the ' + t + ' power.'], [M(rnd(P * (1 + rt / 100) * t, 2)), 'Use an exponent, not × ' + t + '.']],
+      h: 'A = P(1 + r)ᵗ.', sol: ['r = ' + rt / 100 + '.', 'A = ' + P + '(' + (1 + rt / 100) + ')' + sup(t) + '.', '≈ ' + M(A) + '.'] };
+  });
+  T('b25-i2', ['two-savings-jars'], '6.5', 1, function (r) {
+    var P = r.p([200, 500, 1000, 2000]), rt = r.p([3, 4, 5, 6]), t = r.i(2, 8), A = rnd(P * Math.pow(1 + rt / 100, t), 2), I = rnd(A - P, 2);
+    return { v: { P: P, rt: rt, t: t }, q: M(P) + ' earns ' + rt + '% a year, compounded yearly, for ' + t + ' years. How much INTEREST is earned (nearest cent)?', ov: { right: ['Start ' + M(P), rt + '% a year'] },
+      a: M(I), why: 'Balance ≈ ' + M(A) + '. Interest = ' + M(A) + ' − ' + M(P) + ' = ' + M(I) + '.',
+      w: [[M(A), 'That is the whole balance; subtract the ' + M(P) + '.'], [M(P * rt * t / 100), 'That is simple interest.'], [M(rnd(P * rt / 100, 2)), 'That is one year.']],
+      h: 'Balance − start.', sol: ['A ≈ ' + M(A) + '.', M(A) + ' − ' + M(P) + ' = ' + M(I) + '.'] };
+  });
+  T('b25-i3', ['two-savings-jars'], '6.5', 2, function (r) {
+    var P = r.p([500, 1000, 2000]), rt = r.p([4, 5, 6, 8]), t = r.i(3, 10), C = rnd(P * Math.pow(1 + rt / 100, t), 2), S = P * (1 + rt * t / 100), X = rnd(C - S, 2);
+    return { v: { P: P, rt: rt, t: t }, q: 'Left jar: ' + M(P) + ' at ' + rt + '% SIMPLE interest. Right jar: ' + M(P) + ' at ' + rt + '% compounded yearly. After ' + t + ' years, how much more does the right jar have?', ov: { left: [M(P) + ' simple', rt + '% a year'], right: [M(P) + ' compound', rt + '% a year'] },
+      a: M(X), why: 'Compound ≈ ' + M(C) + '; simple = ' + M(S) + '. Difference ' + M(X) + '.',
+      w: [[M(rnd(C - P, 2)), 'That is all the compound interest.'], [M(rnd(S - P, 2)), 'That is all the simple interest.'], ['$0.00', 'Compounding earns interest on interest.']],
+      h: 'Find both balances.', sol: ['Simple: ' + P + '(1 + ' + rt / 100 + ' × ' + t + ') = ' + M(S) + '.', 'Compound ≈ ' + M(C) + '.', 'Extra: ' + M(X) + '.'] };
+  });
+  T('b25-i4', ['two-savings-jars'], '6.4', 1, function (r) {
+    var rt = r.p([2, 3, 4, 5, 6, 7, 8, 9, 12, 15]), g = rnd(1 + rt / 100, 2);
+    return { v: { rt: rt }, q: 'A savings account grows ' + rt + '% a year. What is the yearly growth factor b in A = P · bᵗ?', ov: { right: rt + '% a year' },
+      a: String(g), why: '1 + ' + rt + '% = 1 + ' + rt / 100 + ' = ' + g + '.',
+      w: [[String(rnd(rt / 100, 2)), 'Add 1: you keep the money AND earn ' + rt + '%.'], [String(1 + rt), 'Write ' + rt + '% as ' + rt / 100 + '.'], [String(rnd(1 - rt / 100, 2)), 'Growth adds; decay subtracts.']],
+      h: 'b = 1 + r.', sol: [rt + '% = ' + rt / 100 + '.', 'b = 1 + ' + rt / 100 + ' = ' + g + '.'] };
+  });
+  T('b25-i5', ['two-savings-jars'], '6.4', 2, function (r) {
+    var a = r.p([20, 30, 40, 50]), P = r.p([400, 500, 600]), rt = r.p([6, 8, 10]), t = r.p([5, 10, 15, 20]), L = P + a * t, Rv = rnd(P * Math.pow(1 + rt / 100, t), 2); if (Math.abs(L - Rv) < 5) return null;
+    var A = Rv > L ? 'The right jar (' + M(Rv) + ' vs ' + M(L) + ')' : 'The left jar (' + M(L) + ' vs ' + M(Rv) + ')';
+    return { v: { a: a, P: P, rt: rt, t: t }, q: 'Both jars start with ' + M(P) + '. The left adds ' + M(a) + ' a year (linear). The right grows ' + rt + '% a year (exponential). Which has more after ' + t + ' years?', ov: { left: ['Start ' + M(P), '+' + M(a) + ' a year'], right: ['Start ' + M(P), '+' + rt + '% a year'] },
+      a: A, why: 'Left: ' + P + ' + ' + a + '(' + t + ') = ' + M(L) + '. Right: ' + P + '(' + (1 + rt / 100) + ')' + sup(t) + ' ≈ ' + M(Rv) + '.',
+      w: [[Rv > L ? 'The left jar (' + M(L) + ' vs ' + M(Rv) + ')' : 'The right jar (' + M(Rv) + ' vs ' + M(L) + ')', 'Compute both balances.'], ['They are equal', 'Compute both: they differ.'], ['The right jar, always from year 1', 'Early on, linear can be ahead.']],
+      h: 'Compute both.', sol: ['Left: ' + M(L) + '.', 'Right ≈ ' + M(Rv) + '.'] };
+  });
+  T('b25-i6', ['two-savings-jars'], '6.5', 2, function (r) {
+    var rt = r.p([4, 5, 6, 8, 9, 10, 12]), P = r.p([100, 500]), y = 0, v = P; while (v < 2 * P) { v *= 1 + rt / 100; y++; }
+    return { v: { rt: rt, P: P }, q: M(P) + ' grows ' + rt + '% a year, compounded yearly. After how many full years has it at least doubled?', ov: { right: ['Start ' + M(P), rt + '% a year'] },
+      a: y + ' years', why: P + '(' + (1 + rt / 100) + ')' + sup(y) + ' ≈ ' + M(rnd(P * Math.pow(1 + rt / 100, y), 2)) + ' ≥ ' + M(2 * P) + ', but year ' + (y - 1) + ' is ≈ ' + M(rnd(P * Math.pow(1 + rt / 100, y - 1), 2)) + '.',
+      w: [[Math.ceil(100 / rt) + ' years', 'That is simple interest; compounding is faster.'], [(y - 1) + ' years', 'Not quite double yet.'], [2 * rt + ' years', 'Test powers of ' + (1 + rt / 100) + '.']],
+      h: 'Try years until ≥ ' + M(2 * P) + '.', sol: ['Year ' + (y - 1) + ': ≈ ' + M(rnd(P * Math.pow(1 + rt / 100, y - 1), 2)) + '.', 'Year ' + y + ': ≈ ' + M(rnd(P * Math.pow(1 + rt / 100, y), 2)) + '.'] };
+  });
+  T('b25-d1', ['used-car-lot'], '6.5', 1, function (r) {
+    var P = r.p([12000, 15000, 18000, 20000, 24000]), rt = r.p([10, 15, 20]), t = r.i(2, 6), V = Math.round(P * Math.pow(100 - rt, t) / Math.pow(100, t));
+    return { v: { P: P, rt: rt, t: t }, q: 'A car costs ' + M(P) + ' and loses ' + rt + '% of its value each year. What is it worth after ' + t + ' years (nearest dollar)?', ov: { card: [M(P) + ' new', '−' + rt + '% a year'] }, note: 'Made-up model.',
+      a: M(V), why: P + '(' + (1 - rt / 100) + ')' + sup(t) + ' ≈ ' + M(V) + '.',
+      w: [[M(P * (1 - rt * t / 100)), 'It loses ' + rt + '% of the NEW value each year: multiply by ' + (1 - rt / 100) + ' each year.'], [M(Math.round(P * Math.pow(1 + rt / 100, t))), 'It is losing value: use 1 − ' + rt / 100 + '.'], [M(Math.round(P * Math.pow(rt / 100, t))), 'Multiply by what is KEPT: ' + (1 - rt / 100) + '.']],
+      h: 'V = P(1 − r)ᵗ.', sol: ['b = 1 − ' + rt / 100 + ' = ' + (1 - rt / 100) + '.', 'V ≈ ' + M(V) + '.'] };
+  });
+  T('b25-d2', ['used-car-lot'], '6.4', 1, function (r) {
+    var rt = r.p([5, 8, 10, 12, 15, 20, 25]), b = rnd(1 - rt / 100, 2);
+    return { v: { rt: rt }, q: 'A car loses ' + rt + '% of its value each year. What is the decay factor b in V = P · bᵗ?', ov: { card: '−' + rt + '% a year' },
+      a: String(b), why: '1 − ' + rt / 100 + ' = ' + b + '.',
+      w: [[String(rnd(1 + rt / 100, 2)), 'Losing value: subtract.'], [String(rnd(rt / 100, 2)), 'That is the part lost; b is the part kept.'], [String(100 - rt), 'Write it as a decimal.']],
+      h: 'b = 1 − r.', sol: [rt + '% = ' + rt / 100 + '.', 'b = ' + b + '.'] };
+  });
+  T('b25-d3', ['used-car-lot'], '6.4', 1, function (r) {
+    var b = r.p([0.95, 0.9, 0.88, 0.85, 0.8, 0.75]), P = r.p([15000, 20000]), l = Math.round(100 - b * 100);
+    return { v: { b: b }, q: 'A car\'s value is V = ' + P.toLocaleString('en-US') + '(' + b + ')ᵗ. What percent of its value does it lose each year?', ov: { card: 'V = ' + P.toLocaleString('en-US') + '(' + b + ')ᵗ' }, note: 'Made-up model.',
+      a: l + '%', why: '1 − ' + b + ' = ' + rnd(1 - b, 2) + ' = ' + l + '% lost.',
+      w: [[Math.round(b * 100) + '%', 'That is the percent KEPT.'], [rnd(b, 2) + '%', 'Subtract from 1, then write as a percent.'], [(100 + l) + '%', 'It loses value, so it is less than 100%.']],
+      h: '1 − b.', sol: ['Kept: ' + b + '.', 'Lost: ' + l + '%.'] };
+  });
+  T('b25-d4', ['used-car-lot'], '6.5', 2, function (r) {
+    var P = r.p([15000, 18000, 20000]), rt = r.p([10, 15, 20]), t = r.i(2, 5), V = Math.round(P * Math.pow(100 - rt, t) / Math.pow(100, t));
+    return { v: { P: P, rt: rt, t: t }, q: 'A ' + M(P) + ' car loses ' + rt + '% of its value each year. How much value has it lost after ' + t + ' years (nearest dollar)?', ov: { card: [M(P) + ' new', '−' + rt + '% a year'] }, note: 'Made-up model.',
+      a: M(P - V), why: 'Value ≈ ' + M(V) + '. Lost: ' + M(P) + ' − ' + M(V) + ' = ' + M(P - V) + '.',
+      w: [[M(V), 'That is what it is still worth.'], [M(P * rt * t / 100), 'Each year it loses ' + rt + '% of a SMALLER value.'], [M(P * rt / 100), 'That is only year 1.']],
+      h: 'New − value now.', sol: ['V ≈ ' + M(V) + '.', 'Lost: ' + M(P - V) + '.'] };
+  });
+  T('b25-d5', ['used-car-lot'], '6.4', 1, function (r) {
+    var b = r.p([0.85, 0.9, 0.92, 1.04, 1.06, 1.1]), P = r.p([8000, 12000]), g = b > 1, pc = Math.round(Math.abs(b - 1) * 100), A = (g ? 'Growth: ' : 'Decay: ') + pc + '% a year';
+    return { v: { b: b }, q: 'A model is V = ' + P.toLocaleString('en-US') + '(' + b + ')ᵗ. Is this growth or decay, and by what percent each year?', ov: { card: 'V = ' + P.toLocaleString('en-US') + '(' + b + ')ᵗ' }, note: 'Made-up model.',
+      a: A, why: 'b = ' + b + (g ? ' > 1: growth of ' : ' < 1: decay of ') + pc + '%.',
+      w: [[(g ? 'Decay: ' : 'Growth: ') + pc + '% a year', 'b ' + (g ? '> 1 means growth.' : '< 1 means decay.')], [(g ? 'Growth: ' : 'Decay: ') + Math.round(b * 100) + '% a year', 'Compare b with 1: ' + pc + '%.'], ['Neither: it stays the same', 'b is not 1.']],
+      h: 'Compare b with 1.', sol: ['b = ' + b + '.', A + '.'] };
+  });
+  T('b25-d6', ['used-car-lot'], '6.5', 2, function (r) {
+    var rt = r.p([10, 12, 15, 20, 25]), P = r.p([16000, 20000]), y = 0, v = P; while (v >= P / 2) { v *= 1 - rt / 100; y++; }
+    return { v: { rt: rt, P: P }, q: 'A ' + M(P) + ' car loses ' + rt + '% of its value each year. After how many full years is it first worth less than half?', ov: { card: [M(P) + ' new', '−' + rt + '% a year'] }, note: 'Made-up model.',
+      a: y + ' years', why: 'Year ' + (y - 1) + ': ≈ ' + M(Math.round(P * Math.pow(1 - rt / 100, y - 1))) + '. Year ' + y + ': ≈ ' + M(Math.round(P * Math.pow(1 - rt / 100, y))) + ' < ' + M(P / 2) + '.',
+      w: [[Math.ceil(50 / rt) + ' years', 'It loses ' + rt + '% of a smaller value each year: slower than that.'], [(y - 1) + ' years', 'Still worth at least half.'], [(y + 2) + ' years', 'It is below half sooner.']],
+      h: 'Multiply by ' + (1 - rt / 100) + ' each year.', sol: ['Year ' + (y - 1) + ' ≈ ' + M(Math.round(P * Math.pow(1 - rt / 100, y - 1))) + '.', 'Year ' + y + ' ≈ ' + M(Math.round(P * Math.pow(1 - rt / 100, y))) + '.'] };
+  });
+  function bnc(h, p) { return { card: ['Dropped from ' + h + ' ft', 'Rebounds to ' + p + '%'] }; }
+  T('b25-b1', ['soccer-kick'], '6.5', 1, function (r) {
+    var h = r.p([6, 8, 10, 12]), p = r.p([60, 70, 75, 80]), n = r.i(2, 5), H = rnd(h * Math.pow(p / 100, n), 2);
+    return { v: { h: h, p: p, n: n }, q: 'A ball dropped from ' + h + ' ft rebounds to ' + p + '% of its previous height each bounce. How high is bounce ' + n + ' (nearest hundredth)?', ov: bnc(h, p), note: 'Made-up model.',
+      a: H + ' ft', why: h + '(' + p / 100 + ')' + sup(n) + ' ≈ ' + H + '.',
+      w: [[rnd(h - h * (1 - p / 100) * n, 2) + ' ft', 'Each bounce keeps ' + p + '% of the LAST height.'], [rnd(h * Math.pow(p / 100, n - 1), 2) + ' ft', 'That is bounce ' + (n - 1) + '.'], [rnd(h * Math.pow(1 - p / 100, n), 2) + ' ft', 'Multiply by what is KEPT: ' + p / 100 + '.']],
+      h: 'h(n) = h₀ · bⁿ.', sol: ['b = ' + p / 100 + '.', h + '(' + p / 100 + ')' + sup(n) + ' ≈ ' + H + ' ft.'] };
+  });
+  T('b25-b2', ['soccer-kick'], '6.4', 1, function (r) {
+    var p = r.p([55, 60, 65, 70, 75, 80, 85]);
+    return { v: { p: p }, q: 'A ball rebounds to ' + p + '% of its previous height. What percent of the height is lost on each bounce?', ov: { card: 'Rebounds to ' + p + '%' },
+      a: (100 - p) + '%', why: '100% − ' + p + '% = ' + (100 - p) + '%.',
+      w: [[p + '%', 'That is what is kept.'], [(100 + p) + '%', 'Subtract from 100%.'], [rnd(p / 100, 2) + '%', 'Subtract from 100%.']],
+      h: 'Kept + lost = 100%.', sol: ['100 − ' + p + ' = ' + (100 - p) + '%.'] };
+  });
+  T('b25-b3', ['soccer-kick'], '6.4', 1, function (r) {
+    var h = r.p([6, 8, 10, 12]), p = r.p([60, 70, 75, 80]), b = p / 100;
+    return { v: { h: h, p: p }, q: 'A ball dropped from ' + h + ' ft rebounds to ' + p + '% of its previous height. Which models the height after n bounces?', ov: bnc(h, p), note: 'Made-up model.',
+      a: 'h(n) = ' + h + '(' + b + ')ⁿ', why: 'Start ' + h + '; multiply by ' + b + ' each bounce.',
+      w: [['h(n) = ' + h + '(' + rnd(1 + b, 2) + ')ⁿ', 'The height shrinks: b < 1.'], ['h(n) = ' + h + ' − ' + b + 'n', 'It shrinks by a percent, not a fixed amount.'], ['h(n) = ' + b + '(' + h + ')ⁿ', 'The start goes in front; the factor is the base.']],
+      h: 'Start · factorⁿ.', sol: ['a = ' + h + '.', 'b = ' + b + '.', 'h(n) = ' + h + '(' + b + ')ⁿ.'] };
+  });
+  T('b25-b4', ['soccer-kick'], '6.5', 2, function (r) {
+    var h = r.p([6, 8, 10, 12]), p = r.p([50, 60, 70, 75]), n = 0, v = h; while (v >= 1) { v *= p / 100; n++; }
+    return { v: { h: h, p: p }, q: 'A ball dropped from ' + h + ' ft rebounds to ' + p + '% of its previous height. On which bounce is it first under 1 ft high?', ov: bnc(h, p), note: 'Made-up model.',
+      a: 'Bounce ' + n, why: 'Bounce ' + (n - 1) + ' ≈ ' + rnd(h * Math.pow(p / 100, n - 1), 2) + ' ft; bounce ' + n + ' ≈ ' + rnd(h * Math.pow(p / 100, n), 2) + ' ft.',
+      w: [['Bounce ' + (n - 1), 'Still at least 1 ft.'], ['Bounce ' + (n + 1), 'It is under 1 ft one bounce sooner.'], ['Bounce ' + Math.ceil((h - 1) / (h * (1 - p / 100))), 'It loses a percent, not a fixed amount.']],
+      h: 'Multiply by ' + p / 100 + ' until under 1.', sol: ['Bounce ' + (n - 1) + ' ≈ ' + rnd(h * Math.pow(p / 100, n - 1), 2) + '.', 'Bounce ' + n + ' ≈ ' + rnd(h * Math.pow(p / 100, n), 2) + '.'] };
+  });
+  T('b25-b5', ['soccer-kick'], '6.4', 1, function (r) {
+    var p = r.p([50, 60, 70, 80, 90]), n = r.i(2, 3), pc = rnd(100 * Math.pow(p / 100, n), 1);
+    return { v: { p: p, n: n }, q: 'A ball rebounds to ' + p + '% of its previous height. After ' + n + ' bounces, what percent of the starting height does it reach?', ov: { card: 'Rebounds to ' + p + '%' },
+      a: pc + '%', why: '(' + p / 100 + ')' + sup(n) + ' = ' + rnd(Math.pow(p / 100, n), 4) + ' = ' + pc + '%.',
+      w: [[(100 - n * (100 - p)) + '%', 'Multiply by ' + p / 100 + ' each time; do not subtract ' + (100 - p) + ' each time.'], [p + '%', 'That is after 1 bounce.'], [rnd(p * n, 1) + '%', 'Use an exponent.']],
+      h: 'Multiply by ' + p / 100 + ' ' + n + ' times.', sol: ['(' + p / 100 + ')' + sup(n) + ' ≈ ' + rnd(Math.pow(p / 100, n), 4) + '.', pc + '%.'] };
+  });
+  T('b25-b6', ['soccer-kick'], '6.4', 1, function (r) {
+    var h = r.p([5, 8, 10, 12, 16, 20]), p = r.p([50, 60, 75, 80]), h1 = rnd(h * p / 100, 2);
+    return { v: { h: h, h1: h1 }, q: 'A ball dropped from ' + h + ' ft bounces back to ' + h1 + ' ft. What percent of its height does it keep each bounce?', ov: { card: [h + ' ft → ' + h1 + ' ft'] }, note: 'Made-up numbers.',
+      a: p + '%', why: h1 + ' ÷ ' + h + ' = ' + p / 100 + ' = ' + p + '%.',
+      w: [[(100 - p) + '%', 'That is the percent lost.'], [rnd(100 * h / h1, 1) + '%', 'Divide the bounce by the drop: ' + h1 + ' ÷ ' + h + '.'], [rnd(h - h1, 2) + '%', 'Divide, then write as a percent.']],
+      h: 'New ÷ old.', sol: [h1 + ' ÷ ' + h + ' = ' + p / 100 + '.', p + '%.'] };
+  });
+  var JNOTE = 'A made-up doubling game.';
+  T('b25-j1', ['jelly-bean-jar'], '6.4', 1, function (r) {
+    var n = r.i(5, 20), v = Math.pow(2, n - 1);
+    return { v: { n: n }, q: 'In a game, day 1 gives 1 bean and each day gives twice as many as the day before. How many beans on day ' + n + '?', ov: { card: ['Day 1: 1 bean', 'Doubles daily'] }, note: JNOTE,
+      a: v.toLocaleString('en-US') + ' beans', why: 'Day n gives 2' + sup('n−1') + ': 2' + sup(n - 1) + ' = ' + v.toLocaleString('en-US') + '.',
+      w: [[(2 * v).toLocaleString('en-US') + ' beans', 'Day 1 is 2⁰, so day ' + n + ' is 2' + sup(n - 1) + '.'], [2 * n + ' beans', 'Doubling is exponential, not 2 × ' + n + '.'], [(n * n).toLocaleString('en-US') + ' beans', 'The day is the exponent, not the base.']],
+      h: 'Day n: 2ⁿ⁻¹.', sol: ['Day ' + n + ': 2' + sup(n - 1) + '.', '= ' + v.toLocaleString('en-US') + '.'] };
+  });
+  T('b25-j2', ['jelly-bean-jar'], '6.4', 1, function (r) {
+    var g = r.p([3, 5, 10, 25]), n = r.i(4, 12), v = g * Math.pow(2, n - 1);
+    return { v: { g: g, n: n }, q: 'Day 1 gives ' + g + ' beans, and the amount doubles each day. How many beans on day ' + n + '?', ov: { card: ['Day 1: ' + g + ' beans', 'Doubles daily'] }, note: JNOTE,
+      a: v.toLocaleString('en-US') + ' beans', why: g + ' · 2' + sup(n - 1) + ' = ' + v.toLocaleString('en-US') + '.',
+      w: [[(g * Math.pow(2, n)).toLocaleString('en-US') + ' beans', 'Day 1 is ' + g + ' · 2⁰.'], [(Math.pow(2 * g, n - 1)).toLocaleString('en-US') + ' beans', 'Only the 2 is raised to the power.'], [(g + 2 * (n - 1)) + ' beans', 'Doubling multiplies; it does not add 2.']],
+      h: 'g · 2ⁿ⁻¹.', sol: ['2' + sup(n - 1) + ' = ' + Math.pow(2, n - 1) + '.', '× ' + g + ' = ' + v.toLocaleString('en-US') + '.'] };
+  });
+  T('b25-j3', ['jelly-bean-jar'], '6.4', 2, function (r) {
+    var g = r.p([100, 200, 500, 1000]), n = r.i(6, 14), d = Math.pow(2, n - 1); if (d === g) return null;
+    var A = d > g ? 'Doubling (' + d.toLocaleString('en-US') + ' vs ' + g + ')' : 'Steady (' + g + ' vs ' + d.toLocaleString('en-US') + ')';
+    return { v: { g: g, n: n }, q: 'Choice A gives ' + g + ' beans every day. Choice B gives 1 bean on day 1 and doubles each day. Which gives more ON day ' + n + '?', ov: { card: ['A: ' + g + ' a day', 'B: 1, doubling'] }, note: JNOTE,
+      a: A, why: 'B on day ' + n + ': 2' + sup(n - 1) + ' = ' + d.toLocaleString('en-US') + '. A: ' + g + '.',
+      w: [[d > g ? 'Steady (' + g + ' vs ' + d.toLocaleString('en-US') + ')' : 'Doubling (' + d.toLocaleString('en-US') + ' vs ' + g + ')', 'Compare ' + g + ' with ' + d.toLocaleString('en-US') + '.'], ['They are equal', 'Compute 2' + sup(n - 1) + '.'], ['Doubling (' + 2 * n + ' vs ' + g + ')', 'Doubling is 2' + sup(n - 1) + ', not 2 × ' + n + '.']],
+      h: 'Compute 2ⁿ⁻¹.', sol: ['B: ' + d.toLocaleString('en-US') + '.', 'A: ' + g + '.'] };
+  });
+  T('b25-j4', ['jelly-bean-jar'], '6.4', 2, function (r) {
+    var n = r.i(4, 16), S = Math.pow(2, n) - 1;
+    return { v: { n: n }, q: 'Day 1 gives 1 bean and each day doubles. How many beans in all after ' + n + ' days? (Hint: the total is always one less than the next day\'s amount.)', ov: { card: ['Day 1: 1 bean', 'Doubles daily'] }, note: JNOTE,
+      a: S.toLocaleString('en-US') + ' beans', why: '1 + 2 + … + 2' + sup(n - 1) + ' = 2' + sup(n) + ' − 1 = ' + S.toLocaleString('en-US') + '.',
+      w: [[Math.pow(2, n - 1).toLocaleString('en-US') + ' beans', 'That is day ' + n + ' alone.'], [Math.pow(2, n).toLocaleString('en-US') + ' beans', 'Subtract 1.'], [(2 * n).toLocaleString('en-US') + ' beans', 'Add up the doubling amounts.']],
+      h: 'Total = 2ⁿ − 1.', sol: ['2' + sup(n) + ' = ' + Math.pow(2, n).toLocaleString('en-US') + '.', '− 1 = ' + S.toLocaleString('en-US') + '.'] };
+  });
+  T('b25-j5', ['jelly-bean-jar'], '6.4', 1, function (r) {
+    var v = r.p([3, 5, 6, 10, 25]), k = r.i(3, 9), T0 = v * Math.pow(2, k);
+    return { v: { v: v, k: k, T0: T0 }, q: 'A game starts with ' + v + ' beans (round 0) and doubles each round. In which round are there ' + T0.toLocaleString('en-US') + ' beans?', ov: { card: ['Round 0: ' + v, 'Doubles each round'] }, note: JNOTE,
+      a: 'Round ' + k, why: T0 + ' ÷ ' + v + ' = ' + Math.pow(2, k) + ' = 2' + sup(k) + '.',
+      w: [['Round ' + (k + 1), 'Round 0 is the start: ' + v + ' · 2' + sup(k) + '.'], ['Round ' + (k - 1), 'Check: ' + v + ' · 2' + sup(k - 1) + ' = ' + v * Math.pow(2, k - 1) + '.'], ['Round ' + Math.round(T0 / v / 2), 'Find the power of 2, not half.']],
+      h: 'Divide by ' + v + ', find the power of 2.', sol: [T0 + ' ÷ ' + v + ' = ' + Math.pow(2, k) + '.', '2' + sup(k) + ' → round ' + k + '.'] };
+  });
+  T('b25-j6', ['jelly-bean-jar'], '6.4', 1, function (r) {
+    var v = r.p([2, 3, 5, 10, 50]), t = r.i(3, 10);
+    return { v: { v: v, t: t }, q: 'The beans in a game follow f(t) = ' + v + ' · 2ᵗ. Find f(' + t + ').', ov: { card: 'f(t) = ' + v + ' · 2ᵗ' }, note: JNOTE,
+      a: (v * Math.pow(2, t)).toLocaleString('en-US'), why: v + ' · 2' + sup(t) + ' = ' + v + ' · ' + Math.pow(2, t) + ' = ' + v * Math.pow(2, t) + '.',
+      w: [[Math.pow(2 * v, t).toLocaleString('en-US'), 'Only 2 is raised to the power.'], [(v * 2 * t).toLocaleString('en-US'), '2ᵗ is not 2 × t.'], [(v * Math.pow(2, t - 1)).toLocaleString('en-US'), 'Use t = ' + t + ' as the exponent.']],
+      h: 'Exponent first.', sol: ['2' + sup(t) + ' = ' + Math.pow(2, t) + '.', '× ' + v + ' = ' + v * Math.pow(2, t) + '.'] };
+  });
+
   /* ================= ENGINE ================= */
   function sceneOk(id) { return SC[id] && !SC[id].missing; }
   function active(tp) { return tp.scenes.some(sceneOk); }
