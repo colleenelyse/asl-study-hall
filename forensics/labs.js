@@ -69,6 +69,12 @@
     '.pk-dry{display:flex;align-items:center;gap:10px;margin-top:10px;width:100%;justify-content:center}',
     '.pk-drip{animation:lbdrip 1.3s infinite}.pk-air{animation:lbwave 1.2s infinite}',
     '.lb-ghost{position:fixed;z-index:60;pointer-events:none;width:120px;height:120px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}',
+    '.pk-pack{position:relative;height:270px;max-width:340px;margin:6px auto 0;border-radius:14px;background:radial-gradient(ellipse at 50% 92%,rgba(255,255,255,.10),rgba(255,255,255,0) 60%),var(--k-surface2);border:1px solid var(--k-line);overflow:hidden}',
+    '.pk-pack img,.pk-pack .pk-fr{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:none;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}',
+    '.pk-pack .pk-ghost{position:absolute;left:50%;top:6px;width:92px;height:92px;margin-left:-46px;pointer-events:none}',
+    '.pk-pack .pk-cap{left:50%;bottom:auto;top:0}',
+    '.pk-pack .pk-seal{left:50%;top:auto;transform:translateX(-50%);height:30px}',
+    '.pk-pack .pk-cap2{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:13px;font-weight:800;color:var(--k-mute)}',
     '.pk-res li{margin:6px 0}.pk-score{font-size:26px;font-weight:900;margin:4px 0 8px}',
     /* Develop a Print */
     '.fp-wrap{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:18px;align-items:start}@media(max-width:820px){.fp-wrap{grid-template-columns:1fr}}',
@@ -212,14 +218,15 @@
       else { q = 'How do you pick up the ' + it.name.toLowerCase() + '?'; opts = [['Carefully, with gloved hands, touching as little as possible', 1, 'Gloved hands, and as little touching as possible, so prints and DNA stay on the item.'], ['With the evidence vacuum', 0, 'The vacuum is for many tiny fibers, not for a whole item.'], ['Quickly with bare hands, since it is already photographed', 0, 'Bare hands always add your DNA and prints. Gloves stay on.']]; }
     }
     if (st.step === 4) return pkLabel(st);
-    if (st.step === 5) { q = 'You sealed the package with evidence tape. Where do your initials and the date go?'; opts = [['Across the tape, crossing onto the package on both sides', 1, 'If anyone opens it, the writing breaks and no longer lines up, so tampering shows.'], ['On the tape only, in the middle', 0, 'The writing must cross the edges of the tape onto the package, so a broken seal shows.'], ['Nowhere: writing on the tape can damage the evidence', 0, 'Writing goes on the outside of the package, not on the evidence. Initials and the date across the seal show who sealed it and when.']]; }
+    if (st.step === 5) { q = 'Now seal the package with evidence tape. Where do your initials and the date go?'; opts = [['Across the tape, crossing onto the package on both sides', 1, 'If anyone opens it, the writing breaks and no longer lines up, so tampering shows.'], ['On the tape only, in the middle', 0, 'The writing must cross the edges of the tape onto the package, so a broken seal shows.'], ['Nowhere: writing on the tape can damage the evidence', 0, 'Writing goes on the outside of the package, not on the evidence. Initials and the date across the seal show who sealed it and when.']]; }
     if (st.step === 6) { q = 'You hand the package to the detective who will take it to the lab. What happens now?'; opts = [['Both of you sign the chain of custody log with names, date, and time', 1, 'Every handoff is written down, so there is no gap. An unbroken chain of custody lets the evidence be used in court.'], ['Hand it over. Only the lab needs to sign', 0, 'A handoff nobody signed is a gap in the chain of custody. The defense can argue someone tampered with it.'], ['Keep it in your car overnight, then sign in the morning', 0, 'Unrecorded time is a gap in the chain. The judge may not allow the evidence.']]; }
     var order = shuffle(opts);
-    w.innerHTML = '<p class="lb-q">' + esc(q) + '</p><div class="lb-opts">' + order.map(function (o, i) { return '<button class="lb-opt" type="button" data-i="' + i + '">' + esc(o[0]) + '</button>'; }).join('') + '</div>' + spk(q + ' ' + order.map(function (o) { return o[0]; }).join('. '), 'Read the question');
+    w.innerHTML = (st.step >= 5 && st.packHtml ? '<div class="pk-pack" role="img" aria-label="The packaged item">' + st.packHtml + '</div>' : '') + '<p class="lb-q">' + esc(q) + '</p><div class="lb-opts">' + order.map(function (o, i) { return '<button class="lb-opt" type="button" data-i="' + i + '">' + esc(o[0]) + '</button>'; }).join('') + '</div>' + spk(q + ' ' + order.map(function (o) { return o[0]; }).join('. '), 'Read the question');
     w.querySelectorAll('.lb-opt').forEach(function (b) { b.onclick = function () {
       var o = order[+b.getAttribute('data-i')];
       if (o[1]) { b.classList.add('good'); w.querySelectorAll('.lb-opt').forEach(function (x) { x.disabled = true; });
         fb(st, o[1] === 2 ? 'alt' : 'ok', o[1] === 2 ? '✓ Also correct' : '✓ Right', '<p>' + o[2] + '</p>');
+        if (st.step === 5 && st.c) { var pk = w.querySelector('.pk-pack'); if (pk) sealOn(pk, st.c).then(function () { st.packHtml = pk.innerHTML; }); }
         if (st.step === 6) { var run = DB.pk.run; nextBtn(st, run.i + 1 >= run.ids.length ? 'See Results' : 'Next Item').onclick = function () { finishItem(st); }; }
         else nextBtn(st, 'Next step').onclick = function () { st.step++; pkStep(st); }; }
       else { st.missed = true; b.classList.add('bad'); b.disabled = true; fb(st, 'no', '✗ Not quite: “' + esc(o[0]) + '”', '<p>' + o[2] + '</p><p>Try another choice.</p>'); }
@@ -262,8 +269,13 @@
         var d = w.querySelector('#pkDry'); if (d) d.classList.add('show'); return; }
       if (c === it.ok || (it.alt && it.alt[c])) {
         st.done = true; var alt = c !== it.ok;
-        fly(st.el.querySelector('.pk-art svg'), b, function () {
-          b.classList.add(alt ? 'alt' : 'good'); seal(b);
+        var svg = st.el.querySelector('.pk-art svg'), stage = document.createElement('div'); stage.className = 'pk-pack'; stage.setAttribute('role', 'img'); stage.setAttribute('aria-label', 'The ' + it.name.toLowerCase() + ' goes into the ' + CONT[c].name.toLowerCase() + ', and it is closed' + (run.lv === 3 ? '.' : ' and sealed.'));
+        b.classList.add(alt ? 'alt' : 'good');
+        w.querySelectorAll('.pk-shelf,.pk-hint,.pk-dry').forEach(function (x) { x.style.display = 'none'; }); w.querySelector('.lb-q').textContent = 'Packaging it…';
+        w.appendChild(stage); st.c = c; say(st.el, 'Packaging it in the ' + CONT[c].name.toLowerCase() + '.');
+        var itemSvg = svg.outerHTML; svg.style.visibility = 'hidden';
+        packAnim(stage, c, itemSvg, run.lv < 3).then(function () {
+          w.querySelector('.lb-q').textContent = run.lv === 3 ? 'Packaged. Next, the label.' : 'Packaged and sealed.'; st.packHtml = stage.innerHTML;
           if (alt) fb(st, 'alt', '✓ Also accepted: ' + esc(CONT[c].name), '<p>' + it.alt[c] + '</p>');
           else fb(st, 'ok', '✓ Right: ' + esc(CONT[c].name), '<p>' + it.why + '</p>');
           var last = run.i + 1 >= run.ids.length;
@@ -292,6 +304,61 @@
     el.innerHTML = h; say(el, run.score + ' of ' + n + ' right on the first try.');
     el.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { pkNew(el, +b.getAttribute('data-lv')); }; });
     el.querySelector('[data-go=levels]').onclick = function () { pkHome(el); };
+  }
+  /* Packing animations (2026-12-13, ChatGPT batch E1): open container, the item drops in, it closes, then evidence tape and initials.
+     Each set keeps one shared scale so its frames line up; everything sits on the same bottom line. */
+  var PK = 'img/lab/pack/';
+  var PACK = {
+    bag: { s: 0.7, frames: [['paper-bag-open', 210, 344], ['paper-bag-fold-one', 211, 294], ['paper-bag-fold-two', 208, 276]], sealed: ['paper-bag-sealed', 210, 274], tape: [0.83, 150, 1] },
+    vial: { s: 0.6, open: ['containers-vial-open', 182, 280], closed: ['containers-vial-closed', 193, 354], cap: ['containers-vial-cap', 165, 102], capAt: 0.74, tape: [0.73, 120] },
+    can: { s: 0.72, open: ['containers-can-open', 265, 288], closed: ['containers-can-closed', 265, 288], cap: ['containers-can-lid', 262, 165], capAt: 0.6, tape: [0.8, 210] },
+    box: { s: 0.62, open: ['case-open', 275, 356], closed: ['case-closed', 285, 246], tape: [0.52, 190] },
+    baggie: { s: 0.62, open: ['../container-plastic-baggie-open', 360, 360], closed: ['../container-plastic-baggie-sealed', 360, 360], tape: [0.8, 150] }
+  };
+  function pimg(f, sc, extra) { var i = document.createElement('img'); i.src = (f[0].indexOf('../') === 0 ? 'img/lab/' + f[0].slice(3) : PK + f[0]) + '.png'; i.alt = ''; i.width = Math.round(f[1] * sc); i.height = Math.round(f[2] * sc); i.style.width = i.width + 'px'; i.style.height = i.height + 'px'; if (extra) i.className = extra; return i; }
+  function anim(el, kf, ms, ease) { return new Promise(function (res) { if (calm || !el.animate) { var last = kf[kf.length - 1]; for (var k in last) if (k !== 'offset') el.style[k] = last[k]; return res(); } var a = el.animate(kf, { duration: ms, easing: ease || 'ease-in-out', fill: 'forwards' }); a.onfinish = function () { res(); }; }); }
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, calm ? 0 : ms); }); }
+  function swap(stage, old, nu) { stage.appendChild(nu); nu.style.opacity = calm ? 1 : 0; return anim(nu, [{ opacity: 0 }, { opacity: 1 }], 220).then(function () { if (old && old.parentNode) old.remove(); return nu; }); }
+  function tapeOn(stage, at, width, inkOnly) {
+    var h = stage.clientHeight || 270, d = document.createElement('div'); d.className = 'pk-seal'; d.style.width = width + 'px'; d.style.bottom = Math.round(16 + at - 15) + 'px';
+    d.innerHTML = '<svg viewBox="0 0 200 34" width="100%" height="100%" preserveAspectRatio="none">' + (inkOnly ? '' : '<rect x="0" y="6" width="200" height="22" fill="#d42b2b" opacity=".92"/>') + '<path d="M30 26c6-20 10 6 16-12s8 14 14 0 4-8 10 4M90 28c4-18 12-16 10 0M108 26l14-20M126 26c10-18 16-8 8 0s14-6 20-12" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/></svg>';
+    stage.appendChild(d); return wait(1150);
+  }
+  function sealOn(stage, c) {
+    var P = PACK[c]; if (c === 'bindle') return tapeOn(stage, 104, 96);
+    if (c === 'bag') { var cur = stage.querySelector('img'); return swap(stage, cur, pimg(P.sealed, P.s)).then(function () { return tapeOn(stage, Math.round(P.sealed[2] * P.s * P.tape[0]), P.tape[1], true); }); }
+    var top = (P.closed || P.open); return tapeOn(stage, Math.round(top[2] * P.s * P.tape[0]), P.tape[1]);
+  }
+  function bindleSvg() {
+    return '<svg class="pk-fr" viewBox="0 0 200 200" width="230" height="230" style="bottom:4px" aria-hidden="true"><g id="bdV">' +
+      '<rect id="bdT" x="30" y="30" width="140" height="46.7" fill="#f2f1ea" stroke="#cfcdc2"/><rect x="30" y="76.7" width="140" height="46.6" fill="#f7f6f0" stroke="#cfcdc2"/><rect id="bdB" x="30" y="123.3" width="140" height="46.7" fill="#f2f1ea" stroke="#cfcdc2"/></g>' +
+      '<g id="bdH" style="opacity:0"><rect id="bdL" x="30" y="76.7" width="46.7" height="46.6" fill="#e9e8df" stroke="#c4c2b6"/><rect x="76.7" y="76.7" width="46.6" height="46.6" fill="#efeee6" stroke="#c4c2b6"/><rect id="bdR" x="123.3" y="76.7" width="46.7" height="46.6" fill="#e9e8df" stroke="#c4c2b6"/></g></svg>';
+  }
+  function fold(el, origin, ms) { el.style.transformBox = 'fill-box'; el.style.transformOrigin = origin; return anim(el, [{ transform: 'scale(1,1)' }, { transform: /^(left|right)/.test(origin) ? 'scale(-1,1)' : 'scale(1,-1)', filter: 'brightness(.92)' }], ms); }
+  function packAnim(stage, c, itemSvg, doSeal) {
+    stage.innerHTML = '<span class="pk-cap2">Packaging: ' + esc(CONT[c].name.toLowerCase()) + '</span>'; var P = PACK[c], base;
+    if (c === 'bindle') { stage.insertAdjacentHTML('beforeend', bindleSvg()); }
+    else { base = pimg(P.frames ? P.frames[0] : P.open, P.s); stage.appendChild(base); }
+    var mouth = c === 'bindle' ? 120 : Math.round((P.frames ? P.frames[0][2] : P.open[2]) * P.s * (c === 'box' ? 0.22 : 0.7));
+    var g = document.createElement('div'); g.className = 'pk-ghost'; g.innerHTML = itemSvg; stage.appendChild(g);
+    var drop = (stage.clientHeight || 270) - 16 - mouth - 60;
+    return anim(g, [{ transform: 'translateY(-110px) scale(1)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1, offset: 0.3 }, { transform: 'translateY(' + drop + 'px) scale(.45)', opacity: 0 }], 900, 'ease-in').then(function () {
+      g.remove();
+      if (c === 'bag') return wait(150).then(function () { return swap(stage, base, pimg(P.frames[1], P.s)); }).then(function (n) { return wait(250).then(function () { return swap(stage, n, pimg(P.frames[2], P.s)); }); });
+      if (c === 'vial' || c === 'can') {
+        var cap = pimg(P.cap, P.s, 'pk-cap'), stop = (stage.clientHeight || 270) - 16 - Math.round(P.open[2] * P.s * P.capAt) - cap.height;
+        cap.style.marginLeft = (-cap.width / 2) + 'px'; cap.style.transform = 'none'; stage.appendChild(cap);
+        return anim(cap, [{ transform: 'translateY(-' + cap.height + 'px)' }, { transform: 'translateY(' + stop + 'px)' }], 650, 'cubic-bezier(.3,1.3,.6,1)').then(function () { return c === 'vial' ? anim(cap, [{ transform: 'translateY(' + stop + 'px) rotate(0)' }, { transform: 'translateY(' + (stop + 4) + 'px) rotate(-8deg)' }, { transform: 'translateY(' + (stop + 6) + 'px) rotate(0)' }], 380) : wait(80); })
+          .then(function () { return swap(stage, base, pimg(P.closed, P.s)); }).then(function () { cap.remove(); });
+      }
+      if (c === 'box') return wait(120).then(function () { return anim(base, [{ transform: 'translateX(-50%) scaleY(1)' }, { transform: 'translateX(-50%) scaleY(.72)' }], 260); }).then(function () { return swap(stage, base, pimg(P.closed, P.s)); });
+      if (c === 'baggie') return wait(150).then(function () { return swap(stage, base, pimg(P.closed, P.s)); });
+      var T = stage.querySelector('#bdT'), B = stage.querySelector('#bdB');
+      return fold(T, 'center bottom', 340).then(function () { return fold(B, 'center top', 340); }).then(function () {
+        stage.querySelector('#bdV').style.opacity = 0; stage.querySelector('#bdH').style.opacity = 1;
+        return fold(stage.querySelector('#bdL'), 'right center', 300);
+      }).then(function () { return fold(stage.querySelector('#bdR'), 'left center', 300); });
+    }).then(function () { return doSeal ? sealOn(stage, c) : null; });
   }
   function seal(b) {
     if (calm) return; var s = document.createElement('div'); s.className = 'pk-seal';

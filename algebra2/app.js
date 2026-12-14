@@ -585,26 +585,77 @@
     if ((m = t.match(/^\s*x\s*=\s*(-?\d+(?:\.\d+)?)\s*is a solution of f\(x\)\s*=\s*0/))) return [+m[1], 0];
     return null;
   }
+  /* two labeled graphs on one picture (f the line, g the parabola): (f + g)(a), f(g(a)) */
+  function twoFnReplay(it, fns, pick, right) {
+    var q = String(it.q).replace(/<[^>]+>/g, '').replace(/[−–]/g, '-'), R = rdNums(right), P = rdNums(pick); if (!R || !P || R.length !== 1 || P.length !== 1) return '';
+    R = R[0]; P = P[0]; var by = {}; fns.forEach(function (Fn) { by[Fn.lab] = Fn; }); var g = it.f.grid, m, mk = [], notes = [], rows = [], tip = '', k = 0;
+    var V = function (n, x) { var y = GEO.fnOf(by[n].e)(x); return Math.round(y * 1000) / 1000; }, num = function (n) { n = Math.round(n * 1000) / 1000; return n < 0 ? '−' + (-n) : String(n); }, pn = function (n) { return n < 0 ? '(' + num(n) + ')' : num(n); };
+    var G = '#6fdc8c', Pk = '#ff7b8f', vx = function (x, n, lbl, i) { mk.push({ ax: 'x', v: x, col: G, lbl: lbl, e: by[n].e, n: i }); };
+    function row(tag, body) { rows.push('<div class="kmx-row ok" style="animation-delay:' + (0.6 + (k++) * 0.8) + 's"><b><span class="kmx-tag">' + tag + '</span>' + body + '</b><span class="kmx-math"></span><span class="kmx-res">✓</span></div>'); }
+    if ((m = q.match(/Find\s+\(([a-z])\s*(\+|-|·)\s*([a-z])\)\((-?\d+)\)/))) {
+      var A = m[1], op = m[2], B = m[3], a = +m[4]; if (!by[A] || !by[B] || a < g[0] || a > g[1]) return '';
+      var va = V(A, a), vb = V(B, a), cf = function (o, u, v) { return o === '+' ? u + v : o === '·' ? u * v : u - v; }; if (Math.abs(cf(op, va, vb) - R) > 1e-9) return '';
+      var opS = op === '-' ? '−' : op; vx(a, A, A + '(' + num(a) + ') = ' + num(va), 0); vx(a, B, B + '(' + num(a) + ') = ' + num(vb), 1);
+      row('Read both graphs at x = ' + num(a), A + '(' + num(a) + ') = ' + num(va) + ' and ' + B + '(' + num(a) + ') = ' + num(vb));
+      row('Then ' + (op === '+' ? 'add' : op === '·' ? 'multiply' : 'subtract'), num(va) + ' ' + opS + ' ' + pn(vb) + ' = ' + num(R));
+      var alt = [[A + ' + ' + B, va + vb], [A + ' − ' + B, va - vb], [B + ' − ' + A, vb - va], [A + ' · ' + B, va * vb]].filter(function (z) { return Math.abs(z[1] - P) < 1e-9; })[0];
+      notes.push(alt ? '✗ ' + num(P) + ' is (' + alt[0] + ')(' + num(a) + '). The question asks for (' + A + ' ' + opS + ' ' + B + ')(' + num(a) + ').' : P === va || P === vb ? '✗ ' + num(P) + ' is just ' + (P === va ? A : B) + '(' + num(a) + '). Read BOTH graphs, then ' + (op === '+' ? 'add' : op === '·' ? 'multiply' : 'subtract') + '.' : '✗ Read both graphs at the same x = ' + num(a) + '.');
+      tip = 'Go to x = ' + num(a) + ' and read the height of each graph, then combine them.';
+    } else if ((m = q.match(/Find\s+([a-z])\(([a-z])\((-?\d+)\)\)/))) {
+      var O = m[1], I = m[2], a2 = +m[3]; if (!by[O] || !by[I]) return '';
+      var b = V(I, a2), r = V(O, b); if (Math.abs(r - R) > 1e-9 || b < g[0] || b > g[1]) return '';
+      vx(a2, I, '1: ' + I + '(' + num(a2) + ') = ' + num(b), 0); vx(b, O, '2: ' + O + '(' + num(b) + ') = ' + num(r), 1);
+      row('Step 1: the inside, on the ' + I + ' graph', I + '(' + num(a2) + ') = ' + num(b));
+      row('Step 2: that number goes into ' + O + ', on the ' + O + ' graph', O + '(' + num(b) + ') = ' + num(R));
+      var out1 = V(O, a2), sw = (out1 >= g[0] && out1 <= g[1]) ? V(I, out1) : NaN;
+      notes.push(P === b ? '✗ ' + num(P) + ' is only the inside step. Now go to x = ' + num(b) + ' on the ' + O + ' graph.' : P === out1 ? '✗ ' + num(P) + ' is ' + O + '(' + num(a2) + '): you started on the outside graph. Start with ' + I + '.' : P === sw ? '✗ ' + num(P) + ' is ' + I + '(' + O + '(' + num(a2) + ')): the inside and outside are swapped.' : '✗ Follow the two steps: ' + I + ' first, then ' + O + '.');
+      tip = 'Work from the inside out. The answer from step 1 becomes the new x for step 2.';
+    } else return '';
+    var spec = JSON.parse(JSON.stringify(it.f)); spec.mk = mk; spec.alt = 'Both graphs, with the readings marked in green.';
+    var svg; try { svg = GEO.fig(spec); } catch (e) { return ''; }
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Trace it on the graph"><h4>🔍 Trace It on the Graph</h4><p class="kmx-sub">' + tip + '</p><div style="max-width:440px">' + svg + '</div>' + rows.join('') +
+      notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (0.8 + (k + i) * 0.8) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
+  }
   function traceReplay(it, pick, right) {
     if (!it.f || !it.f.grid || !it.f.fn) return '';
-    var fns = [].concat(it.f.fn); if (fns.length > 2 || typeof fns[0].e !== 'string') return '';
-    var c2 = fns.length === 2 ? (/^\s*-?\d+(\.\d+)?\s*$/.test(fns[1].e) ? +fns[1].e : NaN) : null; if (c2 !== null && isNaN(c2)) return '';
-    var F = fns[0], f = GEO.fnOf(F.e), g = it.f.grid, q = String(it.q).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-');
-    var num = function (n) { n = Math.round(n * 100) / 100; return n < 0 ? '−' + (-n) : String(n); }, fv = function (x) { var y = f(x); return Math.abs(y - Math.round(y)) < 0.01 ? Math.round(y) : y; };
+    var fns = [].concat(it.f.fn); if (fns.some(function (Fn) { return typeof Fn.e !== 'string'; })) return '';
+    if (fns.length === 2 && fns[0].lab && fns[1].lab) return twoFnReplay(it, fns, pick, right);
+    var pw = fns.length >= 2 && fns.every(function (Fn) { return Fn.d; });
+    if (!pw && fns.length > 2) return '';
+    var c2 = !pw && fns.length === 2 ? (/^\s*-?\d+(\.\d+)?\s*$/.test(fns[1].e) ? +fns[1].e : NaN) : null; if (c2 !== null && isNaN(c2)) return '';
+    var inPiece = function (Fn, x) { var lo = Fn.l === 'arrow' ? -Infinity : Fn.d[0], hi = Fn.r === 'arrow' ? Infinity : Fn.d[1]; return (x > lo || (x === lo && Fn.l !== 'open')) && (x < hi || (x === hi && Fn.r !== 'open')); };
+    var pv = function (x) { for (var i = 0; i < fns.length; i++) if (inPiece(fns[i], x)) return GEO.fnOf(fns[i].e)(x); var pp = (it.f.pt || []).filter(function (p2) { return p2[0] === x && p2[2] !== 'open'; })[0]; return pp ? pp[1] : NaN; };
+    var openAt = function (x) { var o = []; fns.forEach(function (Fn) { if ((Fn.l === 'open' && Fn.d[0] === x) || (Fn.r === 'open' && Fn.d[1] === x)) o.push(Math.round(GEO.fnOf(Fn.e)(x) * 1000) / 1000); }); return o; };
+    var F = fns[0], f = pw ? pv : GEO.fnOf(F.e), g = it.f.grid, q = String(it.q).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-');
+    var num = function (n) { n = Math.round(n * 100) / 100; return n < 0 ? '−' + (-n) : String(n); }, fv = function (x) { var y = f(x); return isFinite(y) && Math.abs(y - Math.round(y)) < 0.01 ? Math.round(y) : y; };
     var inX = function (x) { return x >= g[0] && x <= g[1]; }, inY = function (y) { return y >= g[2] && y <= g[3]; };
     var xsAt = function (c) { var out = [], n = 800, st = (g[1] - g[0]) / n, px = g[0], pv = f(px) - c; for (var i = 1; i <= n; i++) { var x = g[0] + i * st, v = f(x) - c; if (isFinite(v) && isFinite(pv) && (v === 0 || pv * v < 0)) { var r = v === 0 ? x : px - pv * (x - px) / (v - pv); r = Math.abs(r - Math.round(r)) < 0.02 ? Math.round(r) : Math.round(r * 100) / 100; if (out.indexOf(r) < 0) out.push(r); } px = x; pv = v; } return out; };
-    var mk = [], notes = [], tip = '', G = '#6fdc8c', P = '#ff7b8f', E = F.e, D = F.d, m;
-    var vx = function (x, col, lbl, n, rt) { mk.push({ ax: 'x', v: x, col: col, lbl: lbl, e: E, d: D, n: n, right: rt }); }, hy = function (y, col, lbl, n, rt) { mk.push({ ax: 'y', v: y, col: col, lbl: lbl, e: E, d: D, n: n, right: rt }); };
+    var mk = [], notes = [], tip = '', G = '#6fdc8c', P = '#ff7b8f', E = pw ? null : F.e, D = pw ? null : F.d, m;
+    var vx = function (x, col, lbl, n, rt) { var yv = f(x); mk.push({ ax: 'x', v: x, col: col, lbl: lbl, e: pw ? (isFinite(yv) ? '(' + yv + ')' : null) : E, d: D, n: n, right: rt }); }, hy = function (y, col, lbl, n, rt) { mk.push({ ax: 'y', v: y, col: col, lbl: lbl, e: E, d: D, n: n, right: rt }); };
     var cR = rdClaim(right), cP = rdClaim(pick);
     if ((m = q.match(/(?:Evaluate|What is|Find)\s+f\((-?\d+(?:\.\d+)?)\)/)) || /What is c\?/.test(q)) {
-      var a = m ? +m[1] : 0, R = rdNums(right), Pn = rdNums(pick); if (!R || R.length !== 1 || !Pn || !inX(a)) return '';
+      var a = m ? +m[1] : 0, und = function (t) { return /^\s*UND/i.test(String(t).replace(/<[^>]+>/g, '')); };
+      if (pw && und(right)) { var Pu = rdNums(pick); if (!Pu || !inX(a)) return '';
+        vx(a, G, '✓ x = ' + num(a) + ': no point', 0); Pu.forEach(function (v, i) { if (inY(v)) hy(v, P, '✗ ' + num(v), 1 + i, true); });
+        var oa = openAt(a); notes.push('✗ Nothing on the graph sits on the line x = ' + num(a) + (oa.length ? ' (only an open circle, which does not count)' : ': it falls in a gap') + ', so f(' + num(a) + ') is undefined (UND).');
+        tip = 'Go to x = ' + num(a) + ' and look straight up and down. Only solid lines and filled dots count.'; }
+      else if (pw && und(pick)) { var Ru = rdNums(right); if (!Ru || Ru.length !== 1 || !inX(a)) return '';
+        vx(a, G, '✓ f(' + num(a) + ') = ' + num(Ru[0]), 0); notes.push('✗ There IS a point at x = ' + num(a) + ': ' + ((it.f.pt || []).some(function (p2) { return p2[0] === a; }) ? 'the filled dot' : 'the graph') + ' at height ' + num(Ru[0]) + '. Open circles don\'t count, but filled dots and solid lines do.');
+        tip = 'f(' + num(a) + ') means: go to x = ' + num(a) + ', then straight up or down to the graph.'; }
+      else {
+      var R = rdNums(right), Pn = rdNums(pick); if (!R || R.length !== 1 || !Pn || !inX(a)) return '';
+      var oa2 = pw ? openAt(a) : [];
       vx(a, G, '✓ f(' + num(a) + ') = ' + num(R[0]), 0);
-      if (Pn.length > 1) { hy(a, P, '✗ height ' + num(a), 1, true); notes.push(!m ? '✗ ' + Pn.map(num).join(' and ') + ' are where the graph crosses the x-axis. c is where it crosses the y-axis: ' + num(R[0]) + '.' : '✗ ' + Pn.map(num).join(' and ') + ' are the x-values where the graph is at height ' + num(a) + '. f(' + num(a) + ') asks the other way: start at x = ' + num(a) + ' on the bottom, go to the graph, and read the height: ' + num(R[0]) + '.'); }
+      if (pw && Pn.length > 1 && Pn.some(function (v) { return v === R[0]; }) && Pn.some(function (v) { return oa2.indexOf(v) >= 0; })) { var ov = Pn.filter(function (v) { return oa2.indexOf(v) >= 0; })[0]; hy(ov, P, '✗ open circle', 1, true); notes.push('✗ A function has only ONE output at x = ' + num(a) + '. The open circle at (' + num(a) + ', ' + num(ov) + ') is not on the graph; the filled dot at (' + num(a) + ', ' + num(R[0]) + ') is.'); }
+      else if (pw && Pn.length === 1 && oa2.indexOf(Pn[0]) >= 0) { hy(Pn[0], P, '✗ open circle', 1, true); notes.push('✗ ' + num(Pn[0]) + ' is the height of an OPEN circle at x = ' + num(a) + '. Open means that point is left out. Use the filled dot or solid line: ' + num(R[0]) + '.'); }
+      else if (Pn.length > 1) { hy(a, P, '✗ height ' + num(a), 1, true); notes.push(!m ? '✗ ' + Pn.map(num).join(' and ') + ' are where the graph crosses the x-axis. c is where it crosses the y-axis: ' + num(R[0]) + '.' : '✗ ' + Pn.map(num).join(' and ') + ' are the x-values where the graph is at height ' + num(a) + '. f(' + num(a) + ') asks the other way: start at x = ' + num(a) + ' on the bottom, go to the graph, and read the height: ' + num(R[0]) + '.'); }
       else { var pv = Pn[0];
         if (inY(pv)) hy(pv, P, '✗ ' + num(pv), 1, true);
         var xs = xsAt(pv).filter(inX);
         notes.push(pv === a ? '✗ ' + num(pv) + ' is the input. The answer is the output: the height of the graph at x = ' + num(a) + ', which is ' + num(R[0]) + '.' : !xs.length ? '✗ The graph never gets to a height of ' + num(pv) + ' on this picture.' : '✗ The graph is at height ' + num(pv) + ' when x = ' + xs.map(num).join(' and ') + ', not when x = ' + num(a) + '.'); }
-      tip = m ? 'f(' + num(a) + ') means: go to x = ' + num(a) + ', then straight up or down to the graph. The height there is the answer.' : 'c is the y-intercept: the height where the graph crosses the y-axis (x = 0).';
+      tip = m ? 'f(' + num(a) + ') means: go to x = ' + num(a) + ', then straight up or down to the graph. The height there is the answer.' + (pw ? ' Open circles don\'t count.' : '') : 'c is the y-intercept: the height where the graph crosses the y-axis (x = 0).';
+      }
     } else if (cR && cP) {
       if (!inX(cR[0]) || !inX(cP[0])) return '';
       vx(cR[0], G, '✓ f(' + num(cR[0]) + ') = ' + num(cR[1]), 0);
@@ -642,7 +693,7 @@
       if (Ps.some(function (v) { return !has(Rs, v) && inX(v) && Math.abs(f(v) - c) < 0.05; })) return '';
       hy(c, G, c ? '✓ y = ' + num(c) : '', 0);
       Rs.forEach(function (v) { if (inX(v)) vx(v, G, '✓ ' + num(v), 0); });
-      Ps.forEach(function (v, k) { if (has(Rs, v)) return; if (!inX(v)) { notes.push('✗ x = ' + num(v) + ' is off this graph.'); return; } vx(v, P, '✗ ' + num(v), 1 + k, true); notes.push('✗ At x = ' + num(v) + ' the graph is at ' + num(fv(v)) + ', not ' + num(c) + '.'); });
+      Ps.forEach(function (v, k) { if (has(Rs, v)) return; if (!inX(v)) { notes.push('✗ x = ' + num(v) + ' is off this graph.'); return; } vx(v, P, '✗ ' + num(v), 1 + k, true); var yv2 = f(v); notes.push(pw && openAt(v).indexOf(c) >= 0 ? '✗ At x = ' + num(v) + ' the height ' + num(c) + ' is an open circle, so it is not on the graph' + (isFinite(yv2) ? '. The filled point there is at ' + num(fv(v)) + '.' : '.') : !isFinite(yv2) ? '✗ There is no point of the graph at x = ' + num(v) + '.' : '✗ At x = ' + num(v) + ' the graph is at ' + num(fv(v)) + ', not ' + num(c) + '.'); });
       Rs.forEach(function (v) { if (!has(Ps, v) && Ps.every(function (w) { return has(Rs, w); })) notes.push('✗ You left out x = ' + num(v) + ': the graph is at ' + num(c) + ' there too.'); });
       tip = c === 0 ? 'The solutions of “= 0” are where the graph crosses the x-axis.' : 'Draw the line y = ' + num(c) + ' across. Every place it meets the graph is a solution: read the x there.';
     }
@@ -785,6 +836,422 @@
     return '<div class="kmx" role="region" aria-label="Read it from the table"><h4>📋 Read It From the Table</h4><p class="kmx-sub">Green ✓ cells give the right answer' + (/dashed/.test(JSON.stringify(hl)) ? '; the pink ✗ cell is where your number came from' : '') + '. ' + tip + '</p>' + draw() + rows.join('') +
       notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (0.6 + (k + i) * 0.7) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
   }
+  /* polynomial graphs: zeros (cross or bounce), end behavior, degree, which equation matches (yours drawn in pink on the same picture) */
+  function polyJs(t) {
+    var u = String(t).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/²/g, '^2').replace(/³/g, '^3').replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^(y|f\(x\))=/, '');
+    if (!u || /[^x\d.+\-()^*]/.test(u)) return null;
+    u = u.replace(/\^(\d)/g, '**$1').replace(/(\d|\)|x)(?=\(|x)/g, '$1*').replace(/(\*\*\d)(?=\()/g, '$1*'); u = u.replace(/(^|[(*])-/g, '$1(-1)*');
+    try { var f = new Function('x', 'return ' + u + ';'); if (!isFinite(f(1.37))) return null; return { e: u, f: f }; } catch (e) { return null; }
+  }
+  function polyInfo(f, x0, x1) {
+    var zs = [], c, h = 1e-3;
+    for (c = Math.ceil(x0 * 2) / 2; c <= x1; c += 0.5) if (Math.abs(f(c)) < 1e-9) { var l = f(c - h), r = f(c + h), flat = Math.abs(r) < 1e-6 && Math.abs(l) < 1e-6; zs.push({ x: c, t: l * r < 0 ? (flat ? 'flattens' : 'crosses') : 'bounces' }); }
+    var L = f(-1e3) > 0, Rt = f(1e3) > 0; return { z: zs, left: L, right: Rt, even: L === Rt, pos: Rt };
+  }
+  function polyReplay(it, pick, right) {
+    var q = String(it.q).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-'), spec, gf, m, rows = [], notes = [], k = 0, mk = [], tip = '';
+    var num = function (n) { return n < 0 ? '−' + (-n) : String(n); }, pt = String(pick).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, ''), rt = String(right).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '');
+    if (it.f && it.f.grid && it.f.fn) { var fs = [].concat(it.f.fn); if (fs.length !== 1 || typeof fs[0].e !== 'string') return ''; gf = { e: fs[0].e, f: GEO.fnOf(fs[0].e) }; spec = JSON.parse(JSON.stringify(it.f)); }
+    else if ((m = q.match(/graph of f\(x\)\s*=\s*([^?]+)\?/))) { gf = polyJs(m[1]); if (!gf) return ''; var I0 = polyInfo(gf.f, -8, 8); if (!I0.z.length) return '';
+      var xs = I0.z.map(function (z) { return z.x; }), lo = Math.min.apply(null, xs) - 2, hi = Math.max.apply(null, xs) + 2, ys = [];
+      for (var i = 0; i <= 100; i++) ys.push(gf.f(lo + (hi - lo) * i / 100)); var ymx = Math.max.apply(null, ys), ymn = Math.min.apply(null, ys), sp = Math.max(4, ymx - ymn);
+      spec = { grid: [lo, hi, Math.max(ymn, -sp) - 1, Math.min(ymx, sp) + 1], fn: [{ e: gf.e, c: 'a' }], step: [1, sp > 14 ? Math.ceil(sp / 8) : 1] }; }
+    else return '';
+    var g = spec.grid, I = polyInfo(gf.f, g[0], g[1]); if (!I.z.length && !/real zeros/i.test(q)) return '';
+    var zTxt = function (Z) { return Z.length ? Z.map(function (z) { return num(z.x) + (z.t !== 'crosses' ? ' (' + z.t + ')' : ''); }).join(', ') : 'none'; }, end = function (b) { return b ? 'up ↑' : 'down ↓'; };
+    function row(ok, tag, body, res) { rows.push('<div class="kmx-row ' + (ok === true ? 'ok' : ok === false ? 'no' : '') + '" style="animation-delay:' + (0.5 + (k++) * 0.7) + 's"><b><span class="kmx-tag">' + tag + '</span>' + body + '</b><span class="kmx-math"></span><span class="kmx-res">' + (res || '') + '</span></div>'); }
+    I.z.forEach(function (z, i) { mk.push({ ax: 'x', v: z.x, col: z.t === 'bounces' ? '#f5c537' : '#6fdc8c', lbl: z.t, e: gf.e, n: i }); });
+    if (/matches the graph|function has this graph/i.test(q)) {
+      var Rp = polyJs(right), Pp = polyJs(pick); if (!Rp || !Pp) return '';
+      if ([-2.3, -0.7, 0.4, 1.9, 2.6].some(function (x) { return Math.abs(Rp.f(x) - gf.f(x)) > 1e-6 * Math.max(1, Math.abs(gf.f(x))); })) return '';
+      var Ip = polyInfo(Pp.f, g[0] - 4, g[1] + 4), zr = zTxt(I.z), zp = zTxt(Ip.z), zOk = zr === zp;
+      spec.fn = [].concat(spec.fn, [{ e: Pp.e, c: 'c', lab: 'yours', lx: g[0] + (g[1] - g[0]) * 0.12 }]);
+      row(zOk, 'Zeros (where it meets the x-axis)', 'Graph: ' + zr + '<br>Yours: ' + zp, zOk ? '✓' : '✗');
+      row(I.right === Ip.right, 'Right end', 'Graph goes ' + end(I.right), I.right === Ip.right ? '✓ yours too' : '✗ yours goes ' + end(Ip.right));
+      row(I.left === Ip.left, 'Left end', 'Graph goes ' + end(I.left), I.left === Ip.left ? '✓ yours too' : '✗ yours goes ' + end(Ip.left));
+      var sameCurve = [-2.3, -0.7, 0.4, 1.9, 2.6].every(function (x) { return Math.abs(Pp.f(x) - gf.f(x)) < 1e-6 * Math.max(1, Math.abs(gf.f(x))); }), form = (q.match(/in (intercept|vertex|standard|factored) form/i) || [])[1];
+      if (sameCurve) notes.push('✗ Same curve, wrong form. The question asks for ' + (form || 'a different') + ' form' + (/intercept|factored/i.test(form || '') ? ': y = a(x − p)(x − q), using the x-intercepts.' : /vertex/i.test(form || '') ? ': y = a(x − h)² + k, using the vertex.' : '.'));
+      else notes.push(!zOk && I.z.length === Ip.z.length && I.z.every(function (z) { return Ip.z.some(function (w) { return w.x === -z.x; }); }) ? (function () { var zp0 = I.z.filter(function (z) { return z.x > 0; })[0], zn0 = I.z.filter(function (z) { return z.x < 0; })[0], ex = [];
+          if (zp0) ex.push('(x − ' + zp0.x + ') makes a zero at x = ' + zp0.x); if (zn0) ex.push('(x + ' + (-zn0.x) + ') makes a zero at x = −' + (-zn0.x));
+          return '✗ The signs are flipped. The zero is the OPPOSITE of the number in the factor: ' + ex.join(', and ') + '.'; })() :
+        !zOk && Ip.z.length < I.z.length && Ip.z.every(function (w) { return I.z.some(function (z) { return z.x === w.x; }); }) ? (function () { var miss = I.z.filter(function (z) { return !Ip.z.some(function (w) { return w.x === z.x; }); }).map(function (z) { return z.x; });
+          return '✗ Your equation is missing the zero at x = ' + miss.map(num).join(' and ') + '. ' + (miss.indexOf(0) >= 0 ? 'A zero at x = 0 needs a factor of x.' : 'Each zero needs its own factor.'); })() :
+        !zOk && zr.replace(/ \((bounces|flattens)\)/g, '') === zp.replace(/ \((bounces|flattens)\)/g, '') ? '✗ Same zeros, wrong powers: a squared factor makes the graph bounce; a single factor makes it cross.' :
+        !zOk ? '✗ Your equation has different zeros. Read the x-intercepts first.' : I.right !== Ip.right ? '✗ Right zeros, wrong sign out front: a negative leading coefficient flips the whole graph.' : '✗ Check the pink curve against the graph.');
+      tip = 'Your equation is drawn in pink on the same picture.';
+    } else if (/degree even or odd|which is true/i.test(q) && /degree/i.test(rt)) {
+      var wantE = /even/i.test(rt), wantP = /positive/i.test(rt), pe = /even/i.test(pt), pp = /positive/i.test(pt); if (wantE !== I.even || wantP !== I.pos) return '';
+      row(null, 'Left end', 'goes ' + end(I.left)); row(null, 'Right end', 'goes ' + end(I.right));
+      row(pe === I.even, 'Ends the same way?', (I.even ? 'Yes' : 'No') + ' → ' + (I.even ? 'even' : 'odd') + ' degree', pe === I.even ? '✓' : '✗ you said ' + (pe ? 'even' : 'odd'));
+      row(pp === I.pos, 'Right end up or down?', end(I.right) + ' → ' + (I.pos ? 'positive' : 'negative') + ' leading coefficient', pp === I.pos ? '✓' : '✗ you said ' + (pp ? 'positive' : 'negative'));
+      tip = 'Look only at the two ends. Same direction = even degree. Right end up = positive leading coefficient.';
+      notes.push('✗ ' + (pe !== I.even && pp !== I.pos ? 'Both parts are off.' : pe !== I.even ? 'The degree part is off.' : 'The leading coefficient part is off.'));
+    } else if ((m = q.match(/as x → (-)?∞/))) {
+      var side = m[1] ? I.left : I.right, want = side ? '∞' : '−∞'; if (rt.replace(/\s/g, '') !== want) return '';
+      row(null, (m[1] ? 'Left' : 'Right') + ' end', 'goes ' + end(side) + ' forever', '→ ' + want);
+      notes.push(/∞/.test(pt) ? '✗ Follow the ' + (m[1] ? 'LEFT' : 'RIGHT') + ' end of the graph: it goes ' + (side ? 'up' : 'down') + '.' : '✗ A polynomial never levels off at a number. Its ends keep going up or down forever.');
+      tip = 'x → ' + (m[1] ? '−∞ means look at the far LEFT' : '∞ means look at the far RIGHT') + ' end of the graph.';
+    } else if (/least possible degree|smallest possible degree/i.test(q)) {
+      var cnt = I.z.reduce(function (sum, z) { return sum + (z.t === 'bounces' ? 2 : z.t === 'flattens' ? 3 : 1); }, 0), Rn = tbNum(rt), Pn = tbNum(pt); if (cnt !== Rn || isNaN(Pn)) return '';
+      I.z.forEach(function (z) { row(null, 'x = ' + num(z.x), z.t, z.t === 'bounces' ? 'counts 2' : z.t === 'flattens' ? 'counts 3' : 'counts 1'); });
+      row(true, 'Total', I.z.map(function (z) { return z.t === 'bounces' ? 2 : z.t === 'flattens' ? 3 : 1; }).join(' + ') + ' = ' + cnt, '✓');
+      notes.push(Pn === I.z.length ? '✗ ' + num(Pn) + ' counts each zero once. A bounce is a squared factor, so it counts twice.' : '✗ Count again: crossing = 1, bounce = 2.');
+      tip = 'Each crossing zero counts 1. Each bounce counts 2 (a squared factor).';
+    } else if (/real zeros/i.test(q)) {
+      var Rn2 = /none/i.test(rt) ? 0 : tbNum(rt), Pn2 = tbNum(pt); if (Rn2 !== I.z.length || isNaN(Pn2)) return '';
+      row(true, 'Where it meets the x-axis', I.z.length ? zTxt(I.z) : 'nowhere: it stays ' + (gf.f(0) > 0 ? 'above' : 'below') + ' the axis', I.z.length + ' real zero' + (I.z.length === 1 ? '' : 's'));
+      notes.push(Pn2 === 4 && !I.z.length ? '✗ 4 is the degree: the total number of zeros counting imaginary ones. REAL zeros are only where the graph meets the x-axis.' : '✗ Count only the places where the graph touches or crosses the x-axis.');
+      tip = 'Real zeros = x-intercepts. Imaginary zeros don\'t show up on the graph.';
+    } else if (/bounce/i.test(q) && /At which zero/i.test(q)) {
+      var Rx = rdNums(right), Px = rdNums(pick); if (!Rx || !Px || Rx.length !== 1 || Px.length !== 1) return '';
+      var zr2 = I.z.filter(function (z) { return z.x === Rx[0]; })[0], zp2 = I.z.filter(function (z) { return z.x === Px[0]; })[0]; if (!zr2 || zr2.t !== 'bounces') return '';
+      I.z.forEach(function (z) { row(z.t === 'bounces' ? true : null, 'x = ' + num(z.x), z.t, z.x === Px[0] ? '✗ yours' : z.t === 'bounces' ? '✓' : ''); });
+      notes.push(zp2 ? '✗ At x = ' + num(Px[0]) + ' the graph ' + zp2.t + ': it goes through to the other side.' : '✗ x = ' + num(Px[0]) + ' is not a zero of this graph.');
+      tip = 'A bounce touches the x-axis and turns back (a squared factor). A cross goes through.';
+    } else if (/Which describes the graph/i.test(q)) {
+      var segs = function (t) { return t.split(/;\s*|,\s*(?=[a-z])/i).map(function (x) { return x.trim(); }).filter(Boolean); }, rs = segs(rt), ps = segs(pt);
+      I.z.forEach(function (z) { row(null, 'x = ' + num(z.x), z.t); }); row(null, 'Left end', 'goes ' + end(I.left)); row(null, 'Right end', 'goes ' + end(I.right));
+      ps.forEach(function (sg) { if (rs.indexOf(sg) < 0) notes.push('✗ Not true here: “' + sg + '”'); });
+      if (!notes.length) return '';
+      tip = 'The graph of the function itself, with each zero marked.';
+    } else return '';
+    if (!notes.length) return '';
+    spec.mk = mk; spec.alt = 'The graph with its zeros marked' + (/yours/.test(JSON.stringify(spec.fn)) ? ' and your equation drawn in pink' : '') + '.';
+    var svg; try { svg = GEO.fig(spec); } catch (e) { return ''; }
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Read the polynomial graph"><h4>〰️ Read the Polynomial Graph</h4><p class="kmx-sub">' + tip + ' Green marks a crossing zero; yellow marks a bounce.</p><div style="max-width:440px">' + svg + '</div>' + rows.join('') +
+      notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (0.8 + (k + i) * 0.7) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
+  }
+  /* shared step card for the replays below (no graph) */
+  function stepCard(title, sub, steps, notes) {
+    if (window.KMIST) KMIST.css(); var k = 0;
+    return '<div class="kmx" role="region" aria-label="' + title.replace(/^\S+\s/, '') + '"><h4>' + title + '</h4><p class="kmx-sub">' + sub + '</p>' +
+      steps.map(function (s) { return '<div class="kmx-row ' + (s[3] === false ? 'no' : s[3] === null ? '' : 'ok') + '" style="animation-delay:' + (0.4 + (k++) * 0.8) + 's"><b><span class="kmx-tag">' + s[0] + '</span>' + s[1] + '</b><span class="kmx-math">' + (s[2] || '') + '</span><span class="kmx-res">' + (s[3] === false ? '✗' : s[3] === null ? '' : '✓') + '</span></div>'; }).join('') +
+      notes.map(function (n) { return '<div class="kmx-row no" style="animation-delay:' + (0.6 + (k++) * 0.8) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
+  }
+  function rqPlain(t) { return String(t).replace(/<sup>([^<]*)<\/sup>/g, '^($1)').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim(); }
+  function rqNum(t) { var u = rqPlain(t).replace(/^[a-z]\s*=\s*/i, '').replace(/[$,]|\s*(feet|weeks?)$/g, '').trim(), m; if ((m = u.match(/^(-?\d+(?:\.\d+)?)\/(\d+)$/))) return +m[1] / +m[2]; return /^-?\d+(\.\d+)?$/.test(u) ? +u : NaN; }
+  function rqGcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function rqFr(n, d) { if (d < 0) { n = -n; d = -d; } var g = rqGcd(n, d); return [n / g, d / g]; }
+  function rqFs(f) { var s = f[1] === 1 ? String(Math.abs(f[0])) : Math.abs(f[0]) + '/' + f[1]; return (f[0] < 0 ? '−' : '') + s; }
+  function rqN(n) { n = Math.round(n * 1e6) / 1e6; return n < 0 ? '−' + (-n) : String(n); }
+  function rqRoot(b, n) { var r = Math.round(Math.pow(Math.abs(b), 1 / n)); return Math.pow(r, n) === Math.abs(b) ? (b < 0 ? -r : r) : NaN; }
+  function rqNice(v) { if (Math.abs(v - Math.round(v)) < 1e-9) return rqN(Math.round(v)); for (var d = 2; d <= 200; d++) { var n = Math.round(v * d); if (Math.abs(n / d - v) < 1e-5) return rqFs(rqFr(n, d)); } return rqN(Math.round(v * 1000) / 1000); }
+  function rqRad(n) { return n === 2 ? '√' : n === 3 ? '∛' : n === 4 ? '∜' : '<sup>' + n + '</sup>√'; }
+
+  /* f(x) = … and g(x) = …: (f + g)(a), f(a) + g(b), f(g(a)), (f ∘ g)(a), plugged in step by step */
+  function opReplay(it, pick, right) {
+    var q = String(it.q).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-'), m = q.match(/^\s*([a-z])\(x\)\s*=\s*(.+?)\s+and\s+([a-z])\(x\)\s*=\s*(.+?)\.\s*Find\s+(.+?)\.?\s*$/);
+    if (!m) return ''; var Fn = {}, Ft = {}; Fn[m[1]] = polyJs(m[2]); Fn[m[3]] = polyJs(m[4]); Ft[m[1]] = m[2]; Ft[m[3]] = m[4]; if (!Fn[m[1]] || !Fn[m[3]]) return '';
+    var R = rqNum(right), P = rqNum(pick), ask = m[5].replace(/\s+/g, ''), a, b, A, B, op, steps = [], notes = [], val, n;
+    var pretty = function (t) { return t.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/-/g, '−').replace(/\*/g, '·'); };
+    var plug = function (f, v) { return pretty(Ft[f].replace(/\s+/g, ' ').replace(/x/g, '(' + rqN(v) + ')')).replace(/^\((\d+)\)(?![²³])/, '$1').replace(/ /g, ' '); };
+    var ev = function (f, v) { return Math.round(Fn[f].f(v) * 1e6) / 1e6; }, sym = { '+': '+', '-': '−', '·': '·' };
+    var cmb = function (o, u, w) { return o === '+' ? u + w : o === '-' ? u - w : u * w; }, alts = [];
+    if (isNaN(R) || isNaN(P)) return '';
+    if ((n = ask.match(/^\(([a-z])([+\-·])([a-z])\)\((-?\d+)\)$/))) {
+      A = n[1]; op = n[2]; B = n[3]; a = +n[4]; if (!Fn[A] || !Fn[B]) return ''; var fa = ev(A, a), gb = ev(B, a); val = cmb(op, fa, gb);
+      steps.push([A + '(' + rqN(a) + ')', plug(A, a) + ' = ' + rqN(fa)], [B + '(' + rqN(a) + ')', plug(B, a) + ' = ' + rqN(gb)], [op === '+' ? 'Add' : op === '-' ? 'Subtract' : 'Multiply', rqN(fa) + ' ' + sym[op] + ' ' + (gb < 0 ? '(' + rqN(gb) + ')' : rqN(gb)) + ' = ' + rqN(val)]);
+      ['+', '-', '·'].forEach(function (o) { if (o !== op) alts.push([cmb(o, fa, gb), '(' + A + ' ' + sym[o] + ' ' + B + ')(' + rqN(a) + ')']); }); alts.push([gb - fa, '(' + B + ' − ' + A + ')(' + rqN(a) + ')'], [-val, 'the right answer with the wrong sign'], [fa, 'just ' + A + '(' + rqN(a) + ')'], [gb, 'just ' + B + '(' + rqN(a) + ')']);
+    } else if ((n = ask.match(/^([a-z])\((-?\d+)\)([+\-·])([a-z])\((-?\d+)\)$/))) {
+      A = n[1]; a = +n[2]; op = n[3]; B = n[4]; b = +n[5]; if (!Fn[A] || !Fn[B]) return ''; var f1 = ev(A, a), g1 = ev(B, b); val = cmb(op, f1, g1);
+      steps.push([A + '(' + rqN(a) + ')', plug(A, a) + ' = ' + rqN(f1)], [B + '(' + rqN(b) + ')', plug(B, b) + ' = ' + rqN(g1)], [op === '+' ? 'Add' : op === '-' ? 'Subtract' : 'Multiply', rqN(f1) + ' ' + sym[op] + ' ' + (g1 < 0 ? '(' + rqN(g1) + ')' : rqN(g1)) + ' = ' + rqN(val)]);
+      alts.push([cmb(op, f1, ev(B, a)), B + '(' + rqN(a) + ') instead of ' + B + '(' + rqN(b) + '): each function gets its own input'], [cmb(op, ev(A, b), g1), A + '(' + rqN(b) + ') instead of ' + A + '(' + rqN(a) + '): each function gets its own input']);
+      ['+', '-', '·'].forEach(function (o) { if (o !== op) alts.push([cmb(o, f1, g1), A + '(' + rqN(a) + ') ' + sym[o] + ' ' + B + '(' + rqN(b) + ')']); });
+    } else if ((n = ask.match(/^([a-z])\(([a-z])\((-?\d+)\)\)$/)) || (n = ask.match(/^\(([a-z])∘([a-z])\)\((-?\d+)\)$/))) {
+      A = n[1]; B = n[2]; a = +n[3]; if (!Fn[A] || !Fn[B]) return ''; var inn = ev(B, a); val = ev(A, inn);
+      if (/∘/.test(ask)) steps.push(['The circle ∘ means “of”', '(' + A + ' ∘ ' + B + ')(' + rqN(a) + ') = ' + A + '(' + B + '(' + rqN(a) + '))']);
+      steps.push(['Step 1: the inside, ' + B, B + '(' + rqN(a) + ') = ' + plug(B, a) + ' = ' + rqN(inn)], ['Step 2: put ' + rqN(inn) + ' into ' + A, A + '(' + rqN(inn) + ') = ' + plug(A, inn) + ' = ' + rqN(val)]);
+      alts.push([inn, 'only step 1, the inside. Put it into ' + A + ' next'], [ev(B, ev(A, a)), B + '(' + A + '(' + rqN(a) + ')): the order is swapped. Start with the INSIDE function, ' + B], [ev(A, a) * inn, A + '(' + rqN(a) + ') · ' + B + '(' + rqN(a) + '). Composition puts one function inside the other; it is not times'],
+        [ev(A, a) + inn, A + '(' + rqN(a) + ') + ' + B + '(' + rqN(a) + '). Composition puts one function inside the other; it is not plus'], [ev(A, a), 'just ' + A + '(' + rqN(a) + ')']);
+    } else return '';
+    if (Math.abs(val - R) > 1e-6) return '';
+    var hit = alts.filter(function (z) { return Math.abs(z[0] - P) < 1e-6; })[0];
+    notes.push(hit ? '✗ ' + rqN(P) + ' is ' + hit[1] + '.' : '✗ Plug in carefully: put the number in parentheses, especially a negative, and square before you multiply.');
+    return stepCard('🧮 Plug It In', 'Each function gets its number, worked out one step at a time.', steps, notes);
+  }
+
+  /* rational exponents and radicals: evaluate, exponent rules, rewrite, simplify roots */
+  function rexpReplay(it, pick, right) {
+    var raw = String(it.q), q = rqPlain(raw), m, steps = [], notes = [], sub = '', P = rqNum(pick), R = rqNum(right), pk = rqPlain(pick), rt = rqPlain(right);
+    var rd = function (t) { var x = rqPlain(t), mm; if ((mm = x.match(/^(-?\d+)?\s*(\^\((\d+)\))?\s*(√|∛|∜)\s*\(?(\d+)\)?$/))) return { a: mm[1] ? +mm[1] : 1, k: mm[3] ? +mm[3] : mm[4] === '∛' ? 3 : mm[4] === '∜' ? 4 : 2, b: +mm[5] }; var v = rqNum(t); return isNaN(v) ? null : { a: v, k: 0, b: 1 }; };
+    if ((m = q.match(/^Evaluate (\d+)\^\((-?\d+)\/(\d+)\)\.?$/)) || (m = q.match(/^Evaluate \((\d+)\^\((\d+)\)\)\^\((\d+)\/(\d+)\)\.?$/))) {
+      var b, t, d, pw = 1; if (m.length === 5) { b = +m[1]; pw = +m[2]; t = +m[3]; d = +m[4]; } else { b = +m[1]; t = +m[2]; d = +m[3]; }
+      var neg = t < 0, tt = Math.abs(t), e = rqFr(pw * tt, d), r = rqRoot(b, e[1]); if (isNaN(r) || isNaN(R)) return '';
+      var pv = Math.pow(r, e[0]), ans = neg ? 1 / pv : pv; if (Math.abs(ans - R) > 1e-9) return '';
+      if (pw !== 1) steps.push(['Power to a power: multiply', '(' + b + '<sup>' + pw + '</sup>)<sup>' + t + '/' + d + '</sup> = ' + b + '<sup>' + rqFs(e) + '</sup>', pw + ' · ' + t + '/' + d + ' = ' + rqFs(e)]);
+      steps.push(['Bottom ' + e[1] + ' = the root', rqRad(e[1]) + b + ' = ' + r, 'check: ' + Array(e[1] + 1).join(r + ' · ').replace(/ · $/, '') + ' = ' + b]);
+      if (e[0] !== 1) steps.push(['Top ' + e[0] + ' = the power', r + '<sup>' + e[0] + '</sup> = ' + pv]);
+      if (neg) steps.push(['Negative exponent = flip', '1/' + pv]);
+      var alt = (neg ? [[pv, 'Don\'t forget the negative exponent: it means flip, so the answer is 1/' + pv + '.']] : []).concat([[b * pw * t / d, 'You multiplied ' + b + ' × ' + rqFs([t, d]) + '. A fraction exponent is not multiplication: the bottom is a root, the top is a power.'], [r, rqN(r) + ' is only the root. Now raise it to the power ' + e[0] + '.'], [Math.pow(b, pw * tt), rqN(Math.pow(b, pw * tt)) + ' is the power without the root. The bottom number, ' + d + ', means take a root.'],
+        [-pv, 'A negative exponent never makes the answer negative. It means flip: 1 over.'], [pv, 'Don\'t forget the negative exponent: it means flip, so the answer is 1/' + pv + '.'], [Math.pow(b, 1 / 2), rqN(Math.sqrt(b)) + ' is the SQUARE root. The bottom number ' + e[1] + ' means the ' + (e[1] === 3 ? 'cube' : e[1] + 'th') + ' root.']]);
+      var hit = isNaN(P) ? null : alt.filter(function (z) { return Math.abs(z[0] - P) < 1e-9 && !(z[0] === ans); })[0];
+      notes.push(hit ? '✗ ' + hit[1] : '✗ ' + rqN(P) + ' does not match. Take the root first, then the power.');
+      sub = 'Root first (it keeps the numbers small), then the power.';
+      return stepCard('🔢 Root, Then Power', sub, steps, notes);
+    }
+    if ((m = q.match(/^Evaluate (√|∛|∜|\^\((\d+)\)√)\s*(\d+)\.?$/))) {
+      var k = m[2] ? +m[2] : m[1] === '∛' ? 3 : m[1] === '∜' ? 4 : 2, N = +m[3], r2 = rqRoot(N, k); if (r2 !== R || isNaN(P)) return '';
+      steps.push(['The little ' + k + ' = how many times', 'Find the number that times itself ' + k + ' times makes ' + N, Array(k + 1).join(r2 + ' · ').replace(/ · $/, '') + ' = ' + N]);
+      notes.push(P === N / k ? '✗ ' + rqN(P) + ' is ' + N + ' ÷ ' + k + '. A root is not division.' : P === Math.sqrt(N) && k !== 2 ? '✗ ' + rqN(P) + ' is the SQUARE root. The little ' + k + ' means multiply ' + k + ' times.' : '✗ Check: ' + Array(k + 1).join(rqN(P) + ' · ').replace(/ · $/, '') + ' = ' + rqN(Math.pow(P, k)) + ', not ' + N + '.');
+      return stepCard('🔢 Undo the Power', 'A root asks: what number, multiplied by itself, makes this?', steps, notes);
+    }
+    /* exponent rules with fractions (and the fraction review) */
+    var fr = function (s) { var mm = String(s).match(/^(-?\d+)(?:\/(\d+))?$/); return mm ? rqFr(+mm[1], mm[2] ? +mm[2] : 1) : null; };
+    var pex = function (t) { var x = rqPlain(t).replace(/^y\s*=\s*/, ''), mm; if (x === 'x' || x === 'y') return [1, 1]; if ((mm = x.match(/^[a-z]\^\((-?\d+(?:\/\d+)?)\)$/))) return fr(mm[1]); if ((mm = x.match(/^(?:\^\((\d+)\))?(√|∛)\s*\(?[a-z](?:\^\((\d+)\))?\)?$/))) return rqFr(mm[3] ? +mm[3] : 1, mm[1] ? +mm[1] : mm[2] === '∛' ? 3 : 2); if ((mm = x.match(/^[a-z]\^\((\d+)\)\/(\d+)$/))) return 'over'; if ((mm = x.match(/^(\d+)(√|∛)\s*\(?[a-z]\^\((\d+)\)\)?$/))) return 'coef'; return fr(x); };
+    var plus = function (a, b) { return rqFr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }, minus = function (a, b) { return rqFr(a[0] * b[1] - b[0] * a[1], a[1] * b[1]); }, times = function (a, b) { return rqFr(a[0] * b[0], a[1] * b[1]); };
+    var lcm = function (a, b) { return a * b / rqGcd(a, b); }, show = function (a, b, op) { var L = lcm(a[1], b[1]); return a[1] === b[1] || op === '·' ? '' : rqFs(a) + ' ' + op + ' ' + rqFs(b) + ' = ' + (a[0] * L / a[1]) + '/' + L + ' ' + op + ' ' + (b[0] * L / b[1]) + '/' + L; };
+    var rule = null;
+    if ((m = q.match(/^Simplify ([a-z])\^\((\d+\/\d+)\) · \1\^\((\d+\/\d+)\)\.( Write the answer as a radical\.)?$/))) rule = ['·', fr(m[2]), fr(m[3]), !!m[4], m[1]];
+    else if ((m = q.match(/^Simplify ([a-z])\^\((\d+\/\d+)\) ÷ \1\^\((\d+\/\d+)\)\.$/))) rule = ['÷', fr(m[2]), fr(m[3]), false, m[1]];
+    else if ((m = q.match(/^Simplify \(([a-z])\^\((\d+\/\d+)\)\)\^\((\d+\/\d+)\)\.$/))) rule = ['^', fr(m[2]), fr(m[3]), false, m[1]];
+    else if ((m = q.match(/^Fraction review: (\d+\/\d+) \+ (\d+\/\d+) = \?$/))) rule = ['+', fr(m[1]), fr(m[2]), false, ''];
+    if (rule) {
+      var A = rule[1], B = rule[2], ok = rule[0] === '·' || rule[0] === '+' ? plus(A, B) : rule[0] === '÷' ? minus(A, B) : times(A, B), v = rule[4];
+      var Re = rule[3] ? pex(right) : rule[0] === '+' ? fr(rt) : pex(right), Pe = rule[3] ? pex(pick) : rule[0] === '+' ? fr(pk) : pex(pick);
+      if (!Re || Re === 'over' || Re === 'coef' || Re[0] !== ok[0] || Re[1] !== ok[1]) return '';
+      var nm = { '·': 'Multiply the same base → ADD the exponents', '÷': 'Divide the same base → SUBTRACT the exponents', '^': 'Power to a power → MULTIPLY the exponents', '+': 'Adding fractions needs a common denominator' }[rule[0]];
+      var opS = rule[0] === '·' || rule[0] === '+' ? '+' : rule[0] === '÷' ? '−' : '·';
+      steps.push(['The rule', nm]); steps.push([rule[0] === '+' ? 'Common denominator' : 'Work out the exponent', (show(A, B, opS) || rqFs(A) + ' ' + opS + ' ' + rqFs(B)) + ' = ' + rqFs(ok)]);
+      if (rule[4]) steps.push(['Answer', v + (ok[0] === 1 && ok[1] === 1 ? '' : '<sup>' + rqFs(ok) + '</sup>') + (rule[3] ? ' = ' + rqRad(ok[1]) + '(' + v + '<sup>' + ok[0] + '</sup>)' : '')]);
+      if (rule[3]) steps.push(['Top = power, bottom = root', 'The bottom ' + ok[1] + ' becomes the root; the top ' + ok[0] + ' stays the power.']);
+      if (Pe === 'over') notes.push('✗ The fraction belongs in the exponent, not under the x.');
+      else if (Pe && typeof Pe === 'object') {
+        var same = function (z) { return z && z[0] === Pe[0] && z[1] === Pe[1]; };
+        var FR = rule[0] === '+';
+        if (FR) notes.push(same(rqFr(A[0] + B[0], A[1] + B[1])) ? '✗ ' + rqFs(Pe) + ' adds the tops and adds the bottoms. Change to a common denominator first, then add only the tops.' : same(times(A, B)) ? '✗ ' + rqFs(Pe) + ' is what you get by multiplying. This problem adds.' : same(minus(A, B)) ? '✗ ' + rqFs(Pe) + ' is what you get by subtracting. This problem adds.' : '✗ ' + rqFs(Pe) + ' is not the sum. Use the common denominator ' + ok[1] + '.');
+        else notes.push(same([ok[1], ok[0]]) ? '✗ Upside down: the BOTTOM of the exponent is the root, the top is the power.' : same(rqFr(A[0] + B[0], A[1] + B[1])) ? '✗ ' + rqFs(Pe) + ' adds the tops and adds the bottoms. ' + (rule[0] === '^' ? 'A power to a power MULTIPLIES the exponents: top times top, bottom times bottom.' : 'Fractions need a common denominator first.') :
+          same(times(A, B)) && rule[0] !== '^' ? '✗ ' + rqFs(Pe) + ' multiplies the exponents. ' + (rule[0] === '÷' ? 'Dividing subtracts them.' : 'Multiplying the same base ADDS them.') : same(plus(A, B)) && rule[0] !== '·' && rule[0] !== '+' ? '✗ ' + rqFs(Pe) + ' adds the exponents. ' + (rule[0] === '^' ? 'A power to a power MULTIPLIES them.' : 'Dividing subtracts them.') :
+          same(rqFr(A[0] * B[1], A[1] * B[0])) ? '✗ ' + rqFs(Pe) + ' divides the exponents. ' + (rule[0] === '÷' ? 'Dividing the same base SUBTRACTS them.' : rule[0] === '^' ? 'A power to a power MULTIPLIES them.' : 'Multiplying the same base ADDS them.') : same(minus(A, B)) ? '✗ ' + rqFs(Pe) + ' subtracts the exponents.' : same(rqFr(A[0] + B[0], lcm(A[1], B[1]))) ? '✗ The bottoms are right, but the tops must change too: ' + show(A, B, opS) + '.' : '✗ Your exponent works out to ' + rqFs(Pe) + ', not ' + rqFs(ok) + '.');
+      } else notes.push('✗ Your answer is not written as ' + (rule[3] ? 'one radical' : 'one power of ' + v) + ' with the right exponent.');
+      return stepCard(rule[0] === '+' ? '➕ Add the Fractions' : '📐 Exponent Rules', rule[0] === '+' ? 'Same bottoms first, then add the tops.' : 'Same base: work with the exponents only.', steps, notes);
+    }
+    /* rewrite between radical and exponent */
+    if ((m = q.match(/^Write ([a-z])\^\((\d+)\/(\d+)\) as a radical\.$/)) || (m = q.match(/^Write (?:\^\((\d+)\))?(√|∛)\(([a-z])\^\((\d+)\)\) with a rational exponent\.$/))) {
+      var top, bot, v2; if (/as a radical/.test(q)) { v2 = m[1]; top = +m[2]; bot = +m[3]; } else { v2 = m[3]; top = +m[4]; bot = m[1] ? +m[1] : m[2] === '∛' ? 3 : 2; }
+      var Rx = pex(right); if (!Rx || typeof Rx !== 'object' || Rx[0] !== rqFr(top, bot)[0] || Rx[1] !== rqFr(top, bot)[1]) return '';
+      steps.push(['Top ' + top + ' = the power', v2 + '<sup>' + top + '</sup> goes inside']); steps.push(['Bottom ' + bot + ' = the root', bot === 2 ? 'a plain √ has an invisible 2' : 'the little ' + bot + ' on the root']);
+      steps.push(['So', v2 + '<sup>' + top + '/' + bot + '</sup> = ' + rqRad(bot) + '(' + v2 + '<sup>' + top + '</sup>)']);
+      var Px = pex(pick); notes.push(Px === 'over' ? '✗ The fraction goes in the exponent, not under the variable.' : Px === 'coef' ? '✗ The root\'s index is a little number up high on the root, not a number multiplied in front.' : Px && typeof Px === 'object' && Px[0] === bot && Px[1] === top ? '✗ Upside down: the BOTTOM is the root and the top is the power. Remember “power over root.”' : Px && typeof Px === 'object' && Px[0] === 1 ? '✗ ' + v2 + '<sup>1/' + Px[1] + '</sup> is just ' + rqRad(Px[1]) + v2 + '. The power ' + top + ' is missing.' : Px && typeof Px === 'object' && Px[1] === 1 ? '✗ A whole-number exponent has no root at all. Keep both numbers: power over root.' : '✗ Remember “power over root”: top = power, bottom = root.');
+      return stepCard('🔁 Power Over Root', 'The top of the fraction is the power; the bottom is the root.', steps, notes);
+    }
+    /* simplify a number root: √75, ∛40, √128 feet */
+    if ((m = q.match(/Simplify (√|∛|∜)(\d+)( completely)?\.?$/)) || (m = q.match(/Its side length is √(\d+) feet\. Simplify/)) && (m = [m[0], '√', m[1]])) {
+      var k3 = m[1] === '∛' ? 3 : m[1] === '∜' ? 4 : 2, N3 = +m[2], out = 1, s;
+      for (s = Math.floor(Math.pow(N3, 1 / k3)) + 1; s > 1; s--) if (N3 % Math.pow(s, k3) === 0) { out = s; break; }
+      var inn = N3 / Math.pow(out, k3), Rr = rd(right.replace(/ feet$/, '')); if (!Rr || Rr.a !== out || Rr.b !== inn) return '';
+      var Pr = rd(String(pick).replace(/ feet/, '')); if (!Pr) return '';
+      var pow = Math.pow(out, k3), nm3 = k3 === 2 ? 'perfect square' : k3 === 3 ? 'perfect cube' : 'perfect 4th power';
+      steps.push(['Biggest ' + nm3 + ' that divides ' + N3, pow + ' (' + Array(k3 + 1).join(out + ' · ').replace(/ · $/, '') + ')'], ['Split it', rqRad(k3) + N3 + ' = ' + rqRad(k3) + pow + ' · ' + rqRad(k3) + inn], [out + ' comes out', out + rqRad(k3) + inn]);
+      var pv3 = Pr.k ? Math.pow(Pr.a, Pr.k) * Pr.b : Math.pow(Pr.a, k3);
+      notes.push(Pr.k && Pr.k !== k3 ? '✗ Keep the same root: this is ' + (k3 === 3 ? 'a cube root ∛' : 'a ' + k3 + 'th root') + ' the whole way.' : !Pr.k ? '✗ Check: ' + Array(k3 + 1).join(rqN(Pr.a) + ' · ').replace(/ · $/, '') + ' = ' + rqN(pv3) + ', not ' + N3 + '. ' + N3 + ' is not a ' + nm3 + ', so a root stays.' :
+        Pr.a === inn && Pr.b === out ? '✗ Swapped: the number that comes OUT is ' + out + ' (the root of ' + pow + '); ' + inn + ' stays inside.' : Pr.a === pow && Pr.b === inn ? '✗ ' + pow + ' is the ' + nm3 + '; its ' + (k3 === 2 ? 'square' : 'cube') + ' root, ' + out + ', is what comes out.' :
+        pv3 === N3 ? '✗ Equal, but not finished: ' + rqRad(k3) + Pr.b + ' still has a ' + nm3 + ' inside.' : Pr.a === out ? '✗ ' + out + ' comes out, but then only ' + N3 + ' ÷ ' + pow + ' = ' + inn + ' stays inside.' : '✗ Check: ' + Pr.a + '<sup>' + k3 + '</sup> · ' + Pr.b + ' = ' + pv3 + ', not ' + N3 + '.');
+      return stepCard('🌱 Pull Out the ' + (k3 === 2 ? 'Square' : k3 === 3 ? 'Cube' : 'Power'), 'Find the biggest ' + nm3 + ' factor; its root comes out front.', steps, notes);
+    }
+    /* simplify a monomial root: √(25x^6y^10) */
+    if ((m = q.match(/^Simplify (√|∛|∜|\^\((\d+)\)√)\((\d+)((?:[a-z]\^\(\d+\))+)\)\.$/))) {
+      var k4 = m[2] ? +m[2] : m[1] === '∛' ? 3 : m[1] === '∜' ? 4 : 2, c = +m[3], vars = [], mm2, re = /([a-z])\^\((\d+)\)/g; while ((mm2 = re.exec(m[4]))) vars.push([mm2[1], +mm2[2]]);
+      var cr = rqRoot(c, k4); if (isNaN(cr) || vars.some(function (z) { return z[1] % k4; })) return '';
+      var mono = function (t) { var x = rqPlain(t), o = { c: 1, v: {} }, mm; if (!(mm = x.match(/^(\d*)((?:[a-z](?:\^\(\d+\))?)+)$/))) return null; o.c = mm[1] ? +mm[1] : 1; var r2 = /([a-z])(?:\^\((\d+)\))?/g, z; while ((z = r2.exec(mm[2]))) o.v[z[1]] = z[2] ? +z[2] : 1; return o; };
+      var Rm = mono(right), Pm = mono(pick); if (!Rm || !Pm || Rm.c !== cr || vars.some(function (z) { return Rm.v[z[0]] !== z[1] / k4; })) return '';
+      var ex = function (n) { return n === 1 ? '' : '<sup>' + n + '</sup>'; };
+      steps.push(['Number', rqRad(k4) + c + ' = ' + cr]); vars.forEach(function (z) { steps.push([z[0] + '<sup>' + z[1] + '</sup>', 'divide the exponent by ' + k4 + ': ' + z[1] + ' ÷ ' + k4 + ' = ' + z[1] / k4, z[0] + ex(z[1] / k4)]); });
+      if (Pm.c !== cr) notes.push(Pm.c === c ? '✗ Take the root of ' + c + ' too: ' + rqRad(k4) + c + ' = ' + cr + '.' : Pm.c === Math.sqrt(c) ? '✗ ' + Pm.c + ' is the SQUARE root of ' + c + '. This root is ' + (k4 === 3 ? 'a cube root' : 'a ' + k4 + 'th root') + ': ' + cr + '.' : '✗ Check the number: ' + rqRad(k4) + c + ' = ' + cr + '.');
+      var vv = vars.filter(function (z) { return Pm.v[z[0]] !== z[1] / k4; });
+      if (vv.length) { var z0 = vv[0], pe = Pm.v[z0[0]] || 0; notes.push(pe === z0[1] * k4 ? '✗ You multiplied the exponents by ' + k4 + '. A root DIVIDES them.' : pe === z0[1] - k4 ? '✗ You subtracted ' + k4 + ' from each exponent. A root DIVIDES them by ' + k4 + '.' : pe === z0[1] / 2 && k4 !== 2 ? '✗ You halved the exponents. A ' + (k4 === 3 ? 'cube' : k4 + 'th') + ' root divides them by ' + k4 + '.' : '✗ Divide each exponent by ' + k4 + '.'); }
+      if (!notes.length) return '';
+      return stepCard('🌱 Root of Each Piece', 'Take the root of the number, then divide every exponent by ' + k4 + '.', steps, notes);
+    }
+    return '';
+  }
+
+  /* solve x^(m/n) = c: isolate, raise to the flip, ± when the top is even, then check */
+  function ratSolveReplay(it, pick, right) {
+    var q = rqPlain(it.q), m = q.match(/^Solve (?:(\d+))?\s*(?:x|\(x ([+-]) (\d+)\))\^\((\d+)\/(\d+)\)(?: ([+-]) (\d+))? = (-?\d+)\.$/), steps = [], notes = [];
+    var plant = !m && q.match(/h = t\^\((\d+)\/(\d+)\)\. After how many weeks is it (\d+)/);
+    if (!m && !plant) return '';
+    var k = 1, sh = 0, t, d, add = 0, c;
+    if (m) { k = m[1] ? +m[1] : 1; sh = m[2] ? (m[2] === '+' ? +m[3] : -m[3]) : 0; t = +m[4]; d = +m[5]; add = m[6] ? (m[6] === '+' ? +m[7] : -m[7]) : 0; c = +m[8]; } else { t = +plant[1]; d = +plant[2]; c = +plant[3]; }
+    var C = (c - add) / k, base = sh ? '(x ' + (sh > 0 ? '+ ' + sh : '− ' + (-sh)) + ')' : plant ? 't' : 'x', r = rqRoot(C, t); if (isNaN(r)) return '';
+    var mag = Math.pow(Math.abs(r), d), two = t % 2 === 0 && !plant, sols = (two ? [mag, -mag] : [r < 0 && d % 2 ? -mag : mag]).map(function (u) { return u - sh; });
+    var nums = function (s) { var x = rqPlain(s).replace(/weeks?|x\s*=|or|and/g, ' ').replace(/,(?=\d{3})/g, ''), out = [], mm, re2 = /(±)?\s*(-?\d+(?:\.\d+)?)(?:\/(\d+))?/g; while ((mm = re2.exec(x))) { var v = +mm[2] / (mm[3] ? +mm[3] : 1); out.push(v); if (mm[1]) out.push(-v); } return out.sort(function (a, b) { return a - b; }); };
+    var Rs = nums(right), Ps = nums(pick), S = sols.slice().sort(function (a, b) { return a - b; }); if (Rs.join() !== S.join() || !Ps.length) return '';
+    if (k !== 1 || add) steps.push(['1. Get the power alone', (add ? (add > 0 ? 'subtract ' + add : 'add ' + (-add)) : '') + (add && k !== 1 ? ', then ' : '') + (k !== 1 ? 'divide by ' + k : ''), base + '<sup>' + t + '/' + d + '</sup> = ' + rqN(C)]);
+    steps.push([(k !== 1 || add ? '2' : '1') + '. Raise to the flip, ' + d + '/' + t, base + ' = ' + (two ? '±' : '') + rqN(C) + '<sup>' + d + '/' + t + '</sup>', rqRad(t) + rqN(C) + ' = ' + rqN(r) + (d !== 1 ? ', then ' + rqN(Math.abs(r)) + '<sup>' + d + '</sup> = ' + rqN(mag) : '')]);
+    steps.push(['± or not?', two ? 'The top, ' + t + ', is even: a negative number works too, so ±' : plant ? 'Time can\'t be negative, so only the positive answer' : 'The top, ' + t + ', is odd: only one answer' + (d % 2 === 0 ? ' (and the bottom ' + d + ' means ' + (d === 2 ? 'a square root' : 'an even root') + ', so ' + (sh ? 'the inside' : 'x') + ' can\'t be negative)' : '')]);
+    if (sh) steps.push(['Undo the shift', base + ' = ' + (two ? '±' : '') + rqN(mag) + ' → x = ' + S.map(rqN).join(' or ')]);
+    var lhs = function (x) { var u = x + sh; if (u < 0 && d % 2 === 0) return NaN; var rr = u < 0 ? -Math.pow(-u, 1 / d) : Math.pow(u, 1 / d); return k * Math.pow(rr, t) + add; };
+    var miss = S.filter(function (v) { return Ps.indexOf(v) < 0; }), extra = Ps.filter(function (v) { return S.indexOf(v) < 0; });
+    if (!extra.length && miss.length) notes.push('✗ Missing x = ' + miss.map(rqN).join(' and ') + '. The top of the exponent is even, so ' + (sh ? '' : '(' + rqN(-mag) + ')<sup>' + t + '/' + d + '</sup> = ' + rqN(C) + ' too.') + (sh ? 'the inside can be ' + rqN(-mag) + ' too.' : ''));
+    var seen = {};
+    extra.forEach(function (v) {
+      var L = lhs(v), sv = Math.round(Math.abs(v + sh) * 1e6) / 1e6, pre = sh && !isNaN(L) ? 'x = ' + rqNice(v) + ' makes ' + base + ' = ' + rqNice(v + sh) + '. ' : '';
+      if (seen[sv]) return; seen[sv] = 1;
+      var note = (isNaN(L) ? '✗ x = ' + rqN(v) + ' needs ' + rqRad(d) + '(' + rqN(v + sh) + '), which is not a real number. ' + (plant ? 'Time can\'t be negative.' : 'No ±: the top, ' + t + ', is odd.') :
+        Math.abs(sv - C * d / t) < 1e-6 ? '✗ ' + pre + rqNice(sv) + ' is ' + rqN(C) + ' × ' + d + '/' + t + '. Raising to a fraction power is not multiplying: take the root, then the power.' : Math.abs(sv - Math.pow(C, d)) < 1e-6 ? '✗ ' + pre + rqNice(sv) + ' is ' + rqN(C) + '<sup>' + d + '</sup>: the power without the root ' + rqRad(t) + '.' :
+        Math.abs(sv - 1 / mag) < 1e-6 ? '✗ ' + rqNice(sv) + ' is upside down: raise to ' + d + '/' + t + ', not −' + d + '/' + t + '.' : Math.abs(sv - (c - add)) < 1e-6 && k !== 1 ? '✗ Divide by ' + k + ' before you raise to the flip.' :
+        sh && Math.abs(Math.abs(v - sh) - mag) < 1e-6 && Math.abs(v + sh) !== mag ? '✗ x = ' + rqN(v) + ': undo the shift the other way. ' + base + ' = ' + rqN(v - sh) + ' means x = ' + rqN(v - 2 * sh) + '.' :
+        '✗ Check x = ' + rqNice(v) + ': the left side comes out to about ' + rqN(Math.round(L * 100) / 100) + ', not ' + c + '.');
+      notes.push(note);
+    });
+    if (!notes.length) return '';
+    return stepCard('🔄 Flip the Exponent', 'To undo a fraction power, raise both sides to the flipped fraction.', steps, notes);
+  }
+  /* polynomial coefficients from any expression (degree up to 8) */
+  function pCoef(f) {
+    var n = 9, A = [], i, j, k; for (i = 0; i < n; i++) { var x = i - 4, row = []; for (j = 0; j < n; j++) row.push(Math.pow(x, j)); row.push(f(x)); A.push(row); }
+    for (i = 0; i < n; i++) { var p = i; for (k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k; var t = A[i]; A[i] = A[p]; A[p] = t;
+      for (k = 0; k < n; k++) if (k !== i) { var r = A[k][i] / A[i][i]; for (j = i; j <= n; j++) A[k][j] -= r * A[i][j]; } }
+    var c = []; for (i = 0; i < n; i++) { var v = A[i][n] / A[i][i]; c.push(Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : Math.round(v * 1e6) / 1e6); } return c;
+  }
+  function pDeg(c) { for (var i = c.length - 1; i > 0; i--) if (c[i]) return i; return 0; }
+  function pMono(c, i, first) { if (!c) return first ? '0' : ''; var s = c < 0 ? (first ? '−' : ' − ') : (first ? '' : ' + '), a = Math.abs(c); return s + (i && a === 1 ? '' : rqNice(a)) + (i ? 'x' + (i > 1 ? '<sup>' + i + '</sup>' : '') : ''); }
+  function pStr(c) { var o = '', f = true; for (var i = pDeg(c); i >= 0; i--) if (c[i] || (i === 0 && f)) { o += pMono(c[i], i, f); f = false; } return o; }
+  function pSame(a, b) { return a.every(function (v, i) { return Math.abs(v - b[i]) < 1e-6; }); }
+  function pOf(s) { var p = polyJs(String(s).replace(/·/g, '*')); return p ? pCoef(p.f) : null; }
+
+  /* multiply out to standard form: vertex form, intercept form, squares, f ± g, products */
+  function expandReplay(it, pick, right) {
+    var q = String(it.q).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim(), m, m2, E = null, kind = '', steps = [], notes = [], vars = [];
+    var clean = function (t) { return String(t).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-').replace(/^\s*(y|P\(x\))\s*=\s*/, '').replace(/\s*square feet$/, '').trim(); };
+    var graph = it.f && it.f.fn && [].concat(it.f.fn).length === 1 && /equation in standard form/i.test(q);
+    if (graph) E = [].concat(it.f.fn)[0].e;
+    else if ((m = q.match(/^Write y = (.+) in standard form\.$/)) || (m = q.match(/P\(x\) = (.+?)\. Which is P\(x\) in standard form/)) || (m = q.match(/^Which is equal to (.+)\?$/)) || (m = q.match(/^Multiply: (.+)\.$/)) || (m = q.match(/^Simplify: (.+)\.$/))) E = m[1];
+    else if ((m = q.match(/^h\(x\) = (.+)\. Find h\(x\)²\.$/))) E = '(' + m[1] + ')^2';
+    else if ((m = q.match(/^f\(x\) = (.+) and g\(x\) = (.+)\. Find (.+)\.$/)) && /^[\dfgx()\s+\-]+$/.test(m[3])) { var FA = m[1], GB = m[2]; kind = 'fg'; E = m[3].replace(/(\d*)([fg])\(x\)/g, function (z, n, w) { return (n ? n + '*' : '') + '(' + (w === 'f' ? FA : GB) + ')'; }); }
+    if (!E) return '';
+    var Ec = graph ? pCoef(GEO.fnOf(E)) : pOf(E), Rc = pOf(clean(right)), Pc = pOf(clean(pick)); if (!Ec || !Rc || !Pc || !pSame(Ec, Rc)) return '';
+    var lin = function (s) { var p = pOf(s); return p && pDeg(p) <= 1 ? p : null; };
+    var ex = E.replace(/\s+/g, '').replace(/²/g, '^2').replace(/·/g, '*'), vf = ex.match(/^(-?\d*)\(([^()]+)\)\^2([+-]\d+)?$/), itf = ex.match(/^(-?\d*x?)\(([^()]+)\)\(([^()]+)\)$/), pm = function (c, d) { var o = [0, 0, 0, 0, 0, 0, 0, 0, 0]; c.forEach(function (u, i) { d.forEach(function (v, j) { if (u && v && i + j < 9) o[i + j] += u * v; }); }); return o; };
+    var aOf = function (s) { return s === '' ? 1 : s === '-' ? -1 : +s; }, pretty = function (s) { return s.replace(/\^2/g, '²').replace(/\^(\d)/g, '<sup>$1</sup>').replace(/\*/g, ' · ').replace(/-/g, '−').replace(/([+−])(?=\S)/g, ' $1 ').replace(/\(\s/g, '(').replace(/^\s*−\s/, '−'); };
+    var mul = function (L1, L2) { var t = [[L1[1] * L2[1], 2], [L1[1] * L2[0], 1], [L1[0] * L2[1], 1], [L1[0] * L2[0], 0]], c = [0, 0, 0, 0, 0, 0, 0, 0, 0]; t.forEach(function (z) { c[z[1]] += z[0]; }); return { parts: t.map(function (z, i) { return pMono(z[0], z[1], i === 0); }).join(''), c: c }; };
+    var scale = function (c, a) { return c.map(function (v) { return v * a; }); }, addc = function (c, d) { return c.map(function (v, i) { return v + d[i]; }); }, K = function (k) { var c = [0, 0, 0, 0, 0, 0, 0, 0, 0]; c[0] = k; return c; };
+    if (vf && lin(vf[2])) {
+      var a = aOf(vf[1]), L = lin(vf[2]), k = vf[3] ? +vf[3] : 0, sq = mul(L, L), inner = '(' + pretty(vf[2]) + ')';
+      steps.push(['Write the square twice', inner + inner, null]); steps.push(['Multiply it out', sq.parts + ' = ' + pStr(sq.c), null]);
+      if (a !== 1) steps.push(['Then times ' + rqN(a), pStr(scale(sq.c, a)), null]); if (k) steps.push(['Then ' + (k > 0 ? '+ ' : '− ') + Math.abs(k), pStr(Rc), null]);
+      var sqEach = addc([L[0] * L[0], 0, L[1] * L[1], 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+      vars.push([addc(scale(sqEach, a), K(k)), '(' + pretty(vf[2]) + ')² is NOT ' + pStr(sqEach) + '. Write it twice and multiply: there is a middle term, ' + pMono(sq.c[1], 1, true) + '.']);
+      vars.push([addc(scale([-L[0] * L[0], 0, L[1] * L[1], 0, 0, 0, 0, 0, 0], a), K(k)), '(' + pretty(vf[2]) + ')² is not ' + pStr([-L[0] * L[0], 0, L[1] * L[1], 0, 0, 0, 0, 0, 0]) + '. Write it twice and multiply: ' + sq.parts + '.']);
+      if (a !== 1) vars.push([addc(sq.c, K(k)), 'Multiply every term by ' + rqN(a) + ' after you square.']);
+      vars.push([addc(scale(sq.c, a * a), K(k)), rqN(a) + ' stays outside the square. Square first, then multiply by ' + rqN(a) + ' once.']);
+      vars.push([addc([sq.c[0], sq.c[1], a * sq.c[2], 0, 0, 0, 0, 0, 0], K(k)), 'Multiply EVERY term by ' + rqN(a) + ', not just x².']);
+      vars.push([addc([sq.c[0], a * sq.c[1], a * sq.c[2], 0, 0, 0, 0, 0, 0], K(k)), 'Multiply every term by ' + rqN(a) + ', the number ' + rqN(sq.c[0]) + ' too.']);
+      vars.push([scale(addc(sq.c, K(k)), a), 'Multiply by ' + rqN(a) + ' first; add ' + rqN(k) + ' last, on its own.']);
+      vars.push([addc(scale([sq.c[0], -sq.c[1], sq.c[2], 0, 0, 0, 0, 0, 0], a), K(k)), 'The middle term of (' + pretty(vf[2]) + ')² is ' + pMono(sq.c[1], 1, true) + ': it has the same sign as the number in ( ).']);
+      vars.push([addc([sq.c[0], 0.5 * sq.c[1], sq.c[2], 0, 0, 0, 0, 0, 0].map(function (v, i) { return i < 3 ? v * a : v; }), K(k)), 'The middle term is doubled: ' + pMono(sq.c[1] / 2, 1, true) + ' + ' + pMono(sq.c[1] / 2, 1, true) + ' = ' + pMono(sq.c[1], 1, true) + '.']);
+      if (k) { vars.push([addc(scale(sq.c, a), K(-k)), 'Keep the sign of ' + rqN(k) + ' at the end.']); vars.push([scale(sq.c, a), 'Don\'t forget the ' + (k > 0 ? '+ ' : '− ') + Math.abs(k) + ' at the end.']); }
+      vars.push([scale(Rc, -1), 'Every sign is flipped. ' + (a < 0 ? 'Multiply by −' + (a === -1 ? '1' : Math.abs(a)) + ' only once.' : 'Check the signs.')]);
+    } else if (itf && /x/.test(itf[1]) && lin(itf[2]) && lin(itf[3])) {
+      var P0 = pOf(itf[1].replace(/^(-?)x$/, '$11x')), pr0 = mul(lin(itf[2]), lin(itf[3]));
+      steps.push(['Multiply the ( ) first', pr0.parts + ' = ' + pStr(pr0.c), null], ['Then times ' + pretty(itf[1]), pStr(Rc), null]);
+      vars.push([pr0.c, 'Multiply every term by ' + pretty(itf[1]) + ' at the end: each exponent goes up by 1.'], [pm(P0, [pr0.c[0], -pr0.c[1], pr0.c[2], 0, 0, 0, 0, 0, 0]), 'The middle term\'s sign is off: ' + pr0.parts.split(' = ')[0] + ' gives ' + pMono(pr0.c[1], 1, true) + '.'], [pm(P0, [-pr0.c[0], pr0.c[1], pr0.c[2], 0, 0, 0, 0, 0, 0]), 'Check the last term: ' + rqN(lin(itf[2])[0]) + ' · ' + rqN(lin(itf[3])[0]) + ' = ' + rqN(pr0.c[0]) + '.']);
+    } else if ((m2 = ex.match(/^\(([^()]+)\)\(([^()]+)\)$/)) && pOf(m2[1]) && pOf(m2[2]) && pDeg(pOf(m2[1])) >= 1 && pDeg(pOf(m2[2])) >= 2) {
+      var Ac = pOf(m2[1]), Bc = pOf(m2[2]);
+      var parts = []; for (var t = pDeg(Ac); t >= 0; t--) if (Ac[t]) { var part = pm(Ac.map(function (v, i) { return i === t ? v : 0; }), Bc); parts.push(part); steps.push([pMono(Ac[t], t, true) + ' times every term', pStr(part), null]); }
+      steps.push(['Add like terms', pStr(Rc), null]);
+    } else if (itf && lin(itf[2]) && lin(itf[3])) {
+      var a2 = aOf(itf[1]), L1 = lin(itf[2]), L2 = lin(itf[3]), pr = mul(L1, L2);
+      steps.push(['Multiply the ( ) (first, outer, inner, last)', pr.parts + ' = ' + pStr(pr.c), null]); if (a2 !== 1) steps.push(['Then times ' + rqN(a2), pStr(Rc), null]);
+      vars.push([pr.c, 'Multiply every term by ' + rqN(a2) + ' at the end.'], [scale(pr.c, a2 * a2), 'Multiply by ' + rqN(a2) + ' only once.'], [scale([pr.c[0], 0, pr.c[2], 0, 0, 0, 0, 0, 0], a2), 'Missing the middle term: outer + inner = ' + pMono(L1[1] * L2[0], 1, true) + pMono(L1[0] * L2[1], 1, false) + ' = ' + pMono(pr.c[1], 1, true) + '.'],
+        [scale([pr.c[0], -pr.c[1], pr.c[2], 0, 0, 0, 0, 0, 0], a2), 'The middle term\'s sign is off: ' + pMono(L1[1] * L2[0], 1, true) + pMono(L1[0] * L2[1], 1, false) + ' = ' + pMono(pr.c[1], 1, true) + '.'], [scale(Rc, -1), 'Every sign is flipped. ' + (a2 < 0 ? 'The −' + (a2 === -1 ? '' : Math.abs(a2)) + ' in front flips the signs only once.' : '')],
+        [[a2 * pr.c[0] / a2 === pr.c[0] && a2 !== 1 ? pr.c[0] : NaN, pr.c[1], a2 * pr.c[2], 0, 0, 0, 0, 0, 0], 'Multiply EVERY term by ' + rqN(a2) + ', not just x².'], [[pr.c[0], a2 * pr.c[1], a2 * pr.c[2], 0, 0, 0, 0, 0, 0], 'Multiply every term by ' + rqN(a2) + ', the number ' + rqN(pr.c[0]) + ' too.'],
+        [scale([pr.c[0], pr.c[1], -pr.c[2], 0, 0, 0, 0, 0, 0], a2), 'Check the last term: ' + rqN(L1[0]) + ' · ' + rqN(L2[0]) + ' = ' + rqN(pr.c[0]) + '.'], [scale([-pr.c[0], pr.c[1], pr.c[2], 0, 0, 0, 0, 0, 0], a2), 'Check the last term: ' + rqN(L1[0]) + ' · ' + rqN(L2[0]) + ' = ' + rqN(pr.c[0]) + '.']);
+    } else if (graph) {
+      var vx = function (c) { return -c[1] / (2 * c[2]); }, vy = function (c) { var h = vx(c); return c[2] * h * h + c[1] * h + c[0]; };
+      steps.push(['Opens', Rc[2] < 0 ? 'down (a < 0)' : 'up (a > 0)', 'yours: ' + (Pc[2] < 0 ? 'down' : 'up'), (Rc[2] < 0) === (Pc[2] < 0)]);
+      steps.push(['Vertex', '(' + rqNice(vx(Rc)) + ', ' + rqNice(vy(Rc)) + ')', 'yours: (' + rqNice(vx(Pc)) + ', ' + rqNice(vy(Pc)) + ')', Math.abs(vx(Rc) - vx(Pc)) < 1e-9 && Math.abs(vy(Rc) - vy(Pc)) < 1e-9]);
+      steps.push(['y-intercept (the last number)', rqNice(Rc[0]), 'yours: ' + rqNice(Pc[0]), Rc[0] === Pc[0]]);
+      var spec = JSON.parse(JSON.stringify(it.f)); spec.fn = [].concat(spec.fn, [{ e: pStr(Pc).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/−/g, '-').replace(/(\d)x/g, '$1*x').replace(/x\^(\d)/g, 'x**$1').replace(/\s/g, ''), c: 'c', lab: 'yours' }]); spec.alt = 'The graph with your equation drawn in pink.';
+      spec.fn[1] = { e: (function () { var o = []; for (var i = pDeg(Pc); i >= 0; i--) if (Pc[i]) o.push('(' + Pc[i] + ')' + Array(i + 1).join('*x')); return o.join(' + '); })(), c: 'c', lab: 'yours' };
+      try { GEO.fnOf(spec.fn[1].e)(1); } catch (e2) { return ''; }
+      var svg = ''; try { svg = GEO.fig(spec); } catch (e3) { return ''; }
+      notes.push((Rc[2] < 0) !== (Pc[2] < 0) ? '✗ a = ' + rqN(Rc[2]) + ' means the x² term is ' + pMono(Rc[2], 2, true) + ' and the parabola opens ' + (Rc[2] < 0 ? 'down' : 'up') + '.' : Rc[0] !== Pc[0] ? '✗ The last number is the y-intercept. The graph crosses the y-axis at ' + rqN(Rc[0]) + '.' : '✗ The middle term sets the vertex: x = −b/(2a) = ' + rqNice(vx(Rc)) + '.');
+      var card = stepCard('🧩 Check It Against the Graph', 'Your equation is drawn in pink on the same graph.', steps.map(function (s) { return [s[0], s[1], s[2], s[3]]; }), notes);
+      return card.replace('<p class="kmx-sub">Your equation is drawn in pink on the same graph.</p>', '<p class="kmx-sub">Your equation is drawn in pink on the same graph.</p><div style="max-width:440px">' + svg + '</div>');
+    } else {
+      if (kind === 'fg') {
+        var ask = m[3].replace(/\s+/g, ''), sub = ask.match(/^(\d*)([fg])\(x\)([+-])(\d*)([fg])\(x\)$/);
+        steps.push(['Put in the polynomials', pretty(E), null]);
+        if (sub) { var X = sub[2] === 'f' ? m[1] : m[2], Y = sub[5] === 'f' ? m[1] : m[2], n1 = sub[1] ? +sub[1] : 1, n2 = sub[4] ? +sub[4] : 1, Xc = pOf(X), Yc = pOf(Y);
+          if (sub[3] === '-') { var Yt = Yc.map(function (v, i) { return v; }), dg = pDeg(Yc), only = Yc.map(function (v, i) { return i === dg ? -n2 * v : n2 * v; }); vars.push([addc(scale(Xc, n1), only), 'The minus sign goes to EVERY term of ' + sub[5] + '(x), not just the first one.'], [addc(scale(Xc, n1), scale(Yc, n2)), 'You added. This problem subtracts: change every sign in ' + sub[5] + '(x), then add.']);
+            if (n2 !== 1) vars.push([addc(scale(Xc, n1), Yc.map(function (v, i) { return i === dg ? -n2 * v : -v; })), n2 + sub[5] + '(x) means multiply EVERY term of ' + sub[5] + '(x) by ' + n2 + '.'], [addc(scale(Xc, n1), scale(Yc, -1)), 'Don\'t forget the ' + n2 + ' in ' + n2 + sub[5] + '(x).'], [addc(scale(Xc, n1), Yc.map(function (v, i) { return i === dg ? -n2 * v : -n2 * v; }).map(function (v, i) { return i === 0 ? -v : v; })), 'Check the last number: the minus sign goes to it too.']);
+          } else { vars.push([addc(scale(Xc, n1), scale(Yc, -n2)), 'You subtracted. This problem adds.']); }
+          var ex2 = Rc.slice(); var e4 = [0, 0, 0, 0, 0, 0, 0, 0, 0]; Rc.forEach(function (v, i) { if (v && i * 2 < 9) e4[i * 2] += v; }); vars.push([e4, 'When you add or subtract, the exponents stay the same: 3x² + x² = 4x², not 4x⁴.']);
+        }
+        steps.push(['Combine like terms', pStr(Rc), null]);
+      } else {
+        steps.push(['Multiply every term by every term', pStr(Rc), null]);
+        var mm = ex.match(/^(\d+)x\^(\d)\*(\d+)x\^(\d)$/);
+        if (mm) { vars.push([pOf(mm[1] * mm[3] + 'x^' + (mm[2] * mm[4])), 'Multiplying the same base ADDS the exponents: ' + mm[2] + ' + ' + mm[4] + ' = ' + (+mm[2] + +mm[4]) + '.'], [pOf((+mm[1] + +mm[3]) + 'x^' + (+mm[2] + +mm[4])), 'Multiply the numbers in front: ' + mm[1] + ' · ' + mm[3] + ' = ' + mm[1] * mm[3] + '.'], [pOf((+mm[1] + +mm[3]) + 'x^' + (mm[2] * mm[4])), 'Multiply the numbers (' + mm[1] + ' · ' + mm[3] + ') and ADD the exponents (' + mm[2] + ' + ' + mm[4] + ').']); }
+      }
+    }
+    var lab = function (i) { return i === 0 ? 'Number' : i === 1 ? 'x term' : 'x<sup>' + i + '</sup> term'; }, D = Math.max(pDeg(Rc), pDeg(Pc));
+    for (var i = D; i >= 0; i--) if (Rc[i] || Pc[i]) steps.push([lab(i), pMono(Rc[i], i, true), Rc[i] === Pc[i] ? '' : 'yours: ' + pMono(Pc[i], i, true), Rc[i] === Pc[i]]);
+    var hit = vars.filter(function (v) { return v[0] && pSame(v[0], Pc); })[0];
+    var wrong = []; for (i = D; i >= 0; i--) if (Rc[i] !== Pc[i]) wrong.push(lab(i).replace('Number', 'number'));
+    var wl = wrong.length > 2 ? wrong.slice(0, -1).join(', ') + ', and ' + wrong[wrong.length - 1] : wrong.join(' and ');
+    var gen = '';
+    if (!hit && vf && lin(vf[2]) && wrong.length === 1 && Rc[0] !== Pc[0]) { var aa = aOf(vf[1]), sqq = mul(lin(vf[2]), lin(vf[2])).c[0], kk2 = vf[3] ? +vf[3] : 0; gen = '✗ Check the number: ' + rqN(aa) + ' · ' + rqN(sqq) + ' = ' + rqN(aa * sqq) + (kk2 ? ', then ' + rqN(aa * sqq) + (kk2 > 0 ? ' + ' : ' − ') + Math.abs(kk2) + ' = ' + rqN(Rc[0]) : '') + '.'; }
+    else if (!hit && itf && !/x/.test(itf[1]) && lin(itf[2]) && lin(itf[3]) && wrong.length === 1 && Rc[1] !== Pc[1]) { var La = lin(itf[2]), Lb = lin(itf[3]); gen = '✗ Check the middle: outer + inner = ' + pMono(La[1] * Lb[0], 1, true) + pMono(La[0] * Lb[1], 1, false) + ' = ' + pMono(La[1] * Lb[0] + La[0] * Lb[1], 1, true) + (aOf(itf[1]) !== 1 ? ', then times ' + rqN(aOf(itf[1])) : '') + '.'; }
+    else if (!hit && typeof parts !== 'undefined' && parts) { var li2 = []; for (var w3 = D; w3 >= 0; w3--) if (Rc[w3] !== Pc[w3]) { var cs = parts.map(function (pp) { return pp[w3]; }).filter(function (v) { return v; }); li2.push(lab(w3).replace('Number', 'Numbers').replace(' term', ' terms') + ': ' + (cs.length === 1 ? 'only one row has one, ' + pMono(Rc[w3], w3, true) : cs.map(function (v, i) { return pMono(v, w3, i === 0); }).join('') + ' = ' + pMono(Rc[w3], w3, true))); }
+      gen = '✗ Line up like terms from both rows. ' + li2.join('; ') + '.'; }
+    else if (!hit && kind === 'fg' && typeof sub !== 'undefined' && sub) { var Xg = pOf(sub[2] === 'f' ? m[1] : m[2]), Yg = pOf(sub[5] === 'f' ? m[1] : m[2]), s1 = sub[1] ? +sub[1] : 1, s2 = (sub[4] ? +sub[4] : 1) * (sub[3] === '-' ? -1 : 1), li = [];
+      for (var w2 = D; w2 >= 0; w2--) if (Rc[w2] !== Pc[w2]) li.push(lab(w2).replace('Number', 'Numbers').replace(' term', ' terms') + ': ' + pMono(s1 * Xg[w2], w2, true) + ' ' + (s2 < 0 ? '−' : '+') + ' ' + (Math.abs(s2) !== 1 ? Math.abs(s2) + '(' + pMono(Yg[w2], w2, true) + ')' : Yg[w2] < 0 ? '(' + pMono(Yg[w2], w2, true) + ')' : pMono(Yg[w2], w2, true)) + ' = ' + pMono(Rc[w2], w2, true));
+      gen = '✗ Line up like terms. ' + li.join('; ') + '.'; }
+    notes.push(hit ? '✗ ' + hit[1] : gen || '✗ Your ' + wl + (wrong.length > 1 ? ' are' : ' is') + ' off. ' + (vf ? 'Square first, then multiply every term by the number in front, then add the last number.' : 'Multiply every term by every term, then combine like terms.'));
+    return stepCard('🧩 Multiply It Out', 'Work it out, then compare each term with yours.', steps.map(function (s) { return [s[0], s[1], s[2] || '', s[3] === undefined ? null : s[3]]; }), notes);
+  }
+
+  /* radicals: add like roots, multiply and divide roots */
+  function radReplay(it, pick, right) {
+    var q = rqPlain(it.q), m, steps = [], notes = [];
+    var terms = function (t) { var s = rqPlain(t).replace(/\s*\(it can.*$/, '').replace(/\s*square (inches|feet)$|\s*(inches|feet)$/, '').replace(/\s+/g, ''), out = [], re = /([+-]?)(\d*)(√|∛)(\d+)(?:\/(\d+))?|([+-]?)(\d+)(?:\/(\d+))?/g, z, got = '';
+      while ((z = re.exec(s)) && z[0]) { got += z[0]; if (z[3]) out.push({ c: (z[1] === '-' ? -1 : 1) * (z[2] ? +z[2] : 1) / (z[5] ? +z[5] : 1), k: z[3] === '∛' ? 3 : 2, b: +z[4] }); else out.push({ c: (z[6] === '-' ? -1 : 1) * +z[7] / (z[8] ? +z[8] : 1), k: 0, b: 1 }); }
+      return got === s && out.length ? out : null; };
+    var simp = function (T) { if (!T.k) return { c: T.c, k: 0, b: 1, o: 1 }; for (var s = Math.floor(Math.pow(T.b, 1 / T.k)) + 1; s > 1; s--) if (T.b % Math.pow(s, T.k) === 0) { var b = T.b / Math.pow(s, T.k); return b === 1 ? { c: T.c * s, k: 0, b: 1, o: s } : { c: T.c * s, k: T.k, b: b, o: s }; } return { c: T.c, k: T.k, b: T.b, o: 1 }; };
+    var show = function (T, first) { var a = Math.abs(T.c), sg = T.c < 0 ? (first ? '−' : ' − ') : (first ? '' : ' + '); if (!T.k) return sg + rqNice(a); var ns = rqNice(a), fm = ns.match(/^1\/(\d+)$/); return sg + (fm ? rqRad(T.k) + T.b + '/' + fm[1] : (a === 1 ? '' : ns) + rqRad(T.k) + T.b); };
+    var comb = function (L) { var g = {}, ord = []; L.forEach(function (T) { var key = T.k + '|' + T.b; if (!(key in g)) { g[key] = { c: 0, k: T.k, b: T.b }; ord.push(key); } g[key].c += T.c; }); return ord.map(function (k) { return g[k]; }).filter(function (T) { return Math.abs(T.c) > 1e-9; }); };
+    var same = function (A, B) { if (!A || !B) return false; A = comb(A.map(simp)); B = comb(B.map(simp)); return A.length === B.length && A.every(function (T) { return B.some(function (U) { return U.k === T.k && U.b === T.b && Math.abs(U.c - T.c) < 1e-9; }); }); };
+    var R = terms(right), P = terms(pick); if (!R) return '';
+    var nm = function (k) { return k === 3 ? 'cube root' : 'square root'; }, title, sub, val;
+    if ((m = q.match(/^Simplify ([\d√∛+\- ]+)\.$/)) && !/[·÷]/.test(q)) {
+      var L = terms(m[1]); if (!L || L.length < 2) return ''; var S = L.map(simp), C = comb(S); if (!same(C, R) && !(C.length === L.length && /can.t be combined/.test(rqPlain(right)))) return '';
+      L.forEach(function (T, i) { if (S[i].o > 1) steps.push(['Simplify ' + show({ c: 1, k: T.k, b: T.b }, true), show({ c: Math.abs(T.c), k: T.k, b: T.b }, true) + ' = ' + (Math.abs(T.c) === 1 ? '' : rqN(Math.abs(T.c)) + ' · ') + rqRad(T.k) + Math.pow(S[i].o, T.k) + ' · ' + rqRad(T.k) + S[i].b + ' = ' + (Math.abs(T.c) === 1 ? '' : rqN(Math.abs(T.c)) + ' · ') + S[i].o + rqRad(T.k) + S[i].b + (Math.abs(T.c) === 1 ? '' : ' = ' + show({ c: Math.abs(S[i].c), k: T.k, b: S[i].b }, true)), null]); });
+      var groups = {}; S.forEach(function (T) { var key = T.k + '|' + T.b; (groups[key] = groups[key] || []).push(T); });
+      Object.keys(groups).forEach(function (key) { var G = groups[key]; if (G.length > 1) steps.push(['Same root, ' + show({ c: 1, k: G[0].k, b: G[0].b }, true) + ': add the front numbers', G.map(function (T, i) { return show(T, i === 0); }).join('') + ' = ' + show(comb(G)[0] || { c: 0, k: 0, b: 1 }, true), null]); });
+      if (Object.keys(groups).length > 1) steps.push(['Different roots stay apart', C.map(function (T, i) { return show(T, i === 0); }).join(''), null]);
+      if (!P) return ''; var Pc = comb(P.map(simp)), sumIn = L.reduce(function (s, T) { return s + T.b; }, 0), sumOut = S.reduce(function (s, T) { return s + T.c; }, 0);
+      var keys = function (X) { return X.map(function (T) { return T.k + '|' + T.b; }).sort().join(); };
+      if (C.length > 1 && Pc.length === C.length && keys(Pc) === keys(C)) notes.push('✗ Your roots are right; check the front numbers and the signs: ' + C.map(function (T, i) { return show(T, i === 0); }).join('') + '.');
+      else if (C.length > 1 && Pc.length < C.length && Pc.every(function (T) { return C.some(function (U) { return U.k === T.k && U.b === T.b; }); })) notes.push('✗ Don\'t drop ' + C.filter(function (U) { return !Pc.some(function (T) { return U.k === T.k && U.b === T.b; }); }).map(function (U) { return show(U, true); }).join(' and ') + '. A root that can\'t combine still stays in the answer.');
+      else if (C.length > 1 && P.length === 1) notes.push('✗ ' + C.map(function (T) { return show({ c: 1, k: T.k, b: T.b }, true); }).join(' and ') + ' are different roots, like apples and oranges. They can\'t be combined, and the insides never add.');
+      else if (P.length === 1 && P[0].k && (P[0].b === sumIn || P[0].b === S.reduce(function (s, T) { return s + T.b; }, 0) || P[0].b === L.reduce(function (s, T) { return s * T.b; }, 1))) notes.push('✗ The number inside the root never gets added. Only the front numbers add, like 3 apples + 6 apples = 9 apples.');
+      else if (P.length === 1 && P[0].k && L.length === 2 && L[0].b === L[1].b && P[0].b === L[0].b * L[0].b) notes.push('✗ The inside stays ' + show({ c: 1, k: L[0].k, b: L[0].b }, true) + '. Adding apples doesn\'t change what an apple is.');
+      else if (P.length === 1 && P[0].k && L.length === 2 && Math.abs(P[0].c - L[0].c * L[1].c) < 1e-9) notes.push('✗ Add the front numbers: ' + rqN(L[0].c) + (L[1].c < 0 ? ' − ' : ' + ') + rqN(Math.abs(L[1].c)) + ', not times.');
+      else if (P.length === 1 && P[0].k && C.length === 1 && Math.abs(P[0].c - L.reduce(function (s, T) { return s + Math.abs(T.c); }, 0)) < 1e-9 && P[0].b === C[0].b) notes.push('✗ That adds. Watch the minus sign: ' + C[0].c + ' comes from ' + S.map(function (T, i) { return show(T, i === 0); }).join('') + '.');
+      else if (P.length === 1 && !P[0].k && C.length === 1 && C[0].k) notes.push('✗ The root stays in the answer. ' + (L.some(function (T) { return Math.abs(T.c) === 1; }) ? 'A root with no number in front has an invisible 1: ' : '') + show(C[0], true) + '.');
+      else if (C.length > 1 || /can.t be combined/.test(rqPlain(right))) notes.push('✗ ' + C.map(function (T) { return show({ c: 1, k: T.k, b: T.b }, true); }).join(' and ') + ' are different roots, like apples and oranges. They can\'t be combined.');
+      else if (Pc.length === 1 && Pc[0].b !== C[0].b) notes.push('✗ Simplify each root first. They all become ' + show({ c: 1, k: C[0].k, b: C[0].b }, true) + ', then add the front numbers.');
+      else notes.push('✗ Simplify each root, then add the front numbers: ' + show(C[0], true) + '.');
+      return stepCard('🍎 Combine Like Roots', 'Simplify each root first. Then only roots with the same inside can be added, like apples with apples.', steps, notes);
+    }
+    var mul = q.match(/^Simplify ([\d√∛]+) · ([\d√∛]+)\.$/) || ((m = q.match(/is ([\d√∛]+) inches long and ([\d√∛]+) inches wide/)) && m), dv = q.match(/^Simplify ([\d√∛]+) ÷ \(([\d√∛]+)\)\.$/);
+    if (!mul && !dv) return ''; var A = terms((mul || dv)[1]), B = terms((mul || dv)[2]); if (!A || !B || A.length !== 1 || B.length !== 1 || A[0].k !== B[0].k || !A[0].k) return ''; A = A[0]; B = B[0];
+    var kk = A.k, outv = mul ? A.c * B.c : A.c / B.c, inv = mul ? A.b * B.b : A.b / B.b; if (inv !== Math.round(inv)) return ''; var res = simp({ c: outv, k: kk, b: inv });
+    if (!same([res], R)) return '';
+    if (A.c !== 1 || B.c !== 1) steps.push(['Outside ' + (mul ? '×' : '÷') + ' outside', rqN(A.c) + (mul ? ' · ' : ' ÷ ') + rqN(B.c) + ' = ' + rqNice(outv), null]);
+    steps.push(['Inside ' + (mul ? '×' : '÷') + ' inside', rqRad(kk) + '(' + A.b + (mul ? ' · ' : ' ÷ ') + B.b + ') = ' + rqRad(kk) + inv, null]);
+    if (res.o > 1) steps.push(['Simplify', show({ c: outv, k: kk, b: inv }, true) + ' = ' + (outv === 1 ? '' : rqNice(outv) + ' · ') + res.o + (res.k ? rqRad(kk) + res.b : '') + (outv === 1 ? '' : ' = ' + show(res, true)), null]);
+    else steps.push(['Answer', show(res, true) + (res.k ? ' (' + inv + ' has no perfect ' + (kk === 3 ? 'cube' : 'square') + ' to pull out)' : ''), null]);
+    if (!P || P.length !== 1) return ''; P = P[0];
+    var inAlt = mul ? A.b + B.b : A.b - B.b;
+    notes.push(P.k && P.b === inAlt ? '✗ ' + (mul ? 'Multiply' : 'Divide') + ' the insides: ' + A.b + (mul ? ' × ' : ' ÷ ') + B.b + ', don\'t ' + (mul ? 'add' : 'subtract') + '.' : P.k && dv && P.b === A.b * B.b ? '✗ This is division: ' + A.b + ' ÷ ' + B.b + ' = ' + inv + '.' : dv && Math.abs(P.c - B.c / A.c) < 1e-9 ? '✗ Divide in order: ' + rqN(A.c) + ' ÷ ' + rqN(B.c) + ' = ' + rqNice(outv) + '.' :
+      P.k && Math.abs(P.c - outv) < 1e-9 && P.b === inv ? '✗ Right so far, but ' + rqRad(kk) + inv + ' simplifies: ' + res.o + rqRad(kk) + (res.k ? res.b : '') + '.' : P.k && Math.abs(P.c - outv) < 1e-9 ? '✗ The front numbers are right; the inside is ' + A.b + (mul ? ' × ' : ' ÷ ') + B.b + ' = ' + inv + (res.o > 1 ? ', and ' + rqRad(kk) + inv + ' simplifies: ' + show(res, true) : '') + '.' : !P.k && res.o > 1 && Math.abs(P.c - outv * Math.sqrt(inv)) > 1e-9 && Math.abs(P.c - outv * inv) < 1e-9 ? '✗ ' + rqRad(kk) + inv + ' is ' + res.o + ', not ' + inv + '.' :
+      '✗ ' + (mul ? 'Multiply' : 'Divide') + ' outside by outside and inside by inside, then simplify: ' + show(res, true) + '.');
+    return stepCard(mul ? '✖️ Multiply the Roots' : '➗ Divide the Roots', 'Outside numbers go together, inside numbers go together, then simplify.', steps, notes);
+  }
   function mistake(it, pick, right) {
     var h = '', qp = String(it.q).replace(/<[^>]+>/g, '');
     if (window.KMIST && /^\s*Solve/i.test(qp)) h += KMIST.solve(it.q, right, pick);
@@ -794,6 +1261,12 @@
     var g = graphReplay(it, pick, right); if (g) return { h: h + g, graph: true };
     if (!h) h += bandReplay(it, pick, right);
     if (!h) h += pathReplay(it, pick, right);
+    if (!h) h += opReplay(it, pick, right);
+    if (!h) h += rexpReplay(it, pick, right);
+    if (!h) h += ratSolveReplay(it, pick, right);
+    if (!h) h += expandReplay(it, pick, right);
+    if (!h) h += radReplay(it, pick, right);
+    if (!h) h += polyReplay(it, pick, right);
     if (!h) h += traceReplay(it, pick, right);
     if (!h) h += tableReplay(it, pick, right);
     if (!h) h += ptReplay(it, pick, right);
