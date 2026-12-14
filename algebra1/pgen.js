@@ -148,6 +148,12 @@
   scene('weather-morning', 'real/weather-morning.jpg', 'A frosty field at sunrise, seen past a post with a blank temperature panel.', { temp: ['b', 25, 30, 12.5, 28], card: ['p', 70, 88, 40, 3.4] }, null, 'Thermometer scale removed; temperatures are in the labels.');
   scene('two-runners-track', 'real/two-runners-track.jpg', 'Two teens run on a track: one in gray behind, one in blue ahead.', { gray: ['p', 20, 30, 24, 3.2], blue: ['p', 70, 30, 30, 3.2] }, null, 'Blue is ahead.');
   scene('two-savings-jars', 'real/two-savings-jars.jpg', 'Two glass savings jars with bills and coins, one labeled with a piggy bank picture and one with a beach picture.', { left: ['p', 31, 93, 30, 3.2], right: ['p', 67, 93, 30, 3.2] });
+  scene('soccer-team-scoreboard', 'real/soccer-team-scoreboard.jpg', 'Soccer players by a bench in front of a blank scoreboard.', { top: ['p', 67.5, 13, 24, 3.4], left: ['p', 57, 25, 12, 3.2], right: ['p', 78.5, 25, 12, 3.2] }, null, 'Jersey numbers blurred.');
+  scene('snack-bar-hotdogs', 'real/snack-bar-hotdogs.jpg', 'A snack bar window with hot dogs, pretzels, popcorn, and bottled water, under three blank black boards.', { p1: ['b', 16, 11.5, 22.5, 21, 'w'], p2: ['b', 40.5, 11.5, 21.5, 21, 'w'], p3: ['b', 63.5, 11.5, 22.5, 21, 'w'] }, null, 'Side boards painted blank.');
+  scene('school-store', 'real/school-store.jpg', 'A school store shelf with notebooks, pencils, pens, binders, folders, rulers, and calculators, with blank price tags.', { nb: ['p', 17.5, 33, 18, 3.2], pen: ['p', 75.7, 33, 16, 3.2], card: ['p', 50, 79, 40, 3.2] });
+  scene('dimes-quarters', 'real/dimes-quarters.jpg', 'Three quarters and four dimes on a wooden table next to a blank white card.', { card: ['b', 60, 18, 25, 48] }, null, '3 quarters, 4 dimes');
+  scene('two-pools-draining', 'real/two-pools-draining.jpg', 'Two backyard pools side by side, each with a hose and a blank sign above.', { A: ['b', 8, 7, 33, 13], B: ['b', 59, 7, 33, 13] });
+  scene('two-taxis', 'real/two-taxis.jpg', 'A yellow taxi and a white taxi at an airport curb, each behind a blank sign.', { L: ['b', 12, 37, 22, 44], R: ['b', 71, 36, 19.5, 44] });
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -2735,6 +2741,227 @@
       a: 'x + y = ' + n + ' and ' + A + 'x + ' + C + 'y = ' + R, why: 'One equation counts tickets, one counts money.',
       w: [['x + y = ' + R + ' and ' + A + 'x + ' + C + 'y = ' + n, 'Tickets total ' + n + '; money totals ' + R + '.'], ['x + y = ' + n + ' and ' + C + 'x + ' + A + 'y = ' + R, 'x is adults: ' + A + 'x.'], [A + 'x = ' + C + 'y and x + y = ' + n, 'The money adds to ' + R + '.']],
       h: 'Count equation + money equation.', sol: ['Tickets: x + y = ' + n + '.', 'Money: ' + A + 'x + ' + C + 'y = ' + R + '.'] };
+  });
+
+  /* ================= BANK 11 (batch 22): scoreboard, snack bar, school store, coins, pools, taxis ================= */
+  T('b22-w1', ['soccer-team-scoreboard'], '5.2', 1, function (r) {
+    var k = r.i(2, 4), l = r.i(2, 7);
+    return { v: { k: k, l: l }, q: 'A team won ' + k + ' times as many games as it lost. It lost ' + l + ' games and had no ties. How many games did it win?', ov: { top: 'SEASON', left: ['W', '?'], right: ['L', String(l)] },
+      a: k * l + ' wins', why: 'W = ' + k + 'L = ' + k + ' × ' + l + ' = ' + k * l + '.',
+      w: [[(k + l) + ' wins', '"Times as many" means multiply.'], [(k + 1) * l + ' wins', 'That is all the games.'], [rnd(l / k, 2) + ' wins', 'Wins are ' + k + ' times the losses.']],
+      h: 'W = ' + k + 'L.', sol: ['W = ' + k + 'L.', 'W = ' + k + '(' + l + ') = ' + k * l + '.'] };
+  });
+  T('b22-w2', ['soccer-team-scoreboard'], '5.2', 1, function (r) {
+    var k = r.i(2, 4), l = r.i(2, 7);
+    return { v: { k: k, l: l }, q: 'A team won ' + k + ' times as many games as it lost, lost ' + l + ', and had no ties. How many games did it play?', ov: { top: 'SEASON', left: ['W', '?'], right: ['L', String(l)] },
+      a: (k + 1) * l + ' games', why: 'Wins: ' + k * l + '. Games: ' + k * l + ' + ' + l + ' = ' + (k + 1) * l + '.',
+      w: [[k * l + ' games', 'Add the losses.'], [(k + l) + ' games', 'Wins are ' + k + ' × ' + l + '.'], [(k * l + 1) + ' games', 'Add all ' + l + ' losses.']],
+      h: 'Wins + losses.', sol: ['W = ' + k * l + '.', 'W + L = ' + (k + 1) * l + '.'] };
+  });
+  T('b22-w3', ['soccer-team-scoreboard'], '5.2', 2, function (r) {
+    var k = r.i(2, 4), l = r.i(2, 7), n = (k + 1) * l;
+    return { v: { k: k, l: l, n: n }, q: 'A team played ' + n + ' games with no ties and won ' + k + ' times as many as it lost. What was its record?', ov: { top: n + ' GAMES', left: ['W', '?'], right: ['L', '?'] },
+      a: k * l + ' wins, ' + l + ' losses', why: 'W = ' + k + 'L and W + L = ' + n + ' → ' + (k + 1) + 'L = ' + n + ' → L = ' + l + ', W = ' + k * l + '.',
+      w: [[l + ' wins, ' + k * l + ' losses', 'It won MORE than it lost.'], [rnd(n / 2, 1) + ' wins, ' + rnd(n / 2, 1) + ' losses', 'Wins are ' + k + ' times losses.'], [rnd(n / k, 2) + ' wins, ' + rnd(n - n / k, 2) + ' losses', 'Substitute W = ' + k + 'L.']],
+      h: 'Substitute W = ' + k + 'L into W + L = ' + n + '.', sol: [k + 'L + L = ' + n + '.', (k + 1) + 'L = ' + n + ', L = ' + l + '.', 'W = ' + k * l + '.'] };
+  });
+  T('b22-w4', ['soccer-team-scoreboard'], '5.3', 1, function (r) {
+    var w = r.i(8, 14), l = r.i(1, 6), n = w + l, d = w - l; if (d <= 0) return null;
+    return { v: { w: w, l: l, n: n, d: d }, q: 'A team played ' + n + ' games with no ties and had ' + d + ' more wins than losses. What was its record?', ov: { top: n + ' GAMES', left: ['W', '?'], right: ['L', '?'] },
+      a: w + ' wins, ' + l + ' losses', why: 'W + L = ' + n + ', W − L = ' + d + '. Add: 2W = ' + (n + d) + ', W = ' + w + '; L = ' + l + '.',
+      w: [[l + ' wins, ' + w + ' losses', 'Wins are the bigger number.'], [d + ' wins, ' + (n - d) + ' losses', d + ' is the difference, not the wins.'], [(n + d) + ' wins, ' + d + ' losses', 'Divide 2W = ' + (n + d) + ' by 2.']],
+      h: 'Add the two equations.', sol: ['W + L = ' + n + '; W − L = ' + d + '.', '2W = ' + (n + d) + ', W = ' + w + '.', 'L = ' + l + '.'] };
+  });
+  T('b22-w5', ['soccer-team-scoreboard'], '1.3', 1, function (r) {
+    var w = r.i(4, 10), g = r.i(w + 2, 20);
+    return { v: { w: w, g: g }, q: 'A team has ' + w + ' wins and wants at least ' + g + '. How many more wins does it need?', ov: { top: 'GOAL ' + g, left: ['W', String(w)], right: ['L', '–'] },
+      a: (g - w) + ' more wins', why: w + ' + x ≥ ' + g + ' → x ≥ ' + (g - w) + '.',
+      w: [[(g + w) + ' more wins', 'Subtract.'], [(g - w + 1) + ' more wins', 'Reaching ' + g + ' exactly is enough.'], [g + ' more wins', 'It already has ' + w + '.']],
+      h: 'Goal − now.', sol: [g + ' − ' + w + ' = ' + (g - w) + '.'] };
+  });
+  T('b22-w6', ['soccer-team-scoreboard'], '1.1', 1, function (r) {
+    var n = r.p([10, 12, 16, 20, 25]), w = r.i(3, n - 2), p = rnd(100 * w / n, 1);
+    return { v: { w: w, n: n }, q: 'A team won ' + w + ' of its ' + n + ' games. What percent did it win (nearest tenth)?', ov: { top: n + ' GAMES', left: ['W', String(w)], right: ['L', '–'] },
+      a: p + '%', why: w + ' ÷ ' + n + ' = ' + rnd(w / n, 4) + ' → ' + p + '%.',
+      w: [[rnd(100 * w / (n - w), 1) + '%', 'Divide by ALL games (' + n + '), not losses.'], [rnd(w / n, 3) + '%', 'Multiply by 100.'], [rnd(100 * (n - w) / n, 1) + '%', 'That is the loss percent.']],
+      h: 'Wins ÷ games × 100.', sol: [w + ' ÷ ' + n + ' ≈ ' + rnd(w / n, 4) + '.', '× 100 = ' + p + '%.'] };
+  });
+  function twoItem(id, scene, A, As, Bn, Bs, regA, regB, extra) {
+    function ov(p, q, more) { var o = {}; o[regA] = p == null ? [A, '?'] : [A, M(p)]; o[regB] = q == null ? [Bn, '?'] : [Bn, M(q)]; if (more) o[extra] = more; return o; }
+    T(id + '1', [scene], '1.1', 1, function (r) {
+      var p = r.p([3, 4, 5, 6]), q = r.p([1, 1.5, 2, 3]), x = r.i(2, 6), y = r.i(2, 8);
+      return { v: { p: p, q: q, x: x, y: y }, q: As + ' are ' + M(p) + ' each and ' + Bs + ' are ' + M(q) + ' each. What do ' + x + ' ' + As + ' and ' + y + ' ' + Bs + ' cost?', ov: ov(p, q),
+        a: M(p * x + q * y), why: p + '(' + x + ') + ' + q + '(' + y + ') = ' + M(p * x) + ' + ' + M(q * y) + ' = ' + M(p * x + q * y) + '.',
+        w: [[M(p * y + q * x), 'Each price goes with its own item.'], [M((p + q) * (x + y)), 'Multiply each price by its own count.'], [M(p * x + q), 'There are ' + y + ' ' + Bs + '.']],
+        h: 'Price × count for each.', sol: [M(p * x) + ' + ' + M(q * y) + ' = ' + M(p * x + q * y) + '.'] };
+    });
+    T(id + '2', [scene], '5.3', 2, function (r) {
+      var p = r.p([3, 4, 5, 6]), q = r.p([1, 2, 3]), x = r.i(2, 4), y = r.i(1, 5), z = y + r.i(1, 3), c1 = p * x + q * y, c2 = p * x + q * z;
+      return { v: { p: p, q: q }, q: 'Order 1: ' + x + ' ' + As + ' and ' + y + ' ' + Bs + ' cost ' + M(c1) + '. Order 2: ' + x + ' ' + As + ' and ' + z + ' ' + Bs + ' cost ' + M(c2) + '. Find each price.', ov: ov(null, null, ['Order 1: ' + M(c1), 'Order 2: ' + M(c2)]),
+        a: A + ' ' + M(p) + ', ' + Bn + ' ' + M(q), why: 'Subtract: ' + (z - y) + ' more ' + Bs + ' cost ' + M(c2 - c1) + ', so ' + Bn + ' = ' + M(q) + '. Then ' + x + 'a + ' + q * y + ' = ' + c1 + ' → a = ' + p + '.',
+        w: [[A + ' ' + M(q) + ', ' + Bn + ' ' + M(p), 'Check order 1 with these prices.'], [A + ' ' + M(rnd(c1 / (x + y), 2)) + ', ' + Bn + ' ' + M(rnd(c1 / (x + y), 2)), 'The two items cost different amounts.'], [A + ' ' + M(p + q) + ', ' + Bn + ' ' + M(c2 - c1), M(c2 - c1) + ' is for ' + (z - y) + ' ' + Bs + '.']],
+        h: 'Subtract the orders: only the ' + Bs + ' change.', sol: [(z - y) + ' ' + Bs + ' = ' + M(c2 - c1) + ' → ' + M(q) + ' each.', x + 'a + ' + M(q * y) + ' = ' + M(c1) + '.', 'a = ' + M(p) + '.'] };
+    });
+    T(id + '3', [scene], '5.2', 2, function (r) {
+      var p = r.p([3, 4, 5, 6]), q = r.p([1, 2]), x = r.i(2, 6), y = r.i(2, 8), n = x + y, c = p * x + q * y;
+      return { v: { p: p, q: q, x: x, n: n }, q: 'You buy ' + n + ' items: ' + As + ' at ' + M(p) + ' and ' + Bs + ' at ' + M(q) + '. The total is ' + M(c) + '. How many of each?', ov: ov(p, q, n + ' items: ' + M(c)),
+        a: x + ' ' + As + ', ' + y + ' ' + Bs, why: 'a + b = ' + n + ', ' + p + 'a + ' + q + 'b = ' + c + '. Substitute b = ' + n + ' − a: ' + (p - q) + 'a = ' + (c - q * n) + ' → a = ' + x + '.',
+        w: [[y + ' ' + As + ', ' + x + ' ' + Bs, 'Check the money.'], [(x + 1) + ' ' + As + ', ' + (y - 1) + ' ' + Bs, 'That costs ' + M(p * (x + 1) + q * (y - 1)) + '.'], [rnd(n / 2, 1) + ' ' + As + ', ' + rnd(n / 2, 1) + ' ' + Bs, 'Use the total cost.']],
+        h: 'Count equation + money equation.', sol: ['b = ' + n + ' − a.', p + 'a + ' + q + '(' + n + ' − a) = ' + c + '.', 'a = ' + x + ', b = ' + y + '.'] };
+    });
+    T(id + '4', [scene], '2.2', 1, function (r) {
+      var p = r.p([3, 4, 5, 6]), q = r.p([1.5, 2, 3]), x = r.i(2, 4), B = r.p([30, 40, 50]), n = Math.floor((B - p * x) / q + 1e-9); if (Math.abs((B - p * x) / q - Math.round((B - p * x) / q)) < 1e-9 || n < 1) return null;
+      return { v: { p: p, q: q, x: x, B: B }, q: 'You have ' + M(B) + ' and buy ' + x + ' ' + As + ' at ' + M(p) + '. How many ' + M(q) + ' ' + Bs + ' can you still buy?', ov: ov(p, q, 'Budget ' + M(B)),
+        a: n + ' ' + Bs, why: 'Left: ' + M(B - p * x) + '. ÷ ' + q + ' ≈ ' + rnd((B - p * x) / q, 2) + ' → ' + n + '.',
+        w: [[(n + 1) + ' ' + Bs, 'That is over budget.'], [Math.floor(B / q) + ' ' + Bs, 'Pay for the ' + As + ' first.'], [rnd((B - p * x) / q, 2) + ' ' + Bs, 'Whole items only.']],
+        h: 'Subtract, then divide.', sol: [M(B) + ' − ' + M(p * x) + ' = ' + M(B - p * x) + '.', 'Round down: ' + n + '.'] };
+    });
+    T(id + '5', [scene], '4.4', 1, function (r) {
+      var p = r.p([3, 4, 5, 6]), q = r.p([1, 2, 3]), B = r.p([30, 60]); if (B % p || B % q || p === q) return null;
+      return { v: { p: p, q: q, B: B }, q: 'With ' + M(B) + ', the budget line is ' + p + 'x + ' + q + 'y = ' + B + ' (x ' + As + ', y ' + Bs + '). What are its intercepts?', ov: ov(p, q, 'Budget ' + M(B)),
+        a: '(' + B / p + ', 0) and (0, ' + B / q + ')', why: 'y = 0: x = ' + B + ' ÷ ' + p + ' = ' + B / p + '. x = 0: y = ' + B + ' ÷ ' + q + ' = ' + B / q + '.',
+        w: [['(' + B / q + ', 0) and (0, ' + B / p + ')', 'x goes with ' + As + ' (' + M(p) + ').'], ['(' + p + ', 0) and (0, ' + q + ')', 'Those are prices. Divide the budget.'], ['(' + B / p + ', ' + B / q + ')', 'There are two intercepts, one on each axis.']],
+        h: 'Set each variable to 0.', sol: ['y = 0: x = ' + B / p + '.', 'x = 0: y = ' + B / q + '.'] };
+    });
+    T(id + '6', [scene], '1.2', 1, function (r) {
+      var p = r.p([3, 4, 5, 6]), q = r.p([1, 2, 3]), x = r.i(2, 4), y = r.i(2, 6), u = r.i(1, 2), v = r.i(1, 3);
+      return { v: { p: p, q: q, u: u, v: v }, q: 'Order A: ' + x + ' ' + As + ', ' + y + ' ' + Bs + '. Order B has ' + u + ' more ' + As + ' and ' + v + ' more ' + Bs + '. Prices: ' + M(p) + ' and ' + M(q) + '. How much more does B cost?', ov: ov(p, q),
+        a: M(p * u + q * v), why: 'Only the extras matter: ' + u + ' × ' + p + ' + ' + v + ' × ' + q + ' = ' + M(p * u + q * v) + '.',
+        w: [[M(p * (x + u) + q * (y + v)), 'That is order B’s whole cost.'], [M(p + q), 'Count the extras: ' + u + ' and ' + v + '.'], [M((p + q) * (u + v)), 'Each extra item has its own price.']],
+        h: 'Cost of the extra items only.', sol: [u + ' × ' + p + ' = ' + p * u + '.', v + ' × ' + q + ' = ' + q * v + '.', M(p * u + q * v) + '.'] };
+    });
+  }
+  twoItem('b22-h', 'snack-bar-hotdogs', 'Hot dog', 'hot dogs', 'Water', 'waters', 'p1', 'p3', 'p2');
+  twoItem('b22-n', 'school-store', 'Notebook', 'notebooks', 'Pen', 'pens', 'nb', 'pen', 'card');
+  T('b22-c1', ['dimes-quarters'], '1.1', 1, function (r) {
+    var unit = r.i(0, 1);
+    return { v: { unit: unit }, q: 'The picture shows 3 quarters (25¢) and 4 dimes (10¢). What are they worth' + (unit ? ' in dollars?' : ' in cents?'), ov: { card: ['3 quarters', '4 dimes'] },
+      a: unit ? '$1.15' : '115¢', why: '3 × 25 + 4 × 10 = 75 + 40 = 115¢ = $1.15.',
+      w: [[unit ? '$1.05' : '105¢', 'Count the dimes again: there are 4.'], [unit ? '$0.70' : '70¢', '3 × 25 = 75 for the quarters alone.'], [unit ? '$2.45' : '245¢', 'That counts the dimes as quarters. Recount.']],
+      h: 'Value × count for each coin.', sol: ['Quarters: 3 × 25 = 75¢.', 'Dimes: 4 × 10 = 40¢.', '115¢ = $1.15.'] };
+  });
+  T('b22-c2', ['dimes-quarters'], '5.5', 2, function (r) {
+    var d = r.i(3, 12), q = r.i(2, 10), n = d + q, c = 10 * d + 25 * q;
+    return { v: { d: d, q: q, n: n, c: c }, q: 'A different jar (not the pictured coins) has ' + n + ' dimes and quarters worth ' + M(c / 100) + '. How many of each?', ov: { card: [n + ' coins', 'Worth ' + M(c / 100)] },
+      a: d + ' dimes, ' + q + ' quarters', why: 'd + q = ' + n + ', 10d + 25q = ' + c + '. Substitute d = ' + n + ' − q: ' + (10 * n) + ' + 15q = ' + c + ' → q = ' + q + '.',
+      w: [[q + ' dimes, ' + d + ' quarters', 'Check: 10(' + q + ') + 25(' + d + ') = ' + (10 * q + 25 * d) + '¢.'], [(d + 1) + ' dimes, ' + (q - 1) + ' quarters', 'That is ' + (10 * (d + 1) + 25 * (q - 1)) + '¢.'], [rnd(c / 35, 1) + ' of each', 'There are different numbers of each.']],
+      h: 'Work in cents: 10d + 25q = ' + c + '.', sol: ['d = ' + n + ' − q.', '10(' + n + ' − q) + 25q = ' + c + '.', '15q = ' + (c - 10 * n) + ', q = ' + q + ', d = ' + d + '.'] };
+  });
+  T('b22-c3', ['dimes-quarters'], '1.1', 1, function (r) {
+    var d = r.i(3, 15), q = r.i(2, 12), c = 10 * d + 25 * q;
+    return { v: { d: d, q: q }, q: 'Another collection has ' + d + ' dimes and ' + q + ' quarters. What is it worth?', ov: { card: [d + ' dimes', q + ' quarters'] },
+      a: M(c / 100), why: '10(' + d + ') + 25(' + q + ') = ' + 10 * d + ' + ' + 25 * q + ' = ' + c + '¢.',
+      w: [[M((25 * d + 10 * q) / 100), 'Dimes are 10¢, quarters 25¢.'], [M((d + q) / 100 * 35), 'Each coin type has its own value.'], [M(c / 10), 'Divide cents by 100 for dollars.']],
+      h: 'Cents first.', sol: [10 * d + '¢ + ' + 25 * q + '¢ = ' + c + '¢.', '= ' + M(c / 100) + '.'] };
+  });
+  T('b22-c4', ['dimes-quarters'], '5.2', 1, function (r) {
+    var q = r.i(2, 8), df = r.p([2, 3, 4, 6]), n = 2 * q + df;
+    return { v: { q: q, df: df, n: n }, q: 'A collection has ' + n + ' coins: dimes and quarters. There are ' + df + ' more dimes than quarters. How many of each?', ov: { card: [n + ' coins', df + ' more dimes'] },
+      a: (q + df) + ' dimes, ' + q + ' quarters', why: 'd = q + ' + df + '. (q + ' + df + ') + q = ' + n + ' → 2q = ' + (n - df) + ' → q = ' + q + '.',
+      w: [[q + ' dimes, ' + (q + df) + ' quarters', 'There are MORE dimes.'], [(n - df) + ' dimes, ' + df + ' quarters', df + ' is the difference.'], [rnd(n / 2, 1) + ' dimes, ' + rnd(n / 2, 1) + ' quarters', 'The counts differ by ' + df + '.']],
+      h: 'Substitute d = q + ' + df + '.', sol: ['2q + ' + df + ' = ' + n + '.', 'q = ' + q + '.', 'd = ' + (q + df) + '.'] };
+  });
+  T('b22-c5', ['dimes-quarters'], '2.2', 1, function (r) {
+    var d = r.i(3, 10), c = r.p([200, 250, 300, 350]), n = Math.ceil((c - 10 * d) / 25); if ((c - 10 * d) % 25 === 0) return null;
+    return { v: { d: d, c: c }, q: 'You have ' + d + ' dimes. How many quarters must you add to have at least ' + M(c / 100) + '?', ov: { card: [d + ' dimes', 'Goal ' + M(c / 100)] },
+      a: n + ' quarters', why: 10 * d + ' + 25q ≥ ' + c + ' → q ≥ ' + rnd((c - 10 * d) / 25, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' quarters', 'That is only ' + (10 * d + 25 * (n - 1)) + '¢.'], [Math.ceil(c / 25) + ' quarters', 'Count the dimes you have.'], [rnd((c - 10 * d) / 25, 2) + ' quarters', 'Whole coins: round up.']],
+      h: 'Work in cents.', sol: [10 * d + ' + 25q ≥ ' + c + '.', '25q ≥ ' + (c - 10 * d) + '.', 'q ≥ ' + rnd((c - 10 * d) / 25, 2) + ': ' + n + '.'] };
+  });
+  T('b22-c6', ['dimes-quarters'], '5.5', 2, function (r) {
+    var n = r.i(6, 12), ok = r.i(0, 1), c, q;
+    if (ok) { q = r.i(1, n - 1); c = 10 * (n - q) + 25 * q; } else { c = 10 * n + 5 * r.p([1, 3, 5, 7]); if ((c - 10 * n) % 15 === 0) return null; }
+    var A = ok ? 'Yes: ' + (n - q) + ' dimes and ' + q + ' quarters' : 'No: no whole-number mix works';
+    return { v: { n: n, c: c }, q: 'Can exactly ' + n + ' dimes and quarters be worth ' + M(c / 100) + '?', ov: { card: [n + ' coins', M(c / 100) + '?'] },
+      a: A, why: 'd + q = ' + n + ' and 10d + 25q = ' + c + ' → 15q = ' + (c - 10 * n) + ' → q = ' + rnd((c - 10 * n) / 15, 2) + (ok ? '.' : ', not a whole number.'),
+      w: [ok ? ['No: no whole-number mix works', 'Solve: q = ' + q + ' works.'] : ['Yes: ' + Math.floor((c - 10 * n) / 15) + ' quarters', 'Check: 15q must equal ' + (c - 10 * n) + '.'], ['Yes: any mix of ' + n + ' coins works', 'Different mixes have different values.'], ['No: coins cannot make ' + M(c / 100), 'Solve the system to check.']],
+      h: 'Solve for q. Is it a whole number?', sol: ['15q = ' + c + ' − ' + 10 * n + ' = ' + (c - 10 * n) + '.', 'q = ' + rnd((c - 10 * n) / 15, 2) + '.', A + '.'] };
+  });
+  var PNOTE = 'A model; the hoses are shown filling.';
+  T('b22-p1', ['two-pools-draining'], '5.4', 1, function (r) {
+    var a = r.p([3000, 4000, 5000, 6000]), gap = r.p([500, 800, 1000]), rt = r.p([20, 30, 40]);
+    return { v: { a: a, gap: gap }, q: 'Pool A has ' + a.toLocaleString('en-US') + ' gal and pool B has ' + (a - gap).toLocaleString('en-US') + ' gal. Both fill at ' + rt + ' gal a minute. Will they ever hold the same amount?', ov: { A: ['Pool A: ' + a.toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'], B: ['Pool B: ' + (a - gap).toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'] }, note: PNOTE,
+      a: 'No: A stays ' + gap.toLocaleString('en-US') + ' gal ahead', why: 'Same rate, different starts: parallel lines. No solution.',
+      w: [['Yes, after ' + rnd(gap / rt, 2) + ' minutes', 'B never gains: same rate.'], ['Yes: they always match', 'They start ' + gap + ' gal apart.'], ['No: B pulls ahead', 'Same rate: the gap stays.']],
+      h: 'Does the gap change?', sol: ['Same rate.', 'Gap stays ' + gap + '.', 'Never equal.'] };
+  });
+  T('b22-p2', ['two-pools-draining'], '3.2', 1, function (r) {
+    var a = r.p([3000, 4000, 5000]), rt = r.p([20, 30, 40, 50]), t = r.p([10, 20, 30, 45, 60]);
+    return { v: { a: a, rt: rt, t: t }, q: 'Pool A has ' + a.toLocaleString('en-US') + ' gal and fills at ' + rt + ' gal a minute. How much is in it after ' + t + ' minutes?', ov: { A: ['Pool A: ' + a.toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'] }, note: PNOTE,
+      a: (a + rt * t).toLocaleString('en-US') + ' gal', why: a + ' + ' + rt + '(' + t + ') = ' + a + ' + ' + rt * t + ' = ' + (a + rt * t) + '.',
+      w: [[(a - rt * t).toLocaleString('en-US') + ' gal', 'It is filling: add.'], [(rt * t).toLocaleString('en-US') + ' gal', 'Add the starting ' + a + '.'], [(a + rt + t).toLocaleString('en-US') + ' gal', 'Multiply ' + rt + ' × ' + t + '.']],
+      h: 'Start + rate × time.', sol: [rt + ' × ' + t + ' = ' + rt * t + '.', a + ' + ' + rt * t + ' = ' + (a + rt * t) + ' gal.'] };
+  });
+  T('b22-p3', ['two-pools-draining'], '5.4', 1, function (r) {
+    var a = r.p([3000, 4000, 5000]), gap = r.p([500, 800, 1000]), rt = r.p([20, 30]), t = r.p([10, 20, 30]);
+    return { v: { gap: gap }, q: 'Pool A has ' + a.toLocaleString('en-US') + ' gal, pool B has ' + (a - gap).toLocaleString('en-US') + ' gal, and both fill at ' + rt + ' gal a minute. What is the difference after ' + t + ' minutes?', ov: { A: ['Pool A: ' + a.toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'], B: ['Pool B: ' + (a - gap).toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'] }, note: PNOTE,
+      a: gap.toLocaleString('en-US') + ' gal', why: 'Both add ' + rt * t + ' gal, so the gap stays ' + gap + '.',
+      w: [[(gap + rt * t).toLocaleString('en-US') + ' gal', 'Both pools gain the same.'], [(gap - rt * t > 0 ? gap - rt * t : gap + 2 * rt * t).toLocaleString('en-US') + ' gal', 'Same rate: the gap does not shrink.'], ['0 gal', 'They started apart.']],
+      h: 'Same rate → same gap.', sol: ['Each gains ' + rt * t + '.', 'Gap: ' + gap + ' gal.'] };
+  });
+  T('b22-p4', ['two-pools-draining'], '5.4', 1, function (r) {
+    var a = r.p([3000, 4000, 5000]), rt = r.p([20, 30, 40]);
+    return { v: { a: a }, q: 'Both pools start with ' + a.toLocaleString('en-US') + ' gal and fill at ' + rt + ' gal a minute. When do they hold the same amount?', ov: { A: ['Pool A: ' + a.toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'], B: ['Pool B: ' + a.toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'] }, note: PNOTE,
+      a: 'At every time: infinitely many solutions', why: 'Same start and same rate: the same line.',
+      w: [['Never: no solution', 'They start equal and stay equal.'], ['Only at t = 0', 'They stay equal after that, too.'], ['At t = ' + rnd(a / rt, 1) + ' only', 'They are equal the whole time.']],
+      h: 'Same equation?', sol: ['A = ' + a + ' + ' + rt + 't.', 'B = ' + a + ' + ' + rt + 't.', 'Same line: always equal.'] };
+  });
+  T('b22-p5', ['two-pools-draining'], '5.1', 1, function (r) {
+    var a = r.p([3000, 4000, 5000]), gap = r.p([600, 900, 1200]), rt = r.p([20, 30]), k = r.p([10, 15, 20]), s = rt + k; if (gap % k) return null;
+    return { v: { gap: gap, k: k }, q: 'Pool A has ' + a.toLocaleString('en-US') + ' gal and fills at ' + rt + ' gal/min. Pool B has ' + (a - gap).toLocaleString('en-US') + ' gal and fills at ' + s + ' gal/min. When will they match?', ov: { A: ['Pool A: ' + a.toLocaleString('en-US') + ' gal', '+' + rt + ' gal/min'], B: ['Pool B: ' + (a - gap).toLocaleString('en-US') + ' gal', '+' + s + ' gal/min'] }, note: PNOTE,
+      a: 'After ' + gap / k + ' minutes', why: a + ' + ' + rt + 't = ' + (a - gap) + ' + ' + s + 't → ' + gap + ' = ' + k + 't → t = ' + gap / k + '.',
+      w: [['After ' + rnd(gap / s, 2) + ' minutes', 'B gains only ' + k + ' gal/min on A.'], ['After ' + gap + ' minutes', 'Divide by ' + k + '.'], ['Never', 'B is faster, so it catches up.']],
+      h: 'Gap ÷ difference in rates.', sol: [gap + ' = ' + k + 't.', 't = ' + gap / k + '.'] };
+  });
+  T('b22-p6', ['two-pools-draining'], '4.6', 1, function (r) {
+    var a = r.p([6000, 8000, 10000]), rt = r.p([40, 50, 80, 100]);
+    return { v: { a: a, rt: rt }, q: 'Imagine pool A had ' + a.toLocaleString('en-US') + ' gal and was pumped out at ' + rt + ' gal a minute. When would it be empty?', ov: { A: ['Pool A: ' + a.toLocaleString('en-US') + ' gal', '−' + rt + ' gal/min'] }, note: 'Imagined draining; the photo shows filling.',
+      a: a / rt + ' minutes', why: a + ' − ' + rt + 't = 0 → t = ' + a / rt + '.',
+      w: [[a * rt + ' minutes', 'Divide.'], [(a - rt) + ' minutes', 'Divide by the rate.'], [rnd(rt / a, 4) + ' minutes', a + ' ÷ ' + rt + ', not the other way.']],
+      h: 'Set the amount to 0.', sol: [a + ' − ' + rt + 't = 0.', 't = ' + a / rt + ' minutes.'] };
+  });
+  function txC(a, r1, b, r2) { return { L: ['Taxi A', M(a) + ' + ' + M(r1) + '/mi'], R: b == null ? undefined : ['Taxi B', M(b) + ' + ' + M(r2) + '/mi'] }; }
+  T('b22-t1', ['two-taxis'], '5.4', 1, function (r) {
+    var a = r.p([3, 4, 5]), gap = r.p([2, 3, 4]), rt = r.p([2, 2.5, 3]);
+    return { v: { gap: gap }, q: 'Taxi A charges ' + M(a) + ' plus ' + M(rt) + ' a mile. Taxi B charges ' + M(a + gap) + ' plus ' + M(rt) + ' a mile. Can the fares ever be equal?', ov: txC(a, rt, a + gap, rt),
+      a: 'No: B always costs ' + M(gap) + ' more', why: 'Same per-mile rate, different starting fee: parallel lines, no solution.',
+      w: [['Yes, at ' + rnd(gap / rt, 2) + ' miles', 'Neither taxi gains: same rate.'], ['Yes: always equal', 'The starting fees differ.'], ['No: A costs more', 'A has the smaller fee.']],
+      h: 'Compare the rates.', sol: ['Same rate.', 'Gap stays ' + M(gap) + '.', 'Never equal.'] };
+  });
+  T('b22-t2', ['two-taxis'], '5.4', 1, function (r) {
+    var a = r.p([3, 4, 5]), gap = r.p([2, 3, 4]), rt = r.p([2, 3]), m = r.i(3, 12);
+    return { v: { gap: gap }, q: 'Taxi A: ' + M(a) + ' + ' + M(rt) + ' a mile. Taxi B: ' + M(a + gap) + ' + ' + M(rt) + ' a mile. How much more is B for a ' + m + '-mile ride?', ov: txC(a, rt, a + gap, rt),
+      a: M(gap), why: 'A: ' + M(a + rt * m) + '. B: ' + M(a + gap + rt * m) + '. Difference: ' + M(gap) + '.',
+      w: [[M(gap * m), 'The fee is charged once, not per mile.'], [M(a + gap + rt * m), 'That is B’s whole fare.'], [M(rt * m), 'Both pay the same per mile.']],
+      h: 'Only the starting fee differs.', sol: ['Both: ' + M(rt * m) + ' for miles.', 'Difference: ' + M(gap) + '.'] };
+  });
+  T('b22-t3', ['two-taxis'], '5.4', 1, function (r) {
+    var a = r.p([3, 4, 5]), rt = r.p([2, 2.5, 3]);
+    return { v: { a: a }, q: 'Both taxis charge ' + M(a) + ' plus ' + M(rt) + ' a mile. For which ride lengths are the fares equal?', ov: txC(a, rt, a, rt),
+      a: 'Every length: infinitely many solutions', why: 'Same fee and same rate: the same line.',
+      w: [['None: no solution', 'They charge exactly the same.'], ['Only 0 miles', 'Equal for every distance.'], ['Only ' + rnd(a / rt, 2) + ' miles', 'Equal for every distance.']],
+      h: 'Same equation?', sol: ['A = ' + a + ' + ' + rt + 'm.', 'B = ' + a + ' + ' + rt + 'm.', 'Always equal.'] };
+  });
+  T('b22-t4', ['two-taxis'], '5.1', 1, function (r) {
+    var a = r.p([3, 4, 5]), gap = r.p([2, 3, 4, 6]), rt = r.p([2, 3]), k = r.p([0.5, 1]), r2 = rt + k, m = gap / k;
+    return { v: { gap: gap, k: k }, q: 'Taxi A: ' + M(a) + ' + ' + M(r2) + ' a mile. Taxi B: ' + M(a + gap) + ' + ' + M(rt) + ' a mile. At how many miles are the fares equal?', ov: txC(a, r2, a + gap, rt),
+      a: m + ' miles', why: a + ' + ' + r2 + 'm = ' + (a + gap) + ' + ' + rt + 'm → ' + k + 'm = ' + gap + ' → m = ' + m + '.',
+      w: [[rnd(gap / r2, 2) + ' miles', 'A gains only ' + M(k) + ' a mile.'], [gap + ' miles', 'Divide by ' + k + '.'], ['Never', 'The rates differ, so the lines cross.']],
+      h: 'Set the fares equal.', sol: [a + ' + ' + r2 + 'm = ' + (a + gap) + ' + ' + rt + 'm.', k + 'm = ' + gap + '.', 'm = ' + m + '.'] };
+  });
+  T('b22-t5', ['two-taxis'], '3.2', 1, function (r) {
+    var a = r.p([3, 4, 5]), rt = r.p([2, 2.5, 3]), m = r.i(2, 15);
+    return { v: { a: a, rt: rt, m: m }, q: 'Taxi A charges ' + M(a) + ' plus ' + M(rt) + ' a mile. What is the fare for ' + m + ' miles?', ov: txC(a, rt),
+      a: M(a + rt * m), why: a + ' + ' + rt + '(' + m + ') = ' + M(a + rt * m) + '.',
+      w: [[M((a + rt) * m), 'The fee is charged once.'], [M(rt * m), 'Add the ' + M(a) + ' fee.'], [M(a + rt + m), 'Multiply ' + rt + ' × ' + m + '.']],
+      h: 'Fee + rate × miles.', sol: [rt + ' × ' + m + ' = ' + rnd(rt * m, 2) + '.', '+ ' + a + ' = ' + M(a + rt * m) + '.'] };
+  });
+  T('b22-t6', ['two-taxis'], '2.2', 1, function (r) {
+    var a = r.p([3, 4, 5]), rt = r.p([2, 2.5, 3]), B = r.p([20, 25, 30, 40]), n = Math.floor((B - a) / rt + 1e-9); if (Math.abs((B - a) / rt - Math.round((B - a) / rt)) < 1e-9) return null;
+    return { v: { a: a, rt: rt, B: B }, q: 'Taxi A charges ' + M(a) + ' plus ' + M(rt) + ' a mile. You have ' + M(B) + '. What is the most whole miles you can ride?', ov: txC(a, rt),
+      a: n + ' miles', why: a + ' + ' + rt + 'm ≤ ' + B + ' → m ≤ ' + rnd((B - a) / rt, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' miles', 'That costs ' + M(a + rt * (n + 1)) + '.'], [Math.floor(B / rt) + ' miles', 'Pay the ' + M(a) + ' fee first.'], [rnd((B - a) / rt, 2) + ' miles', 'Whole miles only.']],
+      h: 'Fee + rate × m ≤ budget.', sol: [rt + 'm ≤ ' + (B - a) + '.', 'm ≤ ' + rnd((B - a) / rt, 2) + '.', 'Round down: ' + n + '.'] };
   });
 
   /* ================= ENGINE ================= */
