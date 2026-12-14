@@ -105,6 +105,18 @@
     { head: ['b', 26, 6.5, 47, 13], prices: ['b', 74.5, 34, 21, 38] });
   scene('drone-battery', 'real/drone-battery.jpg', 'A drone and its controller on a wooden table by a field. The controller screen shows a battery outline and a blank readout.',
     { bat: ['hbat', 71.3, 50, 14.8, 9], read: ['b', 65.5, 62, 28, 9.5, 'c'] });
+  scene('robotics-club', 'real/robotics-club.jpg', 'Four students in safety glasses build a robot at a workshop table with a money jar, cupcakes, cookies, and a blank chalkboard sign.',
+    { board: ['b', 78, 37.5, 17, 25, 'k'] });
+  scene('lizard-tank', 'real/lizard-tank.jpg', 'A bearded dragon on rocks in a glass tank with heat lamps, a wall thermometer, and a small digital sensor.',
+    { disp: ['b', 84.2, 32.6, 7.6, 7.6, 'l'], card: ['p', 47, 21, 26, 2.8] });
+  scene('ride-height-sign', 'real/ride-height-sign.jpg', 'A girl stands by a height post at the entrance to a roller coaster line, under a blank ride sign.',
+    { sign: ['b', 55, 7.5, 37, 13.5] }, null, 'The marks on the height post are not a real scale.');
+  scene('thermostat-wall', 'real/thermostat-wall.jpg', 'A digital thermostat on a living room wall, with up and down buttons.',
+    { num: ['bx', 61.5, 36.5, 17, 14.5, '#02304f'], card: ['p', 71.5, 80, 30, 3] });
+  scene('fair-ride-tickets-alt', 'real/fair-ride-tickets-alt.jpg', 'A ticket booth at a fair entrance with a worker inside, a blank sign board by the gate, and a Ferris wheel behind.',
+    { prices: ['b', 47.5, 54.5, 12, 25] });
+  scene('drone-battery-alt', 'real/drone-battery-alt.jpg', 'A drone on a rock overlooking a lake, next to its battery pack.',
+    { bat: ['hbat', 76, 58.3, 14.5, 9.8, 'd'], read: ['p', 78, 85, 34, 2.6] });
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -918,21 +930,21 @@
       h: 'Start + rate × hours.', sol: ['T(h) = ' + s + ' + ' + k + 'h.', 'T(' + h + ') = ' + s + ' + ' + k + '(' + h + ').', '= ' + s + ' + ' + k * h + ' = ' + (s + k * h) + '°F.'] };
   });
   function fairP(a, p) { return ['Admission', M(a), 'Ride ticket', M(p) + ' each']; }
-  T('b14-013', ['fair-ride-tickets'], '2.2', 1, function (r) {
+  T('b14-013', ['fair-ride-tickets', 'fair-ride-tickets-alt'], '2.2', 1, function (r) {
     var a = r.i(5, 15), p = r.i(2, 5), B = r.i(25, 60), n = Math.floor((B - a) / p); if ((B - a) % p === 0 || n < 2) return null;
     return { v: { a: a, p: p, B: B }, q: 'Fair admission is ' + M(a) + ' and each ride ticket is ' + M(p) + '. You have ' + M(B) + '. What is the most ride tickets you can buy?', ov: { head: 'Ticket Booth', prices: fairP(a, p) },
       a: n + ' tickets', why: a + ' + ' + p + 'n ≤ ' + B + ' gives n ≤ ' + rnd((B - a) / p, 2) + '. Whole tickets: ' + n + '.',
       w: [[(n + 1) + ' tickets', 'You rounded up: that costs ' + M(a + p * (n + 1)) + '.'], [Math.floor(B / p) + ' tickets', 'You forgot to pay admission first.'], [Math.floor((B + a) / p) + ' tickets', 'Subtract admission; do not add it.'], [(B - a) + ' tickets', 'That is the money left. Divide by ' + M(p) + '.']],
       h: 'Pay admission, then see how many tickets the rest buys.', sol: ['Inequality: ' + a + ' + ' + p + 'n ≤ ' + B + '.', 'Subtract ' + a + ': ' + p + 'n ≤ ' + (B - a) + '.', 'Divide by ' + p + ': n ≤ ' + rnd((B - a) / p, 2) + '. Round down: ' + n + '.'] };
   });
-  T('b14-014', ['fair-ride-tickets'], '1.4', 1, function (r) {
+  T('b14-014', ['fair-ride-tickets', 'fair-ride-tickets-alt'], '1.4', 1, function (r) {
     var a = r.i(5, 12), p = r.i(2, 5), n = r.i(3, 8), C = a + p * n;
     return { v: { a: a, p: p, n: n }, q: 'You paid ' + M(C) + ' in all: ' + M(a) + ' admission plus ' + M(p) + ' for each ride ticket. How many ride tickets did you buy?', ov: { head: 'Ticket Booth', prices: fairP(a, p) },
       a: n + ' tickets', why: a + ' + ' + p + 'n = ' + C + '. Subtract ' + a + ': ' + p + 'n = ' + (C - a) + '. Divide: n = ' + n + '.',
       w: [[rnd(C / p, 1) + ' tickets', 'Take out the admission first.'], [(C - a) + ' tickets', 'That is dollars. Divide by ' + M(p) + '.'], [rnd((C + a) / p, 1) + ' tickets', 'Subtract admission; do not add it.'], [(n + 1) + ' tickets', 'Check: ' + a + ' + ' + p + ' × ' + (n + 1) + ' = ' + (a + p * (n + 1)) + '.']],
       h: 'Write ' + a + ' + ' + p + 'n = ' + C + '.', sol: [a + ' + ' + p + 'n = ' + C + '.', 'Subtract ' + a + ': ' + p + 'n = ' + (C - a) + '.', 'Divide by ' + p + ': n = ' + n + '.'] };
   });
-  T('b14-015', ['fair-ride-tickets'], '2.6', 1, function (r) {
+  T('b14-015', ['fair-ride-tickets', 'fair-ride-tickets-alt'], '2.6', 1, function (r) {
     var a = r.i(5, 12), p = r.i(2, 4), n = r.i(4, 10), B = r.i(20, 60), T0 = a + p * n, d = B - T0;
     var w = [[yn(B - p * n), 'You forgot the ' + M(a) + ' admission.'], [yn(B - a - p), 'That pays for only one ride ticket.'], [yn(d === 0 ? -p : -d), 'Total: ' + a + ' + ' + p + ' × ' + n + ' = ' + M(T0) + '. Compare it with ' + M(B) + '.']];
     return { v: { a: a, p: p, n: n, B: B }, q: 'Sam has ' + M(B) + '. Admission is ' + M(a) + ', and Sam wants ' + n + ' ride tickets at ' + M(p) + ' each. Can Sam afford it?', ov: { head: 'Ticket Booth', prices: fairP(a, p) },
@@ -946,21 +958,21 @@
       w: [[(n + 1) + ' tickets', 'Check: A = ' + M(a + p * (n + 1)) + ', B = ' + M(b + q * (n + 1)) + '.'], [rnd((b - a) / (p + q), 1) + ' tickets', 'Subtract the per-ticket prices: ' + p + ' − ' + q + '.'], [(b - a) + ' tickets', 'That is the admission difference in dollars. Divide by ' + (p - q) + '.'], [rnd((a + b) / (p - q), 1) + ' tickets', 'Subtract the admissions: ' + b + ' − ' + a + '.']],
       h: 'Set the two costs equal.', sol: [a + ' + ' + p + 'n = ' + b + ' + ' + q + 'n.', 'Subtract ' + q + 'n and ' + a + ': ' + (p - q) + 'n = ' + (b - a) + '.', 'n = ' + n + '. Check: both cost ' + M(a + p * n) + '.'] };
   });
-  T('b14-017', ['fair-ride-tickets'], '2.3', 2, function (r) {
+  T('b14-017', ['fair-ride-tickets', 'fair-ride-tickets-alt'], '2.3', 2, function (r) {
     var a = r.i(5, 10), p = r.i(2, 4), k = r.i(2, 4), B = r.i(40, 100), n = Math.floor((B - k * a) / (k * p)); if (n < 1 || (B - k * a) % (k * p) === 0) return null;
     return { v: { a: a, p: p, k: k, B: B }, q: k + ' friends share ' + M(B) + '. Each pays ' + M(a) + ' admission and buys the same number of ' + M(p) + ' ride tickets. What is the most tickets EACH friend can buy?', ov: { head: 'Ticket Booth', prices: fairP(a, p) },
       a: n + ' tickets', why: k + '(' + a + ' + ' + p + 'n) ≤ ' + B + ' → ' + a + ' + ' + p + 'n ≤ ' + rnd(B / k, 2) + ' → n ≤ ' + rnd((B - k * a) / (k * p), 2) + '. Whole tickets: ' + n + '.',
       w: [[(n + 1) + ' tickets', 'You rounded up: that costs ' + M(k * (a + p * (n + 1))) + '.'], [Math.floor((B - a) / (k * p)) + ' tickets', 'Every friend pays admission, not just one.'], [Math.floor((B - k * a) / p) + ' tickets', 'That is tickets for the whole group. Share them among ' + k + '.'], [Math.floor(B / (k * p)) + ' tickets', 'You forgot admission.']],
       h: 'One friend\'s cost is ' + a + ' + ' + p + 'n. Multiply by ' + k + '.', sol: ['Inequality: ' + k + '(' + a + ' + ' + p + 'n) ≤ ' + B + '.', 'Distribute: ' + k * a + ' + ' + k * p + 'n ≤ ' + B + '.', 'Subtract: ' + k * p + 'n ≤ ' + (B - k * a) + '.', 'Divide: n ≤ ' + rnd((B - k * a) / (k * p), 2) + '. Round down: ' + n + '.'] };
   });
-  T('b14-018', ['fair-ride-tickets'], '4.2', 1, function (r) {
+  T('b14-018', ['fair-ride-tickets', 'fair-ride-tickets-alt'], '4.2', 1, function (r) {
     var a = r.i(5, 12), p = r.i(2, 5); if (a === p) return null;
     return { v: { a: a, p: p }, q: 'Admission is ' + M(a) + ' and ride tickets are ' + M(p) + ' each. Which gives the total cost C(n) for n tickets, with its slope and y-intercept?', ov: { head: 'Ticket Booth', prices: fairP(a, p) },
       a: 'C(n) = ' + p + 'n + ' + a + ': slope ' + p + ', y-intercept ' + a, why: 'The cost per ticket (' + M(p) + ') is the rate: the slope. Admission (' + M(a) + ') is paid even with 0 tickets: the y-intercept.',
       w: [['C(n) = ' + a + 'n + ' + p + ': slope ' + a + ', y-intercept ' + p, 'Admission is paid once, so it is the y-intercept.'], ['C(n) = ' + p + 'n + ' + a + ': slope ' + a + ', y-intercept ' + p, 'The equation is right, but the slope is the number with n.'], ['C(n) = ' + (a + p) + 'n: slope ' + (a + p) + ', y-intercept 0', 'Admission is not paid for every ticket.']],
       h: 'What changes with each ticket? What is paid once?', sol: ['Each ticket adds ' + M(p) + ': slope ' + p + '.', 'With 0 tickets you still pay ' + M(a) + ': y-intercept ' + a + '.', 'C(n) = ' + p + 'n + ' + a + '.'] };
   });
-  T('b14-019', ['drone-battery'], '2.2', 2, function (r) {
+  T('b14-019', ['drone-battery', 'drone-battery-alt'], '2.2', 2, function (r) {
     var s = r.i(80, 100), k = r.i(2, 4), R = r.i(20, 35), t = Math.floor((s - R) / k); if ((s - R) % k === 0) return null;
     return { v: { s: s, k: k, R: R }, q: 'In a simple model, a drone starts at ' + s + '% battery and loses ' + k + ' percentage points a minute. It must land with at least ' + R + '% left. What is the most whole minutes it can fly?', ov: { bat: s + '%', read: ['−' + k + ' points/min', 'Keep ' + R + '%'] },
       a: t + ' minutes', why: s + ' − ' + k + 't ≥ ' + R + ' → −' + k + 't ≥ ' + (R - s) + ' → t ≤ ' + rnd((s - R) / k, 2) + ' (the sign flips). Whole minutes: ' + t + '.',
@@ -974,33 +986,206 @@
       w: [[R + ' &lt; b ≤ 100', 'Exactly ' + R + '% is allowed: "at least" means ≥.'], ['0 ≤ b ≤ ' + R, 'That is ' + R + '% or LESS.'], ['b ≤ ' + R, '"At least" means ' + R + ' or more.']],
       h: '"At least" includes the number. What is the top?', sol: ['At least ' + R + '%: b ≥ ' + R + '.', 'At most full: b ≤ 100.', 'Together: ' + R + ' ≤ b ≤ 100.'] };
   });
-  T('b14-021', ['drone-battery'], '4.1', 1, function (r) {
+  T('b14-021', ['drone-battery', 'drone-battery-alt'], '4.1', 1, function (r) {
     var s = r.i(85, 100), k = r.i(2, 4), t = r.i(3, 8), b = s - k * t;
     return { v: { s: s, k: k, t: t }, q: 'In a model, a drone battery goes from ' + s + '% to ' + b + '% in ' + t + ' minutes. What is the average rate of change?', ov: { bat: b + '%', read: ['Start ' + s + '%', 'After ' + t + ' min: ' + b + '%'] },
       a: '−' + k + ' points per minute', why: '(' + b + ' − ' + s + ') ÷ ' + t + ' = ' + N(b - s) + ' ÷ ' + t + ' = −' + k + '. Negative: the battery is going down.',
       w: [[k + ' points per minute', 'The battery is going DOWN, so the rate is negative.'], ['−' + k * t + ' points per minute', 'That is the total change. Divide by ' + t + ' minutes.'], ['−' + rnd(t / (k * t), 2) + ' points per minute', 'Change in battery ÷ change in time, not the other way.']],
       h: '(end − start) ÷ time.', sol: ['Change in battery: ' + b + ' − ' + s + ' = ' + N(b - s) + '.', 'Change in time: ' + t + ' min.', 'Rate: ' + N(b - s) + ' ÷ ' + t + ' = −' + k + ' points per minute.'] };
   });
-  T('b14-022', ['drone-battery'], '4.2', 1, function (r) {
+  T('b14-022', ['drone-battery', 'drone-battery-alt'], '4.2', 1, function (r) {
     var s = r.i(85, 100), k = r.i(2, 4), t = r.i(4, 10), b = s - k * t;
     return { v: { s: s, k: k, t: t }, q: 'In a simple model, a drone starts at ' + s + '% and loses ' + k + ' percentage points a minute. What is left after ' + t + ' minutes?', ov: { bat: s + '%', read: ['−' + k + ' points/min', t + ' min'] },
       a: b + '%', why: 'b(t) = ' + s + ' − ' + k + 't. b(' + t + ') = ' + s + ' − ' + k * t + ' = ' + b + '%.',
       w: [[(s - k) + '%', 'That is after 1 minute.'], [k * t + '%', 'That is how much was used. Subtract it from ' + s + '.'], [Math.min(100, s + k * t) === s + k * t ? (s + k * t) + '%' : (s - k * (t - 1)) + '%', s + k * t <= 100 ? 'The battery goes down: subtract.' : 'That is ' + (t - 1) + ' minutes.'], [(s - k * (t + 1)) + '%', 'That is ' + (t + 1) + ' minutes.']],
       h: 'Start − rate × minutes.', sol: ['b(t) = ' + s + ' − ' + k + 't.', 'b(' + t + ') = ' + s + ' − ' + k + '(' + t + ') = ' + s + ' − ' + k * t + '.', '= ' + b + '%.'] };
   });
-  T('b14-023', ['drone-battery'], '6.5', 2, function (r) {
+  T('b14-023', ['drone-battery', 'drone-battery-alt'], '6.5', 2, function (r) {
     var s = r.i(90, 100), p = r.i(5, 12), t = r.i(2, 5), f = 1 - p / 100, A = rnd(s * Math.pow(f, t), 1);
     return { v: { s: s, p: p, t: t }, q: 'In an exponential model, a drone keeps ' + (100 - p) + '% of its charge each minute (it loses ' + p + '% of what is left). It starts at ' + s + '%. What is the charge after ' + t + ' minutes, to the nearest tenth?', ov: { bat: s + '%', read: ['−' + p + '% of what is left', 'each min · ' + t + ' min'] },
       a: A + '%', why: s + '(' + rnd(f, 2) + ')^' + t + ' = ' + A + '%. Each minute multiplies by ' + rnd(f, 2) + '.',
       w: [[(s - p * t) + '%', 'That takes away ' + p + ' points each minute (linear). Here it is ' + p + '% of what is LEFT.'], [rnd(s * Math.pow(f, t - 1), 1) + '%', 'That is ' + (t - 1) + ' minutes.'], [rnd(s * Math.pow(1 + p / 100, t), 1) + '%', 'It loses charge: multiply by ' + rnd(f, 2) + ', not ' + rnd(1 + p / 100, 2) + '.'], [rnd(s * Math.pow(p / 100, t), 1) + '%', 'Multiply by what it KEEPS (' + (100 - p) + '%), not what it loses.']],
       h: 'Multiply by ' + rnd(f, 2) + ' once for each minute.', sol: ['Keeps ' + (100 - p) + '% each minute: factor ' + rnd(f, 2) + '.', 'Charge = ' + s + '(' + rnd(f, 2) + ')^' + t + '.', '= ' + A + '%.'] };
   });
-  T('b14-024', ['drone-battery'], '8.6', 2, function (r) {
+  T('b14-024', ['drone-battery', 'drone-battery-alt'], '8.6', 2, function (r) {
     var k = r.i(5, 10), t = r.i(3, 6), A = 100 - k * t, B = rnd(100 * Math.pow(1 - k / 100, t), 1);
     return { v: { k: k, t: t }, q: 'Two models start a drone at 100%. Model A loses ' + k + ' percentage points each minute. Model B loses ' + k + '% of what is left each minute. Which shows more battery after ' + t + ' minutes?', ov: { bat: '100%', read: ['A: −' + k + ' points/min', 'B: −' + k + '% per min'] },
       a: 'Model B: about ' + B + '% vs. ' + A + '%', why: 'A: 100 − ' + k + '(' + t + ') = ' + A + '%. B: 100(' + rnd(1 - k / 100, 2) + ')^' + t + ' ≈ ' + B + '%. After the first minute, B loses ' + k + '% of a smaller amount, so it loses less.',
       w: [['Model A: ' + A + '% vs. about ' + B + '%', 'Work both out: B ≈ ' + B + '%, which is more than ' + A + '%.'], ['They are the same: ' + A + '%', 'They match only after 1 minute. Then B loses less each minute.'], ['Model A: about ' + rnd(100 * Math.pow(1 - k / 100, t + 1), 1) + '% for B', 'That is ' + (t + 1) + ' minutes for B.']],
       h: 'Work out each model after ' + t + ' minutes.', sol: ['Model A (linear): 100 − ' + k + ' × ' + t + ' = ' + A + '%.', 'Model B (exponential): 100 × ' + rnd(1 - k / 100, 2) + '^' + t + ' ≈ ' + B + '%.', B + ' &gt; ' + A + ': Model B.'] };
+  });
+
+  /* ================= BANK 04 (batch 15): robotics bake sale, lizard tank, ride sign, thermostat ================= */
+  T('b15-r01', ['robotics-club'], '2.3', 2, function (r) {
+    var f = r.i(2, 6) * 10, p = r.i(2, 4), g = r.i(10, 20) * 10, n = Math.ceil((g + f) / p); if ((g + f) % p === 0) return null;
+    return { v: { f: f, p: p, g: g }, q: 'The robotics club spent ' + M(f) + ' on bake sale supplies. After the cost of each item, it earns ' + M(p) + ' per item sold. How many items must it sell to make at least ' + M(g) + ' profit?', ov: { board: ['Bake sale', 'Profit goal', M(g)] },
+      a: n + ' items', why: p + 'n − ' + f + ' ≥ ' + g + ' → n ≥ ' + rnd((g + f) / p, 2) + '. Round up: ' + n + '.',
+      w: [[Math.ceil(g / p) + ' items', 'The ' + M(f) + ' for supplies must be paid back too.'], [(n - 1) + ' items', 'You rounded down: that falls short of ' + M(g) + '.'], [Math.ceil((g - f) / p) + ' items', 'Add the supply cost to the goal; do not subtract it.'], [(g + f) + ' items', 'That is dollars. Divide by ' + M(p) + '.']],
+      h: 'Profit = ' + p + 'n − ' + f + '.', sol: ['Inequality: ' + p + 'n − ' + f + ' ≥ ' + g + '.', 'Add ' + f + ': ' + p + 'n ≥ ' + (g + f) + '.', 'Divide: n ≥ ' + rnd((g + f) / p, 2) + '. Round up: ' + n + ' items.'] };
+  });
+  T('b15-r02', ['robotics-club'], '2.2', 1, function (r) {
+    var f = r.i(20, 50), p = r.i(2, 4), n = Math.ceil(f / p); if (f % p === 0) return null;
+    return { v: { f: f, p: p }, q: 'Bake sale supplies cost ' + M(f) + '. The club makes ' + M(p) + ' on each item it sells. What is the fewest items it must sell to cover the supplies?', ov: { board: ['Supplies', M(f)] },
+      a: n + ' items', why: p + 'n ≥ ' + f + ' → n ≥ ' + rnd(f / p, 2) + '. ' + (n - 1) + ' items make only ' + M(p * (n - 1)) + ', so ' + n + '.',
+      w: [[(n - 1) + ' items', 'That makes ' + M(p * (n - 1)) + ', less than ' + M(f) + '.'], [(f - p) + ' items', 'Divide by ' + M(p) + '; do not subtract.'], [(f * p) + ' items', 'Divide ' + f + ' by ' + p + '; do not multiply.']],
+      h: 'Write ' + p + 'n ≥ ' + f + '.', sol: ['Inequality: ' + p + 'n ≥ ' + f + '.', 'Divide: n ≥ ' + rnd(f / p, 2) + '.', 'Round up: ' + n + ' items.'] };
+  });
+  T('b15-r03', ['robotics-club'], '2.2', 1, function (r) {
+    var a = r.i(2, 6) * 10, p = r.p([2, 3, 5]), g = r.i(10, 20) * 10, n = Math.ceil((g - a) / p); if ((g - a) % p === 0) return null;
+    return { v: { a: a, p: p, g: g }, q: 'The club has raised ' + M(a) + ' so far and makes ' + M(p) + ' on each item it sells. How many more items must it sell to reach ' + M(g) + '?', ov: { board: ['Raised ' + M(a), 'Goal ' + M(g)] },
+      a: n + ' items', why: a + ' + ' + p + 'n ≥ ' + g + ' → n ≥ ' + rnd((g - a) / p, 2) + '. Round up: ' + n + '.',
+      w: [[Math.ceil(g / p) + ' items', 'The club already has ' + M(a) + '.'], [(n - 1) + ' items', 'You rounded down: still short of ' + M(g) + '.'], [(g - a) + ' items', 'That is dollars. Divide by ' + M(p) + '.'], [Math.ceil((g + a) / p) + ' items', 'Subtract what is already raised.']],
+      h: 'How much is still needed? Then divide.', sol: ['Still needed: ' + g + ' − ' + a + ' = ' + M(g - a) + '.', 'Divide: ' + (g - a) + ' ÷ ' + p + ' = ' + rnd((g - a) / p, 2) + '.', 'Round up: ' + n + ' items.'] };
+  });
+  T('b15-r04', ['robotics-club'], '5.5', 2, function (r) {
+    var c = r.p([2, 3]), u = r.p([4, 5]), x = r.i(6, 20), y = r.i(4, 15), n = x + y, tot = c * x + u * y;
+    return { v: { c: c, u: u, x: x, y: y }, q: 'Cookies are ' + M(c) + ' and cupcakes are ' + M(u) + '. The club sold ' + n + ' items for ' + M(tot) + '. How many cookies did it sell?', ov: { board: ['Cookies ' + M(c), 'Cupcakes ' + M(u)] },
+      a: x + ' cookies', why: 'x + y = ' + n + ' and ' + c + 'x + ' + u + 'y = ' + tot + '. Substitute y = ' + n + ' − x: ' + c + 'x + ' + u + '(' + n + ' − x) = ' + tot + ' → x = ' + x + '. (' + y + ' cupcakes.)',
+      w: [[y + ' cookies', 'That is the number of cupcakes.'], [rnd(tot / c, 1) + ' cookies', 'Not every item was a cookie. Use two equations.'], [Math.round(n / 2) + ' cookies', 'The items are not split evenly; solve the system.'], [(x + 1) + ' cookies', 'Check: ' + c + '(' + (x + 1) + ') + ' + u + '(' + (y - 1) + ') = ' + (c * (x + 1) + u * (y - 1)) + '.']],
+      h: 'One equation counts items, one counts dollars.', sol: ['Items: x + y = ' + n + '.', 'Dollars: ' + c + 'x + ' + u + 'y = ' + tot + '.', 'y = ' + n + ' − x, so ' + c + 'x + ' + u * n + ' − ' + u + 'x = ' + tot + '.', '−' + (u - c) + 'x = ' + (tot - u * n) + ', so x = ' + x + ' cookies (and ' + y + ' cupcakes).'] };
+  });
+  T('b15-r05', ['robotics-club'], '1.1', 1, function (r) {
+    var n = r.p([30, 40, 50, 60, 80]), p = r.p([3, 4, 5]), c = r.p([1, 2]), f = r.p([20, 30, 40]); if (p <= c) return null; var P = (p - c) * n - f; if (P <= 0) return null;
+    return { v: { n: n, p: p, c: c, f: f }, q: 'The club sold ' + n + ' items at ' + M(p) + ' each. Each item cost ' + M(c) + ' to make, and the table setup cost ' + M(f) + '. Find the profit: (' + p + ' − ' + c + ')(' + n + ') − ' + f + '.', ov: { board: ['Items ' + M(p), 'Sold ' + n] },
+      a: M(P), why: '(' + p + ' − ' + c + ') = ' + (p - c) + '. ' + (p - c) + ' × ' + n + ' = ' + (p - c) * n + '. − ' + f + ' = ' + M(P) + '.',
+      w: [[M(p * n - f), 'You left out the ' + M(c) + ' cost of each item.'], [M((p - c) * n), 'You forgot the ' + M(f) + ' setup.'], [M(p - c * n - f), 'Parentheses first: (' + p + ' − ' + c + ') before multiplying.'], [M((p - c) * n + f), 'Setup is a cost: subtract it.']],
+      h: 'Parentheses, then multiply, then subtract.', sol: ['Parentheses: ' + p + ' − ' + c + ' = ' + (p - c) + '.', 'Multiply: ' + (p - c) + ' × ' + n + ' = ' + (p - c) * n + '.', 'Subtract: ' + (p - c) * n + ' − ' + f + ' = ' + M(P) + '.'] };
+  });
+  T('b15-r06', ['robotics-club'], '2.2', 1, function (r) {
+    var b = r.p([80, 90, 100, 110, 120]), k = r.p([40, 50]), w = r.i(3, 5), n = Math.floor((b - k) / w); if ((b - k) % w === 0) return null;
+    return { v: { b: b, k: k, w: w }, q: 'The robotics team has ' + M(b) + ' for parts. A robot kit costs ' + M(k) + ', and each extra wheel costs ' + M(w) + '. What is the most extra wheels it can buy with the kit?', ov: { board: ['Parts budget', M(b)] },
+      a: n + ' wheels', why: k + ' + ' + w + 'n ≤ ' + b + ' → n ≤ ' + rnd((b - k) / w, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' wheels', 'You rounded up: that costs ' + M(k + w * (n + 1)) + '.'], [Math.floor(b / w) + ' wheels', 'Buy the kit first.'], [(b - k) + ' wheels', 'That is dollars. Divide by ' + M(w) + '.']],
+      h: 'Kit + wheels ≤ budget.', sol: ['Inequality: ' + k + ' + ' + w + 'n ≤ ' + b + '.', 'Subtract ' + k + ': ' + w + 'n ≤ ' + (b - k) + '.', 'Divide: n ≤ ' + rnd((b - k) / w, 2) + '. Round down: ' + n + '.'] };
+  });
+  function lz(lo, hi) { return ['Target', lo + '–' + hi + '°F']; }
+  T('b15-l01', ['lizard-tank'], '2.4', 1, function (r) {
+    var lo = r.i(75, 78), hi = r.i(82, 86);
+    return { v: { lo: lo, hi: hi }, q: 'In this practice exercise, a tank sensor\'s target range is ' + lo + '°F to ' + hi + '°F, including both ends. Which inequality shows the range for T?', ov: { card: lz(lo, hi) },
+      a: lo + ' ≤ T ≤ ' + hi, why: 'Between two numbers with both ends included: ' + lo + ' ≤ T ≤ ' + hi + '.',
+      w: [[lo + ' &lt; T &lt; ' + hi, 'Both ends are included: ≤.'], ['T &lt; ' + lo + ' or T &gt; ' + hi, 'That is outside the range.'], ['T ≥ ' + hi + ' or T ≤ ' + lo, 'That is outside the range.']],
+      h: 'Between = AND.', sol: ['At least ' + lo + ': T ≥ ' + lo + '.', 'At most ' + hi + ': T ≤ ' + hi + '.', 'Together: ' + lo + ' ≤ T ≤ ' + hi + '.'] };
+  });
+  T('b15-l02', ['lizard-tank'], '2.4', 1, function (r) {
+    var lo = r.i(75, 78), hi = r.i(82, 86), z = r.i(1, 10), t = z <= 2 ? lo : z <= 4 ? hi : z <= 6 ? r.i(70, lo - 1) : z <= 8 ? r.i(hi + 1, 92) : r.i(lo + 1, hi - 1);
+    var A = t < lo ? 'No, it is too cold' : t > hi ? 'No, it is too warm' : 'Yes, it is in range';
+    return { v: { lo: lo, hi: hi, T: t }, q: 'In this practice exercise, the target range is ' + lo + '°F to ' + hi + '°F, including both ends. The sensor reads ' + t + '°F. Is it in range?', ov: { card: lz(lo, hi), disp: t + '°' },
+      a: A, why: t + (t < lo ? ' &lt; ' + lo + ': too cold.' : t > hi ? ' &gt; ' + hi + ': too warm.' : ' is between ' + lo + ' and ' + hi + (t === lo || t === hi ? ' (the ends count)' : '') + ': in range.'),
+      w: [['Yes, it is in range', 'Check both ends.'], ['No, it is too cold', 'Compare ' + t + ' with ' + lo + '.'], ['No, it is too warm', 'Compare ' + t + ' with ' + hi + '.'], ['No, it is exactly on the edge', 'The ends are part of the range.']].filter(function (x) { return x[0] !== A; }),
+      h: 'Is ' + lo + ' ≤ ' + t + ' ≤ ' + hi + '?', sol: ['Is ' + t + ' ≥ ' + lo + '? ' + (t >= lo ? 'Yes.' : 'No.'), 'Is ' + t + ' ≤ ' + hi + '? ' + (t <= hi ? 'Yes.' : 'No.'), A + '.'] };
+  });
+  T('b15-l03', ['lizard-tank'], '2.4', 2, function (r) {
+    var lo = r.i(75, 78), hi = r.i(82, 86);
+    return { v: { lo: lo, hi: hi }, q: 'In this practice exercise, an alarm sounds below ' + lo + '°F or above ' + hi + '°F. Which describes when it sounds?', ov: { card: ['Alarm', 'below ' + lo + '°F', 'above ' + hi + '°F'] },
+      a: 'T &lt; ' + lo + ' or T &gt; ' + hi, why: 'Below OR above, and the ends themselves do not sound: T &lt; ' + lo + ' or T &gt; ' + hi + '.',
+      w: [['T ≤ ' + lo + ' or T ≥ ' + hi, '"Below" and "above" do not include the numbers themselves.'], [lo + ' &lt; T &lt; ' + hi, 'That is when it is quiet.'], ['T &lt; ' + lo + ' and T &gt; ' + hi, 'No temperature is both. Use OR.']],
+      h: 'Outside = OR.', sol: ['Too cold: T &lt; ' + lo + '.', 'Too warm: T &gt; ' + hi + '.', 'T &lt; ' + lo + ' or T &gt; ' + hi + '.'] };
+  });
+  T('b15-l04', ['lizard-tank'], '2.5', 2, function (r) {
+    var a = r.i(78, 82), d = r.i(2, 4);
+    return { v: { a: a, d: d }, q: 'In this practice exercise, the target is ' + a + '°F and a reading may be off by at most ' + d + '°F. Which inequality and range fit?', ov: { card: ['Target ' + a + '°F', '± ' + d + '°F'] },
+      a: '|T − ' + a + '| ≤ ' + d + ', so ' + (a - d) + ' ≤ T ≤ ' + (a + d), why: 'Distance from ' + a + ' is at most ' + d + ': |T − ' + a + '| ≤ ' + d + '. That is ' + (a - d) + ' ≤ T ≤ ' + (a + d) + '.',
+      w: [['|T − ' + a + '| ≥ ' + d + ', so T ≤ ' + (a - d) + ' or T ≥ ' + (a + d), '"At most" means ≤.'], ['|T − ' + d + '| ≤ ' + a + ', so ' + (d - a) + ' ≤ T ≤ ' + (a + d), 'The target goes inside the bars.'], ['|T − ' + a + '| ≤ ' + d + ', so ' + (a - 2 * d) + ' ≤ T ≤ ' + (a + 2 * d), 'Go ' + d + ' each way, not ' + 2 * d + '.']],
+      h: 'Distance from the target ≤ ' + d + '.', sol: ['|T − ' + a + '| ≤ ' + d + '.', '−' + d + ' ≤ T − ' + a + ' ≤ ' + d + '.', 'Add ' + a + ': ' + (a - d) + ' ≤ T ≤ ' + (a + d) + '.'] };
+  });
+  T('b15-l05', ['lizard-tank'], '1.4', 1, function (r) {
+    var a = r.i(70, 74), rt = r.i(1, 2), b = r.i(78, 82), t = rnd((b - a) / rt, 2);
+    return { v: { a: a, r: rt, b: b }, q: 'In a simple model, the tank sensor starts at ' + a + '°F and rises ' + rt + '°F a minute. When does it first reach ' + b + '°F?', ov: { disp: a + '°', card: ['+' + rt + '°F a minute', 'Goal ' + b + '°F'] },
+      a: t + ' minutes', why: a + ' + ' + rt + 't = ' + b + ' → ' + rt + 't = ' + (b - a) + ' → t = ' + t + '.',
+      w: [[(b - a) * rt + ' minutes', 'Divide by ' + rt + '; do not multiply.'], [rnd(b / rt, 2) + ' minutes', 'Start from ' + a + '°F, not 0.'], [rnd((b + a) / rt, 2) + ' minutes', 'Subtract the starting temperature.'], [(b - a + 1) + ' minutes', 'Write ' + a + ' + ' + rt + 't = ' + b + ' and solve.']],
+      h: 'Start + rate × time = goal.', sol: [a + ' + ' + rt + 't = ' + b + '.', 'Subtract ' + a + ': ' + rt + 't = ' + (b - a) + '.', 'Divide: t = ' + t + ' minutes.'] };
+  });
+  T('b15-l06', ['lizard-tank'], '1.6', 1, function (r) {
+    var f = r.i(74, 88), C = rnd((f - 32) * 5 / 9, 1);
+    return { v: { f: f }, q: 'The sensor reads ' + f + '°F. Use C = 5(F − 32)/9 to change it to °C, to the nearest tenth.', ov: { disp: f + '°' },
+      a: C + '°C', why: f + ' − 32 = ' + (f - 32) + '. × 5 ÷ 9 = ' + C + '°C.',
+      w: [[rnd(f * 5 / 9 - 32, 1) + '°C', 'Subtract 32 FIRST (inside the parentheses).'], [rnd((f - 32) * 9 / 5, 1) + '°C', 'Going to °C uses 5/9, not 9/5.'], [(f - 32) + '°C', 'You still need to multiply by 5/9.'], [rnd(f * 5 / 9, 1) + '°C', 'Subtract 32 first.']],
+      h: 'Subtract 32, then × 5/9.', sol: ['C = 5(' + f + ' − 32)/9.', '= 5(' + (f - 32) + ')/9 = ' + 5 * (f - 32) + '/9.', '≈ ' + C + '°C.'] };
+  });
+  T('b15-h01', ['ride-height-sign'], '2.1', 1, function (r) {
+    var a = r.p([42, 44, 46, 48, 50, 52, 54]);
+    return { v: { a: a }, q: 'A made-up ride sign says riders must be at least ' + a + ' inches tall. Which inequality shows the heights h that may ride?', ov: { sign: ['You must be at least', a + ' inches to ride'] },
+      a: 'h ≥ ' + a, why: '"At least ' + a + '" includes ' + a + ': h ≥ ' + a + '. Closed dot at ' + a + ', shade right.',
+      w: [['h &gt; ' + a, 'Someone exactly ' + a + ' inches tall may ride: ≥.'], ['h ≤ ' + a, 'That is ' + a + ' inches or SHORTER.'], ['h &lt; ' + a, 'Those riders are too short.']],
+      h: '"At least" includes the number.', sol: ['At least ' + a + ' means ' + a + ' or more.', 'h ≥ ' + a + '.'] };
+  });
+  T('b15-h02', ['ride-height-sign'], '2.4', 1, function (r) {
+    var a = r.p([42, 44, 46, 48, 50, 52, 54]), b = r.p([72, 74, 76, 78, 80]);
+    return { v: { a: a, b: b }, q: 'A made-up ride says riders must be at least ' + a + ' inches but under ' + b + ' inches. Which inequality fits?', ov: { sign: ['At least ' + a + ' inches', 'Under ' + b + ' inches'] },
+      a: a + ' ≤ h &lt; ' + b, why: '"At least ' + a + '": ≤ (closed). "Under ' + b + '": &lt; (open). ' + a + ' ≤ h &lt; ' + b + '.',
+      w: [[a + ' &lt; h &lt; ' + b, 'Exactly ' + a + ' inches may ride: ≤ on that end.'], [a + ' ≤ h ≤ ' + b, '"Under ' + b + '" means ' + b + ' itself is too tall.'], ['h &lt; ' + a + ' or h ≥ ' + b, 'That is who may NOT ride.']],
+      h: 'Check each end: is the number itself allowed?', sol: ['Low end: at least ' + a + ' → ' + a + ' ≤ h.', 'High end: under ' + b + ' → h &lt; ' + b + '.', 'Together: ' + a + ' ≤ h &lt; ' + b + '.'] };
+  });
+  T('b15-h03', ['ride-height-sign'], '2.4', 1, function (r) {
+    var a = r.p([42, 44, 46, 48, 50, 52, 54]), b = r.p([72, 76]), z = r.i(1, 10), h = z <= 2 ? a : z <= 4 ? b : z <= 6 ? r.i(38, a - 1) : z <= 8 ? r.i(b + 1, 80) : r.i(a + 1, b - 1);
+    var A = h < a ? 'No, too short' : h > b ? 'No, too tall' : 'Yes, they can ride';
+    return { v: { a: a, b: b, h: h }, q: 'A made-up ride allows riders from ' + a + ' to ' + b + ' inches tall, including both. Can a rider who is ' + h + ' inches tall ride?', ov: { sign: ['Riders ' + a + ' to ' + b + ' inches'] },
+      a: A, why: h + (h < a ? ' &lt; ' + a + ': too short.' : h > b ? ' &gt; ' + b + ': too tall.' : ' is between ' + a + ' and ' + b + (h === a || h === b ? ' (the ends count)' : '') + '.'),
+      w: [['Yes, they can ride', 'Check both limits.'], ['No, too short', 'Compare ' + h + ' with ' + a + '.'], ['No, too tall', 'Compare ' + h + ' with ' + b + '.'], ['No, exactly at the limit', 'Both limits are included.']].filter(function (x) { return x[0] !== A; }),
+      h: 'Is ' + a + ' ≤ ' + h + ' ≤ ' + b + '?', sol: ['Is ' + h + ' ≥ ' + a + '? ' + (h >= a ? 'Yes.' : 'No.'), 'Is ' + h + ' ≤ ' + b + '? ' + (h <= b ? 'Yes.' : 'No.'), A + '.'] };
+  });
+  T('b15-h04', ['ride-height-sign'], '2.4', 2, function (r) {
+    var a = r.p([42, 44, 46, 48, 50, 52, 54]), b = r.p([72, 74, 76]);
+    return { v: { a: a, b: b }, q: 'A made-up ride allows riders from ' + a + ' through ' + b + ' inches. Which inequality shows the heights that may NOT ride?', ov: { sign: ['Riders ' + a + ' to ' + b + ' inches'] },
+      a: 'h &lt; ' + a + ' or h &gt; ' + b, why: 'Not allowed: too short OR too tall. ' + a + ' and ' + b + ' may ride, so use &lt; and &gt;.',
+      w: [['h ≤ ' + a + ' or h ≥ ' + b, a + ' and ' + b + ' are allowed.'], [a + ' ≤ h ≤ ' + b, 'That is who MAY ride.'], ['h &lt; ' + a + ' and h &gt; ' + b, 'No one is both. Use OR.']],
+      h: 'The opposite of "between" is "outside": OR.', sol: ['Allowed: ' + a + ' ≤ h ≤ ' + b + '.', 'Not allowed: h &lt; ' + a + ' or h &gt; ' + b + '.'] };
+  });
+  T('b15-h05', ['ride-height-sign'], '1.6', 1, function (r) {
+    var a = r.i(42, 66), ft = Math.floor(a / 12), inch = a % 12; if (inch === 0) return null;
+    return { v: { a: a }, q: 'A made-up ride needs riders to be at least ' + a + ' inches tall. How many feet and inches is that? (12 inches = 1 foot)', ov: { sign: ['You must be at least', a + ' inches to ride'] },
+      a: ft + ' ft ' + inch + ' in.', why: a + ' ÷ 12 = ' + ft + ' remainder ' + inch + ': ' + ft + ' ft ' + inch + ' in.',
+      w: [[Math.floor(a / 10) + ' ft ' + (a % 10) + ' in.', 'A foot is 12 inches, not 10.'], [ft + ' ft ' + rnd(a / 12 - ft, 2).toString().replace('0.', '') + ' in.', 'The decimal part of ' + rnd(a / 12, 2) + ' is not inches. Use the remainder.'], [(ft + 1) + ' ft ' + (12 - inch) + ' in.', 'That is ' + ((ft + 1) * 12 + 12 - inch) + ' inches.']],
+      h: 'Divide by 12. The remainder is the inches.', sol: [a + ' ÷ 12 = ' + ft + ' with ' + inch + ' left over.', ft + ' × 12 = ' + ft * 12 + '; ' + a + ' − ' + ft * 12 + ' = ' + inch + '.', ft + ' ft ' + inch + ' in.'] };
+  });
+  T('b15-h06', ['ride-height-sign'], '2.4', 2, function (r) {
+    var a = r.p([42, 46, 48, 52, 54]), b = r.p([40, 44, 48, 50, 56]), c = r.p([72, 76]), m = Math.max(a, b); if (a === b) return null;
+    return { v: { a: a, b: b, c: c }, q: 'Made-up rides: Ride A needs at least ' + a + ' inches. Ride B allows ' + b + ' to ' + c + ' inches, including both. Which heights can ride BOTH?', ov: { sign: ['Ride A: at least ' + a + ' in.', 'Ride B: ' + b + ' to ' + c + ' in.'] },
+      a: m + ' ≤ h ≤ ' + c, why: 'Both rules must be true. The taller minimum wins (' + m + '), and Ride B caps it at ' + c + ': ' + m + ' ≤ h ≤ ' + c + '.',
+      w: [[Math.min(a, b) + ' ≤ h ≤ ' + c, 'Someone ' + Math.min(a, b) + ' inches tall fails the other ride. Use the taller minimum.'], ['h ≥ ' + m, 'Ride B also has a maximum: ' + c + '.'], [Math.min(a, b) + ' ≤ h', 'That allows riders too short for one ride and too tall for Ride B.']],
+      h: 'BOTH means AND: take the overlap.', sol: ['Ride A: h ≥ ' + a + '.', 'Ride B: ' + b + ' ≤ h ≤ ' + c + '.', 'Overlap: ' + m + ' ≤ h ≤ ' + c + '.'] };
+  });
+  T('b15-t01', ['thermostat-wall'], '2.5', 2, function (r) {
+    var a = r.i(68, 74), d = r.i(1, 3);
+    return { v: { a: a, d: d }, q: 'The thermostat is set to ' + a + '°F. The room may be off by at most ' + d + '°F. Which inequality and range fit?', ov: { num: a + '°', card: 'Within ' + d + '°F' },
+      a: '|T − ' + a + '| ≤ ' + d + ', so ' + (a - d) + ' ≤ T ≤ ' + (a + d), why: 'At most ' + d + ' away from ' + a + ': |T − ' + a + '| ≤ ' + d + ' → ' + (a - d) + ' ≤ T ≤ ' + (a + d) + '.',
+      w: [['|T − ' + a + '| ≥ ' + d + ', so T ≤ ' + (a - d) + ' or T ≥ ' + (a + d), '"At most" is ≤.'], ['|T + ' + a + '| ≤ ' + d + ', so ' + (-a - d) + ' ≤ T ≤ ' + (d - a), 'Distance from ' + a + ' is |T − ' + a + '|.'], ['|T − ' + a + '| ≤ ' + d + ', so ' + a + ' ≤ T ≤ ' + (a + d), 'It can be ' + d + '° colder too.']],
+      h: 'Distance from ' + a + ' ≤ ' + d + '.', sol: ['|T − ' + a + '| ≤ ' + d + '.', '−' + d + ' ≤ T − ' + a + ' ≤ ' + d + '.', (a - d) + ' ≤ T ≤ ' + (a + d) + '.'] };
+  });
+  T('b15-t02', ['thermostat-wall'], '2.5', 2, function (r) {
+    var a = r.i(68, 74), d = r.i(1, 3);
+    return { v: { a: a, d: d }, q: 'The thermostat is set to ' + a + '°F. An alert comes on when the room is MORE than ' + d + '°F away from it. When does it come on?', ov: { num: a + '°', card: 'Alert: more than ' + d + '°F off' },
+      a: 'T &lt; ' + (a - d) + ' or T &gt; ' + (a + d), why: '|T − ' + a + '| &gt; ' + d + ' → T − ' + a + ' &lt; −' + d + ' or T − ' + a + ' &gt; ' + d + '.',
+      w: [['T ≤ ' + (a - d) + ' or T ≥ ' + (a + d), 'Exactly ' + d + '° away is not MORE than ' + d + '.'], [(a - d) + ' &lt; T &lt; ' + (a + d), 'That is when it is comfortable.'], ['T &gt; ' + (a + d), 'Too cold counts too.']],
+      h: '|T − ' + a + '| &gt; ' + d + ' splits into OR.', sol: ['|T − ' + a + '| &gt; ' + d + '.', 'T − ' + a + ' &lt; −' + d + ' → T &lt; ' + (a - d) + '.', 'or T − ' + a + ' &gt; ' + d + ' → T &gt; ' + (a + d) + '.'] };
+  });
+  T('b15-t03', ['thermostat-wall'], '2.5', 1, function (r) {
+    var a = r.i(68, 74), d = r.i(2, 4);
+    return { v: { a: a, d: d }, q: 'The thermostat is set to ' + a + '°F. The room is exactly ' + d + '°F away from that. What could the room temperature be?', ov: { num: a + '°' },
+      a: (a - d) + '°F or ' + (a + d) + '°F', why: '|T − ' + a + '| = ' + d + ' → T = ' + (a + d) + ' or T = ' + (a - d) + '.',
+      w: [[(a + d) + '°F only', 'It could be colder too.'], [(a - d) + '°F only', 'It could be warmer too.'], [(a - d) + '°F to ' + (a + d) + '°F', 'EXACTLY ' + d + ' away gives two readings, not a range.']],
+      h: 'Two cases: + and −.', sol: ['|T − ' + a + '| = ' + d + '.', 'T = ' + a + ' + ' + d + ' = ' + (a + d) + '.', 'T = ' + a + ' − ' + d + ' = ' + (a - d) + '.'] };
+  });
+  T('b15-t04', ['thermostat-wall'], '1.4', 1, function (r) {
+    var a = r.i(78, 84), rt = r.i(1, 3), b = r.i(68, 72); if ((a - b) % rt) return null; var t = (a - b) / rt;
+    return { v: { a: a, r: rt, b: b }, q: 'In a simple model, the room is ' + a + '°F and cools ' + rt + '°F an hour. The thermostat is set to ' + b + '°F. How long until the room reaches it?', ov: { num: b + '°', card: ['Room ' + a + '°F', 'Cools ' + rt + '°F an hour'] },
+      a: t + ' hours', why: a + ' − ' + rt + 't = ' + b + ' → ' + rt + 't = ' + (a - b) + ' → t = ' + t + '.',
+      w: [[(a - b) + ' hours', 'That is degrees. Divide by ' + rt + '.'], [rnd(b / rt, 2) + ' hours', 'Use the change: ' + a + ' − ' + b + '.'], [rnd((a + b) / rt, 2) + ' hours', 'Subtract the temperatures.'], [(t + 1) + ' hours', 'Check: ' + a + ' − ' + rt + '(' + (t + 1) + ') = ' + (a - rt * (t + 1)) + '.']],
+      h: 'Start − rate × time = goal.', sol: [a + ' − ' + rt + 't = ' + b + '.', 'Subtract ' + a + ': −' + rt + 't = ' + (b - a) + '.', 'Divide by −' + rt + ': t = ' + t + ' hours.'] };
+  });
+  T('b15-t05', ['thermostat-wall'], '2.2', 2, function (r) {
+    var a = r.i(60, 64), rt = r.i(1, 3), b = r.i(68, 72); if ((b - a) % rt) return null; var t = (b - a) / rt;
+    return { v: { a: a, r: rt, b: b }, q: 'In a simple model, the room starts at ' + a + '°F and warms ' + rt + '°F an hour. The thermostat is set to ' + b + '°F. When is the room at least that warm?', ov: { num: b + '°', card: ['Room ' + a + '°F', 'Warms ' + rt + '°F an hour'] },
+      a: 't ≥ ' + t + ' hours', why: a + ' + ' + rt + 't ≥ ' + b + ' → ' + rt + 't ≥ ' + (b - a) + ' → t ≥ ' + t + '.',
+      w: [['t ≤ ' + t + ' hours', 'It keeps warming, so it is warm enough from ' + t + ' hours ON.'], ['t ≥ ' + (b - a) + ' hours', 'Divide by ' + rt + '.'], ['t &gt; ' + t + ' hours', 'At exactly ' + t + ' hours it is ' + b + '°F, and "at least" includes that.']],
+      h: 'Write ' + a + ' + ' + rt + 't ≥ ' + b + '.', sol: [a + ' + ' + rt + 't ≥ ' + b + '.', 'Subtract ' + a + ': ' + rt + 't ≥ ' + (b - a) + '.', 'Divide: t ≥ ' + t + ' hours.'] };
+  });
+  T('b15-t06', ['thermostat-wall'], '4.1', 1, function (r) {
+    var a = r.i(66, 72), h = r.i(2, 4), rt = r.i(1, 3), b = a + rt * h;
+    return { v: { a: a, b: b, h: h }, q: 'The room was ' + a + '°F at the start and ' + b + '°F after ' + h + ' hours. If it changed at a steady rate, what was the rate?', ov: { num: b + '°', card: ['Start ' + a + '°F', 'After ' + h + ' hours'] },
+      a: rt + '°F per hour', why: '(' + b + ' − ' + a + ') ÷ ' + h + ' = ' + (b - a) + ' ÷ ' + h + ' = ' + rt + '.',
+      w: [[(b - a) + '°F per hour', 'That is the total change. Divide by ' + h + ' hours.'], [rnd(h / (b - a), 2) + '°F per hour', 'Degrees ÷ hours, not hours ÷ degrees.'], ['−' + rt + '°F per hour', 'It got warmer: positive.']],
+      h: 'Change in temperature ÷ change in time.', sol: ['Change: ' + b + ' − ' + a + ' = ' + (b - a) + '°F.', 'Time: ' + h + ' hours.', 'Rate: ' + (b - a) + ' ÷ ' + h + ' = ' + rt + '°F per hour.'] };
   });
 
   /* ================= ENGINE ================= */
@@ -1040,8 +1225,9 @@
       var g = R[reg], ls = by[reg]; if (!ls.length) return; labels.push(ls.map(norm).join(', '));
       if (g[0] === 'b') { var cap = fit(ls.map(function () { return 'x'; }), g[3], g[4], 4.6), lo = 99; ls.forEach(function (l) { lo = Math.min(lo, fit([l], g[3], 99, cap)); });
         h += '<div class="pgb' + ({ w: ' pgw', c: ' pgc', k: ' pgk', l: ' pgl' }[g[5]] || '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + cap + 'cqw">' + ls.map(function (l) { return '<span style="font-size:' + Math.min(fit([l], g[3], 99, cap), lo * 1.35) + 'cqw">' + escH(l) + '</span>'; }).join('') + '</div>'; }
+      else if (g[0] === 'bx') { var fb = Math.min(fit(ls, g[3], g[4], 9), 9); h += '<div class="pgb pgw pgbx" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + fb + 'cqw;background:' + g[5] + ';box-shadow:0 0 1.2cqw .6cqw ' + g[5] + '">' + ls.map(function (l) { return '<span>' + escH(l) + '</span>'; }).join('') + '</div>'; }
       else if (g[0] === 'hbat') { var hv = parseFloat(ls[0]), on = !isNaN(hv);
-        h += '<div class="pghb" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%">' + (on ? '<s style="width:' + Math.max(0, Math.min(100, hv)) + '%"></s>' : '') + '<em style="font-size:' + (g[4] * 0.42) + 'cqw">' + escH(on ? ls[0] : '?') + '</em></div>'; }
+        h += '<div class="pghb' + (g[5] === 'd' ? ' pghd' : '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%">' + (on ? '<s style="width:' + Math.max(0, Math.min(100, hv)) + '%"></s>' : '') + '<em style="font-size:' + (g[4] * 0.42) + 'cqw">' + escH(on ? ls[0] : '?') + '</em></div>'; }
       else if (g[0] === 'bat') { var lv = Math.max(0, Math.min(100, parseFloat(ls[0]) || 0)), col = lv > 50 ? '#3ecf5a' : lv > 20 ? '#f5c537' : '#ef5b5b';
         h += '<div class="pgbat" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%"><i></i><b><s style="height:' + lv + '%;background:' + col + '"></s></b><em style="font-size:' + (g[3] * 0.24) + 'cqw">' + escH(ls[0]) + '</em></div>'; }
       else { var f2 = Math.min(g[4], fit(ls, g[3], 99, g[4])); h += '<div class="pgp' + (g[0] === 't' ? ' pgt' : '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;font-size:' + f2 + 'cqw">' + ls.map(function (l) { return '<span>' + escH(l) + '</span>'; }).join('') + '</div>'; }
