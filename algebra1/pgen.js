@@ -142,6 +142,10 @@
   scene('dog-walker', 'real/dog-walker.jpg', 'A teen walks a golden retriever on a leash along a sidewalk.', { card: ['p', 75, 17, 44, 3.4] });
   scene('climbing-gym', 'real/climbing-gym.jpg', 'A climber in a harness on an indoor climbing wall with colorful holds.', { card: ['p', 42, 85, 40, 3.4] });
   scene('candle-ruler', 'real/candle-ruler.jpg', 'A lit candle in a glass jar next to a wooden ruler.', { card: ['p', 78, 76, 40, 3.4] }, null, 'Ruler numbers blurred; heights are in the label.');
+  scene('party-snacks', 'real/party-snacks.jpg', 'A party table with cupcakes, cookies, popcorn, chips, drinks on ice, and blue cups.', { card: ['p', 78, 91, 40, 3.4] }, null, 'Amounts are the shopping order, not what is pictured.');
+  scene('city-grid-map', 'real/city-grid-map.jpg', 'An aerial view of city blocks on a street grid with a small park.', { card: ['p', 82, 93, 34, 3.4] });
+  scene('soccer-field-lines', 'real/soccer-field-lines.jpg', 'An aerial view of a soccer field with its white lines.', { card: ['p', 50, 95, 50, 3.4] });
+  scene('weather-morning', 'real/weather-morning.jpg', 'A frosty field at sunrise, seen past a post with a blank temperature panel.', { temp: ['b', 25, 30, 12.5, 28], card: ['p', 70, 88, 40, 3.4] }, null, 'Thermometer scale removed; temperatures are in the labels.');
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -2212,6 +2216,263 @@
       a: '0 ≤ t ≤ ' + z, why: b + ' − ' + rr + 't ≥ 1 → ' + rr + 't ≤ ' + (b - 1) + ' → t ≤ ' + z + '. Time starts at 0.',
       w: [['0 ≤ t ≤ ' + rnd(b / rr, 2), 'That is when it reaches 0, not 1 in.'], ['t ≥ ' + z, 'The wax shrinks: later times have LESS.'], ['0 ≤ t ≤ ' + rnd((b + 1) / rr, 2), 'Subtract 1 from ' + b + '.']],
       h: 'Solve ' + b + ' − ' + rr + 't ≥ 1.', sol: [b + ' − ' + rr + 't ≥ 1.', rr + 't ≤ ' + (b - 1) + '.', 't ≤ ' + z + ', so 0 ≤ t ≤ ' + z + '.'] };
+  });
+
+  /* ================= BANK 09 (batch 20): play tickets (theater seats), party snacks, city grid, soccer field, cold morning, bake sale ================= */
+  function tkC(A, S) { return ['Adults ' + M(A), 'Students ' + M(S)]; }
+  T('b20-t1', ['theater-seat-rows'], '1.1', 1, function (r) {
+    var A = r.p([10, 12, 14]), S = r.p([6, 8]), x = r.i(8, 30), y = r.i(8, 40);
+    return { v: { A: A, S: S, x: x, y: y }, q: 'Play tickets are ' + M(A) + ' for adults and ' + M(S) + ' for students. How much is made from ' + x + ' adult and ' + y + ' student tickets?', ov: { card: tkC(A, S) },
+      a: M(A * x + S * y), why: A + '(' + x + ') + ' + S + '(' + y + ') = ' + A * x + ' + ' + S * y + ' = ' + M(A * x + S * y) + '.',
+      w: [[M(A * y + S * x), 'Adult price goes with adult tickets.'], [M((A + S) * (x + y)), 'Multiply each price by its own count.'], [M(A * x + S * y - S), 'Check: ' + S + ' × ' + y + ' = ' + S * y + '.']],
+      h: 'Price × count for each, then add.', sol: [A + ' × ' + x + ' = ' + A * x + '.', S + ' × ' + y + ' = ' + S * y + '.', 'Total: ' + M(A * x + S * y) + '.'] };
+  });
+  T('b20-t2', ['theater-seat-rows'], '4.4', 1, function (r) {
+    var A = r.p([10, 12, 14]), S = r.p([6, 8]), R = r.p([240, 360, 480, 600]);
+    return { v: { A: A, S: S, R: R }, q: 'Adult tickets (x) are ' + M(A) + ' and student tickets (y) are ' + M(S) + '. Which equation shows ticket sales of exactly ' + M(R) + '?', ov: { card: tkC(A, S).concat(['Goal ' + M(R)]) },
+      a: A + 'x + ' + S + 'y = ' + R, why: 'Adult money ' + A + 'x plus student money ' + S + 'y equals ' + R + '.',
+      w: [[S + 'x + ' + A + 'y = ' + R, 'x is adults: ' + A + 'x.'], ['x + y = ' + R, R + ' is dollars, not tickets.'], [A + 'x + ' + S + 'y ≤ ' + R, '"Exactly" means =.']],
+      h: 'Price × tickets for each kind.', sol: ['Adults: ' + A + 'x.', 'Students: ' + S + 'y.', A + 'x + ' + S + 'y = ' + R + '.'] };
+  });
+  T('b20-t3', ['theater-seat-rows'], '4.4', 1, function (r) {
+    var A = r.p([10, 12, 15]), S = r.p([6, 8]), R = r.p([240, 360, 480, 600]); if (R % A || R % S) return null;
+    return { v: { A: A, S: S, R: R }, q: 'Ticket sales follow ' + A + 'x + ' + S + 'y = ' + R + ' (x adults, y students). If ONLY adult tickets were sold, how many? (the x-intercept)', ov: { card: tkC(A, S).concat(['Sales ' + M(R)]) },
+      a: R / A + ' adult tickets', why: 'Set y = 0: ' + A + 'x = ' + R + ' → x = ' + R / A + '.',
+      w: [[R / S + ' adult tickets', 'That is the student-only number. Use ' + M(A) + '.'], [R / (A + S) + ' adult tickets', 'Set y = 0 first.'], [(R - A) + ' adult tickets', 'Divide by ' + A + '.']],
+      h: 'Set y = 0.', sol: [A + 'x + ' + S + '(0) = ' + R + '.', 'x = ' + R + ' ÷ ' + A + ' = ' + R / A + '.'] };
+  });
+  T('b20-t4', ['theater-seat-rows'], '4.4', 1, function (r) {
+    var A = r.p([10, 12, 15]), S = r.p([6, 8]), R = r.p([240, 360, 480, 600]); if (R % A || R % S) return null;
+    return { v: { A: A, S: S, R: R }, q: 'Ticket sales follow ' + A + 'x + ' + S + 'y = ' + R + ' (x adults, y students). If ONLY student tickets were sold, how many? (the y-intercept)', ov: { card: tkC(A, S).concat(['Sales ' + M(R)]) },
+      a: R / S + ' student tickets', why: 'Set x = 0: ' + S + 'y = ' + R + ' → y = ' + R / S + '.',
+      w: [[R / A + ' student tickets', 'That is adult-only. Use ' + M(S) + '.'], [(R - S) + ' student tickets', 'Divide by ' + S + '.'], [R / (A + S) + ' student tickets', 'Set x = 0 first.']],
+      h: 'Set x = 0.', sol: [A + '(0) + ' + S + 'y = ' + R + '.', 'y = ' + R + ' ÷ ' + S + ' = ' + R / S + '.'] };
+  });
+  T('b20-t5', ['theater-seat-rows'], '2.2', 1, function (r) {
+    var A = r.p([10, 12, 14]), S = r.p([6, 8]), x = r.i(2, 5), B = r.p([80, 100, 120, 150]), n = Math.floor((B - A * x) / S); if ((B - A * x) % S === 0 || n < 1) return null;
+    return { v: { A: A, S: S, x: x, B: B }, q: 'A family buys ' + x + ' adult tickets at ' + M(A) + ' and has ' + M(B) + ' in all. What is the most ' + M(S) + ' student tickets they can add?', ov: { card: tkC(A, S).concat(['Budget ' + M(B)]) },
+      a: n + ' student tickets', why: A + '(' + x + ') + ' + S + 'y ≤ ' + B + ' → ' + S + 'y ≤ ' + (B - A * x) + ' → y ≤ ' + rnd((B - A * x) / S, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' student tickets', 'That costs ' + M(A * x + S * (n + 1)) + '.'], [Math.floor(B / S) + ' student tickets', 'Pay for the adult tickets first.'], [rnd((B - A * x) / S, 2) + ' student tickets', 'Whole tickets only.']],
+      h: 'Adults first, then what is left.', sol: ['Adults: ' + A * x + '.', 'Left: ' + (B - A * x) + '.', (B - A * x) + ' ÷ ' + S + ' ≈ ' + rnd((B - A * x) / S, 2) + ' → ' + n + '.'] };
+  });
+  T('b20-t6', ['theater-seat-rows'], '5.5', 2, function (r) {
+    var A = r.p([10, 12, 14]), S = r.p([6, 8]), n = r.p([20, 25, 30, 40]), x = r.i(4, n - 4), R = A * x + S * (n - x);
+    return { v: { A: A, S: S, n: n, x: x }, q: 'A group buys ' + n + ' tickets (adults at ' + M(A) + ', students at ' + M(S) + ') and pays ' + M(R) + '. How many of each?', ov: { card: tkC(A, S).concat([n + ' tickets: ' + M(R)]) },
+      a: x + ' adults and ' + (n - x) + ' students', why: 'x + y = ' + n + ' and ' + A + 'x + ' + S + 'y = ' + R + '. Replace y: ' + A + 'x + ' + S + '(' + n + ' − x) = ' + R + ' → ' + (A - S) + 'x = ' + (R - S * n) + ' → x = ' + x + '.',
+      w: [[(n - x) + ' adults and ' + x + ' students', 'Check: ' + A + '(' + (n - x) + ') + ' + S + '(' + x + ') = ' + (A * (n - x) + S * x) + '.'], [n / 2 + ' adults and ' + n / 2 + ' students', 'Check the money: it must be ' + M(R) + '.'], [rnd(R / A, 1) + ' adults and 0 students', 'There must be ' + n + ' tickets in all.']],
+      h: 'Two equations: count and money.', sol: ['x + y = ' + n + '; ' + A + 'x + ' + S + 'y = ' + R + '.', A + 'x + ' + S * n + ' − ' + S + 'x = ' + R + '.', (A - S) + 'x = ' + (R - S * n) + ' → x = ' + x + ', y = ' + (n - x) + '.'] };
+  });
+  T('b20-p1', ['party-snacks'], '1.1', 1, function (r) {
+    var a = r.p([2, 3, 4]), b = r.p([1, 1.5, 2]), x = r.i(3, 10), y = r.i(6, 20);
+    return { v: { a: a, b: b, x: x, y: y }, q: 'For a party order, chips are ' + M(a) + ' a bag and drinks are ' + M(b) + ' each. What do ' + x + ' bags and ' + y + ' drinks cost?', ov: { card: ['Chips ' + M(a) + ' a bag', 'Drinks ' + M(b) + ' each'] },
+      a: M(a * x + b * y), why: a + '(' + x + ') + ' + b + '(' + y + ') = ' + M(a * x) + ' + ' + M(b * y) + ' = ' + M(a * x + b * y) + '.',
+      w: [[M(a * y + b * x), 'Chips price goes with bags.'], [M((a + b) * (x + y)), 'Multiply each price by its own count.'], [M(a * x + b), 'There are ' + y + ' drinks.']],
+      h: 'Each price × its count, then add.', sol: [M(a * x) + ' + ' + M(b * y) + ' = ' + M(a * x + b * y) + '.'] };
+  });
+  T('b20-p2', ['party-snacks'], '4.4', 1, function (r) {
+    var a = r.p([2, 3, 4]), b = r.p([1, 2, 3]), B = r.p([24, 36, 48, 60]); if (a === b) return null;
+    return { v: { a: a, b: b, B: B }, q: 'Chips are ' + M(a) + ' a bag (x) and drinks ' + M(b) + ' each (y). Which equation shows spending exactly ' + M(B) + '?', ov: { card: ['Chips ' + M(a) + ' a bag', 'Drinks ' + M(b) + ' each', 'Budget ' + M(B)] },
+      a: a + 'x + ' + b + 'y = ' + B, why: 'Chip money ' + a + 'x + drink money ' + b + 'y = ' + B + '.',
+      w: [[b + 'x + ' + a + 'y = ' + B, 'x is bags: ' + a + 'x.'], ['x + y = ' + B, B + ' is dollars.'], [a + 'x − ' + b + 'y = ' + B, 'Both costs add.']],
+      h: 'Price × amount for each.', sol: [a + 'x + ' + b + 'y = ' + B + '.'] };
+  });
+  T('b20-p3', ['party-snacks'], '4.4', 1, function (r) {
+    var a = r.p([2, 3, 4]), b = r.p([1, 2, 3]), B = r.p([24, 36, 48, 60]); if (a === b || B % a) return null;
+    return { v: { a: a, B: B }, q: 'With ' + M(B) + ', how many ' + M(a) + ' bags of chips can be bought if no drinks are bought? (' + a + 'x + ' + b + 'y = ' + B + ', y = 0)', ov: { card: ['Chips ' + M(a) + ' a bag', 'Budget ' + M(B)] },
+      a: B / a + ' bags', why: a + 'x = ' + B + ' → x = ' + B / a + '.',
+      w: [[B / b + ' bags', 'Use the chip price, ' + M(a) + '.'], [(B - a) + ' bags', 'Divide.'], [B * a + ' bags', 'Divide by ' + a + '.']],
+      h: 'Set y = 0.', sol: [a + 'x = ' + B + '.', 'x = ' + B / a + '.'] };
+  });
+  T('b20-p4', ['party-snacks'], '4.4', 2, function (r) {
+    var a = r.p([2, 3, 4]), b = r.p([1, 2, 3]), B = r.p([24, 36, 48]); if (a === b) return null;
+    return { v: { a: a, b: b }, q: 'The budget line is ' + a + 'x + ' + b + 'y = ' + B + ' (x = bags of chips, y = drinks). What is its slope?', ov: { card: ['Chips ' + M(a) + ' a bag', 'Drinks ' + M(b) + ' each'] },
+      a: fr(-a, b), why: b + 'y = −' + a + 'x + ' + B + ' → y = ' + fr(-a, b) + 'x + ' + fr(B, b) + '. Each extra bag means ' + fr(a, b) + ' fewer drinks.',
+      w: [[fr(a, b), 'More chips means FEWER drinks: negative.'], [fr(-b, a), 'Solve for y: −' + a + '/' + b + '.'], [String(-a), 'Divide by ' + b + ' too.']],
+      h: 'Solve for y.', sol: [b + 'y = −' + a + 'x + ' + B + '.', 'y = ' + fr(-a, b) + 'x + ' + fr(B, b) + '.', 'Slope ' + fr(-a, b) + '.'] };
+  });
+  T('b20-p5', ['party-snacks'], '2.2', 1, function (r) {
+    var a = r.p([2, 3, 4]), b = r.p([1.5, 2, 3]), x = r.i(2, 6), B = r.p([24, 36, 48]), n = Math.floor((B - a * x) / b + 1e-9); if (Math.abs((B - a * x) / b - Math.round((B - a * x) / b)) < 1e-9 || n < 1) return null;
+    return { v: { a: a, b: b, x: x, B: B }, q: 'After buying ' + x + ' bags of chips at ' + M(a) + ', how many ' + M(b) + ' drinks can be bought with ' + M(B) + ' in all?', ov: { card: ['Chips ' + M(a) + ' a bag', 'Drinks ' + M(b) + ' each', 'Budget ' + M(B)] },
+      a: n + ' drinks', why: 'Chips: ' + M(a * x) + '. Left: ' + M(B - a * x) + '. ÷ ' + b + ' ≈ ' + rnd((B - a * x) / b, 2) + ' → ' + n + '.',
+      w: [[(n + 1) + ' drinks', 'That costs too much.'], [Math.floor(B / b) + ' drinks', 'Pay for the chips first.'], [rnd((B - a * x) / b, 2) + ' drinks', 'Whole drinks only.']],
+      h: 'Chips first, then what is left.', sol: ['Chips: ' + M(a * x) + '.', 'Left: ' + M(B - a * x) + '.', 'Drinks: ' + n + '.'] };
+  });
+  T('b20-p6', ['party-snacks'], '1.1', 1, function (r) {
+    var a = r.p([2, 3, 4]), x = r.i(3, 9), b = r.p([1, 1.5, 2]), y = r.i(4, 16), C = a * x, D = b * y; if (C === D) return null;
+    var big = C > D ? x + ' bags of chips' : y + ' drinks', A = big + ', by ' + M(Math.abs(C - D));
+    return { v: { a: a, x: x, b: b, y: y }, q: 'Which costs more: ' + x + ' bags of chips at ' + M(a) + ' or ' + y + ' drinks at ' + M(b) + '? By how much?', ov: { card: ['Chips ' + M(a) + ' a bag', 'Drinks ' + M(b) + ' each'] },
+      a: A, why: 'Chips: ' + M(C) + '. Drinks: ' + M(D) + '. Difference: ' + M(Math.abs(C - D)) + '.',
+      w: [[(C > D ? y + ' drinks' : x + ' bags of chips') + ', by ' + M(Math.abs(C - D)), 'Compare ' + M(C) + ' with ' + M(D) + '.'], [big + ', by ' + M(C + D), 'Subtract to compare.'], ['They cost the same', M(C) + ' and ' + M(D) + ' are different.']],
+      h: 'Find both totals.', sol: ['Chips: ' + M(C) + '.', 'Drinks: ' + M(D) + '.', A + '.'] };
+  });
+  T('b20-c1', ['city-grid-map'], '4.5', 1, function (r) {
+    var a = r.i(1, 4), b = r.i(5, 9);
+    return { v: { a: a, b: b }, q: 'On a map grid, two east-west streets are y = ' + a + ' and y = ' + b + '. Are they parallel?', ov: { card: ['y = ' + a, 'y = ' + b] },
+      a: 'Yes: both have slope 0', why: 'y = number is a horizontal line, slope 0. Same slope, different lines: parallel.',
+      w: [['No: they cross at x = 0', 'Horizontal lines never meet.'], ['No: they are perpendicular', 'Perpendicular would be one horizontal and one vertical.'], ['Yes: both have Undefined slope', 'y = number is horizontal: slope 0.']],
+      h: 'What does y = ' + a + ' look like?', sol: ['y = ' + a + ': horizontal, slope 0.', 'y = ' + b + ': horizontal, slope 0.', 'Same slope: parallel.'] };
+  });
+  T('b20-c2', ['city-grid-map'], '4.5', 1, function (r) {
+    var a = r.i(1, 6), b = r.i(1, 6); if (a === b) return null;
+    return { v: { a: a, b: b }, q: 'A north-south street is x = ' + a + ' and an east-west street is y = ' + b + '. Where do they cross, and how are they related?', ov: { card: ['x = ' + a, 'y = ' + b] },
+      a: '(' + a + ', ' + b + '); perpendicular', why: 'x = ' + a + ' is vertical and y = ' + b + ' is horizontal. They meet at (' + a + ', ' + b + ') at a right angle.',
+      w: [['(' + b + ', ' + a + '); perpendicular', 'x comes first: (' + a + ', ' + b + ').'], ['(' + a + ', ' + b + '); parallel', 'A vertical and a horizontal line are perpendicular.'], ['They never cross', 'Vertical and horizontal lines always cross.']],
+      h: 'x from one, y from the other.', sol: ['x = ' + a + ' (vertical).', 'y = ' + b + ' (horizontal).', 'Cross at (' + a + ', ' + b + '), perpendicular.'] };
+  });
+  T('b20-c3', ['city-grid-map'], '4.1', 1, function (r) {
+    var x = r.p([2, 3, 4, 6, 8]), y = r.p([1, 3, 4, 5, 6]); if (x === y) return null;
+    return { v: { x: x, y: y }, q: 'A planned straight park path goes from (0, 0) to (' + x + ', ' + y + ') on the map grid. What is its slope?', ov: { card: ['(0, 0) to (' + x + ', ' + y + ')'] }, note: 'Map grid is a model; the photo paths are not measured.',
+      a: fr(y, x), why: '(' + y + ' − 0) ÷ (' + x + ' − 0) = ' + fr(y, x) + '.',
+      w: [[fr(x, y), 'Rise (y) over run (x).'], [String(y - x), 'Divide.'], [fr(-y, x), 'It goes up to the right: positive.']],
+      h: 'Change in y ÷ change in x.', sol: [y + ' ÷ ' + x + ' = ' + fr(y, x) + '.'] };
+  });
+  T('b20-c4', ['city-grid-map'], '4.5', 1, function (r) {
+    var m = r.p([-3, -2, -1, 2, 3]), b = r.p([1, 3, 5, 7]), m0 = r.p([0, 4]);
+    var L = function (mm, bb) { return 'y = ' + (mm === 1 ? '' : mm === -1 ? '−' : N(mm)) + 'x + ' + bb; };
+    return { v: { m: m, b: b }, q: 'A path follows ' + L(m, m0 || 2).replace('+ ' + (m0 || 2), '+ ' + (m0 || 2)) + '. Write a parallel path through (0, ' + b + ').', ov: { card: ['Path: ' + L(m, m0 || 2), 'New path through (0, ' + b + ')'] },
+      a: L(m, b), why: 'Parallel: same slope ' + N(m) + '. Through (0, ' + b + '): intercept ' + b + '.',
+      w: [[L(-m, b), 'Parallel keeps the same sign.'], ['y = ' + b + 'x + ' + N(m), 'Slope ' + N(m) + ' goes with x.'], [L(m, m0 || 2), 'That is the same path. Use intercept ' + b + '.']],
+      h: 'Same slope, new intercept.', sol: ['Slope: ' + N(m) + '.', 'Intercept: ' + b + '.', L(m, b) + '.'] };
+  });
+  T('b20-c5', ['city-grid-map'], '4.5', 1, function (r) {
+    var m = r.p([-3, -2, 2, 3, 4]);
+    return { v: { m: m }, q: 'A planned path has slope ' + N(m) + '. What is the slope of a path perpendicular to it?', ov: { card: 'Path slope ' + N(m) },
+      a: fr(-1, m), why: 'Opposite reciprocal of ' + N(m) + ': flip to ' + fr(1, m) + ', change sign: ' + fr(-1, m) + '.',
+      w: [[fr(1, m), 'Change the sign, too.'], [N(-m), 'Flip it, too.'], [N(m), 'That is parallel.']],
+      h: 'Flip and change the sign.', sol: ['Slope ' + N(m) + '.', 'Perpendicular: ' + fr(-1, m) + '.'] };
+  });
+  T('b20-c6', ['city-grid-map'], '5.1', 2, function (r) {
+    var a = r.p([0, 1, 2, 3, 4]), b = r.p([6, 7, 8, 9, 10]); if ((b - a) % 2) return null; var x = (b - a) / 2, y = (a + b) / 2;
+    return { v: { a: a, b: b }, q: 'Two planned routes are y = x' + (a ? ' + ' + a : '') + ' and y = −x + ' + b + '. Where do they cross?', ov: { card: ['y = x' + (a ? ' + ' + a : ''), 'y = −x + ' + b] },
+      a: '(' + x + ', ' + y + ')', why: 'x' + (a ? ' + ' + a : '') + ' = −x + ' + b + ' → 2x = ' + (b - a) + ' → x = ' + x + '. y = ' + x + (a ? ' + ' + a : '') + ' = ' + y + '.',
+      w: [['(' + y + ', ' + x + ')', 'x first: x = ' + x + '.'], ['(' + x + ', ' + (y + 2) + ')', 'Plug x = ' + x + ' back in.'], ['(' + (b - a) + ', ' + (a + b) + ')', 'Divide by 2.']],
+      h: 'Set the two right sides equal.', sol: ['x' + (a ? ' + ' + a : '') + ' = −x + ' + b + '.', '2x = ' + (b - a) + ', x = ' + x + '.', 'y = ' + y + '. Cross at (' + x + ', ' + y + ').'] };
+  });
+  T('b20-s1', ['soccer-field-lines'], '4.5', 1, function (r) {
+    var w = r.p([50, 60, 64, 70]);
+    return { v: { w: w }, q: 'In a coordinate model of the field (in meters), the sidelines are y = 0 and y = ' + w + '. What are their slopes, and how are they related?', ov: { card: ['Sidelines: y = 0 and y = ' + w] }, note: 'Coordinates are a model; not measured from the photo.',
+      a: 'Both 0; parallel', why: 'y = number is horizontal: slope 0. Equal slopes, different lines: parallel.',
+      w: [['Both Undefined; parallel', 'y = number is horizontal (slope 0).'], ['0 and ' + w + '; not parallel', w + ' is where the line sits, not its slope.'], ['Both 0; perpendicular', 'Two horizontal lines never meet.']],
+      h: 'Picture y = ' + w + '.', sol: ['Horizontal lines: slope 0.', 'Parallel.'] };
+  });
+  T('b20-s2', ['soccer-field-lines'], '4.1', 1, function (r) {
+    var L = r.p([90, 100, 105, 110]);
+    return { v: { L: L }, q: 'In a coordinate model (meters), the goal lines are x = 0 and x = ' + L + '. What is the slope of each goal line?', ov: { card: ['Goal lines: x = 0 and x = ' + L] }, note: 'Coordinates are a model; not measured from the photo.',
+      a: 'Undefined (both are vertical)', why: 'x = number is a vertical line. Run is 0, and you cannot divide by 0.',
+      w: [['0 (both are horizontal)', 'x = number is vertical, not horizontal.'], ['0 and ' + L, 'The number tells where the line is, not its slope.'], ['1 (both are diagonal)', 'They go straight up and down.']],
+      h: 'Picture x = ' + L + '.', sol: ['x = number: vertical.', 'Vertical: slope Undefined.'] };
+  });
+  T('b20-s3', ['soccer-field-lines'], '4.4', 1, function (r) {
+    var L = r.p([90, 96, 100, 104, 110, 120]);
+    return { v: { L: L }, q: 'A field model runs from x = 0 to x = ' + L + ' meters. What is the equation of the halfway line?', ov: { card: ['x = 0 to x = ' + L] }, note: 'Coordinates are a model; not measured from the photo.',
+      a: 'x = ' + L / 2, why: 'Halfway: ' + L + ' ÷ 2 = ' + L / 2 + '. The halfway line is vertical: x = ' + L / 2 + '.',
+      w: [['y = ' + L / 2, 'The halfway line is vertical: x = number.'], ['x = ' + L, 'That is the far goal line.'], ['x = ' + L * 2, 'Half of ' + L + ' is ' + L / 2 + '.']],
+      h: 'Halfway between 0 and ' + L + '.', sol: [L + ' ÷ 2 = ' + L / 2 + '.', 'x = ' + L / 2 + '.'] };
+  });
+  T('b20-s4', ['soccer-field-lines'], '1.6', 1, function (r) {
+    var L = r.p([90, 100, 105, 110]), w = r.p([50, 60, 64, 70]);
+    return { v: { L: L, w: w }, q: 'A field model is ' + L + ' m long and ' + w + ' m wide. Use P = 2L + 2W to find the distance around it.', ov: { card: [L + ' m by ' + w + ' m'] }, note: 'Sizes are a model; not measured from the photo.',
+      a: 2 * (L + w) + ' m', why: '2(' + L + ') + 2(' + w + ') = ' + 2 * L + ' + ' + 2 * w + ' = ' + 2 * (L + w) + '.',
+      w: [[(L + w) + ' m', 'Go around: two lengths and two widths.'], [(L * w).toLocaleString('en-US') + ' m', 'That is area (m²), not distance around.'], [(2 * L + w) + ' m', 'Count both widths.']],
+      h: 'Two lengths + two widths.', sol: ['2(' + L + ') = ' + 2 * L + '.', '2(' + w + ') = ' + 2 * w + '.', 'P = ' + 2 * (L + w) + ' m.'] };
+  });
+  T('b20-s5', ['soccer-field-lines'], '4.1', 1, function (r) {
+    var x = r.p([10, 15, 20, 30]), y = r.p([5, 10, 15, 25]); if (x === y) return null;
+    return { v: { x: x, y: y }, q: 'In a field model, a pass goes from (0, 0) to (' + x + ', ' + y + '). What is the slope of the pass?', ov: { card: ['(0, 0) to (' + x + ', ' + y + ')'] }, note: 'Coordinates are a model; not measured from the photo.',
+      a: fr(y, x), why: y + ' ÷ ' + x + ' = ' + fr(y, x) + '.',
+      w: [[fr(x, y), 'Rise over run: y over x.'], [String(y - x), 'Divide.'], [fr(-y, x), 'It goes up to the right: positive.']],
+      h: 'Change in y ÷ change in x.', sol: [y + ' ÷ ' + x + ' = ' + fr(y, x) + '.'] };
+  });
+  T('b20-s6', ['soccer-field-lines'], '4.5', 1, function (r) {
+    var p = r.p([-3, -2, -1, 1, 2, 3]), q = r.p([1, 2, 3]); if (gcd(p, q) !== 1) return null; var m = fr(p, q);
+    return { v: { p: p, q: q }, q: 'A pass follows a line with slope ' + m + '. What is the slope of a run perpendicular to it?', ov: { card: 'Pass slope ' + m }, note: 'Coordinates are a model; not measured from the photo.',
+      a: fr(-q, p), why: 'Flip ' + m + ' and change the sign: ' + fr(-q, p) + '.',
+      w: [[fr(q, p), 'Change the sign, too.'], [fr(-p, q), 'Flip it, too.'], [m, 'That is parallel.']],
+      h: 'Opposite reciprocal.', sol: ['Slope ' + m + '.', 'Perpendicular: ' + fr(-q, p) + '.'] };
+  });
+  T('b20-w1', ['weather-morning'], '4.2', 1, function (r) {
+    var b = r.p([28, 32, 35, 38, 44]), m = r.p([2, 3, 4, 5]);
+    return { v: { b: b, m: m }, q: 'A cold morning starts at ' + b + '°F and warms ' + m + '°F each hour. Which equation gives the temperature T(h) after h hours?', ov: { temp: [b + '°F', 'start'], card: '+' + m + '°F an hour' },
+      a: 'T(h) = ' + b + ' + ' + m + 'h', why: 'Start (intercept) ' + b + '; rate (slope) ' + m + '.',
+      w: [['T(h) = ' + m + ' + ' + b + 'h', 'The ' + m + '° goes with each hour.'], ['T(h) = ' + b + ' − ' + m + 'h', 'It is warming: add.'], ['T(h) = ' + (b + m) + 'h', 'The start is added once.']],
+      h: 'Start + rate × hours.', sol: ['b = ' + b + ', m = ' + m + '.', 'T(h) = ' + b + ' + ' + m + 'h.'] };
+  });
+  T('b20-w2', ['weather-morning'], '3.2', 1, function (r) {
+    var b = r.p([28, 32, 35, 38, 44]), m = r.p([2, 3, 4, 5]), h = r.i(2, 6);
+    return { v: { b: b, m: m, h: h }, q: 'The morning starts at ' + b + '°F and warms ' + m + '°F an hour: T(h) = ' + b + ' + ' + m + 'h. Find T(' + h + ').', ov: { temp: [b + '°F', 'start'], card: '+' + m + '°F an hour' },
+      a: (b + m * h) + '°F', why: b + ' + ' + m + '(' + h + ') = ' + b + ' + ' + m * h + ' = ' + (b + m * h) + '.',
+      w: [[(b + m) * h + '°F', 'Multiply ' + m + ' × ' + h + ' first.'], [(b + m + h) + '°F', 'Multiply ' + m + ' by ' + h + '.'], [(b + m * (h - 1)) + '°F', 'That is ' + (h - 1) + ' hours.']],
+      h: 'Replace h with ' + h + '.', sol: [m + ' × ' + h + ' = ' + m * h + '.', b + ' + ' + m * h + ' = ' + (b + m * h) + '°F.'] };
+  });
+  T('b20-w3', ['weather-morning'], '1.3', 1, function (r) {
+    var b = r.p([28, 32, 35, 38]), m = r.p([2, 3, 4]), d = r.p([12, 18, 24]); if (d % m) return null;
+    return { v: { m: m, d: d }, q: 'It starts at ' + b + '°F and warms ' + m + '°F an hour. How many hours until it is ' + d + '°F warmer (' + (b + d) + '°F)?', ov: { temp: [b + '°F', 'start'], card: '+' + m + '°F an hour' },
+      a: d / m + ' hours', why: m + 'h = ' + d + ' → h = ' + d / m + '.',
+      w: [[(b + d) / m + ' hours', 'Use the change (' + d + '°), not the final temperature.'], [d * m + ' hours', 'Divide.'], [(d - m) + ' hours', 'Divide by the rate.']],
+      h: 'Change ÷ rate.', sol: [m + 'h = ' + d + '.', 'h = ' + d / m + '.'] };
+  });
+  T('b20-w4', ['weather-morning'], '4.1', 1, function (r) {
+    var b = r.p([28, 32, 35]), h = r.p([2, 3, 4, 6]), d = r.p([6, 12, 18, 24]); if (d % h) return null;
+    return { v: { d: d, h: h }, q: 'The temperature goes from ' + b + '°F to ' + (b + d) + '°F in ' + h + ' hours. What is the average rate of change?', ov: { temp: [b + '°F', 'start'], card: (b + d) + '°F after ' + h + ' hr' },
+      a: d / h + '°F per hour', why: '(' + (b + d) + ' − ' + b + ') ÷ ' + h + ' = ' + d + ' ÷ ' + h + ' = ' + d / h + '.',
+      w: [[d + '°F per hour', 'Divide by ' + h + ' hours.'], [rnd(h / d, 2) + '°F per hour', 'Change in temperature ÷ time.'], [rnd((b + d) / h, 1) + '°F per hour', 'Use the change, ' + d + '°.']],
+      h: 'Change ÷ time.', sol: ['Change: ' + d + '°F.', d + ' ÷ ' + h + ' = ' + d / h + '.'] };
+  });
+  T('b20-w5', ['weather-morning'], '4.2', 1, function (r) {
+    var b = r.p([50, 56, 62]), m = r.p([2, 3, 4]);
+    return { v: { b: b, m: m }, q: 'At sunset it is ' + b + '°F, and then it cools ' + m + '°F an hour. Which equation gives T(h) after h hours?', ov: { temp: [b + '°F', 'sunset'], card: '−' + m + '°F an hour' },
+      a: 'T(h) = ' + b + ' − ' + m + 'h', why: 'Cooling is a negative slope: −' + m + '. Start ' + b + '.',
+      w: [['T(h) = ' + b + ' + ' + m + 'h', 'Cooling goes DOWN.'], ['T(h) = ' + m + ' − ' + b + 'h', 'Start ' + b + '; rate goes with h.'], ['T(h) = −' + b + ' + ' + m + 'h', 'It starts at positive ' + b + '.']],
+      h: 'Start − rate × h.', sol: ['b = ' + b + ', m = −' + m + '.', 'T(h) = ' + b + ' − ' + m + 'h.'] };
+  });
+  T('b20-w6', ['weather-morning'], '2.2', 1, function (r) {
+    var b = r.p([28, 32, 35, 38, 44]), m = r.p([3, 4, 5]), g = r.p([50, 55, 60]), n = Math.ceil((g - b) / m); if ((g - b) % m === 0 || g <= b) return null;
+    return { v: { b: b, m: m, g: g }, q: 'It starts at ' + b + '°F and warms ' + m + '°F an hour. After how many whole hours is it at least ' + g + '°F?', ov: { temp: [b + '°F', 'start'], card: ['+' + m + '°F an hour', 'Goal ' + g + '°F'] },
+      a: n + ' hours', why: b + ' + ' + m + 'h ≥ ' + g + ' → h ≥ ' + rnd((g - b) / m, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' hours', 'That is only ' + (b + m * (n - 1)) + '°F.'], [Math.ceil(g / m) + ' hours', 'Start from ' + b + '°F, not 0.'], [rnd((g - b) / m, 2) + ' hours', 'Whole hours: round up.']],
+      h: 'Solve ' + b + ' + ' + m + 'h ≥ ' + g + '.', sol: [m + 'h ≥ ' + (g - b) + '.', 'h ≥ ' + rnd((g - b) / m, 2) + '.', 'Round up: ' + n + '.'] };
+  });
+  T('b20-k1', ['bake-sale-table'], '4.2', 1, function (r) {
+    var F = r.p([30, 40, 60, 90]), m = r.p([1, 1.5, 2, 3]);
+    return { v: { F: F, m: m }, q: 'A club bake sale paid ' + M(F) + ' for setup, and each treat sold earns ' + M(m) + ' after its cost. Which equation gives profit P(n) for n treats?', ov: { board: ['Setup ' + M(F), M(m) + ' a treat'] },
+      a: 'P(n) = ' + m + 'n − ' + F, why: 'Each treat adds ' + m + ' (slope). Setup is a one-time cost: − ' + F + '.',
+      w: [['P(n) = ' + F + 'n − ' + m, 'The ' + M(m) + ' goes with each treat.'], ['P(n) = ' + m + 'n + ' + F, 'Setup is a cost: subtract.'], ['P(n) = ' + rnd(m - F, 2) + 'n', 'Setup is paid once.']],
+      h: 'Earn per treat × n − one-time cost.', sol: ['m = ' + m + '.', 'b = −' + F + '.', 'P(n) = ' + m + 'n − ' + F + '.'] };
+  });
+  T('b20-k2', ['bake-sale-table'], '3.2', 1, function (r) {
+    var F = r.p([30, 40, 60, 90]), m = r.p([1, 1.5, 2, 3]), n = r.p([20, 30, 40, 50, 80]); if (m * n <= F) return null;
+    return { v: { F: F, m: m, n: n }, q: 'Profit is P(n) = ' + m + 'n − ' + F + ' (setup ' + M(F) + ', ' + M(m) + ' a treat). Find P(' + n + ').', ov: { board: ['Setup ' + M(F), M(m) + ' a treat'] },
+      a: M(m * n - F), why: m + '(' + n + ') − ' + F + ' = ' + m * n + ' − ' + F + ' = ' + M(m * n - F) + '.',
+      w: [[M(m * n), 'Subtract the setup cost.'], [M(m * n + F), 'Setup is a cost.'], [M(m * n - F - m), 'That is ' + (n - 1) + ' treats.']],
+      h: 'Replace n with ' + n + '.', sol: [m + ' × ' + n + ' = ' + m * n + '.', m * n + ' − ' + F + ' = ' + M(m * n - F) + '.'] };
+  });
+  T('b20-k3', ['bake-sale-table'], '1.3', 1, function (r) {
+    var F = r.p([30, 40, 60, 90]), m = r.p([1.5, 2, 3, 5]); if ((F / m) % 1) return null;
+    return { v: { F: F, m: m }, q: 'Setup costs ' + M(F) + ', and each treat earns ' + M(m) + ' after its cost. How many treats must sell to break even (profit exactly $0)?', ov: { board: ['Setup ' + M(F), M(m) + ' a treat'] },
+      a: F / m + ' treats', why: m + 'n − ' + F + ' = 0 → n = ' + F + ' ÷ ' + m + ' = ' + F / m + '.',
+      w: [[rnd(F * m, 2) + ' treats', 'Divide; do not multiply.'], [rnd(F - m, 2) + ' treats', 'Divide by ' + m + '.'], [(F / m + 1) + ' treats', 'At ' + F / m + ' treats the profit is already $0.']],
+      h: 'Set profit = 0.', sol: [m + 'n − ' + F + ' = 0.', m + 'n = ' + F + '.', 'n = ' + F / m + '.'] };
+  });
+  T('b20-k4', ['bake-sale-table'], '2.3', 1, function (r) {
+    var F = r.p([30, 40, 60, 90]), m = r.p([1.5, 2, 3]), G = r.p([50, 75, 100]), n = Math.ceil((F + G) / m - 1e-9); if (Math.abs((F + G) / m - Math.round((F + G) / m)) < 1e-9) return null;
+    return { v: { F: F, m: m, G: G }, q: 'Setup costs ' + M(F) + ', and each treat earns ' + M(m) + ' after its cost. How many treats for at least ' + M(G) + ' profit?', ov: { board: ['Setup ' + M(F), M(m) + ' a treat', 'Goal ' + M(G)] },
+      a: n + ' treats', why: m + 'n − ' + F + ' ≥ ' + G + ' → n ≥ ' + rnd((F + G) / m, 2) + '. Round up: ' + n + '.',
+      w: [[Math.ceil(G / m) + ' treats', 'Pay back the ' + M(F) + ' setup too.'], [(n - 1) + ' treats', 'You rounded down.'], [rnd((F + G) / m, 2) + ' treats', 'Whole treats: round up.']],
+      h: 'Profit ≥ goal.', sol: [m + 'n − ' + F + ' ≥ ' + G + '.', m + 'n ≥ ' + (F + G) + '.', 'n ≥ ' + rnd((F + G) / m, 2) + ': ' + n + '.'] };
+  });
+  T('b20-k5', ['bake-sale-table'], '4.6', 2, function (r) {
+    var n = r.p([30, 40, 60, 90]), p = r.p([2, 3, 4]), c = r.p([0.5, 1]), F = r.p([30, 40, 60]), R = p * n, P = (p - c) * n - F;
+    return { v: { n: n, p: p, c: c, F: F }, q: 'The club sells ' + n + ' treats at ' + M(p) + ' each. Each treat cost ' + M(c) + ' to make, and setup cost ' + M(F) + '. Find the money taken in and the profit.', ov: { board: ['Treats ' + M(p), 'Cost ' + M(c) + ' each', 'Setup ' + M(F)] },
+      a: 'Taken in ' + M(R) + ', profit ' + M(P), why: 'Taken in: ' + p + ' × ' + n + ' = ' + M(R) + '. Profit: ' + M(R) + ' − ' + M(c * n) + ' − ' + M(F) + ' = ' + M(P) + '.',
+      w: [['Taken in ' + M(R) + ', profit ' + M(R - F), 'Subtract what the treats cost to make: ' + M(c * n) + '.'], ['Taken in ' + M(P) + ', profit ' + M(R), 'Taken in comes first; profit subtracts costs.'], ['Taken in ' + M(R) + ', profit ' + M(R - c * n), 'Subtract the setup, too.']],
+      h: 'Money in, then subtract all costs.', sol: ['In: ' + M(R) + '.', 'Costs: ' + M(c * n) + ' + ' + M(F) + '.', 'Profit: ' + M(P) + '.'] };
+  });
+  T('b20-k6', ['bake-sale-table'], '5.1', 1, function (r) {
+    var F = r.p([30, 40, 60, 90]), a = r.p([1, 1.5]), b = a + r.p([0.5, 1]), x = F / (b - a); if (x % 1) return null;
+    return { v: { F: F, a: a, b: b }, q: 'Supplier A charges ' + M(F) + ' up front plus ' + M(a) + ' a treat. Supplier B charges no fee but ' + M(b) + ' a treat. At how many treats do they cost the same?', ov: { board: ['A: ' + M(F) + ' + ' + M(a) + ' each', 'B: ' + M(b) + ' each'] },
+      a: x + ' treats', why: F + ' + ' + a + 'n = ' + b + 'n → ' + F + ' = ' + rnd(b - a, 2) + 'n → n = ' + x + '.',
+      w: [[rnd(F / b, 2) + ' treats', 'Set the two costs equal first.'], [F + ' treats', 'Divide by the difference in price, ' + M(b - a) + '.'], [rnd(F / (a + b), 2) + ' treats', 'Subtract the prices, do not add.']],
+      h: 'Set the costs equal.', sol: [F + ' + ' + a + 'n = ' + b + 'n.', F + ' = ' + rnd(b - a, 2) + 'n.', 'n = ' + x + '.'] };
   });
 
   /* ================= ENGINE ================= */
