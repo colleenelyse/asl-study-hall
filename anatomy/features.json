@@ -3877,6 +3877,39 @@
    "match": [
     "x/skeletonback"
    ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.lab-dirterms",
+   "name": "Unit 1 · Directions, planes, and sections: Directional Terms Challenge",
+   "short": "Directional Terms Challenge",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "lab/dirterms"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.lab-skelbuild",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Build a Skeleton",
+   "short": "Build a Skeleton",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "lab/skelbuild"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.lab-fracid",
+   "name": "Unit 3.2 · Fractures and repair: Fracture Identification",
+   "short": "Fracture Identification",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "lab/fracid"
+   ]
   }
  ]
 }

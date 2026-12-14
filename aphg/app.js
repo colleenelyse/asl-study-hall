@@ -227,6 +227,7 @@
     var tree = { q: 'What are you getting ready for?', opts: [
       { key: 'final', icon: '🎓', label: 'The Semester 1 final', sub: SEM1.dates.replace('December', 'Dec') + ': 60 multiple-choice questions on Units 1–4. No FRQ.', next: { q: 'How do you want to study for the final?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Study guide terms, cheat sheet, models', title: 'Go over what you need to know', items: [
+          HG.nightPage ? { href: '#night', icon: '🌙', name: 'The night before the final', sub: 'Test facts, a last check, and the pairs people mix up' } : null,
           sg ? { href: '#sg', icon: '📋', name: 'Final study guide terms', sub: 'Every term on your class study guide' } : null,
           { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' },
           { href: '#graphs', icon: '🗺️', name: 'Models and diagrams', sub: 'The models to know, tap to enlarge' },
@@ -676,6 +677,7 @@
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage(p[1]);
       if (p[0] === 'exam') return HG.examPage();
+      if (p[0] === 'night' && HG.nightPage) return HG.nightPage();
       if (p[0] === 'write' || p[0] === 'dbq') return HG.writeRoute(p);
       if (/^v(list|cards|match|quiz|link)$/.test(p[0])) return HG.vocabRoute(p);   // 2026-12-12 class vocabulary lists (vocabpage.js)
       if (p[0] === 'espen' || p[0] === 'context') return HG.espenRoute(p);   // 2026-12-12 writing practice (writing.js)

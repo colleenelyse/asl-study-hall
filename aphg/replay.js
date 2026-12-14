@@ -114,7 +114,7 @@
       keys: ['What it describes'], items: [
         { n: 'Absolute location', re: /^absolute( location)?$/, f: 'The exact spot on Earth: latitude and longitude, or a street address.', a: ['Exact coordinates or address'] },
         { n: 'Relative location', re: /^relative( location)?$/, f: 'Where a place is compared with other places: near a river, two blocks from the station.', a: ['Position compared with other places'] },
-        { n: 'Site', re: /^site\b|^its site\b/, f: 'The physical character of the place itself: its landforms, water, soil, and climate.', a: ['The land of the place itself'] },
+        { n: 'Site', re: /^site\b|^its site\b/, f: 'The physical character of the place itself: its landforms, water, soil, and climate. (Your teacher also counts its absolute location as part of its site.)', a: ['The land of the place itself'] },
         { n: 'Situation', re: /^situation\b|^its situation\b/, f: 'How the place connects to the places around it: trade routes, nearby cities, and resources.', a: ['Its connections to other places'] }] },
     { id: 'region', name: 'Kinds of regions', type: 'set', ctx: /region/i,
       keys: ['What ties it together'], items: [

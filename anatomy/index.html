@@ -241,6 +241,13 @@ ol.pklines{columns:2;font-size:16px;line-height:2.1;margin:8px 0}.pkguide{break-
 .fsov .fsinfo{min-height:44px;text-align:center;font-size:16px;line-height:1.4;padding:6px 8px;max-width:900px;margin:0 auto}
 body.fsopen{overflow:hidden}
 @media print{.fsbtn{display:none}}
+.actside{flex:1 1 240px;min-width:0;max-width:420px}.actchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.actchips .chipbtn{min-height:44px}.chipbtn.done{opacity:.45;text-decoration:line-through}
+.bsk .bsz{fill:transparent;stroke:#8fa0d8;stroke-width:3;stroke-dasharray:10 8;cursor:pointer}.bsk .bsz:hover,.bsk .bsz:focus{fill:rgba(143,160,216,.25);outline:none}.bsk .bsz.pick{fill:rgba(245,197,55,.35);stroke:#f5c537;stroke-dasharray:none}.bsk .bsz.done{stroke:#3ecf8e;stroke-dasharray:none;fill:transparent}.bsk .bsz.done.pick{fill:rgba(245,197,55,.4);stroke:#f5c537}.bsk .bsz.no{fill:rgba(242,102,139,.45);stroke:#f2668b}
+.dtrow{display:flex;gap:10px;justify-content:center}.dtrow figure{margin:0;flex:0 1 200px;text-align:center}.dtq{font-size:18px;line-height:1.5}
+.fxgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}@media (max-width:700px){.fxgrid{grid-template-columns:repeat(2,1fr)}}
+.fxcard{position:relative;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:4px;cursor:pointer;min-height:44px}.fxcard.done{border-color:var(--good)}.fxcard.no{border-color:var(--bad)}
+.fxnum{position:absolute;top:6px;left:6px;background:var(--good);color:#111;font-weight:800;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center}.fxnum:empty{display:none}
+.labsvg.bsk,.fxpic .labsvg{max-height:62vh;width:auto;max-width:100%;margin:0 auto}.dtrow .labsvg{max-height:58vh;width:auto;max-width:100%;margin:0 auto}@media (max-width:700px){.labsvg.bsk,.fxpic .labsvg{max-height:48vh}.dtrow .labsvg{max-height:40vh}}
 </style>
 </head>
 <body>
@@ -263,7 +270,7 @@ body.fsopen{overflow:hidden}
 <script src="../kit/arcade.js?v=2"></script>
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/mistake.js?v=3"></script>
-<script src="labs.js?v=1"></script>
+<script src="labs.js?v=1"></script><script src="labs2.js?v=1"></script>
 <script src="app.js?v=10"></script>
 <script>try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}</script>
 <script src="../kit/contact.js?v=2" data-site="Human Anatomy &amp; Physiology" data-into="body" defer></script>
