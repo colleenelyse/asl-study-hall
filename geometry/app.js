@@ -318,7 +318,7 @@
     h += '<h3 class="sec">' + I('example') + ' Worked Example' + (L.ex.length > 1 ? 's' : '') + '</h3><p class="mute" style="margin-top:-4px">Try it yourself first, then show one step at a time.</p>';
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
-        (e.f ? gaBox(id, e.f, 0, pairOf(e.q), e.q) || '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
+        (e.f ? gaBox(id, e.f, 0, pairOf(e.q), e.q) || '<div class="figbox">' + fig(e.f) + '</div>' : (ANIM_TX[id] && gaBox(id, { tx: id, a: e.a }, 0, '', e.q)) || '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
         (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + '</div></div></div>' :      // 2026-12-12 shared animated steps (kit/explain.js)
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
         '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>');
@@ -438,11 +438,12 @@
           fbEl.innerHTML = fb; symFix(fbEl);
           if (window.KEXPL) { KEXPL.wire(fbEl); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
           var gpair = pairOf(it.q + ' ' + right.t);
-          if (animOn(it.t, it.f, gpair, it.q)) {      // animated why (anim.js): plays right away after a miss; a button after a right answer
+          var gf = it.f || (ANIM_TX[it.t] ? { tx: it.t, a: right.t } : null);      // text-only lessons (2.1, 2.2, 2.4) get a pretend figure for anim5.js
+          if (animOn(it.t, gf, gpair, it.q)) {      // animated why (anim.js): plays right away after a miss; a button after a right answer
             var gw = document.createElement('div'), fbx = fbEl.querySelector('.k-fb');
             gw.className = 'ga-wrap'; fbx.insertBefore(gw, fbx.querySelector('.kx, details'));
-            if (c.ok) { gw.innerHTML = '<button class="k-btn k-secondary" type="button">▶ Watch why</button>'; gw.firstChild.onclick = function () { GEO.anim.player(gw, it.f, { title: '▶ Watch why', pair: gpair, q: it.q }); }; }
-            else GEO.anim.player(gw, it.f, { title: '▶ Watch why', pair: gpair, q: it.q });
+            if (c.ok) { gw.innerHTML = '<button class="k-btn k-secondary" type="button">▶ Watch why</button>'; gw.firstChild.onclick = function () { GEO.anim.player(gw, gf, { title: '▶ Watch why', pair: gpair, q: it.q }); }; }
+            else GEO.anim.player(gw, gf, { title: '▶ Watch why', pair: gpair, q: it.q });
           }
           if (!c.ok) gmist(fbEl, it, c.o, right.t);      // mistake replay (after the moving picture, so they never stack)
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -849,7 +850,8 @@
 
   /* ================= 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ================= */
   /* animated explanations (anim.js, 2026-12-12): sample lesson first, more lessons as Colleen approves them */
-  var ANIM_L = { '3.4': 1, '3.5': 1, '3.6': 1, '4.6': 1, '5.2': 1, '6.5': 1, '6.6': 1, '1.4': 1, '5.8': 1, '6.1': 1, '6.2': 1, '6.3': 1, '6.4': 1, '1.2': 1, '1.3': 1, '1.5': 1, '1.6': 1, '2.5': 1, '2.6': 1, '3.1': 1, '3.2': 1, '3.3': 1, '4.1': 1, '4.2': 1, '4.3': 1, '4.4': 1, '4.5': 1, '5.1': 1, '5.3': 1, '5.4': 1, '5.5': 1, '5.6': 1 };
+  var ANIM_TX = { '2.1': 1, '2.2': 1, '2.4': 1 };
+  var ANIM_L = { '1.1': 1, '2.1': 1, '2.2': 1, '2.3': 1, '2.4': 1, '5.7': 1, '3.4': 1, '3.5': 1, '3.6': 1, '4.6': 1, '5.2': 1, '6.5': 1, '6.6': 1, '1.4': 1, '5.8': 1, '6.1': 1, '6.2': 1, '6.3': 1, '6.4': 1, '1.2': 1, '1.3': 1, '1.5': 1, '1.6': 1, '2.5': 1, '2.6': 1, '3.1': 1, '3.2': 1, '3.3': 1, '4.1': 1, '4.2': 1, '4.3': 1, '4.4': 1, '4.5': 1, '5.1': 1, '5.3': 1, '5.4': 1, '5.5': 1, '5.6': 1 };
   // the two angles a question or sentence is about: ∠2 and ∠6 (used when the figure numbers all 8 angles)
   function pairOf(text) { var m = String(text || '').replace(/<[^>]+>/g, '').match(/∠\s*\d/g) || [], u = []; m.forEach(function (x) { var d = +x.replace(/\D/g, ''); if (u.indexOf(d) < 0) u.push(d); }); return u.length === 2 ? u : null; }
   function animOn(t, f, pair, q) { return !!(window.GEO && GEO.anim && ANIM_L[t] && on2('anim') && GEO.anim.can(f, pair, q)); }

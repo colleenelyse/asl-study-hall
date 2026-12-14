@@ -178,7 +178,9 @@
         if (xi == null) return null;
         var direct = A[t1[xi]] && deg(A[t1[xi]].t) != null ? deg(A[t1[xi]].t) : A[t2[xi]] && deg(A[t2[xi]].t) != null ? deg(A[t2[xi]].t) : null;
         var lines = [0, 1, 2].filter(function (i) { return i !== xi && tv[i] != null; }).map(function (i) { return '∠' + t2[i] + ' = ∠' + t1[i] + ' = ' + tv[i] + '°'; });
-        if (direct != null) cap = '∠' + t2[xi] + ' matches ∠' + t1[xi] + ', so <b>x = ' + direct + '</b>.';
+        var la = A[t1[xi]] ? A[t1[xi]].t : null, lb = A[t2[xi]] ? A[t2[xi]].t : null;
+        if (la && lb && (hasX(la) || hasX(lb)) && lin(la) && lin(lb)) cap = '∠' + t2[xi] + ' matches ∠' + t1[xi] + ', so ' + esc(la) + ' = ' + esc(lb) + '. ' + (solveCap([la], [lb], asks(q) || 'x', function (z) { return '∠' + z; }, function (z) { var v = z.length === 3 ? z.charAt(1) : z; return v === t1[xi] ? la : v === t2[xi] ? lb : null; }) || '');      // 2026-12-12: an expression on one side means solve, not copy
+        else if (direct != null) cap = '∠' + t2[xi] + ' matches ∠' + t1[xi] + ', so <b>x = ' + direct + '</b>.';
         else if (lines.length === 2) { var v = 180 - tv.filter(function (z, i) { return i !== xi; }).reduce(function (a, b) { return a + b; }, 0); cap = lines.join(' and ') + ' (matching corners). The angles add to 180°, so ∠' + t2[xi] + ' = 180° − ' + tv.filter(function (z, i) { return i !== xi; }).join('° − ') + '° = <b>' + v + '°</b>' + (/^x°?$/.test(A[t2[xi]] ? A[t2[xi]].t : '') ? ', and x = ' + v : '') + '.'; }
         else return null;
       }
@@ -255,6 +257,7 @@
 
   GEO.anim.scene(hingeScene, 1);
   GEO.anim.scene(ineqScene, 1);
+  GEO.anim.K4 = { tris: tris, matchOf: matchOf, morph: morph, box: box, labs: labs, angAt: angAt, poly: poly, ticks: ticks, arcs: arcs, wedge: wedge, nameDots: nameDots, cen3: cen3, perms: perms, len: len };      // shared with anim5.js
   GEO.anim.scene(cpScene, 1);
   GEO.anim.scene(simScene, 1);
   GEO.anim.scene(distScene, 1);
