@@ -324,6 +324,65 @@
     ext: R('ext', 'External cost per unit', 0, 3, 0.25, m2), extb: R('extb', 'External benefit per unit', 0, 3, 0.25, m2) };
   var EV_MKT = [['📈 Incomes rise (normal good)', { dS: 2 }], ['☕ A substitute gets pricier', { dS: 1.5 }], ['🌭 A complement gets pricier', { dS: -1.5 }], ['🧾 Input costs rise', { sS: -2 }], ['🤖 Better technology', { sS: 2 }], ['🚚 More sellers join', { sS: 1.5 }], ['📈 + 🤖 Both at once', { dS: 2, sS: 2 }]];
   var EV_LAB = [['🧁 The product’s price rises', { dS: 2 }], ['🛠️ Workers get more productive', { dS: 1.5 }], ['📉 Demand for the product falls', { dS: -2 }], ['🎓 More trained workers', { sS: 2 }], ['💼 Other jobs pay more', { sS: -2 }]];
+  /* ================= 2026-12-13 hands-on for lessons that had no graph ================= */
+  /* 1.6 spend a budget: pizza slices vs juice boxes; satisfaction is highest when MU per dollar is equal */
+  var MUA = [24, 20, 16, 12, 8, 4, 2], MUB = [12, 10, 8, 6, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1];
+  function budgetf(v) {
+    var pa = v.pa, M = v.M, amax = Math.min(7, Math.floor(M / pa));
+    function plan(a) { var b = Math.min(16, Math.floor(M - a * pa)), tu = 0, i; for (i = 0; i < a; i++) tu += MUA[i]; for (i = 0; i < b; i++) tu += MUB[i]; return { a: a, b: b, tu: tu, left: M - a * pa - b }; }
+    var all = [], best = null; for (var a = 0; a <= amax; a++) { var pl = plan(a); all.push(pl); if (!best || pl.tu > best.tu) best = pl; }
+    var cur = plan(Math.min(Math.round(v.a), amax)), top = Math.max.apply(null, all.map(function (x) { return x.tu; })) * 1.22;
+    var p = Plot({ w: 420, h: 340, xmax: 8, ymax: top });
+    p.axes('Total satisfaction (utils)', 'Pizza slices bought');
+    all.forEach(function (pl) {
+      var x = pl.a + 0.6, on = pl.a === cur.a, isBest = pl.a === best.a;
+      p.area([[x - 0.32, 0], [x + 0.32, 0], [x + 0.32, pl.tu], [x - 0.32, pl.tu]], on ? 'rgba(245,197,55,.85)' : isBest ? 'rgba(62,207,142,.6)' : 'rgba(139,145,184,.35)');
+      p.text(x, -top * 0.045, String(pl.a), C.txt, 'middle', 11);
+      if (on || isBest) p.text(x, pl.tu + top * 0.035, String(pl.tu), on ? '#ffe14d' : C.atc, 'middle', 11.5);
+    });
+    p.text(best.a + 0.6, best.tu + top * 0.1, '★ most', C.atc, 'middle', 11.5);
+    var la = cur.a ? MUA[cur.a - 1] / pa : null, lb = cur.b ? MUB[cur.b - 1] : null;
+    var r = { lines: [['Pizza slices (' + m2(pa) + ' each)', String(cur.a)], ['Juice boxes ($1.00 each)', String(cur.b)], ['Money left over', m2(cur.left)],
+      ['Last slice: utils per dollar', la == null ? 'none bought' : q1(la)], ['Last juice: utils per dollar', lb == null ? 'none bought' : q1(lb)], ['Total satisfaction', cur.tu + ' utils (best possible: ' + best.tu + ')']] };
+    r.note = cur.a === best.a ? 'This is the best way to spend ' + m2(M) + '. The last dollar on each good adds about the same satisfaction (MU ÷ price as close to equal as whole items allow), so moving a dollar from one good to the other could not make you happier.'
+      : cur.a < best.a ? 'Buy one more slice. The next slice gives ' + q1(MUA[cur.a] / pa) + ' utils per dollar, more than the juice you would give up. Keep switching until the utils per dollar match.'
+      : 'Too much pizza. Your last slice gave only ' + q1(la) + ' utils per dollar; spending that money on juice would add more. Rule: MU of pizza ÷ its price = MU of juice ÷ its price.';
+    return { svg: svg(p.html(), p.W, p.H, 'Total satisfaction for each way of spending the budget'), r: r };
+  }
+  /* 2.5 income elasticity: incomes change, and the good's type decides which way demand moves */
+  function incomef(v) {
+    var e = v.e, dI = v.dI, pct = e * dI, sh = Math.max(-4, Math.min(4, pct * 0.18)), p = Plot({ w: 420, h: 340 });
+    p.axes('Price', 'Quantity demanded (each year)');
+    var moved = Math.abs(sh) > 0.05;
+    p.fn(function (q) { return 10 - q; }, 0.5, 9.5, moved ? C.ax : C.d, 'D₁', { lx: 4, ly: -6, w: moved ? 1.8 : 2.7 });
+    if (moved) p.fn(function (q) { return 10 - (q - sh); }, Math.max(0.3, sh + 0.5), 9.8, C.d, 'D₂', { labAt: 0, lx: 8, ly: 6 });
+    p.hguide(Math.max(5, 5 + sh), 5, '$5'); p.dot(5, 5, '', C.ax); if (Math.abs(sh) > 0.05) { p.dot(5 + sh, 5, '', '#ffe14d'); p.arrow(5 + (sh > 0 ? 0.25 : -0.25), 5.6, 5 + sh - (sh > 0 ? 0.25 : -0.25), 5.6, '#ffe14d'); }
+    var type = e < 0 ? 'Inferior good' : e < 1 ? 'Normal good (a necessity)' : 'Normal good (a luxury)';
+    var q0 = 500, q2 = Math.round(q0 * (1 + pct / 100));
+    var r = { lines: [['Income elasticity', (e > 0 ? '+' : '') + (Math.round(e * 10) / 10).toFixed(1)], ['Type of good', type], ['Change in income', (dI > 0 ? '+' : '') + dI + '%'], ['Change in quantity demanded', (pct > 0 ? '+' : '') + q1(pct) + '%'], ['Bought at $5', q0 + ' → ' + q2 + ' a year']] };
+    r.note = (e < 0 ? 'A negative income elasticity means an inferior good: when incomes rise, people buy LESS (they switch to something they like better).' : e < 1 ? 'Between 0 and 1: a necessity. People buy a bit more when incomes rise, but much less than the income change.' : 'Above 1: a luxury. Purchases change by MORE than the income change.')
+      + ' Income elasticity = % change in quantity demanded ÷ % change in income = ' + q1(pct) + '% ÷ ' + dI + '%. ' + (dI ? 'Demand shifts ' + (sh > 0 ? 'right.' : sh < 0 ? 'left.' : 'only a little.') : 'Move the income slider to see demand shift.');
+    return { svg: svg(p.html(), p.W, p.H, 'Demand shifts when income changes'), r: r };
+  }
+  /* 3.4 accounting vs economic profit: same revenue, two ways to count cost */
+  function profitf(v) {
+    var R = v.R, ex = v.ex, im = v.im, ap = R - ex, ep = R - ex - im, top = Math.max(R, ex + im) * 1.25, p = Plot({ w: 420, h: 340, xmax: 10, ymax: top });
+    p.axes('Dollars (thousands)', '');
+    function bar(x, y0, y1, fill, lab) { if (y1 - y0 < 0.001) return; p.area([[x - 1.1, y0], [x + 1.1, y0], [x + 1.1, y1], [x - 1.1, y1]], fill, (y1 - y0) > top * 0.07 ? lab : '', x, (y0 + y1) / 2 - top * 0.015); }
+    bar(1.8, 0, R, 'rgba(94,224,224,.45)', 'Revenue');
+    bar(5, 0, Math.min(ex, R), 'rgba(139,145,184,.55)', 'Explicit'); if (ap > 0) bar(5, ex, R, F.profit, 'Acct. profit'); else bar(5, R, ex, F.loss, 'Loss');
+    bar(8.2, 0, Math.min(ex, top), 'rgba(139,145,184,.55)', 'Explicit'); bar(8.2, ex, ex + im, 'rgba(166,133,242,.6)', 'Implicit');
+    if (ep > 0) bar(8.2, ex + im, R, F.profit, 'Econ. profit'); else if (ep < 0) bar(8.2, R, ex + im, 'rgba(242,102,139,.75)', 'Econ. loss');
+    p.line(0.4, R, 9.6, R, C.p, '', { dash: true, w: 1.6 });
+    if (ep < 0) p.text(8.2, ex + im + top * 0.04, 'costs > revenue', C.s, 'middle', 11);
+    p.text(1.8, -top * 0.05, 'What came in', C.txt, 'middle', 11); p.text(5, -top * 0.05, 'Accountant', C.txt, 'middle', 11); p.text(8.2, -top * 0.05, 'Economist', C.txt, 'middle', 11);
+    var k = function (x) { return (x < 0 ? '−$' : '$') + Math.abs(Math.round(x)) + 'k'; };
+    var r = { lines: [['Revenue', k(R)], ['Explicit costs (money paid out)', k(ex)], ['Implicit costs (the best job you gave up)', k(im)], ['Accounting profit = revenue − explicit', k(ap)], ['Economic profit = revenue − explicit − implicit', k(ep)]] };
+    r.note = ep > 0.5 ? 'Positive economic profit: this business beats the owner’s next-best choice. In a competitive market, that attracts new firms.'
+      : ep >= -0.5 ? 'Economic profit is zero: a NORMAL profit. The owner earns exactly what they could earn elsewhere, so they stay. The accountant still reports ' + k(ap) + ' of profit.'
+      : 'The books show ' + k(ap) + ' of accounting profit, but the economist sees an economic LOSS of ' + k(-ep) + ': the owner could earn more in their next-best job. In the long run, they would leave.';
+    return { svg: svg(p.html(), p.W, p.H, 'Accounting profit compared with economic profit'), r: r };
+  }
   function mk(o) { return o; }
   var CONF = {
     sd: mk({ f: market, v: { dS: 0, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
@@ -366,6 +425,12 @@
   CONF['tp-mp'] = mk({ f: tp, v: { L: 4, k: 1 }, c: ['L', 'k'], ev: [['🍕 Add a second oven', { k: 1.5 }], ['👥 Hire up to 8 workers', { L: 8 }]], ctl: { L: R('L', 'Workers', 0, 10, 0.25, q1), k: R('k', 'Ovens (fixed capital)', 0.5, 1.5, 0.5, function (x) { return String(Math.round(x * 2)); }) } });
   CONF.lratc = mk({ f: lrc, v: { q: 2, s: 0, mes: 3.5 }, c: ['q', 'mes', 's'], ev: [['📈 The firm grows (output +2 thousand)', function (v) { v.q = Math.min(9.5, v.q + 2); }], ['📉 The firm shrinks (output −2 thousand)', function (v) { v.q = Math.max(0.5, v.q - 2); }], ['🔬 New technology cuts costs at every size', function (v) { v.s = Math.max(-1, v.s - 0.8); }], ['🏭 Scale economies last longer (MES moves right)', function (v) { v.mes = Math.min(5.5, v.mes + 1.5); }]],
     ctl: { q: R('q', 'Output (plant size)', 0.5, 9.5, 0.25, function (x) { return q1(x) + ' thousand'; }), mes: R('mes', 'Minimum efficient scale', 1.5, 5.5, 0.25, function (x) { return q1(x) + ' thousand'; }), s: R('s', 'Technology (cost shift)', -1, 1, 0.1, function (x) { return Math.abs(x) < 0.05 ? 'start' : x < 0 ? 'better' : 'worse'; }) } });
+  CONF.budget = mk({ f: budgetf, v: { a: 1, pa: 2, M: 12 }, c: ['a', 'pa', 'M'], ev: [['🍕 Pizza goes on sale ($1 a slice)', { pa: 1 }], ['💵 Your budget grows to $16', { M: 16 }], ['🎯 Find the best mix', function (v) { var best = 0, bt = -1; for (var a = 0; a <= Math.min(7, Math.floor(v.M / v.pa)); a++) { var b = Math.min(16, Math.floor(v.M - a * v.pa)), tu = 0, i; for (i = 0; i < a; i++) tu += MUA[i]; for (i = 0; i < b; i++) tu += MUB[i]; if (tu > bt) { bt = tu; best = a; } } v.a = best; }]],
+    ctl: { a: R('a', 'Pizza slices you buy', 0, 7, 1, function (x) { return String(Math.round(x)); }), pa: R('pa', 'Price of a slice', 1, 3, 0.5, m2), M: R('M', 'Your budget', 6, 16, 1, m2) } });
+  CONF.income = mk({ f: incomef, v: { e: 0.4, dI: 10 }, c: ['dI', 'e'], ev: [['🍜 Instant ramen', { e: -0.8 }], ['🍞 Bread', { e: 0.3 }], ['🛳️ Cruise vacations', { e: 2.2 }], ['📉 A recession: incomes fall 10%', { dI: -10 }]],
+    ctl: { dI: R('dI', 'Change in income', -20, 20, 5, function (x) { return (x > 0 ? '+' : '') + x + '%'; }), e: R('e', 'Income elasticity of the good', -1.5, 2.5, 0.1, function (x) { return (x > 0 ? '+' : '') + (Math.round(x * 10) / 10).toFixed(1); }) } });
+  CONF.profittypes = mk({ f: profitf, v: { R: 120, ex: 70, im: 30 }, c: ['R', 'ex', 'im'], ev: [['👩‍🍳 Owner could earn $50k elsewhere', { im: 50 }], ['🟰 Make it a normal profit', function (v) { v.im = Math.max(0, v.R - v.ex); }], ['📉 A slow year: revenue $90k', { R: 90 }]],
+    ctl: { R: R('R', 'Revenue', 40, 160, 5, function (x) { return '$' + x + 'k'; }), ex: R('ex', 'Explicit costs', 10, 120, 5, function (x) { return '$' + x + 'k'; }), im: R('im', 'Implicit cost (next-best job)', 0, 80, 5, function (x) { return '$' + x + 'k'; }) } });
   CONF.pes = mk({ f: pesf, v: { k: 1.6, dS: 0 }, c: ['dS', 'k'], ev: [['📈 Demand rises', function (v) { v.dS = Math.min(3, v.dS + 2); }], ['📉 Demand falls', function (v) { v.dS = Math.max(-3, v.dS - 2); }], ['⏱️ Sellers have only tonight (steep supply)', { k: 2.6 }], ['📅 Sellers have a year to adjust (flat supply)', { k: 0.3 }]],
     ctl: { dS: R('dS', 'Demand (shift)', -3, 3, 0.5, sh), k: R('k', 'How steep is supply?', 0.2, 3, 0.1, function (x) { return x < 0.8 ? 'flat (elastic)' : x > 1.4 ? 'steep (inelastic)' : 'medium'; }) } });
   var C_FIRM = { P: R('P', 'Market price', 1, 9, 0.05, m2), F: R('F', 'Fixed cost (rent)', 0, 20, 1, function (x) { return '$' + x; }), m: R('m', 'Variable costs (ingredients, wages)', 0.8, 1.3, 0.05, function (x) { return Math.round(x * 100) + '% of start'; }) };

@@ -402,6 +402,7 @@
   var TOPIC_PICS = ['2.6'];
   /* 2026-12-12 hands-on inside the lesson: "Move it yourself" turns the still graph into the moveable one (tryit.js) in place, and the matching lab (labs.js) opens inside the lesson */
   function labShut(id) { var F = window.ASLF; return !!(F && F.hit && !(F.teacher && !F.preview) && F.hit('#lab/' + id)); }   // Teacher Portal lab switches ('labs', 'u2.lab-shift') hide the in-lesson lab too
+  var LESSON_TRY = { '1.6': 'budget', '2.5': 'income', '3.4': 'profittypes' };   // 2026-12-13 moveable graphs for lessons with no still graph (tryit.js)
   var LESSON_LAB = { '1.4': 'trade', '2.3': 'elastic', '2.7': 'shift', '2.8': 'controls', '3.2': 'costs', '3.6': 'firm', '4.2': 'mono', '4.5': 'game', '5.3': 'hire', '6.2': 'ext', '6.5': 'pie' };
   function lessonCard(u, n, i, color) {
     var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || '', title = n.h.replace(/^\d+\.\d+\s*/, '');
@@ -413,6 +414,7 @@
     var read = store.seen['n' + u + ':' + i], pic = TOPIC_PICS.indexOf(num) >= 0;
     var body = (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? '<div class="lgraph">' + dia(n.g, 'big') + '</div>' + (MI.tryit && MI.tryit.has(n.g) ? '<div class="lmoveslot"><button class="btn primary lmove" type="button" data-g="' + n.g + '">🎛️ Move it yourself</button><span class="small"> Drag sliders and tap what-ifs; the graph redraws right here.</span></div>' : '') : '') +
+      (!n.g && LESSON_TRY[num] && MI.tryit && MI.tryit.has(LESSON_TRY[num]) ? '<div class="lmoveslot"><button class="btn primary lmove" type="button" data-g="' + LESSON_TRY[num] + '">🎛️ Try it yourself</button><span class="small"> Drag the sliders and watch the graph and numbers change.</span></div>' : '') +
       (LESSON_LAB[num] && MI.labs && MI.labs[LESSON_LAB[num]] && !labShut(LESSON_LAB[num]) ? '<div class="llabslot"><button class="btn llab" type="button" data-lab="' + LESSON_LAB[num] + '">' + MI.labs[LESSON_LAB[num]].icon + ' Open the lab here: ' + esc(MI.labs[LESSON_LAB[num]].name) + '</button></div>' : '') +
       (MI.explain && MI.explain.has(num) ? '<div class="xslot" data-t="' + num + '"><button class="btn primary xopen" type="button">🎬 Watch it step by step</button></div>' : '') +
       (terms.length ? '<div class="kgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
