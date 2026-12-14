@@ -136,6 +136,12 @@
   scene('theater-seat-rows', 'real/theater-seat-rows.jpg', 'Rows of red theater seats facing a stage with a red curtain.', { card: ['p', 50, 10, 44, 3.4] }, null, 'Photo rows are not a verified pattern.');
   scene('banquet-tables-row', 'real/banquet-tables-row.jpg', 'A long row of tables pushed end to end, with chairs on both sides, in a hall.', { card: ['p', 78, 75, 40, 3.2] });
   scene('running-shoes-calendar', 'real/running-shoes-calendar.jpg', 'A teen runs on a red track while someone holds a stopwatch.', { card: ['p', 62, 24, 40, 3.4] });
+  scene('wheelchair-ramp', 'real/wheelchair-ramp.jpg', 'A concrete ramp with metal handrails along a brick school wall.', { tri: ['tri', 3, 10, 30, 28], card: ['p', 50, 90, 50, 3.4] }, null, 'Drawn triangle, not measured from the photo.');
+  scene('stairs-side', 'real/stairs-side.jpg', 'A staircase seen from the side, with a wooden handrail on a cream wall.', { tri: ['tri', 4, 5, 34, 30], card: ['p', 80, 90, 34, 3.4] }, null, 'Drawn triangle, not measured from the photo.');
+  scene('ski-slopes-four', 'real/ski-slopes-four.jpg', 'A snowy ski hill sloping down to a flat area, with pine trees and mountains.', { tri: ['tri', 66, 10, 31, 27], card: ['p', 76, 56, 40, 3.4] }, null, 'Drawn triangle, not measured from the photo.');
+  scene('dog-walker', 'real/dog-walker.jpg', 'A teen walks a golden retriever on a leash along a sidewalk.', { card: ['p', 75, 17, 44, 3.4] });
+  scene('climbing-gym', 'real/climbing-gym.jpg', 'A climber in a harness on an indoor climbing wall with colorful holds.', { card: ['p', 42, 85, 40, 3.4] });
+  scene('candle-ruler', 'real/candle-ruler.jpg', 'A lit candle in a glass jar next to a wooden ruler.', { card: ['p', 78, 76, 40, 3.4] }, null, 'Ruler numbers blurred; heights are in the label.');
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -1979,6 +1985,235 @@
       h: 'Find the last day first.', sol: ['Last day: ' + a + ' + ' + (n - 1) + '(' + d + ') = ' + L + '.', n + '(' + a + ' + ' + L + ') ÷ 2.', '= ' + S + ' miles.'] };
   });
 
+  /* ================= BANK 08 (batch 19): ramp, stairs, ski slope, dog walker, climbing gym, candle ================= */
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a; }
+  function fr(a, b) { var s = (a < 0) !== (b < 0) ? '−' : ''; a = Math.abs(a); b = Math.abs(b); var g = gcd(a, b); a /= g; b /= g; return s + (b === 1 ? a : a + '/' + b); }
+  function sg(x) { return x < 0 ? '− ' + (-x) : '+ ' + x; }
+  function ps(m, x0, y0, X, Y) { return (Y || 'y') + ' ' + (y0 < 0 ? '+ ' + (-y0) : '− ' + y0) + ' = ' + m + '(' + (X || 'x') + ' ' + (x0 < 0 ? '+ ' + (-x0) : '− ' + x0) + ')'; }
+  T('b19-r01', ['wheelchair-ramp'], '4.1', 1, function (r) {
+    var rr = r.p([1, 1.5, 2, 2.5, 3]), d = r.p([12, 18, 24, 30, 36, 40]); if (rr / d > 0.0834 || rr / d < 0.04) return null; var a = rr * 2, b = d * 2;
+    return { v: { r: rr, d: d }, q: 'A planned ramp rises ' + rr + ' ft over a horizontal run of ' + d + ' ft. What is its slope?', ov: { tri: ['up', 'run ' + d + ' ft', 'rise ' + rr + ' ft'] },
+      a: fr(a, b), why: 'Slope = rise ÷ run = ' + rr + ' ÷ ' + d + ' = ' + fr(a, b) + '.',
+      w: [[fr(b, a), 'Rise over run, not run over rise.'], [String(d - rr), 'Divide; do not subtract.'], [fr(-a, b), 'The ramp goes UP from left to right: positive.']],
+      h: 'Slope = rise ÷ run.', sol: ['Rise: ' + rr + ' ft. Run: ' + d + ' ft.', rr + ' ÷ ' + d + ' = ' + fr(a, b) + '.'] };
+  });
+  T('b19-r02', ['wheelchair-ramp'], '4.1', 1, function (r) {
+    var rr = r.p([1, 1.5, 2, 2.5, 3]), d = r.p([14, 18, 24, 30, 36, 40]); if (rr / d > 0.0834 || rr / d < 0.04) return null; var g = rnd(100 * rr / d, 1);
+    return { v: { r: rr, d: d }, q: 'A planned ramp rises ' + rr + ' ft over a run of ' + d + ' ft. What is its percent grade, to the nearest tenth?', ov: { tri: ['up', 'run ' + d + ' ft', 'rise ' + rr + ' ft'] },
+      a: g + '%', why: rr + ' ÷ ' + d + ' ≈ ' + rnd(rr / d, 4) + '. × 100 = ' + g + '%.',
+      w: [[rnd(rr / d, 3) + '%', 'Multiply by 100 to get a percent.'], [rnd(100 * d / rr, 1) + '%', 'Rise ÷ run, not run ÷ rise.'], [rnd(100 * rr / (d + rr), 1) + '%', 'Divide by the run only.']],
+      h: 'Slope × 100.', sol: [rr + ' ÷ ' + d + ' ≈ ' + rnd(rr / d, 4) + '.', '× 100 ≈ ' + g + '%.'] };
+  });
+  T('b19-r03', ['wheelchair-ramp'], '4.1', 1, function (r) {
+    var m = r.p([0.05, 0.06, 0.075, 0.08]), d = r.p([12, 16, 20, 24, 30, 40]), R = rnd(m * d, 2);
+    return { v: { m: m, d: d }, q: 'A planned ramp has slope ' + m + ' and a horizontal run of ' + d + ' ft. How high does it rise?', ov: { tri: ['up', 'run ' + d + ' ft', 'rise ?'] },
+      a: R + ' ft', why: 'rise = slope × run = ' + m + ' × ' + d + ' = ' + R + ' ft.',
+      w: [[rnd(d / m, 1) + ' ft', 'Multiply; do not divide.'], [rnd(m + d, 3) + ' ft', 'Multiply.'], [rnd(m * d * 10, 2) + ' ft', 'Check the decimal: ' + m + ' × ' + d + '.']],
+      h: 'slope = rise ÷ run, so rise = slope × run.', sol: ['rise = ' + m + ' × ' + d + '.', '= ' + R + ' ft.'] };
+  });
+  T('b19-r04', ['wheelchair-ramp'], '4.2', 1, function (r) {
+    var b = r.p([0, 0.5, 1, 1.5, 2]), m = r.p([0.05, 0.06, 0.075, 0.08]);
+    return { v: { b: b, m: m }, q: 'A ramp model starts ' + b + ' ft above the sidewalk and rises ' + m + ' ft for each horizontal foot. Which equation gives the height h(x) after x ft?', ov: { card: ['Start: ' + b + ' ft', '+' + m + ' ft per ft'] },
+      a: 'h(x) = ' + m + 'x' + (b ? ' + ' + b : ''), why: 'Slope ' + m + ', starting height (y-intercept) ' + b + '.',
+      w: [['h(x) = ' + b + 'x + ' + m, 'The rate goes with x.'], ['h(x) = ' + m + 'x − ' + (b || 1), 'The ramp starts ABOVE the sidewalk' + (b ? '' : ' at 0') + '.'], ['h(x) = ' + rnd(m * 100, 1) + 'x' + (b ? ' + ' + b : ''), 'Use the slope ' + m + ', not a percent.']],
+      h: 'y = mx + b.', sol: ['m = ' + m + '.', 'b = ' + b + '.', 'h(x) = ' + m + 'x' + (b ? ' + ' + b : '') + '.'] };
+  });
+  T('b19-r05', ['wheelchair-ramp'], '4.3', 1, function (r) {
+    var x = r.p([2, 4, 6, 8, 10]), m = r.p([0.05, 0.06, 0.075, 0.08]), y = r.p([1, 1.5, 2, 2.5]); if (x === y) return null;
+    return { v: { x: x, y: y, m: m }, q: 'A ramp model passes through the point (' + x + ', ' + y + ') and has slope ' + m + '. Which is its point-slope form?', ov: { card: ['Point (' + x + ', ' + y + ')', 'Slope ' + m] },
+      a: ps(m, x, y), why: 'y − y₁ = m(x − x₁) with (x₁, y₁) = (' + x + ', ' + y + ').',
+      w: [[ps(m, y, x), 'x goes with ' + x + ' and y with ' + y + '.'], ['y + ' + y + ' = ' + m + '(x + ' + x + ')', 'Subtract the point: y − ' + y + ', x − ' + x + '.'], ['y − ' + y + ' = ' + x + '(x − ' + m + ')', 'The slope goes in front.']],
+      h: 'y − y₁ = m(x − x₁).', sol: ['m = ' + m + ', point (' + x + ', ' + y + ').', ps(m, x, y) + '.'] };
+  });
+  T('b19-r06', ['wheelchair-ramp'], '4.5', 1, function (r) {
+    var m = r.p([0.05, 0.06, 0.075, 0.08]), b = r.p([1, 2, 3]), b0 = r.p([0, 0.5]);
+    return { v: { m: m, b: b }, q: 'One ramp follows y = ' + m + 'x' + (b0 ? ' + ' + b0 : '') + '. A second ramp is parallel to it and starts at height ' + b + ' ft. What is its equation?', ov: { card: ['Ramp 1: y = ' + m + 'x' + (b0 ? ' + ' + b0 : ''), 'Ramp 2 starts at ' + b + ' ft'] },
+      a: 'y = ' + m + 'x + ' + b, why: 'Parallel lines have the same slope (' + m + '). The new start is the y-intercept: ' + b + '.',
+      w: [['y = ' + b + 'x + ' + m, 'The slope stays ' + m + '.'], ['y = −' + m + 'x + ' + b, 'Parallel means the SAME slope.'], ['y = ' + rnd(1 / m, 2) + 'x + ' + b, 'That is a different slope. Parallel keeps ' + m + '.']],
+      h: 'Same slope, new intercept.', sol: ['Slope: ' + m + '.', 'Intercept: ' + b + '.', 'y = ' + m + 'x + ' + b + '.'] };
+  });
+  T('b19-s01', ['stairs-side'], '4.1', 1, function (r) {
+    var rr = r.p([6, 7, 8]), d = r.p([10, 11, 12]);
+    return { v: { r: rr, d: d }, q: 'Each step in a planned staircase rises ' + rr + ' in. over a run of ' + d + ' in. What is the slope of the stairs?', ov: { tri: ['up', 'run ' + d + ' in.', 'rise ' + rr + ' in.'] },
+      a: fr(rr, d), why: 'Slope = rise ÷ run = ' + rr + '/' + d + (gcd(rr, d) > 1 ? ' = ' + fr(rr, d) : '') + '.',
+      w: [[fr(d, rr), 'Rise over run.'], [String(d - rr), 'Divide; do not subtract.'], [fr(rr, d + rr), 'Divide by the run only.']],
+      h: 'Rise ÷ run.', sol: [rr + ' ÷ ' + d + ' = ' + fr(rr, d) + '.'] };
+  });
+  T('b19-s02', ['stairs-side'], '4.1', 1, function (r) {
+    var rr = r.p([6, 7, 8]), d = r.p([10, 11, 12]), g = rnd(100 * rr / d, 1);
+    return { v: { r: rr, d: d }, q: 'Each step rises ' + rr + ' in. over a run of ' + d + ' in. What is the percent grade, to the nearest tenth?', ov: { tri: ['up', 'run ' + d + ' in.', 'rise ' + rr + ' in.'] },
+      a: g + '%', why: rr + ' ÷ ' + d + ' ≈ ' + rnd(rr / d, 4) + ' → ' + g + '%.',
+      w: [[rnd(100 * d / rr, 1) + '%', 'Rise ÷ run.'], [rnd(rr / d, 3) + '%', 'Multiply by 100.'], [rnd(100 * rr / (rr + d), 1) + '%', 'Divide by the run only.']],
+      h: 'Slope × 100.', sol: [rr + ' ÷ ' + d + ' ≈ ' + rnd(rr / d, 4) + '.', '× 100 ≈ ' + g + '%.'] };
+  });
+  T('b19-s03', ['stairs-side'], '4.1', 1, function (r) {
+    var rr = r.p([6, 7, 7.5, 8]), d = r.p([10, 11, 12]), n = r.i(8, 16);
+    return { v: { r: rr, d: d, n: n }, q: 'A planned staircase has ' + n + ' steps. Each rises ' + rr + ' in. and runs ' + d + ' in. How high does it climb in all?', ov: { tri: ['up', 'run ' + d + ' in.', 'rise ' + rr + ' in.'], card: n + ' steps' },
+      a: rnd(n * rr, 1) + ' in.', why: n + ' × ' + rr + ' = ' + rnd(n * rr, 1) + ' in.',
+      w: [[n * d + ' in.', 'That is the total run. Use the rise.'], [rnd(n * (rr + d), 1) + ' in.', 'Only the rise adds height.'], [rnd((n - 1) * rr, 1) + ' in.', 'Each of the ' + n + ' steps rises.']],
+      h: 'Steps × rise per step.', sol: [n + ' × ' + rr + ' = ' + rnd(n * rr, 1) + ' in.'] };
+  });
+  T('b19-s04', ['stairs-side'], '4.2', 1, function (r) {
+    var rr = r.p([6, 7, 8]), b = r.p([0, 6, 12, 18]);
+    return { v: { r: rr, b: b }, q: 'A staircase starts from a landing ' + b + ' in. above the floor. Each step rises ' + rr + ' in. Which equation gives the height H(s) after s steps?', ov: { card: ['Landing: ' + b + ' in.', 'Each step: +' + rr + ' in.'] },
+      a: 'H(s) = ' + rr + 's' + (b ? ' + ' + b : ''), why: 'Each step adds ' + rr + ' (slope). The landing height is the start (intercept): ' + b + '.',
+      w: [['H(s) = ' + (b || 1) + 's + ' + rr, 'The ' + rr + ' in. goes with each step.'], ['H(s) = ' + (rr + b) + 's', 'The landing height is added once.'], ['H(s) = ' + rr + 's − ' + (b || 6), 'The landing is above the floor: add.']],
+      h: 'Rate × steps + start.', sol: ['Slope: ' + rr + '.', 'Start: ' + b + '.', 'H(s) = ' + rr + 's' + (b ? ' + ' + b : '') + '.'] };
+  });
+  T('b19-s05', ['stairs-side'], '4.5', 2, function (r) {
+    var rr = r.p([6, 7, 8]), d = r.p([10, 11, 12]);
+    return { v: { r: rr, d: d }, q: 'Each step rises ' + rr + ' in. over a run of ' + d + ' in., so the handrail has slope ' + fr(rr, d) + '. What is the slope of a brace that is perpendicular to the handrail?', ov: { tri: ['up', 'run ' + d + ' in.', 'rise ' + rr + ' in.'] },
+      a: fr(-d, rr), why: 'Perpendicular slopes are opposite reciprocals: flip ' + fr(rr, d) + ' and change the sign.',
+      w: [[fr(d, rr), 'Change the sign, too.'], [fr(-rr, d), 'Flip the fraction, too.'], [fr(rr, d), 'That is parallel, not perpendicular.']],
+      h: 'Flip and change the sign.', sol: ['Slope: ' + fr(rr, d) + '.', 'Opposite reciprocal: ' + fr(-d, rr) + '.'] };
+  });
+  T('b19-s06', ['stairs-side'], '4.3', 1, function (r) {
+    var rr = r.p([6, 7, 8]), d = r.p([10, 11, 12]), k = r.i(2, 5), x = k * d, y = k * rr, m = fr(rr, d);
+    return { v: { x: x, y: y, r: rr, d: d }, q: 'The handrail line has slope ' + m + ' and passes through (' + x + ', ' + y + '), in inches. Which is its point-slope form?', ov: { card: ['Point (' + x + ', ' + y + ')', 'Slope ' + m] },
+      a: ps(m, x, y), why: 'y − y₁ = m(x − x₁) with (' + x + ', ' + y + ').',
+      w: [[ps(m, y, x), 'x goes with ' + x + ', y with ' + y + '.'], ['y + ' + y + ' = ' + m + '(x + ' + x + ')', 'Subtract the point.'], [ps(fr(d, rr), x, y), 'Slope is rise over run: ' + m + '.']],
+      h: 'y − y₁ = m(x − x₁).', sol: ['m = ' + m + '.', ps(m, x, y) + '.'] };
+  });
+  T('b19-k01', ['ski-slopes-four'], '4.1', 1, function (r) {
+    var rr = r.p([20, 30, 40, 50, 60]), d = r.p([100, 120, 150, 200, 250]);
+    return { v: { r: rr, d: d }, q: 'Going left to right, a ski trail drops ' + rr + ' m over ' + d + ' horizontal m. What is its slope?', ov: { tri: ['down', 'run ' + d + ' m', 'drop ' + rr + ' m'] },
+      a: fr(-rr, d), why: 'A drop is a negative rise: −' + rr + ' ÷ ' + d + ' = ' + fr(-rr, d) + '.',
+      w: [[fr(rr, d), 'Going down left to right: negative.'], [fr(-d, rr), 'Rise over run.'], [fr(d, rr), 'Rise over run, and a drop is negative.']],
+      h: 'Down means a negative rise.', sol: ['Rise: −' + rr + '. Run: ' + d + '.', 'Slope: ' + fr(-rr, d) + '.'] };
+  });
+  T('b19-k02', ['ski-slopes-four'], '4.1', 1, function (r) {
+    var rr = r.p([10, 15, 20, 30, 40]), d = r.p([100, 120, 150, 200]);
+    return { v: { r: rr, d: d }, q: 'Going left to right, a trail to the lift climbs ' + rr + ' m over ' + d + ' horizontal m. What is its slope? (Drawn below the photo, not shown in it.)', ov: { tri: ['up', 'run ' + d + ' m', 'rise ' + rr + ' m'] },
+      a: fr(rr, d), why: rr + ' ÷ ' + d + ' = ' + fr(rr, d) + '. Up, so positive.',
+      w: [[fr(-rr, d), 'Climbing left to right: positive.'], [fr(d, rr), 'Rise over run.'], [String(d - rr), 'Divide.']],
+      h: 'Rise ÷ run.', sol: [rr + ' ÷ ' + d + ' = ' + fr(rr, d) + '.'] };
+  });
+  T('b19-k03', ['ski-slopes-four'], '4.1', 1, function (r) {
+    var d = r.p([50, 80, 100, 150]);
+    return { v: { d: d }, q: 'At the bottom, the snow is flat for ' + d + ' horizontal m. What is the slope of that part?', ov: { tri: ['flat', 'run ' + d + ' m', 'rise 0'] },
+      a: '0', why: 'No rise: 0 ÷ ' + d + ' = 0.',
+      w: [['Undefined', 'Undefined is for a straight-up (vertical) line.'], [String(d), 'Rise ÷ run = 0 ÷ ' + d + '.'], ['1', 'A slope of 1 rises as much as it runs.']],
+      h: 'How much does it rise?', sol: ['Rise: 0.', '0 ÷ ' + d + ' = 0.'] };
+  });
+  T('b19-k04', ['ski-slopes-four'], '4.1', 1, function (r) {
+    var rr = r.p([10, 15, 20, 30]);
+    return { v: { r: rr }, q: 'Imagine a straight-down cliff that drops ' + rr + ' m with no horizontal run. What is its slope? (Drawn, not in the photo.)', ov: { tri: ['cliff', 'run 0', 'drop ' + rr + ' m'] },
+      a: 'Undefined', why: 'Slope = −' + rr + ' ÷ 0, and you cannot divide by 0. A vertical line\'s slope is Undefined.',
+      w: [['0', '0 is for a flat (horizontal) line.'], ['−' + rr, 'Divide by the run, which is 0: Undefined.'], ['−1', 'That is a 45° drop, not a vertical one.']],
+      h: 'Can you divide by 0?', sol: ['Rise: −' + rr + '. Run: 0.', 'Dividing by 0 is Undefined.'] };
+  });
+  T('b19-k05', ['ski-slopes-four'], '4.1', 1, function (r) {
+    var a = r.p([20, 25, 30, 35]), b = r.p([40, 45, 50, 60]), d = r.p([100, 150, 200]), sw = r.i(0, 1), A = sw ? b : a, B = sw ? a : b;
+    var Ans = 'Trail ' + (A > B ? 'A' : 'B') + ': its slope is ' + fr(-Math.max(A, B), d);
+    return { v: { a: A, b: B, d: d }, q: 'Trail A drops ' + A + ' m and trail B drops ' + B + ' m, both over ' + d + ' horizontal m. Which trail is steeper?', ov: { tri: ['down', 'run ' + d + ' m', 'drop'], card: ['A drops ' + A + ' m', 'B drops ' + B + ' m'] },
+      a: Ans, why: 'A: ' + fr(-A, d) + '. B: ' + fr(-B, d) + '. Steeper = bigger size (absolute value) of the slope.',
+      w: [['Trail ' + (A > B ? 'B' : 'A') + ': its slope is ' + fr(-Math.min(A, B), d), fr(-Math.min(A, B), d) + ' is closer to 0: less steep.'], ['They are equally steep', 'They have the same run but different drops.'], ['Neither: both slopes are negative', 'Compare the sizes: |' + fr(-A, d) + '| and |' + fr(-B, d) + '|.']],
+      h: 'Same run: the bigger drop is steeper.', sol: ['A: ' + fr(-A, d) + '.', 'B: ' + fr(-B, d) + '.', Ans + '.'] };
+  });
+  T('b19-k06', ['ski-slopes-four'], '4.2', 1, function (r) {
+    var b = r.p([500, 800, 1000, 1200]), rr = r.p([10, 15, 20, 30]);
+    return { v: { b: b, r: rr }, q: 'A skier starts at an elevation of ' + b + ' m and drops ' + rr + ' m for every 100 horizontal m. Which equation gives the elevation h(x) after x horizontal m?', ov: { card: ['Start: ' + b + ' m', '−' + rr + ' m per 100 m'] },
+      a: 'h(x) = ' + b + ' − ' + rnd(rr / 100, 2) + 'x', why: 'Slope: −' + rr + '/100 = −' + rnd(rr / 100, 2) + '. Start (intercept): ' + b + '.',
+      w: [['h(x) = ' + b + ' − ' + rr + 'x', 'It drops ' + rr + ' per 100 m, not per meter.'], ['h(x) = ' + b + ' + ' + rnd(rr / 100, 2) + 'x', 'The skier goes down: negative slope.'], ['h(x) = ' + rnd(rr / 100, 2) + ' − ' + b + 'x', 'The start goes alone; the rate goes with x.']],
+      h: 'Per-meter rate first: ' + rr + ' ÷ 100.', sol: ['Rate: −' + rr + ' ÷ 100 = −' + rnd(rr / 100, 2) + ' m per m.', 'h(x) = ' + b + ' − ' + rnd(rr / 100, 2) + 'x.'] };
+  });
+  function feeT(id, scene, U, Us, who) {
+    T(id + '1', [scene], '4.2', 1, function (r) {
+      var b = r.p([5, 8, 10, 12, 15]), m = r.p([8, 10, 12, 14, 15]), x = r.i(2, 9);
+      return { v: { b: b, m: m, x: x }, q: who + ' charges ' + M(b) + ' once plus ' + M(m) + ' per ' + U + '. What is the total for ' + x + ' ' + Us + '?', ov: { card: [M(b) + ' once', M(m) + ' per ' + U] },
+        a: M(b + m * x), why: b + ' + ' + m + ' × ' + x + ' = ' + M(b + m * x) + '.',
+        w: [[M((b + m) * x), 'The ' + M(b) + ' is paid once.'], [M(m * x), 'Add the ' + M(b) + ' fee.'], [M(b * x + m), 'The ' + M(m) + ' is per ' + U + '.']],
+        h: 'Fee + rate × ' + Us + '.', sol: [b + ' + ' + m + '(' + x + ').', '= ' + M(b + m * x) + '.'] };
+    });
+    T(id + '2', [scene], '4.2', 1, function (r) {
+      var b = r.p([5, 8, 10, 12, 15]), m = r.p([8, 10, 12, 14, 15]);
+      return { v: { b: b, m: m }, q: who + ' charges ' + M(b) + ' once plus ' + M(m) + ' per ' + U + '. Which equation gives the cost C(x) for x ' + Us + '?', ov: { card: [M(b) + ' once', M(m) + ' per ' + U] },
+        a: 'C(x) = ' + m + 'x + ' + b, why: 'Slope = rate (' + m + '). Intercept = one-time fee (' + b + ').',
+        w: [['C(x) = ' + b + 'x + ' + m, 'The rate goes with x.'], ['C(x) = ' + (b + m) + 'x', 'The fee is paid once.'], ['C(x) = ' + m + 'x − ' + b, 'The fee adds to the cost.']],
+        h: 'y = mx + b.', sol: ['m = ' + m + ', b = ' + b + '.', 'C(x) = ' + m + 'x + ' + b + '.'] };
+    });
+    T(id + '3', [scene], '4.3', 1, function (r) {
+      var b = r.p([5, 8, 10, 12, 15]), m = r.p([8, 10, 12, 14, 15]), x = r.i(2, 6), T0 = b + m * x;
+      return { v: { m: m, x: x, T: T0 }, q: who + ' charges ' + M(m) + ' per ' + U + ' plus a one-time fee. ' + x + ' ' + Us + ' cost ' + M(T0) + '. Which is the point-slope form?', ov: { card: [M(m) + ' per ' + U, x + ' ' + Us + ': ' + M(T0)] },
+        a: ps(m, x, T0, 'x', 'C'), why: 'Point (' + x + ', ' + T0 + '), slope ' + m + ': C − ' + T0 + ' = ' + m + '(x − ' + x + ').',
+        w: [[ps(m, T0, x, 'x', 'C'), 'C goes with ' + T0 + ', x with ' + x + '.'], ['C + ' + T0 + ' = ' + m + '(x + ' + x + ')', 'Subtract the point.'], [ps(x, m, T0, 'x', 'C'), 'The slope is the rate, ' + m + '.']],
+        h: 'y − y₁ = m(x − x₁).', sol: ['Point: (' + x + ', ' + T0 + '). Slope: ' + m + '.', ps(m, x, T0, 'x', 'C') + '.'] };
+    });
+    T(id + '4', [scene], '4.2', 1, function (r) {
+      var b = r.p([5, 8, 10, 12, 15]), m = r.p([8, 10, 12, 14, 15]), x = r.i(2, 6), T0 = b + m * x;
+      return { v: { m: m, x: x, T: T0 }, q: who + ' charges ' + M(m) + ' per ' + U + ' plus a one-time fee. ' + x + ' ' + Us + ' cost ' + M(T0) + '. What is the one-time fee?', ov: { card: [M(m) + ' per ' + U, x + ' ' + Us + ': ' + M(T0)] },
+        a: M(b), why: T0 + ' − ' + m + ' × ' + x + ' = ' + T0 + ' − ' + m * x + ' = ' + M(b) + '.',
+        w: [[M(T0 - m), 'Subtract the cost of all ' + x + ' ' + Us + '.'], [M(T0 / x), 'That divides the fee into each ' + U + '.'], [M(T0 + m * x), 'Subtract; do not add.']],
+        h: 'Total − rate × ' + Us + '.', sol: [m + ' × ' + x + ' = ' + m * x + '.', T0 + ' − ' + m * x + ' = ' + M(b) + '.'] };
+    });
+    T(id + '5', [scene], '2.2', 1, function (r) {
+      var b = r.p([5, 8, 10, 12, 15]), m = r.p([8, 10, 12, 14, 15]), B = r.p([40, 50, 60, 75, 100]), n = Math.floor((B - b) / m); if ((B - b) % m === 0 || n < 1) return null;
+      return { v: { b: b, m: m, B: B }, q: who + ' charges ' + M(b) + ' once plus ' + M(m) + ' per ' + U + '. With ' + M(B) + ', how many whole ' + Us + ' can you pay for?', ov: { card: [M(b) + ' once', M(m) + ' per ' + U, 'Budget ' + M(B)] },
+        a: n + ' ' + Us, why: b + ' + ' + m + 'x ≤ ' + B + ' → x ≤ ' + rnd((B - b) / m, 2) + '. Round down: ' + n + '.',
+        w: [[(n + 1) + ' ' + Us, 'That costs ' + M(b + m * (n + 1)) + '.'], [Math.floor(B / m) + ' ' + Us, 'Pay the ' + M(b) + ' fee first.'], [rnd((B - b) / m, 2) + ' ' + Us, 'Whole ' + Us + ' only.']],
+        h: 'Fee + rate × x ≤ budget.', sol: [b + ' + ' + m + 'x ≤ ' + B + '.', m + 'x ≤ ' + (B - b) + '.', 'x ≤ ' + rnd((B - b) / m, 2) + ': ' + n + '.'] };
+    });
+  }
+  feeT('b19-d', 'dog-walker', 'walk', 'walks', 'A dog walker');
+  T('b19-d6', ['dog-walker'], '4.2', 1, function (r) {
+    var b = r.p([5, 8, 10, 12, 15]), m = r.p([8, 10, 12, 14, 15]);
+    return { v: { b: b, m: m }, q: 'A dog walker\'s cost is C(x) = ' + m + 'x + ' + b + ' for x walks. What does the y-intercept, ' + b + ', mean?', ov: { card: 'C(x) = ' + m + 'x + ' + b },
+      a: 'A one-time fee of ' + M(b), why: 'At x = 0 walks, C = ' + b + ': the cost before any walks.',
+      w: [['Each walk costs ' + M(b), 'Each walk costs ' + M(m) + ' (the slope).'], [b + ' walks are free', 'It is dollars, not walks.'], ['The total for ' + m + ' walks', 'The intercept is where x = 0.']],
+      h: 'What is C(0)?', sol: ['C(0) = ' + b + '.', 'A one-time fee of ' + M(b) + '.'] };
+  });
+  feeT('b19-g', 'climbing-gym', 'hour', 'hours', 'A climbing gym');
+  T('b19-g6', ['climbing-gym'], '4.1', 1, function (r) {
+    var b = r.p([5, 8, 10, 12, 15]), m = r.p([8, 10, 12, 14, 15]), x1 = r.i(1, 3), x2 = x1 + r.i(1, 4), y1 = b + m * x1, y2 = b + m * x2;
+    return { v: { m: m, x1: x1, x2: x2, y1: y1, y2: y2 }, q: 'At a climbing gym, ' + x1 + ' hours cost ' + M(y1) + ' and ' + x2 + ' hours cost ' + M(y2) + '. What is the cost per hour (the slope)?', ov: { card: [x1 + ' hr: ' + M(y1), x2 + ' hr: ' + M(y2)] },
+      a: M(m) + ' per hour', why: '(' + y2 + ' − ' + y1 + ') ÷ (' + x2 + ' − ' + x1 + ') = ' + (y2 - y1) + ' ÷ ' + (x2 - x1) + ' = ' + m + '.',
+      w: [[M(rnd(y2 / x2, 2)) + ' per hour', 'That includes the one-time fee. Use the change.'], [M(y2 - y1) + ' per hour', 'Divide by the change in hours: ' + (x2 - x1) + '.'], [M(rnd((x2 - x1) / (y2 - y1), 2)) + ' per hour', 'Change in cost ÷ change in hours.']],
+      h: 'Change in cost ÷ change in hours.', sol: ['Cost change: ' + (y2 - y1) + '.', 'Hours change: ' + (x2 - x1) + '.', m + ' per hour.'] };
+  });
+  var CNOTE = 'A math model, not candle-safety advice.';
+  T('b19-c1', ['candle-ruler'], '3.2', 1, function (r) {
+    var b = r.p([3, 4, 5, 6]), rr = r.p([0.1, 0.2, 0.25, 0.4, 0.5]), t = r.i(1, 6); if (b - rr * t <= 0) return null; var H = rnd(b - rr * t, 2);
+    return { v: { b: b, r: rr, t: t }, q: 'In a model, a candle starts with ' + b + ' in. of wax and loses ' + rr + ' in. an hour. How much is left after ' + t + ' hours?', ov: { card: ['Start: ' + b + ' in.', '−' + rr + ' in. an hour'] }, note: CNOTE,
+      a: H + ' in.', why: b + ' − ' + rr + ' × ' + t + ' = ' + b + ' − ' + rnd(rr * t, 2) + ' = ' + H + '.',
+      w: [[rnd(b + rr * t, 2) + ' in.', 'The wax goes DOWN.'], [rnd(rr * t, 2) + ' in.', 'That is how much melted. Subtract from ' + b + '.'], [rnd(b - rr, 2) + ' in.', 'That is after 1 hour.']],
+      h: 'Start − rate × hours.', sol: [rr + ' × ' + t + ' = ' + rnd(rr * t, 2) + '.', b + ' − ' + rnd(rr * t, 2) + ' = ' + H + ' in.'] };
+  });
+  T('b19-c2', ['candle-ruler'], '4.2', 1, function (r) {
+    var b = r.p([3, 4, 5, 6]), rr = r.p([0.1, 0.2, 0.25, 0.4, 0.5]);
+    return { v: { b: b, r: rr }, q: 'In a model, a candle starts at ' + b + ' in. and loses ' + rr + ' in. an hour. Which equation gives the height h(t) after t hours?', ov: { card: ['Start: ' + b + ' in.', '−' + rr + ' in. an hour'] }, note: CNOTE,
+      a: 'h(t) = ' + b + ' − ' + rr + 't', why: 'Slope −' + rr + ' (it shrinks), intercept ' + b + '.',
+      w: [['h(t) = ' + b + ' + ' + rr + 't', 'The candle gets shorter: negative slope.'], ['h(t) = ' + rr + ' − ' + b + 't', 'The ' + b + ' is the start; ' + rr + ' goes with t.'], ['h(t) = ' + rnd(b - rr, 2) + 't', 'The start is not multiplied by t.']],
+      h: 'Start − rate × t.', sol: ['b = ' + b + ', m = −' + rr + '.', 'h(t) = ' + b + ' − ' + rr + 't.'] };
+  });
+  T('b19-c3', ['candle-ruler'], '4.2', 1, function (r) {
+    var b = r.p([3, 4, 5, 6]), rr = r.p([0.1, 0.2, 0.25, 0.4, 0.5]), t = r.i(1, 6), H = rnd(b - rr * t, 2); if (H <= 0) return null;
+    return { v: { r: rr, t: t, H: H }, q: 'In a model, a candle loses ' + rr + ' in. an hour. After ' + t + ' hours, ' + H + ' in. is left. How tall was it at the start?', ov: { card: ['−' + rr + ' in. an hour', 'After ' + t + ' hr: ' + H + ' in.'] }, note: CNOTE,
+      a: b + ' in.', why: H + ' + ' + rr + ' × ' + t + ' = ' + H + ' + ' + rnd(rr * t, 2) + ' = ' + b + '.',
+      w: [[rnd(H - rr * t, 2) + ' in.', 'Undo the loss: add it back.'], [rnd(H + rr, 2) + ' in.', 'It burned for ' + t + ' hours.'], [rnd(H * t, 2) + ' in.', 'Add back ' + rr + ' × ' + t + '.']],
+      h: 'Add back what melted.', sol: ['Melted: ' + rr + ' × ' + t + ' = ' + rnd(rr * t, 2) + '.', H + ' + ' + rnd(rr * t, 2) + ' = ' + b + ' in.'] };
+  });
+  T('b19-c4', ['candle-ruler'], '4.6', 1, function (r) {
+    var b = r.p([3, 4, 5, 6]), rr = r.p([0.2, 0.25, 0.4, 0.5]), z = rnd(b / rr, 2);
+    return { v: { b: b, r: rr }, q: 'In a model, wax starts at ' + b + ' in. and drops ' + rr + ' in. an hour. When does the model reach 0 in.?', ov: { card: ['Start: ' + b + ' in.', '−' + rr + ' in. an hour'] }, note: CNOTE,
+      a: 'After ' + z + ' hours', why: b + ' − ' + rr + 't = 0 → t = ' + b + ' ÷ ' + rr + ' = ' + z + '.',
+      w: [['After ' + rnd(b * rr, 2) + ' hours', 'Divide; do not multiply.'], ['After ' + rnd(rr / b, 3) + ' hours', b + ' ÷ ' + rr + ', not the other way.'], ['After ' + rnd(b - rr, 2) + ' hours', 'Set the height to 0 and solve.']],
+      h: 'Set h(t) = 0.', sol: [b + ' − ' + rr + 't = 0.', rr + 't = ' + b + '.', 't = ' + z + ' hours.'] };
+  });
+  T('b19-c5', ['candle-ruler'], '4.1', 1, function (r) {
+    var b = r.p([3, 4, 5, 6]), rr = r.p([0.1, 0.2, 0.25, 0.4, 0.5]), t = r.i(2, 6), H = rnd(b - rr * t, 2); if (H <= 0) return null;
+    return { v: { b: b, t: t, H: H }, q: 'A candle was ' + b + ' in. tall at the start and ' + H + ' in. after ' + t + ' hours. What is the average rate of change?', ov: { card: ['Start: ' + b + ' in.', 'After ' + t + ' hr: ' + H + ' in.'] }, note: CNOTE,
+      a: '−' + rr + ' in. per hour', why: '(' + H + ' − ' + b + ') ÷ ' + t + ' = ' + N(rnd(H - b, 2)) + ' ÷ ' + t + ' = −' + rr + '.',
+      w: [[rr + ' in. per hour', 'The candle got shorter: negative.'], ['−' + rnd(b - H, 2) + ' in. per hour', 'Divide by ' + t + ' hours.'], ['−' + rnd(H / t, 2) + ' in. per hour', 'Use the change: ' + H + ' − ' + b + '.']],
+      h: 'Change in height ÷ change in time.', sol: ['Change: ' + H + ' − ' + b + ' = ' + N(rnd(H - b, 2)) + '.', '÷ ' + t + ' = −' + rr + '.'] };
+  });
+  T('b19-c6', ['candle-ruler'], '2.6', 2, function (r) {
+    var b = r.p([3, 4, 5, 6]), rr = r.p([0.2, 0.25, 0.4, 0.5]), z = rnd((b - 1) / rr, 2);
+    return { v: { b: b, r: rr }, q: 'In a model, wax starts at ' + b + ' in. and drops ' + rr + ' in. an hour. For which times t (in hours) is at least 1 in. left?', ov: { card: ['Start: ' + b + ' in.', '−' + rr + ' in. an hour'] }, note: CNOTE,
+      a: '0 ≤ t ≤ ' + z, why: b + ' − ' + rr + 't ≥ 1 → ' + rr + 't ≤ ' + (b - 1) + ' → t ≤ ' + z + '. Time starts at 0.',
+      w: [['0 ≤ t ≤ ' + rnd(b / rr, 2), 'That is when it reaches 0, not 1 in.'], ['t ≥ ' + z, 'The wax shrinks: later times have LESS.'], ['0 ≤ t ≤ ' + rnd((b + 1) / rr, 2), 'Subtract 1 from ' + b + '.']],
+      h: 'Solve ' + b + ' − ' + rr + 't ≥ 1.', sol: [b + ' − ' + rr + 't ≥ 1.', rr + 't ≤ ' + (b - 1) + '.', 't ≤ ' + z + ', so 0 ≤ t ≤ ' + z + '.'] };
+  });
+
   /* ================= ENGINE ================= */
   function sceneOk(id) { return SC[id] && !SC[id].missing; }
   function active(tp) { return tp.scenes.some(sceneOk); }
@@ -2017,6 +2252,12 @@
       if (g[0] === 'b') { var cap = fit(ls.map(function () { return 'x'; }), g[3], g[4], 4.6), lo = 99; ls.forEach(function (l) { lo = Math.min(lo, fit([l], g[3], 99, cap)); });
         h += '<div class="pgb' + ({ w: ' pgw', c: ' pgc', k: ' pgk', l: ' pgl', o: ' pgo' }[g[5]] || '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + cap + 'cqw">' + ls.map(function (l) { return '<span style="font-size:' + Math.min(fit([l], g[3], 99, cap), lo * 1.35) + 'cqw">' + escH(l) + '</span>'; }).join('') + '</div>'; }
       else if (g[0] === 'bx') { var fb = Math.min(fit(ls, g[3], g[4], 9), 9); h += '<div class="pgb pgw pgbx" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + fb + 'cqw;background:' + g[5] + ';box-shadow:0 0 1.2cqw .6cqw ' + g[5] + '">' + ls.map(function (l) { return '<span>' + escH(l) + '</span>'; }).join('') + '</div>'; }
+      else if (g[0] === 'tri') { var md = ls[0], sv = '';
+        if (md === 'up') sv = '<polygon points="6,46 58,46 58,10"/><line x1="6" y1="46" x2="58" y2="10" class="hy"/><text x="62" y="31">' + escH(ls[2] || '') + '</text><text x="32" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
+        else if (md === 'down') sv = '<polygon points="54,10 54,46 96,46"/><line x1="54" y1="10" x2="96" y2="46" class="hy"/><text x="50" y="31" text-anchor="end">' + escH(ls[2] || '') + '</text><text x="75" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
+        else if (md === 'flat') sv = '<line x1="8" y1="38" x2="92" y2="38" class="hy"/><text x="50" y="28" text-anchor="middle">' + escH(ls[2] || '') + '</text><text x="50" y="54" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
+        else sv = '<line x1="34" y1="6" x2="34" y2="46" class="hy"/><text x="40" y="29">' + escH(ls[2] || '') + '</text><text x="34" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
+        h += '<div class="pgtri" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%"><svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet">' + sv + '</svg></div>'; }
       else if (g[0] === 'hbat') { var hv = parseFloat(ls[0]), on = !isNaN(hv);
         h += '<div class="pghb' + (g[5] === 'd' ? ' pghd' : '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%">' + (on ? '<s style="width:' + Math.max(0, Math.min(100, hv)) + '%"></s>' : '') + '<em style="font-size:' + (g[4] * 0.42) + 'cqw">' + escH(on ? ls[0] : '?') + '</em></div>'; }
       else if (g[0] === 'bat') { var lv = Math.max(0, Math.min(100, parseFloat(ls[0]) || 0)), col = lv > 50 ? '#3ecf5a' : lv > 20 ? '#f5c537' : '#ef5b5b';
