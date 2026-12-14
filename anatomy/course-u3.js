@@ -2180,8 +2180,9 @@ AN.addUnit({
       "<b>Thoracic and sacral</b> curves = <b>primary</b> (convex) curves.",
       "<b>Cervical and lumbar</b> curves = <b>secondary</b> (concave) curves.",
       "The normal, gentle outward curve of the upper (thoracic) back is called the <b>thoracic curve</b>, or <b>kyphosis</b>. Everyone has it.",
-      "Abnormal curves: <b>scoliosis</b> = a sideways (lateral) curve; <b>hyperkyphosis</b> = too much thoracic curve in the upper back (a hunched look, \"hunchback\"); <b>lordosis</b> = too much curve in the lower (lumbar) back, sometimes called swayback.",
-      "Heads up: your class slides describe kyphosis as an extra curve in the neck. Most anatomy books say the normal thoracic curve is kyphosis, and too much of it is hyperkyphosis."
+      "Abnormal curves: <b>scoliosis</b> = a sideways (lateral) curve; <b>hyperkyphosis</b> = too much thoracic curve in the upper back (a hunched look, \"hunchback\"); <b>hyperlordosis</b> = too much curve in the lower (lumbar) back, sometimes called swayback. (A gentle lumbar curve is normal; that curve is called lordosis.)",
+      "Heads up: your class slides describe kyphosis as an extra curve in the neck. Most anatomy books say the normal thoracic curve is kyphosis, and too much of it is hyperkyphosis.",
+      "Heads up: your class slides call an excess lumbar curve lordosis. Most anatomy books say the normal lumbar curve is lordosis, and too much of it is hyperlordosis."
      ]
     },
     {
@@ -2528,7 +2529,7 @@ AN.addUnit({
      "img": "img/c/spine-curves.jpg",
      "w": 1400,
      "h": 875,
-     "name": "Spine shapes: normal (side view), scoliosis (front view), hyperkyphosis (side view), lordosis (side view)",
+     "name": "Spine shapes: normal (side view), scoliosis (front view), hyperkyphosis (side view), hyperlordosis (side view)",
      "spots": [
       [
        "normal",
@@ -2561,8 +2562,8 @@ AN.addUnit({
        "too much thoracic (upper-back) curve; a hunched look. A gentle thoracic curve is normal and is called kyphosis"
       ],
       "lordosis": [
-       "lordosis",
-       "too much curve in the lower (lumbar) back; swayback"
+       "hyperlordosis (lordosis)",
+       "too much curve in the lower (lumbar) back; swayback. A gentle lumbar curve is normal and is called lordosis"
       ]
      }
     }
@@ -2648,29 +2649,29 @@ AN.addUnit({
      "c": [
       "scoliosis",
       "hyperkyphosis",
-      "lordosis",
+      "hyperlordosis",
       "a normal curve"
      ],
      "w": [
       "Right. Scoliosis is a sideways (lateral) curve.",
       "Hyperkyphosis is too much curve in the upper back, a hunched look from the side.",
-      "Lordosis is too much curve in the lower back, seen from the side.",
+      "Hyperlordosis is too much curve in the lower back, seen from the side.",
       "From the front or back, a normal spine looks straight; a sideways S is not normal."
      ]
     },
     {
      "q": "Too much inward curve in the lower (lumbar) back is called…",
      "c": [
-      "lordosis",
+      "hyperlordosis",
       "hyperkyphosis",
       "scoliosis",
       "a primary curve"
      ],
      "w": [
-      "Right. Lordosis = excess lumbar curve.",
+      "Right. Hyperlordosis = excess lumbar curve.",
       "Hyperkyphosis is too much curve in the upper (thoracic) back.",
       "Scoliosis is a sideways curve.",
-      "The lumbar curve is a SECONDARY curve, and \"too much\" is lordosis."
+      "The lumbar curve is a SECONDARY curve, and \"too much\" is hyperlordosis."
      ]
     },
     {
@@ -2915,13 +2916,13 @@ AN.addUnit({
      "c": [
       "scoliosis",
       "hyperkyphosis",
-      "lordosis",
+      "hyperlordosis",
       "a normal curve"
      ],
      "w": [
       "Right. Seen from the front, the spine bends sideways: scoliosis.",
       "Hyperkyphosis is a hunched upper back, seen from the side.",
-      "Lordosis is too much lower-back curve, seen from the side.",
+      "Hyperlordosis is too much lower-back curve, seen from the side.",
       "A normal spine looks straight from the front."
      ],
      "pic": "spinecurves",
@@ -2932,13 +2933,13 @@ AN.addUnit({
      "c": [
       "hyperkyphosis",
       "scoliosis",
-      "lordosis",
+      "hyperlordosis",
       "normal curves"
      ],
      "w": [
       "Right. Too much thoracic curve, a hunched, rounded upper back, is hyperkyphosis. (A gentle thoracic curve is normal; that is kyphosis.)",
       "Scoliosis is a sideways curve, seen from the front or back.",
-      "Lordosis is extra curve in the LOWER back.",
+      "Hyperlordosis is extra curve in the LOWER back.",
       "A normal spine has a gentle S shape, not a hunch."
      ],
      "pic": "spinecurves",
@@ -2947,13 +2948,13 @@ AN.addUnit({
     {
      "q": "Name the spine shape that is highlighted.",
      "c": [
-      "lordosis",
+      "hyperlordosis",
       "hyperkyphosis",
       "scoliosis",
       "normal curves"
      ],
      "w": [
-      "Right. The lower (lumbar) back curves in much too far: lordosis, or swayback.",
+      "Right. The lower (lumbar) back curves in much too far: hyperlordosis, or swayback.",
       "Hyperkyphosis is too much curve in the UPPER back, a hunched look. Here the big curve is in the lower back.",
       "Scoliosis is a sideways curve, seen from the front or back. This spine is seen from the side.",
       "A normal spine has a gentle S shape. Here the lower-back curve is much too deep."
@@ -3018,6 +3019,10 @@ AN.addUnit({
     ],
     [
      "lordosis",
+     "the normal inward curve of the lower (lumbar) back"
+    ],
+    [
+     "hyperlordosis",
      "too much curve in the lower (lumbar) back; swayback"
     ],
     [
