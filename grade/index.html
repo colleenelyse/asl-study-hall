@@ -491,6 +491,7 @@ textarea { font-size: 16px }
       var nx = L[i + 1] || '';
       if (/^[A-Z]{2,4}\d{3,5}-\d+\s+\S/.test(l)) return starts.push(i);
       if (DATA_RE.test(l) || l.length > 90) return;
+      if (/^Assignment:?$/i.test(L[i - 1] || '')) return;      // 2026-12-14 (Colleen: "it seperated into too many classes"): an assignment's name, even one with " | " in it ("#Unit 7: (A) Tires | Unit Test"), is never a class
       if (nx.charAt(0) === '|' || /\S\s\|\s?\S/.test(l) || /^(Term\b|(SEM|S|Q|T)\d+$)/i.test(nx)) starts.push(i);
     });
     var all = starts.map(function (s0, k) {
