@@ -4,7 +4,7 @@
    which only passes messages along. No sign-in and no names: a student is a number (p1, p2...) on a color team.
    Teams score by the SHARE of their members who get it right (out of the larger of answers or half the team), so no one student can sink a team.
    Content is made in code from the course's lessons (every number is computed, and re-solved where it can be, so the answers are always right), plus Error Doctor's hand-checked worked solutions.
-   Games: Crack the Code (Units 1-3), Slope Tug-of-War (4), Graph Match (3-4, 8), Where Do They Cross? (5), Error Doctor (all), Exponent Climb (6), Launch Challenge (8). Each also plays solo (#/solo).
+   Games: Crack the Code (Units 1-3; about a third of its rounds are pgen.js picture problems with whole-number answers, 2026-12-13), Slope Tug-of-War (4), Graph Match (3-4, 8), Where Do They Cross? (5), Error Doctor (all), Exponent Climb (6), Launch Challenge (8). Each also plays solo (#/solo).
    The room protocol (/rt/dmv/<code>/...) is shared with the other asl.cool sites and must not change. */
 (function () {
   'use strict';
@@ -103,6 +103,7 @@
       '.cgtb{border-collapse:collapse;margin:10px auto;font-size:24px;font-weight:800}.cgtb th,.cgtb td{border:2px solid var(--line);padding:6px 16px;text-align:center}.cgtb th{background:var(--card2)}#sop .cgtb{font-size:18px}' +
       '.cgpadfig svg{max-height:30vh}.cgxy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cgxy button{font:inherit;font-size:26px;font-weight:900;min-height:56px;border-radius:12px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}.cgxy button.on{border-color:var(--purple);background:#a685f233}.cgxy .mute{opacity:.6}' +
       '.cgladder{display:grid;gap:4px;margin-top:10px}.cgladder .rg{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:10px;padding:5px 10px;min-height:34px;border-left:6px solid #c9a46a}.cgladder .rv{width:130px;font-weight:800;font-size:14px;flex:none}.cgladder .dots{display:flex;flex-wrap:wrap;gap:4px}.cgladder i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #0008;animation:cgpop .4s both}' +
+      '.cgpgrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:center;margin:6px 0}.cgpg .pgs,.cgpgpad .pgs{margin:0}.cgpgpad{max-width:520px;margin:0 auto 8px}.cgpgrow .pghide,.cgpgpad .pghide{display:none}.cgsolo .cgpgpad{display:none}@media (max-width:900px){.cgpgrow{grid-template-columns:1fr}}' +
       '@media (max-width:700px){.cgzrow{grid-template-columns:repeat(4,1fr)}.cgwork{font-size:19px}}';
     document.head.appendChild(st);
   }
@@ -225,26 +226,46 @@
       return { u: 1, topic: 'Order of operations', q: 'Evaluate: <b>' + a + ' + ' + m + '(' + n + ' + ' + p + ')<sup>2</sup></b>', a: v,
         why: 'Parentheses first: ' + n + ' + ' + p + ' = ' + (n + p) + '. Then the exponent: ' + (n + p) + '² = ' + (n + p) * (n + p) + '. Then multiply: ' + m + ' · ' + (n + p) * (n + p) + ' = ' + q + '. Add last: ' + a + ' + ' + q + ' = ' + v + '.' }; }
   ];
+  // 📷 picture rounds (pgen.js): word problems on real pictures whose answer is a whole number; new numbers every game
+  function pgOn() { try { return !!(window.GEO && GEO.pgen) && (!window.ASLF || !window.ASLF.show || window.ASLF.show('picprob') !== false); } catch (e) { return false; } }
+  function pgNum(a) { var m = String(a).replace(/,/g, '').match(/^\$?(−|-)?(\d+)( ?°F| ?°C|( [a-z]+){0,2})$/); return m ? (m[1] ? -1 : 1) * +m[2] : null; }
+  var PGW = null;
+  function pgWhole() {       // templates for Units 1-3 whose answers are always a whole number
+    if (PGW) return PGW; PGW = [];
+    if (!pgOn()) return PGW;
+    GEO.pgen.list.forEach(function (tp) { if (!GEO.pgen.active(tp) || !/^[123]\./.test(tp.t)) return;
+      for (var s = 1; s <= 30; s++) { var o = GEO.pgen.inst(tp, s * 9973); if (!o || pgNum(o.a) == null) return; }
+      PGW.push(tp.id); });
+    return PGW;
+  }
+  function pgCodeItem() {
+    var ids = pgWhole(); if (!ids.length) return null;
+    for (var t = 0; t < 8; t++) { var id = pick(ids), seed = (Math.random() * 4294967295) >>> 0, o = GEO.pgen.inst(GEO.pgen.get(id), seed), a = o && pgNum(o.a);
+      if (a != null) return { pg: [id, seed], u: +String(o.t).charAt(0), topic: 'Picture problem', q: o.q + '<br><i>Type just the number' + (/^\$/.test(o.a) ? ' of dollars' : '') + '.</i>', a: a, why: o.why }; }
+    return null;
+  }
+  function pgPic(pg, cls) { try { var o = GEO.pgen.inst(GEO.pgen.get(pg[0]), pg[1]); return o ? '<div class="' + cls + '">' + GEO.pgen.html(o) + '</div>' : ''; } catch (e) { return ''; } }
   function codeDigits(G) { var k = G.i + (G.phase === 'show' || G.phase === 'end' ? 1 : 0); return G.deck.map(function (it, j) { return j < k ? String(Math.abs(it.a) % 10) : '_'; }); }
   GAMES.code = { title: 'Crack the Code', icon: '🔢', rounds: 10, secs: 60, group: 'warm',
     blurb: 'Solve equations and inequalities. Every answer is a whole number. Each right answer opens more of your team’s safe, and each answer’s last digit adds to the code.',
-    how: ['A problem appears: an equation, an inequality, a formula, or a word problem.', 'Work it out on scratch paper, type the number on your keypad, and press ✔ Enter. You can change it until time is up.', 'Your team’s safe opens by how many of you get it right. 💎 Diamond rounds count double.', 'When the answer shows, read the steps: they are the fastest way to fix a mistake.'],
+    how: ['A problem appears: an equation, an inequality, a formula, or a word problem. 📷 About a third are picture problems: the numbers are on the picture, new every game.', 'Work it out on scratch paper, type the number on your keypad, and press ✔ Enter. You can change it until time is up.', 'Your team’s safe opens by how many of you get it right. 💎 Diamond rounds count double.', 'When the answer shows, read the steps: they are the fastest way to fix a mistake.'],
     deck: function (n) { var kinds = shuffle(range(CODE.length)), out = [];
-      for (var k = 0; k < n; k++) { var x = CODE[kinds[k % kinds.length]](); x.dbl = k > 0 && Math.random() < 0.25 ? 1 : 0; out.push(x); } return out; },
-    ask: function (it) { return { text: it.q, dbl: it.dbl, topic: it.topic }; },
+      var npg = pgWhole().length ? Math.max(1, Math.round(n / 3)) : 0, pgAt = shuffle(range(n)).slice(0, npg);
+      for (var k = 0; k < n; k++) { var x = (pgAt.indexOf(k) >= 0 && pgCodeItem()) || CODE[kinds[k % kinds.length]](); x.dbl = k > 0 && Math.random() < 0.25 ? 1 : 0; out.push(x); } return out; },
+    ask: function (it) { return { text: it.q, dbl: it.dbl, topic: it.topic, pg: it.pg }; },
     right: function (it, v) { return v && v.a != null && +v.a === it.a ? 1 : 0; },
     label: function (it, v) { return v && v.a != null ? mn(+v.a) : ''; },
     score: function (it, G, st) { return std(it, G, st, it.dbl ? 2 : 1); },
     reveal: function (it) { return { ans: 'The answer is ' + mn(it.a), rule: strip(it.why), src: 'Unit ' + it.u + ' · ' + it.topic }; },
     board: function (it, el, G) { var max = Math.max(100, G.deck.length * 120);
-      el.innerHTML = (it.dbl ? '<span class="cgdbl">💎 Diamond round: double points</span>' : '') + '<div class="small mute">' + esc(it.topic) + '</div><div class="cgq cgmath" style="font-size:32px">' + rich(it.q) + '</div><p class="cgbig">📱 Type the number on your keypad.</p>' +
+      el.innerHTML = (it.dbl ? '<span class="cgdbl">💎 Diamond round: double points</span>' : '') + '<div class="small mute">' + esc(it.topic) + '</div>' + (it.pg ? '<div class="cgpgrow">' + pgPic(it.pg, 'cgpg') + '<div class="cgq" style="font-size:26px">' + rich(it.q) + '</div></div>' : '<div class="cgq cgmath" style="font-size:32px">' + rich(it.q) + '</div>') + '<p class="cgbig">📱 Type the number on your keypad.</p>' +
         '<div class="cgcodes" aria-label="The code so far">🔐 ' + codeDigits(G).map(function (d) { return '<span' + (d === '_' ? ' class="off"' : '') + '>' + d + '</span>'; }).join('') + '</div>' +
         '<div class="cgvault">' + G.score.map(function (s, t) { var p = Math.min(100, Math.round(100 * s / max)), fp = G.snap ? Math.min(100, Math.round(100 * (G.snap.score[t] || 0) / max)) : p; return '<div style="--c:' + TEAMS[t][1] + '"><div class="door">' + (p >= 100 ? '🔓' : '🔐') + '</div>' + teamChip(t) + '<div class="bar"><i style="--from:' + fp + '%;width:' + p + '%"></i></div><div class="small">' + p + '% open</div></div>'; }).join('') + '</div>'; },
     showBoard: function (it, el, G) { var wrong = {}, w = null, wn = 0;
       (G.ansList || []).forEach(function (v) { if (v && v.a != null && +v.a !== it.a) wrong[v.a] = (wrong[v.a] || 0) + 1; }); Object.keys(wrong).forEach(function (k) { if (wrong[k] > wn) { wn = wrong[k]; w = +k; } });
       el.insertAdjacentHTML('beforeend', '<div class="cgstamp ok">🔓 ' + mn(it.a) + '</div>' + (w != null && !G.solo ? '<div class="fb no" style="margin-top:10px"><b>Many typed ' + mn(w) + '.</b> Check the steps below.</div>' : '')); },
     pad: function (q, el, send, mine) {
-      el.innerHTML = (q.dbl ? '<span class="cgdbl">💎 Double points</span>' : '') + '<p class="cgmath"><b>' + rich(q.text) + '</b></p><div id="cgkp"></div>';
+      el.innerHTML = (q.dbl ? '<span class="cgdbl">💎 Double points</span>' : '') + (q.pg ? pgPic(q.pg, 'cgpgpad') : '') + '<p class="cgmath"><b>' + rich(q.text) + '</b></p><div id="cgkp"></div>';
       keypad(el.querySelector('#cgkp'), mine && mine.a, function (n) { send({ a: n }); }); } };
 
   // =====================================================================================================
