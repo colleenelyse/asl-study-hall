@@ -132,8 +132,8 @@ AN.addUnit({
         '<b>Chemical</b>: atoms, molecules, macromolecules, and organelles.',
         '<b>Cellular</b>: the <b>cell</b> is the basic unit of structure. It has a nucleus, organelles, and a cell membrane.',
         '<b>Tissue</b>: similar cells working together with a common function.',
-        '<b>Organ</b>: different tissues working together for a special function (like the stomach).',
-        '<b>Organ system</b>: a group of organs working closely together (like the digestive system).',
+        '<b>Organ</b>: different tissues working together for a special function (like the heart or the stomach).',
+        '<b>Organ system</b>: a group of organs working closely together (like the cardiovascular system or the digestive system).',
         '<b>Organism</b>: all the organ systems working together = one living thing.'
       ] },
       { h: 'Covering, support, and movement', b: [
@@ -177,8 +177,8 @@ AN.addUnit({
           chem: ['chemical level', 'atoms and molecules; the simplest level'],
           cell: ['cellular level', 'the cell, the basic unit of structure'],
           tissue: ['tissue level', 'similar cells working together'],
-          organ: ['organ level', 'different tissues working together, like the stomach'],
-          system: ['organ system level', 'organs working together, like the digestive system'],
+          organ: ['organ level', 'different tissues working together, like the heart'],
+          system: ['organ system level', 'organs working together, like the cardiovascular system (heart, blood vessels, and blood)'],
           organism: ['organism level', 'all organ systems together; one living person']
         }
       },
@@ -186,10 +186,10 @@ AN.addUnit({
         img: 'img/c/torso-organs.jpg', w: 1199, h: 1400,
         name: 'Organs of the abdomen',
         spots: [
-          ['smint', 'M350,570 L450,610 L600,640 L720,625 L815,600 L820,750 L825,900 L800,1000 L700,1060 L600,1060 L500,1050 L430,1040 L400,980 L395,940 L360,940 L350,850 Z'],
-          ['lgint', 'M255,830 L245,700 L240,600 L255,540 L290,495 L350,455 L425,465 L500,505 L600,515 L700,510 L800,470 L865,425 L915,440 L935,500 L935,600 L930,750 L930,880 L915,960 L870,975 L830,960 L825,880 L818,750 L812,620 L825,580 L725,610 L600,628 L500,620 L410,590 L360,560 L345,600 L345,700 L345,790 L340,815 Z'],
-          ['liver', 'M210,150 L300,110 L420,100 L520,115 L600,135 L640,165 L610,230 L560,290 L510,320 L470,340 L440,365 L400,380 L370,400 L330,460 L270,490 L225,470 L205,380 L200,260 Z'],
-          ['stomach', 'M758,175 L863,198 L916,280 L922,385 L887,455 L817,490 L700,502 L583,496 L502,467 L467,420 L490,373 L560,362 L653,338 L688,268 L700,198 Z'],
+          ['smint', 'M350,570 L450,610 L600,640 L720,625 L815,600 L820,750 L825,932 L780,936 L720,940 L660,937 L615,940 L579,958 L558,994 L546,1030 L547,1066 L500,1055 L430,1040 L400,980 L395,940 L360,940 L350,850 Z'],
+          ['lgint', 'M255,830 L245,700 L240,600 L255,540 L290,495 L350,455 L425,465 L500,505 L600,515 L700,510 L800,470 L865,425 L915,440 L935,500 L935,600 L930,750 L930,880 L912,910 L897,955 L873,979 L846,1012 L810,1027 L780,1039 L735,1048 L690,1036 L648,1021 L630,1042 L624,1072 L567,1087 L547,1066 L546,1030 L558,994 L579,958 L615,940 L660,937 L720,940 L780,936 L825,932 L825,880 L818,750 L812,620 L825,580 L725,610 L600,628 L500,620 L410,590 L360,560 L345,600 L345,700 L345,790 L340,815 Z'],
+          ['liver', 'M210,150 L300,110 L420,100 L520,115 L600,145 L664,163 L719,178 L732,203 L716,232 L684,262 L645,300 L606,330 L560,347 L520,358 L470,362 L440,368 L400,380 L370,400 L330,460 L270,490 L225,470 L205,380 L200,260 Z'],
+          ['stomach', 'M758,175 L863,198 L916,280 L922,385 L887,455 L817,490 L700,502 L583,496 L502,467 L467,420 L490,373 L560,362 L606,336 L645,304 L684,266 L716,236 L735,205 Z'],
           ['spleen', 'M895,235 L935,225 L962,270 L968,340 L950,400 L925,425 L895,410 L890,340 L900,290 Z'],
           ['gall', 'M372,420 L380,395 L405,378 L440,368 L450,380 L440,410 L425,440 L405,455 L385,455 L372,440 Z'],
           ['bladder', 'M495,1120 L520,1090 L590,1080 L660,1088 L688,1120 L680,1170 L640,1205 L590,1213 L530,1200 L500,1170 Z'],
@@ -216,8 +216,8 @@ AN.addUnit({
         w: ['Yes. The cell is the basic unit of structure (and of life).', 'Atoms are at the chemical level, but they are not alive. The cell is the basic unit.', 'A tissue is a group of cells.', 'An organ is made of several tissues.'] },
       { q: 'Which level is a group of similar cells working together?', c: ['tissue level', 'cellular level', 'organ level', 'chemical level'],
         w: ['Yes. A tissue is similar cells with a common function.', 'The cellular level is one cell, not a group.', 'An organ is made of different tissues.', 'The chemical level is atoms and molecules.'], pic: 'levels' },
-      { q: 'The stomach is made of several different tissues working together. Which level is it?', c: ['organ level', 'tissue level', 'organ system level', 'organism level'],
-        w: ['Yes. Different tissues working together for one job = an organ.', 'A tissue is only one kind of cell group. The stomach has several tissues.', 'The organ system would be the whole digestive system.', 'The organism is the whole person.'], pic: 'levels', hl: 'organ' },
+      { q: 'The heart is made of several different tissues working together. Which level is it?', c: ['organ level', 'tissue level', 'organ system level', 'organism level'],
+        w: ['Yes. Different tissues working together for one job = an organ.', 'A tissue is only one kind of cell group. The heart has several kinds of tissue, not just one.', 'The organ system would be the whole cardiovascular system: heart, blood vessels, and blood.', 'The organism is the whole person.'], pic: 'levels', hl: 'organ' },
       { q: 'Organelles belong to which level of organization in class?', c: ['chemical level', 'tissue level', 'organ level', 'organism level'],
         w: ['Yes. Class listed atoms, molecules, macromolecules, and organelles at the chemical level.', 'Tissues are groups of whole cells.', 'Organs are made of tissues.', 'The organism is the whole person.'] },
       { q: 'Which system includes the skin, hair, and nails?', c: ['integumentary', 'skeletal', 'muscular', 'lymphatic'],
@@ -277,7 +277,7 @@ AN.addUnit({
     ],
     life: [
       ['levelsfive', 'img/c/levels-five.jpg', 1000, 375, 'Another view of the levels: <b>cell → tissue → organ → organ system → organism</b>. The <b>chemical</b> level (atoms and molecules) comes before the cell.'],
-      ['sysinteg', 'img/c/sys-integumentary.jpg', 1000, 1000, '<b>Integumentary system</b>: skin, hair, nails, and glands. Covers and protects the body, makes <b>vitamin D</b>, helps control temperature.'],
+      ['sysinteg', 'img/c/sys-integumentary.jpg', 1000, 1000, '<b>Integumentary system</b> (shown here): skin, hair, and glands. Covers and protects the body, makes <b>vitamin D</b>, helps control temperature.'],
       ['sysskel', 'img/c/sys-skeletal.jpg', 1000, 1000, '<b>Skeletal system</b>: bones, ligaments, cartilage, joints. Support, protection, <b>blood cell formation</b>, calcium storage.'],
       ['sysmusc', 'img/c/sys-muscular.jpg', 1000, 1000, '<b>Muscular system</b>: skeletal, cardiac, and smooth muscle. <b>Movement</b>, posture, and <b>heat</b>.'],
       ['sysnerv', 'img/c/sys-nervous.jpg', 1000, 1000, '<b>Nervous system</b>: brain, spinal cord, nerves. The <b>fast</b> control system; uses <b>nerve impulses</b>.'],
@@ -285,7 +285,7 @@ AN.addUnit({
       ['syscardio', 'img/c/sys-cardiovascular.jpg', 1000, 1000, '<b>Cardiovascular system</b>: heart, arteries, veins, capillaries, blood. <b>Transports</b> oxygen, nutrients, hormones, and wastes.'],
       ['syslymph', 'img/c/sys-lymphatic.jpg', 1000, 1000, '<b>Lymphatic system</b> (immune system): lymph vessels, lymph nodes, thymus, spleen. <b>Fights infection</b> and returns tissue fluid to the blood.'],
       ['sysresp', 'img/c/sys-respiratory.jpg', 1000, 1000, '<b>Respiratory system</b>: nasal cavity, pharynx, larynx, trachea, bronchi, lungs. <b>Gas exchange</b>.'],
-      ['sysdig', 'img/c/sys-digestive.jpg', 1000, 1000, '<b>Digestive system</b>: mouth to anus, plus helper organs (liver, gallbladder, pancreas). <b>Breaks down and absorbs</b> food.'],
+      ['sysdig', 'img/c/sys-digestive.jpg', 1000, 1000, '<b>Digestive system</b> (shown here): esophagus, stomach, liver, and the small and large intestines. <b>Breaks down and absorbs</b> food.'],
       ['sysurin', 'img/c/sys-urinary.jpg', 1000, 1000, '<b>Urinary system</b>: kidneys, ureters, bladder, urethra. Removes <b>nitrogenous waste</b>; balances water and salts.'],
       ['sysrepro', 'img/c/sys-reproductive.jpg', 1000, 566, '<b>Reproductive system</b> (female organs shown): ovaries, uterine tubes, uterus, vagina. <b>Production of offspring</b>.']
     ]
@@ -466,16 +466,17 @@ AN.addUnit({
           ['ceph', 'M274,76 L260,117 L260,175 L274,210 L292,245 L327,260 L356,245 L376,210 L388,175 L391,117 L373,70 L344,50 L303,50 Z'],
           ['cerv', 'M292,245 L327,261 L356,245 L365,292 L397,297 L327,315 L251,297 L289,292 Z'],
           ['thor', 'M251,297 L327,315 L397,297 L420,320 L428,370 L430,440 L422,492 L327,497 L232,492 L222,440 L220,370 L230,320 Z'],
-          ['abd', 'M232,492 L422,492 L420,540 L420,575 L327,577 L228,575 L226,540 Z'],
+          ['abd', 'M232,492 L422,492 L420,540 L426,575 L436,610 L442,640 L327,646 L208,640 L214,610 L224,575 L226,540 Z'],
           ['brach', 'M189,320 L171,356 L162,415 L153,482 L140,522 L190,522 L195,500 L202,460 L211,392 L214,350 Z M450,318 L470,335 L479,370 L484,437 L497,496 L510,522 L450,522 L439,460 L434,392 L436,350 Z'],
           ['antecub', 'M140,522 L190,522 L185,565 L124,565 Z M450,522 L510,522 L525,560 L468,562 Z'],
           ['antebrach', 'M124,565 L185,565 L171,580 L148,631 L124,682 L90,678 L103,631 L117,590 Z M468,562 L525,560 L533,572 L547,640 L560,676 L529,680 L502,604 L475,575 Z'],
           ['palm', 'M85,680 L124,685 L112,725 L99,752 L67,757 L49,748 L27,734 L45,721 L67,694 Z M527,685 L565,678 L592,703 L620,728 L600,738 L578,755 L548,758 L532,725 Z'],
-          ['fem', 'M192,705 L285,740 L300,760 L318,860 L318,905 L237,905 L225,870 L200,800 Z M330,760 L372,740 L455,705 L452,780 L432,860 L412,905 L331,905 L325,840 Z'],
+          ['fem', 'M194,722 L285,754 L306,770 L318,860 L318,905 L237,905 L225,870 L200,800 Z M326,770 L372,754 L453,722 L452,780 L432,860 L412,905 L331,905 L325,840 Z'],
           ['pat', 'M240,905 L318,905 L322,950 L316,995 L240,995 L232,950 Z M331,905 L412,905 L418,950 L410,995 L335,995 L330,950 Z'],
           ['tars', 'M262,1250 L314,1250 L318,1296 L258,1296 Z M336,1246 L385,1246 L388,1296 L333,1296 Z'],
           ['ped', 'M258,1296 L318,1296 L316,1335 L310,1366 L260,1366 L232,1352 L240,1320 Z M333,1296 L388,1296 L405,1320 L416,1345 L405,1362 L345,1366 L332,1335 Z'],
-          ['axil', 'M200,375 L222,370 L228,400 L222,425 L205,420 Z M425,370 L446,375 L448,420 L432,425 L426,400 Z']
+          ['axil', 'M203,352 L222,348 L230,372 L226,400 L208,398 Z M424,348 L444,352 L450,398 L432,400 L428,372 Z'],
+          ['cranial', 'M262,175 L258,150 L263,120 L274,96 L272,72 L285,53 L310,45 L340,45 L362,55 L375,75 L373,97 L384,118 L390,148 L388,175 L374,166 L350,158 L327,161 L302,158 L278,166 Z']
         ],
         parts: {
           ceph: ['cephalic region', 'the head'],
@@ -490,7 +491,8 @@ AN.addUnit({
           pat: ['patellar region', 'the front of the knee'],
           tars: ['tarsal region', 'the ankle'],
           ped: ['pedal region', 'the foot'],
-          axil: ['axillary region', 'the armpit']
+          axil: ['axillary region', 'the armpit'],
+          cranial: ['cranial region', 'the part of the head around the brain (the braincase)']
         }
       },
       bodyback: {
@@ -572,7 +574,7 @@ AN.addUnit({
     },
     q: [
       { q: 'The region of the head containing the brain is the ______ region.', c: ['cranial', 'cervical', 'mental', 'otic'],
-        w: ['Yes. Cranial (or cephalic for the whole head).', 'Cervical is the neck.', 'Mental is the chin.', 'Otic is the ear.'], pic: 'bodyfront', hl: 'ceph' },
+        w: ['Yes. Cranial (or cephalic for the whole head).', 'Cervical is the neck.', 'Mental is the chin.', 'Otic is the ear.'], pic: 'bodyfront', hl: 'cranial' },
       { q: 'The neck region is called the ______ region.', c: ['cervical', 'cephalic', 'thoracic', 'axillary'],
         w: ['Yes. Cervical = neck.', 'Cephalic is the head.', 'Thoracic is the chest.', 'Axillary is the armpit.'], pic: 'bodyfront', hl: 'cerv' },
       { q: 'The chest region is the ______ region.', c: ['thoracic', 'abdominal', 'dorsal', 'cervical'],
@@ -727,10 +729,10 @@ AN.addUnit({
         img: 'img/c/quadrants.jpg', w: 1400, h: 730,
         name: 'Abdominopelvic quadrants',
         spots: [
-          ['ruq', 'M297,0 L712,0 L712,350 L346,350 L363,202 L341,45 Z'],
-          ['luq', 'M724,0 L1137,0 L1098,71 L1076,202 L1089,350 L724,350 Z'],
-          ['rlq', 'M346,362 L712,362 L712,730 L262,730 L289,640 L346,509 L332,421 Z'],
-          ['llq', 'M724,362 L1089,362 L1098,430 L1102,509 L1146,640 L1190,730 L724,730 Z']
+          ['ruq', 'M297,0 L712,0 L712,388 L340,388 L355,320 L363,202 L341,45 Z'],
+          ['luq', 'M724,0 L1137,0 L1098,71 L1076,202 L1079,320 L1097,388 L724,388 Z'],
+          ['rlq', 'M337,400 L712,400 L712,730 L262,730 L289,640 L346,509 L333,421 Z'],
+          ['llq', 'M724,400 L1099,400 L1105,430 L1105,509 L1146,640 L1190,730 L724,730 Z']
         ],
         parts: {
           ruq: ['right upper quadrant (RUQ)', 'liver and gallbladder'],
@@ -840,8 +842,7 @@ AN.addUnit({
     ],
     life: [
       ['serous', 'img/c/serous.jpg', 1400, 875, 'Serous membranes. <b>Top left</b>: a fist in a balloon. The balloon wall on the fist is like the <b>visceral</b> layer, the outer wall is the <b>parietal</b> layer. <b>Top right</b>: the <b>pleura</b> around the lungs. <b>Bottom</b>: two layers with <b>serous fluid</b> between them, the <b>pericardium</b> around the heart, and the <b>peritoneum</b> over the abdominal organs.'],
-      ['ventalt', 'img/c/ventral-alt.jpg', 1000, 616, 'The <b>ventral cavity</b>: the thoracic cavity above the <b>diaphragm</b> and the abdominopelvic cavity below it.'],
-      ['dorsalt', 'img/c/dorsal-alt.jpg', 712, 1000, 'The <b>dorsal cavity</b>: the <b>cranial cavity</b> (brain) and the <b>spinal cavity</b> (spinal cord).']
+      ['ventalt', 'img/c/ventral-alt.jpg', 1000, 616, 'The <b>ventral cavity</b>: the thoracic cavity above the <b>diaphragm</b> and the abdominopelvic cavity below it.']
     ]
   },
 
@@ -927,7 +928,7 @@ AN.addUnit({
     ],
     life: [
       ['temp', 'img/c/feedback-temp.jpg', 1000, 625, '<b>Negative feedback</b> keeps body temperature near the set point. The brain (control center) gets the message. Too hot → <b>sweat glands</b> make sweat. Too cold → <b>muscles shiver</b>.'],
-      ['clot', 'img/c/feedback-clot.jpg', 738, 1000, '<b>Positive feedback</b>: platelets (purple) stick at an injury and call more platelets, and a net of fibers traps red blood cells. The clot grows faster and faster until the leak is sealed.']
+      ['clot', 'img/c/feedback-clot.jpg', 738, 1000, '<b>Positive feedback</b>: platelets (purple) stick together and call more platelets, and a net of fibers traps red blood cells. The clot grows faster and faster until the leak is sealed.']
     ]
   }
   ],

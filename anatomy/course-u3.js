@@ -92,7 +92,7 @@ AN.addUnit({
       ],
       [
        "pelvis",
-       "M212,560 L240,540 L300,545 L340,575 L380,545 L440,540 L467,565 L460,620 L440,660 L400,680 L340,690 L280,680 L240,660 L220,620 Z"
+       "M212,560 L240,540 L300,545 L340,575 L380,545 L440,540 L467,565 L460,620 L440,660 L425,672 L424,698 L410,714 L375,718 L340,706 L305,718 L270,714 L256,698 L255,672 L240,660 L220,620 Z"
       ],
       [
        "column",
@@ -320,23 +320,6 @@ AN.addUnit({
      "hl": "scapula"
     },
     {
-     "q": "From the back, the highlighted bone is part of which division?",
-     "c": [
-      "axial: it is the sacrum",
-      "appendicular: it is a hip bone",
-      "axial: it is a rib",
-      "appendicular: it is the femur"
-     ],
-     "w": [
-      "Right. The sacrum is fused vertebrae, so it belongs to the axial skeleton even though it sits in the pelvis.",
-      "The hip bones are beside it; the sacrum is in the middle.",
-      "The ribs are higher, around the chest.",
-      "The femur is the thigh bone below the pelvis."
-     ],
-     "pic": "skeletonback",
-     "hl": "sacrum"
-    },
-    {
      "q": "From the back, name the highlighted part.",
      "c": [
       "vertebral column",
@@ -347,7 +330,7 @@ AN.addUnit({
      "w": [
       "Right. The vertebral column runs down the middle of the back (axial).",
       "The ribs curve out to the sides.",
-      "The sacrum is the triangle at the bottom, in the pelvis.",
+      "The sacrum is lower, at the back of the pelvis.",
       "The sternum is in the front; you can’t see it from the back."
      ],
      "pic": "skeletonback",
@@ -930,7 +913,7 @@ AN.addUnit({
       ],
       [
        "temporal",
-       "M593,363 L604,366 L625,363 L642,375 L654,375 L663,370 L674,383 L706,385 L717,400 L718,411 L730,416 L730,430 L740,432 L742,443 L751,439 L749,449 L755,457 L758,478 L767,484 L765,494 L755,495 L752,507 L743,518 L746,532 L758,532 L769,526 L766,539 L724,542 L723,551 L780,550 L790,553 L787,564 L774,569 L774,576 L780,582 L814,591 L823,599 L804,591 L780,587 L768,576 L760,576 L748,602 L725,620 L716,635 L707,635 L687,623 L681,611 L679,591 L671,580 L650,571 L633,576 L624,590 L623,611 L637,641 L639,656 L643,657 L651,688 L650,708 L642,699 L631,699 L630,689 L622,687 L614,668 L602,669 L593,664 L576,666 L567,655 L561,655 L553,664 L553,689 L544,696 L515,703 L484,699 L483,706 L495,717 L496,724 L476,737 L446,739 L417,729 L424,723 L424,717 L417,711 L400,711 L391,703 L376,698 L373,689 L379,672 L366,656 L372,637 L362,632 L362,627 L369,622 L369,615 L362,611 L362,607 L370,601 L363,580 L382,580 L389,566 L403,562 L401,546 L407,540 L406,527 L411,512 L402,489 L422,485 L423,475 L434,465 L439,449 L453,441 L457,428 L471,422 L473,407 L512,404 L529,384 L535,381 L555,382 L571,368 L587,368 L593,363 Z"
+       "M593,363 L604,366 L625,363 L642,375 L654,375 L663,370 L674,383 L706,385 L717,400 L718,411 L730,416 L730,430 L740,432 L742,443 L751,439 L749,449 L755,457 L758,478 L767,484 L765,494 L755,495 L752,507 L743,518 L746,532 L758,532 L769,526 L766,539 L803,534 L798,560 L795,584 L768,578 L760,576 L748,602 L725,620 L716,635 L707,635 L687,623 L681,611 L679,591 L671,580 L650,571 L633,576 L624,590 L623,611 L637,641 L639,656 L643,657 L651,688 L650,708 L642,699 L631,699 L630,689 L622,687 L614,668 L602,669 L593,664 L576,666 L567,655 L561,655 L553,664 L553,689 L544,696 L515,703 L484,699 L483,706 L495,717 L496,724 L476,737 L446,739 L417,729 L424,723 L424,717 L417,711 L400,711 L391,703 L376,698 L373,689 L379,672 L366,656 L372,637 L362,632 L362,627 L369,622 L369,615 L362,611 L362,607 L370,601 L363,580 L382,580 L389,566 L403,562 L401,546 L407,540 L406,527 L411,512 L402,489 L422,485 L423,475 L434,465 L439,449 L453,441 L457,428 L471,422 L473,407 L512,404 L529,384 L535,381 L555,382 L571,368 L587,368 L593,363 Z"
       ],
       [
        "sphenoid",
@@ -938,11 +921,11 @@ AN.addUnit({
       ],
       [
        "zygomatic",
-       "M887,422 L894,422 L897,429 L913,432 L915,437 L909,479 L911,495 L923,519 L941,533 L954,537 L991,539 L992,549 L973,568 L970,579 L952,583 L943,590 L940,612 L933,621 L932,633 L922,644 L877,633 L842,612 L830,615 L830,604 L806,589 L760,573 L760,570 L767,569 L766,559 L737,559 L726,568 L704,569 L698,563 L686,565 L687,557 L700,551 L700,540 L704,539 L726,541 L766,534 L831,536 L849,528 L859,511 L857,464 L861,454 L887,422 Z"
+       "M887,422 L894,422 L897,429 L913,432 L915,437 L909,479 L911,495 L923,519 L941,533 L954,537 L991,539 L992,549 L973,568 L970,579 L952,583 L943,590 L940,612 L933,621 L932,633 L922,644 L877,633 L842,612 L830,615 L830,604 L806,589 L794,586 L798,560 L803,534 L831,536 L849,528 L859,511 L857,464 L861,454 L887,422 Z"
       ],
       [
        "nasal",
-       "M1061,404 L1070,407 L1100,458 L1128,484 L1127,490 L1118,494 L1102,514 L1098,515 L1096,509 L1076,491 L1073,477 L1068,474 L1058,447 L1050,443 L1048,447 L1040,448 L1040,428 L1048,423 L1049,411 L1061,404 Z"
+       "M1061,404 L1070,407 L1100,458 L1128,484 L1127,490 L1118,494 L1102,514 L1098,515 L1096,509 L1076,491 L1073,477 L1068,474 L1060,440 L1053,422 L1053,410 L1061,404 Z"
       ],
       [
        "lacrimal",
@@ -1052,7 +1035,7 @@ AN.addUnit({
       ],
       [
        "sagittal",
-       "M576,455 L576,1113 L624,1113 L624,455 Z"
+       "M550,462 L548,700 L546,950 L550,1100 L632,1100 L634,950 L632,700 L630,462 Z"
       ],
       [
        "coronal",
@@ -1751,7 +1734,7 @@ AN.addUnit({
       ],
       [
        "ethmoid",
-       "M681,361 L692,367 L699,386 L701,411 L692,437 L679,445 L667,446 L663,467 L655,477 L638,485 L634,494 L621,505 L611,531 L593,555 L566,568 L566,550 L577,530 L586,462 L592,451 L588,415 L588,396 L592,385 L606,377 L616,377 L634,384 L639,393 L647,393 L657,370 L679,365 L681,361 Z M744,370 L760,372 L773,385 L781,385 L798,376 L815,377 L829,393 L829,462 L838,516 L836,531 L849,558 L850,561 L840,558 L817,538 L793,485 L775,482 L763,475 L752,443 L735,444 L736,435 L726,423 L726,393 L731,375 L744,370 Z"
+       "M683,364 L689,367 L694,375 L699,408 L698,415 L687,432 L703,451 L710,444 L710,432 L712,441 L719,448 L721,446 L726,448 L733,441 L724,428 L723,407 L726,404 L728,373 L730,375 L737,368 L749,367 L758,370 L777,389 L788,380 L798,376 L814,377 L822,382 L830,396 L831,436 L827,453 L836,509 L834,514 L838,518 L834,527 L851,565 L861,576 L855,586 L833,591 L820,606 L814,620 L810,660 L801,679 L782,663 L769,676 L767,686 L752,695 L724,661 L714,671 L708,665 L706,667 L694,654 L677,672 L678,677 L670,688 L654,693 L633,668 L622,679 L616,646 L610,638 L608,624 L599,599 L592,592 L567,587 L560,580 L560,573 L569,566 L573,547 L576,544 L573,537 L581,524 L586,508 L589,483 L585,478 L591,453 L587,435 L592,430 L587,422 L589,402 L587,395 L591,385 L597,379 L603,380 L606,377 L618,378 L628,383 L632,380 L640,383 L663,367 L683,364 Z"
       ],
       [
        "maxillary",
@@ -1815,7 +1798,7 @@ AN.addUnit({
      "spots": [
       [
        "mandible",
-       "M140,289 L192,376 L289,385 L437,315 L612,289 L726,262 L796,157 L805,17 L726,17 L717,157 L612,201 L490,201 L490,150 L145,152 L131,172 Z"
+       "M167,147 L300,145 L420,141 L492,142 L496,182 L520,160 L535,120 L545,68 L548,22 L815,22 L802,90 L772,140 L753,200 L742,252 L712,282 L600,310 L460,346 L325,374 L212,395 L165,382 L150,340 L140,295 L150,250 L165,205 L160,165 Z"
       ],
       [
        "cervical",
@@ -2196,7 +2179,9 @@ AN.addUnit({
       "A healthy spine has a normal S-shaped curvature.",
       "<b>Thoracic and sacral</b> curves = <b>primary</b> (convex) curves.",
       "<b>Cervical and lumbar</b> curves = <b>secondary</b> (concave) curves.",
-      "Abnormal curves: <b>scoliosis</b> = a sideways (lateral) curve; <b>kyphosis</b> = too much curve in the upper back (a hunched look); <b>lordosis</b> = too much curve in the lower back (lumbar)."
+      "The normal, gentle outward curve of the upper (thoracic) back is called the <b>thoracic curve</b>, or <b>kyphosis</b>. Everyone has it.",
+      "Abnormal curves: <b>scoliosis</b> = a sideways (lateral) curve; <b>hyperkyphosis</b> = too much thoracic curve in the upper back (a hunched look, \"hunchback\"); <b>lordosis</b> = too much curve in the lower (lumbar) back, sometimes called swayback.",
+      "Heads up: your class slides describe kyphosis as an extra curve in the neck. Most anatomy books say the normal thoracic curve is kyphosis, and too much of it is hyperkyphosis."
      ]
     },
     {
@@ -2236,7 +2221,7 @@ AN.addUnit({
       "<b>True ribs</b>: pairs <b>1 to 7</b>. Each has its own costal cartilage that attaches straight to the sternum.",
       "<b>False ribs</b>: pairs <b>8 to 12</b>. They do not attach straight to the sternum; most join the cartilage of the rib above.",
       "<b>Floating ribs</b>: pairs <b>11 and 12</b>. They are false ribs with no attachment in front at all.",
-      "Note: the thorax picture shows the floating ribs as short, free ribs. Learn the groups by where they attach, not by counting ribs in the picture."
+      "In the thorax picture, the floating ribs are the short, free tips at the lower sides of the cage. Learn the groups by where they attach, not only by counting ribs in a picture."
      ]
     }
    ],
@@ -2427,15 +2412,15 @@ AN.addUnit({
       ],
       [
        "trueribs",
-       "M424,205 L416,250 L441,291 L495,313 L541,325 L549,295 L505,283 L459,265 L448,246 L456,211 Z M944,211 L952,246 L941,265 L895,283 L851,295 L859,325 L905,313 L959,291 L984,250 L976,205 Z M382,224 L350,272 L344,316 L369,360 L424,393 L481,409 L527,419 L533,387 L489,377 L436,363 L391,336 L376,310 L380,284 L408,242 Z M992,242 L1020,284 L1024,310 L1009,336 L964,363 L911,377 L867,387 L873,419 L919,409 L976,393 L1031,360 L1056,316 L1050,272 L1018,224 Z M311,295 L285,343 L279,391 L303,448 L363,492 L436,518 L497,529 L503,497 L444,488 L377,464 L327,428 L311,385 L315,353 L339,311 Z M1061,311 L1085,353 L1089,385 L1073,428 L1023,464 L956,488 L897,497 L903,529 L964,518 L1037,492 L1097,448 L1121,391 L1115,343 L1089,295 Z M271,411 L247,459 L244,512 L274,570 L344,603 L414,623 L463,647 L477,619 L426,593 L356,573 L296,546 L276,504 L277,467 L299,425 Z M1101,425 L1123,467 L1124,504 L1104,546 L1044,573 L974,593 L923,619 L937,647 L986,623 L1056,603 L1126,570 L1156,512 L1153,459 L1129,411 Z M221,557 L210,609 L217,672 L261,718 L316,740 L379,751 L430,751 L430,719 L381,719 L324,710 L279,692 L247,658 L242,611 L253,563 Z M1147,563 L1158,611 L1153,658 L1121,692 L1076,710 L1019,719 L970,719 L970,751 L1021,751 L1084,740 L1139,718 L1183,672 L1190,609 L1179,557 Z M200,725 L216,773 L260,822 L312,854 L346,875 L399,878 L401,846 L354,845 L328,826 L280,798 L244,757 L230,715 Z M1170,715 L1156,757 L1120,798 L1072,826 L1046,845 L999,846 L1001,878 L1054,875 L1088,854 L1140,822 L1184,773 L1200,725 Z"
+       "M435,216 L449,216 L461,235 L488,257 L542,276 L529,308 L523,309 L489,300 L455,283 L433,267 L435,265 L423,253 L420,245 L420,223 L424,219 L435,216 Z M384,232 L386,235 L379,249 L376,264 L378,281 L383,299 L406,326 L425,340 L460,354 L517,365 L525,369 L512,406 L501,409 L457,400 L418,386 L371,355 L357,340 L353,331 L355,329 L349,319 L349,288 L347,286 L349,271 L364,244 L384,232 Z M329,305 L333,308 L332,311 L319,327 L312,349 L315,377 L326,399 L347,421 L396,449 L440,463 L493,471 L496,474 L488,493 L488,499 L480,515 L474,518 L455,519 L375,495 L359,484 L331,471 L306,449 L303,444 L304,440 L285,407 L284,373 L298,339 L308,325 L329,305 Z M279,413 L281,417 L272,448 L273,473 L278,489 L291,512 L321,541 L361,564 L401,578 L470,588 L460,620 L449,639 L425,639 L390,631 L347,617 L304,591 L273,565 L274,560 L269,551 L258,542 L255,534 L256,527 L249,517 L247,484 L256,448 L279,413 Z M247,528 L250,536 L245,549 L243,568 L246,588 L260,621 L279,644 L307,667 L345,687 L380,698 L414,704 L429,704 L438,708 L428,738 L417,758 L394,759 L329,739 L292,717 L289,718 L261,691 L253,687 L254,682 L238,659 L231,642 L226,639 L222,620 L222,592 L226,571 L234,550 L247,528 Z M225,651 L228,664 L226,696 L229,712 L240,737 L263,769 L284,789 L321,813 L351,824 L380,830 L395,830 L405,834 L385,884 L352,880 L307,862 L266,834 L245,813 L240,811 L242,808 L236,798 L226,790 L222,774 L215,767 L208,737 L210,693 L217,667 L225,651 Z M213,777 L218,784 L218,807 L227,843 L235,861 L255,889 L275,909 L305,930 L338,944 L368,950 L353,994 L350,996 L314,987 L290,975 L266,956 L246,934 L241,930 L239,932 L232,923 L234,920 L226,913 L219,900 L218,888 L212,884 L204,850 L205,809 L213,777 Z M969,217 L959,219 L946,239 L923,257 L868,276 L880,308 L890,309 L911,303 L937,291 L967,272 L971,272 L978,265 L987,243 L988,223 L985,219 L977,220 L969,217 Z M1022,228 L1021,233 L1030,249 L1033,265 L1032,282 L1024,303 L1000,329 L974,345 L934,359 L886,368 L884,370 L886,378 L898,408 L907,409 L914,410 L950,402 L987,388 L1009,376 L1025,363 L1042,347 L1052,331 L1059,327 L1058,314 L1065,296 L1063,279 L1057,274 L1054,267 L1057,264 L1050,251 L1046,247 L1043,248 L1022,228 Z M1081,307 L1079,313 L1091,330 L1097,356 L1095,376 L1084,400 L1057,427 L1007,454 L971,464 L917,472 L915,478 L920,496 L931,517 L936,519 L948,521 L998,509 L1042,491 L1081,467 L1084,469 L1088,465 L1087,461 L1104,443 L1105,436 L1116,419 L1119,406 L1125,402 L1124,373 L1108,336 L1081,307 Z M1130,416 L1129,422 L1136,443 L1137,471 L1126,501 L1114,520 L1100,534 L1068,557 L1036,572 L990,584 L954,586 L941,590 L950,621 L956,629 L955,632 L965,641 L1011,634 L1055,621 L1096,598 L1113,584 L1120,583 L1128,570 L1133,565 L1137,565 L1135,563 L1139,551 L1147,543 L1149,532 L1156,518 L1157,484 L1150,457 L1152,450 L1149,445 L1147,447 L1144,444 L1147,440 L1130,416 Z M1166,536 L1162,539 L1167,558 L1165,593 L1149,626 L1126,653 L1095,675 L1066,690 L1024,702 L986,705 L974,710 L982,737 L992,759 L1017,760 L1052,751 L1083,739 L1109,725 L1148,693 L1178,644 L1177,635 L1182,627 L1181,618 L1185,613 L1188,614 L1187,591 L1183,574 L1178,560 L1171,554 L1173,549 L1166,536 Z M1188,663 L1185,666 L1185,696 L1173,734 L1158,759 L1135,784 L1104,807 L1083,818 L1051,828 L1011,833 L1005,836 L1020,879 L1024,885 L1028,885 L1050,884 L1089,871 L1120,854 L1156,824 L1164,805 L1174,795 L1175,780 L1178,777 L1182,779 L1188,769 L1191,766 L1194,767 L1198,751 L1193,741 L1200,737 L1199,703 L1188,663 Z M1197,789 L1193,799 L1191,823 L1183,848 L1174,867 L1151,897 L1132,915 L1104,934 L1078,945 L1041,953 L1046,961 L1055,992 L1060,997 L1083,993 L1108,983 L1132,968 L1146,954 L1149,947 L1160,940 L1162,922 L1173,918 L1181,907 L1183,897 L1192,885 L1188,880 L1188,875 L1200,848 L1197,826 L1203,820 L1197,789 Z"
       ],
       [
        "falseribs",
-       "M194,833 L205,886 L238,936 L286,973 L330,995 L360,996 L360,964 L340,965 L304,947 L262,914 L235,874 L226,827 Z M1174,827 L1165,874 L1138,914 L1096,947 L1060,965 L1040,964 L1040,996 L1070,995 L1114,973 L1162,936 L1195,886 L1206,833 Z M195,956 L211,998 L244,1041 L287,1074 L319,1087 L331,1057 L303,1046 L266,1019 L239,982 L225,944 Z M1175,944 L1161,982 L1134,1019 L1097,1046 L1069,1057 L1081,1087 L1113,1074 L1156,1041 L1189,998 L1205,956 Z M204,1044 L215,1086 L237,1129 L271,1163 L301,1172 L309,1142 L289,1137 L263,1111 L245,1074 L236,1036 Z M1164,1036 L1155,1074 L1137,1111 L1111,1137 L1091,1142 L1099,1172 L1129,1163 L1163,1129 L1185,1086 L1196,1044 Z"
+       "M213,899 L231,968 L255,1004 L281,1029 L293,1037 L329,1052 L321,1069 L318,1087 L315,1087 L299,1083 L280,1073 L251,1047 L249,1048 L228,1022 L226,1008 L220,1004 L214,988 L208,959 L207,931 L213,899 Z M224,1022 L232,1051 L242,1074 L258,1100 L284,1126 L309,1138 L303,1152 L303,1167 L299,1169 L288,1167 L265,1144 L258,1142 L248,1129 L249,1124 L242,1111 L236,1107 L225,1071 L224,1022 Z M244,1132 L253,1156 L267,1180 L279,1195 L301,1211 L297,1221 L299,1232 L296,1232 L284,1228 L262,1204 L247,1165 L243,1144 L244,1132 Z M1195,913 L1188,943 L1177,973 L1158,1001 L1124,1034 L1102,1046 L1080,1054 L1086,1067 L1090,1090 L1099,1087 L1112,1082 L1121,1083 L1155,1050 L1170,1028 L1168,1023 L1176,1015 L1177,1004 L1183,998 L1182,991 L1190,984 L1194,986 L1196,972 L1192,973 L1188,968 L1192,960 L1194,933 L1198,929 L1195,913 Z M1183,1035 L1167,1076 L1147,1105 L1126,1126 L1101,1138 L1106,1169 L1108,1171 L1117,1167 L1138,1150 L1160,1121 L1159,1116 L1163,1104 L1172,1094 L1180,1058 L1185,1054 L1183,1035 Z M1162,1141 L1142,1180 L1120,1204 L1109,1210 L1110,1228 L1108,1231 L1110,1235 L1113,1235 L1120,1231 L1118,1229 L1132,1216 L1140,1203 L1144,1199 L1147,1200 L1156,1178 L1155,1170 L1162,1154 L1162,1141 Z"
       ],
       [
        "floating",
-       "M527,883 L573,875 L618,865 L612,839 L567,849 L523,857 Z M877,857 L833,849 L788,839 L782,865 L827,875 L873,883 Z M457,1006 L532,984 L614,963 L608,937 L526,958 L449,982 Z M951,982 L874,958 L792,937 L786,963 L868,984 L943,1006 Z M379,1253 L395,1180 L439,1115 L504,1082 L613,1065 L609,1039 L496,1058 L421,1095 L371,1170 L353,1247 Z M1047,1247 L1029,1170 L979,1095 L904,1058 L791,1039 L787,1065 L896,1082 L961,1115 L1005,1180 L1021,1253 Z"
+       "M289,1243 L297,1249 L301,1247 L326,1267 L330,1278 L327,1287 L317,1288 L301,1274 L286,1248 L289,1243 Z M1108,1250 L1098,1252 L1082,1266 L1077,1276 L1078,1285 L1082,1288 L1092,1287 L1101,1279 L1111,1258 L1108,1250 Z"
       ],
       [
        "cartilage",
@@ -2465,11 +2450,11 @@ AN.addUnit({
       ],
       "falseribs": [
        "false ribs",
-       "pairs 8 to 12; they do not attach straight to the sternum"
+       "pairs 8 to 12; they do not attach straight to the sternum. The glow shows 8 to 10, which join the cartilage of the rib above (11 and 12 are tapped as floating ribs)"
       ],
       "floating": [
        "floating ribs",
-       "pairs 11 and 12; false ribs with no front attachment"
+       "pairs 11 and 12; false ribs with no front attachment. Their free tips are at the lower sides of the cage"
       ],
       "cartilage": [
        "costal cartilage",
@@ -2543,7 +2528,7 @@ AN.addUnit({
      "img": "img/c/spine-curves.jpg",
      "w": 1400,
      "h": 875,
-     "name": "Spine shapes: normal (side view), scoliosis (back view), kyphosis (side view)",
+     "name": "Spine shapes: normal (side view), scoliosis (front view), hyperkyphosis (side view), lordosis (side view)",
      "spots": [
       [
        "normal",
@@ -2556,6 +2541,10 @@ AN.addUnit({
       [
        "kyphosis",
        "M954,13 L969,14 L981,21 L969,39 L969,58 L964,64 L963,81 L954,105 L929,143 L886,180 L860,209 L848,233 L842,258 L848,308 L862,339 L901,400 L921,452 L929,505 L926,567 L922,571 L921,586 L913,600 L909,619 L902,628 L902,637 L913,638 L932,656 L940,674 L940,683 L936,691 L922,701 L910,722 L898,732 L893,743 L893,764 L901,774 L902,783 L873,810 L865,825 L861,846 L855,852 L845,850 L833,835 L825,813 L825,793 L819,776 L805,774 L808,796 L792,776 L792,766 L783,751 L780,723 L780,711 L766,699 L762,681 L779,656 L777,635 L780,626 L796,610 L807,610 L820,602 L818,591 L802,592 L797,584 L804,570 L824,566 L830,560 L830,552 L816,551 L813,542 L818,532 L838,526 L838,516 L824,516 L820,507 L824,497 L841,489 L841,480 L825,481 L822,477 L822,465 L837,454 L836,441 L820,446 L815,440 L814,430 L823,419 L823,405 L814,404 L809,413 L803,409 L799,400 L804,388 L803,377 L794,376 L791,381 L786,381 L780,371 L784,348 L771,349 L764,339 L772,309 L763,308 L757,313 L753,307 L753,297 L764,282 L764,274 L751,271 L751,260 L768,241 L768,233 L760,232 L758,225 L766,213 L781,204 L781,195 L774,192 L779,181 L801,172 L798,157 L807,149 L823,147 L823,130 L830,124 L842,124 L843,115 L849,109 L865,111 L869,100 L878,100 L879,92 L889,88 L890,78 L897,75 L897,67 L903,63 L903,55 L897,54 L893,47 L907,37 L908,21 L928,21 L938,15 L954,13 Z"
+      ],
+      [
+       "lordosis",
+       "M1232,10 L1252,11 L1257,20 L1249,29 L1248,36 L1252,46 L1249,61 L1256,75 L1256,89 L1260,103 L1261,129 L1254,167 L1233,216 L1226,242 L1223,264 L1225,290 L1241,333 L1288,407 L1287,411 L1294,423 L1294,432 L1301,453 L1299,460 L1302,472 L1298,491 L1298,507 L1294,512 L1293,523 L1284,539 L1280,554 L1257,587 L1253,598 L1230,624 L1218,644 L1223,650 L1232,642 L1242,647 L1259,663 L1265,673 L1264,686 L1254,696 L1249,713 L1240,724 L1237,733 L1241,756 L1253,769 L1254,776 L1251,782 L1237,792 L1218,812 L1209,831 L1205,847 L1201,851 L1191,852 L1185,849 L1173,835 L1163,809 L1162,787 L1146,767 L1145,757 L1155,733 L1153,712 L1149,708 L1138,719 L1131,734 L1131,755 L1128,761 L1130,775 L1138,789 L1137,793 L1130,790 L1116,770 L1116,762 L1109,754 L1105,733 L1104,710 L1107,696 L1100,688 L1098,669 L1113,645 L1115,634 L1112,630 L1112,620 L1125,606 L1130,596 L1135,593 L1152,592 L1159,586 L1153,581 L1137,582 L1137,573 L1148,561 L1165,559 L1171,554 L1167,550 L1160,551 L1157,546 L1166,535 L1177,533 L1180,530 L1186,533 L1193,528 L1189,524 L1180,528 L1176,524 L1176,519 L1181,512 L1193,505 L1189,500 L1192,489 L1212,481 L1218,474 L1214,470 L1198,478 L1194,474 L1196,463 L1213,450 L1214,444 L1219,439 L1214,434 L1210,434 L1197,448 L1191,446 L1189,434 L1198,423 L1200,416 L1195,410 L1189,419 L1183,420 L1179,414 L1178,406 L1186,395 L1187,385 L1183,381 L1176,386 L1173,395 L1169,397 L1165,395 L1161,383 L1168,372 L1168,359 L1164,355 L1156,366 L1149,365 L1146,352 L1154,341 L1155,331 L1150,326 L1145,333 L1140,335 L1135,328 L1135,321 L1145,309 L1148,301 L1143,293 L1138,299 L1132,300 L1130,287 L1145,272 L1149,261 L1145,257 L1137,264 L1132,263 L1134,250 L1163,227 L1159,222 L1147,228 L1141,226 L1144,216 L1159,208 L1166,199 L1162,195 L1156,196 L1154,192 L1161,182 L1173,176 L1174,168 L1171,160 L1177,152 L1182,152 L1186,148 L1182,144 L1182,138 L1186,135 L1201,134 L1205,130 L1201,126 L1198,128 L1193,125 L1193,122 L1202,115 L1196,110 L1196,106 L1208,97 L1204,93 L1198,95 L1195,93 L1195,88 L1199,84 L1195,74 L1205,61 L1201,57 L1190,64 L1183,61 L1183,52 L1195,42 L1188,37 L1186,30 L1190,25 L1202,25 L1210,18 L1232,10 Z"
       ]
      ],
      "parts": {
@@ -2565,11 +2554,15 @@ AN.addUnit({
       ],
       "scoliosis": [
        "scoliosis",
-       "sideways (lateral) curve seen from the back"
+       "sideways (lateral) curve, seen here from the front"
       ],
       "kyphosis": [
-       "kyphosis",
-       "too much curve in the upper back; hunched"
+       "hyperkyphosis (kyphosis)",
+       "too much thoracic (upper-back) curve; a hunched look. A gentle thoracic curve is normal and is called kyphosis"
+      ],
+      "lordosis": [
+       "lordosis",
+       "too much curve in the lower (lumbar) back; swayback"
       ]
      }
     }
@@ -2651,31 +2644,31 @@ AN.addUnit({
      ]
     },
     {
-     "q": "A doctor sees that a student's spine curves to the side in an S shape when seen from the back. What is this?",
+     "q": "A doctor sees that a student's spine curves to the side in an S shape when seen from the front or back. What is this?",
      "c": [
       "scoliosis",
-      "kyphosis",
+      "hyperkyphosis",
       "lordosis",
       "a normal curve"
      ],
      "w": [
       "Right. Scoliosis is a sideways (lateral) curve.",
-      "Kyphosis is too much curve in the upper back, a hunched look from the side.",
+      "Hyperkyphosis is too much curve in the upper back, a hunched look from the side.",
       "Lordosis is too much curve in the lower back, seen from the side.",
-      "From the back, a normal spine looks straight; a sideways S is not normal."
+      "From the front or back, a normal spine looks straight; a sideways S is not normal."
      ]
     },
     {
      "q": "Too much inward curve in the lower (lumbar) back is called…",
      "c": [
       "lordosis",
-      "kyphosis",
+      "hyperkyphosis",
       "scoliosis",
       "a primary curve"
      ],
      "w": [
       "Right. Lordosis = excess lumbar curve.",
-      "Kyphosis is too much curve in the upper back.",
+      "Hyperkyphosis is too much curve in the upper (thoracic) back.",
       "Scoliosis is a sideways curve.",
       "The lumbar curve is a SECONDARY curve, and \"too much\" is lordosis."
      ]
@@ -2918,18 +2911,18 @@ AN.addUnit({
      "hl": "trueribs"
     },
     {
-     "q": "Which problem does the highlighted spine show (seen from the back)?",
+     "q": "Which problem does the highlighted spine show (seen from the front)?",
      "c": [
       "scoliosis",
-      "kyphosis",
+      "hyperkyphosis",
       "lordosis",
       "a normal curve"
      ],
      "w": [
-      "Right. Seen from the back, the spine bends sideways: scoliosis.",
-      "Kyphosis is a hunched upper back, seen from the side.",
+      "Right. Seen from the front, the spine bends sideways: scoliosis.",
+      "Hyperkyphosis is a hunched upper back, seen from the side.",
       "Lordosis is too much lower-back curve, seen from the side.",
-      "A normal spine looks straight from the back."
+      "A normal spine looks straight from the front."
      ],
      "pic": "spinecurves",
      "hl": "scoliosis"
@@ -2937,19 +2930,36 @@ AN.addUnit({
     {
      "q": "Which spine shape is highlighted?",
      "c": [
-      "kyphosis",
+      "hyperkyphosis",
       "scoliosis",
       "lordosis",
       "normal curves"
      ],
      "w": [
-      "Right. A hunched, rounded upper back is kyphosis.",
-      "Scoliosis is a sideways curve seen from the back.",
+      "Right. Too much thoracic curve, a hunched, rounded upper back, is hyperkyphosis. (A gentle thoracic curve is normal; that is kyphosis.)",
+      "Scoliosis is a sideways curve, seen from the front or back.",
       "Lordosis is extra curve in the LOWER back.",
       "A normal spine has a gentle S shape, not a hunch."
      ],
      "pic": "spinecurves",
      "hl": "kyphosis"
+    },
+    {
+     "q": "Name the spine shape that is highlighted.",
+     "c": [
+      "lordosis",
+      "hyperkyphosis",
+      "scoliosis",
+      "normal curves"
+     ],
+     "w": [
+      "Right. The lower (lumbar) back curves in much too far: lordosis, or swayback.",
+      "Hyperkyphosis is too much curve in the UPPER back, a hunched look. Here the big curve is in the lower back.",
+      "Scoliosis is a sideways curve, seen from the front or back. This spine is seen from the side.",
+      "A normal spine has a gentle S shape. Here the lower-back curve is much too deep."
+     ],
+     "pic": "spinecurves",
+     "hl": "lordosis"
     },
     {
      "q": "Which vertebra is highlighted?",
@@ -3000,11 +3010,15 @@ AN.addUnit({
     ],
     [
      "kyphosis",
-     "too much curve in the upper back; hunched"
+     "the normal, gentle outward curve of the upper (thoracic) back"
+    ],
+    [
+     "hyperkyphosis",
+     "too much curve in the upper (thoracic) back; hunched"
     ],
     [
      "lordosis",
-     "too much curve in the lower (lumbar) back"
+     "too much curve in the lower (lumbar) back; swayback"
     ],
     [
      "vertebral foramen",
@@ -3925,7 +3939,8 @@ AN.addUnit({
       "Its <b>head</b> fits into the acetabulum. The <b>fovea capitis</b> is a small pit on the head where a ligament attaches.",
       "The <b>greater and lesser trochanters</b> and the <b>gluteal tuberosity</b> are muscle attachment points.",
       "The <b>medial and lateral condyles</b> form joints with the tibia. Between them are the <b>intercondylar notch</b> (back) and the <b>patellar surface</b> (front).",
-      "The <b>patella</b> (kneecap) sits inside a tendon that passes in front of the knee."
+      "The <b>patella</b> (kneecap) sits inside a tendon that passes in front of the knee. By shape it is a <b>sesamoid bone</b>.",
+      "Heads up: your class answer list puts the patella with short bones; it is a sesamoid bone (a bone that forms inside a tendon)."
      ]
     },
     {
@@ -4033,7 +4048,7 @@ AN.addUnit({
      "img": "img/c/femur.jpg",
      "w": 875,
      "h": 1400,
-     "name": "Femur (left) and patella (middle)",
+     "name": "Femur (front view) and patella",
      "spots": [
       [
        "shaft",
@@ -4091,7 +4106,7 @@ AN.addUnit({
       ],
       "patella": [
        "patella",
-       "kneecap; sits in a tendon in front of the knee"
+       "kneecap; a sesamoid bone that sits in a tendon in front of the knee"
       ]
      }
     },

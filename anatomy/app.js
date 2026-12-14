@@ -67,7 +67,7 @@
     ['energy', 'slow-fast-twitch', '<b>Left:</b> long, steady running uses <b>slow-twitch (red)</b> fibers, which resist fatigue. <b>Right:</b> a sprint start uses <b>fast-twitch (white)</b> fibers: fast and powerful, but they tire quickly.'],
     ['energy', 'oxygen-debt', 'After a sprint you keep breathing hard to repay the <b>oxygen debt</b>: the extra oxygen needed to turn lactic acid back into glucose.'],
     ['energy', 'hypertrophy-atrophy', '<b>Left:</b> forceful exercise makes muscle fibers bigger (<b>hypertrophy</b>). <b>Right:</b> a cast keeps the arm still, so its muscles shrink (<b>atrophy</b>).'],
-    ['major', 'antagonists', '<b>Left:</b> lifting bends the elbow. The <b>biceps brachii</b> is the prime mover, and its <b>antagonist</b>, the triceps brachii, relaxes. <b>Right:</b> the arm is straight (extended); the <b>triceps brachii</b> is the muscle that extends the elbow.']
+    ['major', 'antagonists', '<b>Left:</b> lifting bends the elbow. The <b>biceps brachii</b> is the prime mover, and its <b>antagonist</b>, the triceps brachii, relaxes. <b>Right:</b> the arm is straight (extended). To straighten the elbow, the <b>triceps brachii</b> is the prime mover, and the biceps brachii relaxes.']
 ,
     ['major', 'muscle-origin-insertion', 'The biceps brachii runs from the <b>scapula</b> (its <b>origin</b>: the end that stays still) to the forearm (its <b>insertion</b>: the end that moves). When it contracts, the insertion is pulled toward the origin.'],
     ['major', 'agonist-antagonist', '<b>Red</b> = biceps brachii, <b>blue</b> = triceps brachii. <b>Left:</b> bending the elbow, the biceps is the prime mover and the triceps is the antagonist. <b>Right:</b> straightening the elbow, the jobs switch.'],
@@ -1820,12 +1820,12 @@
   function applyZoom() {
     ['tapd', 'qpic', 'exd'].forEach(function (id) {
       var w = document.getElementById(id); if (!w || !w.classList.contains('bodyw')) return;
-      var bar = w.previousElementSibling;
+      var bar = w.previousElementSibling; if (bar && bar.classList.contains('fsbtn')) bar = bar.previousElementSibling;
       if (w.querySelector('svg.cu')) { if (bar && bar.classList.contains('zbar')) bar.remove(); w.classList.remove('zoomed'); return; }
       if (!bar || !bar.classList.contains('zbar')) {
         bar = document.createElement('div'); bar.className = 'zbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Zoom the body picture');
         bar.innerHTML = '🔍 ' + Object.keys(ZOOMS).map(function (k) { return '<button type="button" data-z="' + k + '">' + ZOOMS[k][0] + '</button>'; }).join('');
-        w.parentNode.insertBefore(bar, w);
+        var fsb = w.previousElementSibling; w.parentNode.insertBefore(bar, fsb && fsb.classList.contains('fsbtn') ? fsb : w);
         bar.addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (!b) return; zoomNow = b.getAttribute('data-z'); applyZoom(); });
       }
       bar.querySelectorAll('[data-z]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-z') === zoomNow); });
@@ -1834,6 +1834,53 @@
     });
   }
   new MutationObserver(function () { applyZoom(); }).observe(app, { childList: true, subtree: true });
+
+  /* ---------- full screen for tall pictures (2026-12-12) ----------
+     The picture itself (same element, same tap spots) moves into a full-screen layer and comes back on Close. */
+  var fsNow = null;
+  function fsTall(svg) { var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number); return vb.length === 4 && vb[2] > 0 && vb[3] / vb[2] >= 1.15; }
+  function fsAdd() {
+    app.querySelectorAll('.diawrap').forEach(function (w) {
+      if (w.getAttribute('data-fs') || w.closest('.lifecard, .tiscard')) return;
+      var svg = w.querySelector('svg.dia'); if (!svg || !fsTall(svg)) return;
+      w.setAttribute('data-fs', '1');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'fsbtn';
+      b.innerHTML = '<span aria-hidden="true">⛶</span> Full screen'; b.setAttribute('aria-label', 'Show this picture full screen');
+      b.onclick = function () { fsOpen(w, b); };
+      w.parentNode.insertBefore(b, w);
+    });
+  }
+  function fsInfo() {
+    if (!fsNow) return;
+    var src = document.getElementById('info') || document.getElementById('fb');
+    fsNow.info.textContent = src ? src.textContent.replace(/\uD83D\uDD0A/g, ' ').replace(/\s+/g, ' ').trim() : '';
+  }
+  function fsOpen(w, btn) {
+    if (fsNow) fsClose();
+    var ph = document.createComment('fs'), ov = document.createElement('div');
+    ov.className = 'fsov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Picture, full screen');
+    ov.innerHTML = '<div class="fsbar"><button type="button" class="fsclose">✕ Close full screen</button></div><div class="fsinfo" aria-live="polite"></div>';
+    w.parentNode.insertBefore(ph, w);
+    ov.insertBefore(w, ov.lastChild);
+    document.body.appendChild(ov); document.body.classList.add('fsopen');
+    fsNow = { w: w, ph: ph, ov: ov, btn: btn, info: ov.querySelector('.fsinfo') };
+    ov.querySelector('.fsclose').onclick = fsClose;
+    ov.addEventListener('click', function () { setTimeout(fsInfo, 60); });
+    applyZoom(); fsInfo();
+    ov.querySelector('.fsclose').focus();
+  }
+  function fsClose() {
+    if (!fsNow) return;
+    var f = fsNow; fsNow = null;
+    f.ov.querySelectorAll('.zbar').forEach(function (z) { z.remove(); });
+    if (f.ph.parentNode) { f.ph.parentNode.insertBefore(f.w, f.ph); f.ph.remove(); }
+    f.ov.remove(); document.body.classList.remove('fsopen');
+    applyZoom();
+    if (document.body.contains(f.btn)) f.btn.focus();
+  }
+  document.addEventListener('keydown', function (e) { if (fsNow && e.key === 'Escape') { e.preventDefault(); fsClose(); } });
+  window.addEventListener('hashchange', function () { if (fsNow) fsClose(); });
+  new MutationObserver(fsAdd).observe(app, { childList: true, subtree: true });
 
   /* ---------- keyboard: A-D / 1-4 pick, Enter = next ---------- */
   document.addEventListener('keydown', function (e) {

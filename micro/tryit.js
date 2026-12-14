@@ -334,7 +334,7 @@
     'sd-surplus-areas': mk({ f: market, o: { surplus: true }, v: { dS: 0, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
     'sd-ceiling': mk({ f: market, v: { dS: 0, sS: 0, ceil: 3.5 }, c: ['ceil', 'dS', 'sS'], ev: [['🏠 Rent cap set low', { ceil: 3 }], ['🙂 Ceiling above equilibrium', { ceil: 7 }]].concat([EV_MKT[0], EV_MKT[3], EV_MKT[4]]), ctl: C_MKT }),
     'sd-floor': mk({ f: market, v: { dS: 0, sS: 0, floor: 6.5 }, c: ['floor', 'dS', 'sS'], ev: [['🥛 Milk price floor set high', { floor: 7 }], ['🙂 Floor below equilibrium', { floor: 3.5 }]].concat([EV_MKT[0], EV_MKT[3], EV_MKT[4]]), ctl: C_MKT }),
-    'sd-tax': mk({ f: market, v: { dS: 0, sS: 0, tax: 1.5, slope: 1 }, c: ['tax', 'slope', 'dS'], ev: [['💊 Inelastic good (steep demand)', { slope: 2.6 }], ['🍿 Elastic good (flat demand)', { slope: 0.35 }], ['💲 Double the tax', { tax: 3 }]], ctl: C_MKT }),
+    'sd-tax': mk({ f: market, v: { dS: 0, sS: 0, tax: 1.5, slope: 1 }, c: ['tax', 'slope', 'dS'], ev: [['💊 Inelastic good (steep demand)', { slope: 2.6 }], ['🥤 Elastic good (flat demand)', { slope: 0.35 }], ['💲 Double the tax', { tax: 3 }]], ctl: C_MKT }),
     'sd-world': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 0 }, c: ['world', 'tariff', 'dS'], ev: [['🌍 World price falls', { world: 2 }], ['🛃 Add a $1 tariff', { tariff: 1 }]], ctl: C_MKT }),
     'sd-export': mk({ f: market, v: { dS: 0, sS: 0, world: 7, tariff: 0 }, c: ['world', 'dS', 'sS'], ev: [['🌍 World price rises', { world: 8 }], ['🌍 World price falls (still above home)', { world: 6 }], ['🤖 Better technology for home sellers', { sS: 1.5 }], ['📈 Home buyers want more', { dS: 1.5 }]], ctl: C_MKT }),
     'sd-tariff': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 1 }, c: ['tariff', 'world', 'dS'], ev: [['🛃 Bigger tariff', { tariff: 1.75 }], ['🚫 Remove the tariff', { tariff: 0 }]], ctl: C_MKT }),
@@ -1322,7 +1322,7 @@
   /* ---------- Spend It Wisely (Unit 1): fill a basket to get the most total utility for a budget (MU per dollar) ---------- */
   var SPEND = [
     { at: 'at a food truck', B: 10, g: [['🍕', 'pizza slice', 'pizza slices', 2, [16, 12, 10, 8, 4, 2]], ['🥤', 'soda', 'sodas', 1, [9, 8, 6, 5, 4, 2]]] },
-    { at: 'at the county fair', B: 12, g: [['🎟️', 'ride ticket', 'ride tickets', 3, [30, 24, 18, 15, 9, 3]], ['🍿', 'bag of popcorn', 'bags of popcorn', 1, [9, 8, 6, 5, 4, 2]]] },
+    { at: 'at the county fair', B: 12, g: [['🎟️', 'ride ticket', 'ride tickets', 3, [30, 24, 18, 15, 9, 3]], ['🧁', 'cupcake', 'cupcakes', 1, [9, 8, 6, 5, 4, 2]]] },
     { at: 'on books and music', B: 12, g: [['📚', 'used book', 'used books', 4, [32, 24, 20, 12, 8, 4]], ['🎵', 'song download', 'song downloads', 1, [10, 8, 7, 6, 5, 2]]] },
     { at: 'at lunch', B: 10, g: [['🌮', 'taco', 'tacos', 3, [18, 15, 12, 9, 6, 3]], ['🍪', 'cookie', 'cookies', 1, [8, 7, 6, 5, 4, 2]]] },
     { at: 'at the mall', B: 16, g: [['🧋', 'bubble tea', 'bubble teas', 4, [36, 28, 20, 12, 8, 4]], ['🎮', 'arcade token', 'arcade tokens', 1, [8, 7, 6, 5, 3, 1]]] },

@@ -371,7 +371,7 @@ AN.addUnit({
             ['ery', 'M816,69 L994,69 L994,375 L816,375 Z']
           ],
           parts: {
-            normal: ['normal color', 'healthy skin, nail beds pink from blood'],
+            normal: ['normal color', 'healthy palm and fingertips with their usual color'],
             cyan: ['cyanosis', 'blue color from poorly oxygenated blood'],
             jaund: ['jaundice', 'yellow color from too much bilirubin'],
             pallor: ['pallor', 'pale color: less oxygenated hemoglobin (shock, illness, anemia)'],
@@ -414,9 +414,9 @@ AN.addUnit({
         { q: 'Which hand shows cyanosis?', c: ['cyanosis', 'jaundice', 'pallor', 'erythema'], pic: 'colorslight', hl: 'cyan',
           w: ['Right. The blue fingertips and nail beds show cyanosis.', 'Jaundice would make the hand yellow.', 'Pallor would make the hand pale.', 'Erythema would make the hand red.'] },
         { q: 'What color change does the glowing hand show?', c: ['jaundice', 'erythema', 'cyanosis', 'normal color'], pic: 'colorsdeep', hl: 'jaund',
-          w: ['Right. The yellow tint, strongest in the palm and nail beds, is jaundice.', 'Erythema is a red or purplish tone.', 'Cyanosis shows as gray-blue nail beds and fingertips.', 'This hand has a clear yellow tint, so it is not normal color.'] },
+          w: ['Right. The yellow tint, strongest in the palm and fingertips, is jaundice.', 'Erythema is a red or purplish tone.', 'Cyanosis shows as gray-blue fingertips.', 'This hand has a clear yellow tint, so it is not normal color.'] },
         { q: 'What color change does the glowing hand show?', c: ['pallor', 'jaundice', 'erythema', 'cyanosis'], pic: 'colorsdeep', hl: 'pallor',
-          w: ['Right. On deep skin, pallor looks ashy gray with pale nail beds.', 'Jaundice would look yellow.', 'Erythema would look darker red or purplish.', 'Cyanosis shows mostly as gray-blue fingertips and nail beds.'] },
+          w: ['Right. On deep skin, pallor looks ashy gray, with pale palms and fingertips.', 'Jaundice would look yellow.', 'Erythema would look darker red or purplish.', 'Cyanosis shows mostly as gray-blue fingertips.'] },
         { q: 'What color change does the glowing hand show?', c: ['erythema', 'cyanosis', 'pallor', 'jaundice'], pic: 'colorslight', hl: 'ery',
           w: ['Right. The flushed red hand shows erythema.', 'Cyanosis would show blue fingertips and nail beds.', 'Pallor would look pale and washed out.', 'Jaundice would look yellow.'] }
       ],
@@ -435,7 +435,7 @@ AN.addUnit({
       ],
       life: [
         ['skin-colors', 'img/c/skin-colors.jpg', 1000, 437, 'On light skin, left to right: normal, <b>cyanosis</b> (blue nail beds), <b>jaundice</b> (yellow), <b>pallor</b> (pale), <b>erythema</b> (red).'],
-        ['skin-colors-deep', 'img/c/skin-colors-deep.jpg', 1000, 437, 'The same changes on deep skin: normal, <b>cyanosis</b> (gray-blue nail beds), <b>jaundice</b> (yellow palm), <b>pallor</b> (ashy), <b>erythema</b> (darker, purplish red). Check the <b>nail beds and palms</b>.']
+        ['skin-colors-deep', 'img/c/skin-colors-deep.jpg', 1000, 437, 'The same changes on deep skin: normal, <b>cyanosis</b> (gray-blue fingertips), <b>jaundice</b> (yellow palm), <b>pallor</b> (ashy), <b>erythema</b> (darker, purplish red). Check the <b>palms and fingertips</b>.']
       ]
     },
     {
@@ -492,9 +492,9 @@ AN.addUnit({
             ['dermis', 'M17,585 L860,550 L860,895 L700,890 L500,905 L300,890 L100,885 L17,900 Z'],
             ['hypo', 'M17,900 L100,885 L300,890 L500,905 L700,890 L860,895 L860,1078 L17,1078 Z'],
             ['epi', 'M17,490 L40,420 L200,408 L400,410 L600,405 L860,405 L860,560 L800,575 L700,548 L650,545 L600,575 L560,560 L520,580 L480,590 L440,560 L400,590 L360,560 L320,555 L260,580 L200,585 L120,580 L60,590 L17,590 Z'],
-            ['root', 'M404,495 L431,495 L437,555 L430,600 L405,650 L400,700 L398,800 L390,880 L375,930 L340,935 L300,925 L283,880 L285,830 L297,790 L327,700 L365,640 L385,590 L400,550 Z'],
-            ['dsheath', 'M330,560 L310,600 L285,700 L250,800 L253,880 L272,880 L272,800 L300,700 L325,600 L345,560 Z M440,560 L428,600 L428,800 L413,880 L430,880 L448,800 L448,650 L465,600 L470,560 Z'],
-            ['esheath', 'M345,560 L325,600 L300,700 L272,800 L272,880 L287,880 L297,800 L327,700 L380,600 L396,560 Z M437,560 L400,600 L400,800 L387,880 L413,880 L428,800 L428,600 L440,560 Z'],
+            ['root', 'M404,495 L431,495 L437,555 L430,600 L410,650 L406,700 L398,800 L390,880 L375,930 L340,935 L300,925 L283,880 L285,850 L299,800 L328,750 L352,700 L364,650 L384,600 L397,560 Z'],
+            ['dsheath', 'M362,560 L345,600 L324,650 L309,700 L285,750 L258,800 L252,850 L253,880 L272,880 L271,850 L278,800 L300,750 L326,700 L340,650 L361,600 L375,560 Z M440,560 L428,600 L428,800 L413,880 L430,880 L448,800 L448,650 L465,600 L470,560 Z'],
+            ['esheath', 'M375,560 L361,600 L340,650 L326,700 L300,750 L278,800 L271,850 L272,880 L287,880 L285,850 L299,800 L328,750 L352,700 L364,650 L384,600 L396,560 Z M437,560 L400,600 L400,800 L387,880 L413,880 L428,800 L428,600 L440,560 Z'],
             ['follicle', 'M253,880 L257,917 L280,950 L310,967 L357,967 L387,950 L413,920 L430,880 L413,880 L387,880 L375,930 L340,940 L300,930 L287,880 L272,880 Z'],
             ['bulb', 'M300,860 L335,850 L370,862 L372,905 L360,935 L320,940 L300,920 Z'],
             ['shaft', 'M404,495 L434,444 L469,397 L517,349 L564,317 L610,299 L590,317 L548,349 L498,397 L463,444 L431,495 Z M316,425 L338,425 L355,380 L392,316 L382,318 L340,370 Z M150,450 L175,450 L195,410 L252,337 L240,340 L170,405 Z M580,456 L600,456 L612,415 L645,367 L635,370 L598,410 Z M655,430 L678,430 L690,395 L742,326 L730,330 L675,390 Z'],
@@ -564,7 +564,7 @@ AN.addUnit({
             ['epi', 'M22,210 L100,190 L300,180 L500,172 L600,176 L800,172 L975,200 L975,400 L900,400 L800,380 L750,365 L700,370 L650,405 L600,395 L520,385 L450,400 L400,405 L350,385 L300,388 L230,430 L150,415 L100,400 L22,412 Z'],
             ['coil', 'M308,642 L350,575 L417,550 L467,558 L517,542 L583,583 L650,633 L672,710 L662,790 L640,840 L590,878 L500,886 L410,880 L355,850 L310,800 L293,700 Z'],
             ['duct', 'M500,262 L546,262 L544,300 L538,400 L519,450 L500,500 L502,548 L455,552 L456,500 L475,450 L494,400 L500,300 Z'],
-            ['pore', 'M498,262 L545,262 L548,240 L590,165 L640,145 L662,105 L650,70 L610,56 L570,70 L560,110 L560,150 L525,200 L505,240 Z']
+            ['pore', 'M500,262 L548,262 L546,240 L553,220 L573,195 L596,172 L602,166 L551,166 L547,172 L532,195 L518,220 L506,240 Z']
           ],
           parts: {
             dermis: ['dermis', 'deep layer of skin where the sweat gland coils'],
@@ -827,7 +827,8 @@ AN.addUnit({
           '<b>B = Border</b>: blurry or jagged edges.',
           '<b>C = Color</b>: more than one color or shade (or it gets lighter or darker).',
           '<b>D = Diameter</b>: bigger than a pencil eraser (about ¼ inch or 6 mm).',
-          '<b>E = Elevation</b> in your class notes: raised above the skin with an uneven surface. Many other sources use <b>E = Evolving</b>: the mole changes in size, shape, or color over time (that is what the picture shows). Know both.',
+          '<b>E = Evolving</b>: the mole changes over time. It may change in size, shape, or color, or start to itch or bleed.',
+          'Heads up: your class slides say E stands for <b>Elevation</b> (a raised spot). Most doctors now use E for <b>Evolving</b>, and a mole that becomes raised is one kind of change.',
           'So a mole that is smooth-bordered, one color, round, and smaller than a pencil eraser is <b>not</b> a warning sign.'
         ] }
       ],
@@ -887,7 +888,7 @@ AN.addUnit({
             border: ['B: border', 'blurry or jagged edges'],
             color: ['C: color', 'more than one color or shade'],
             diam: ['D: diameter', 'bigger than a pencil eraser (about 6 mm)'],
-            evolve: ['E: evolving (elevation)', 'the mole changes or grows; your notes say elevation: raised and bumpy']
+            evolve: ['E: evolving', 'the mole changes over time in size, shape, or color, or starts to itch or bleed']
           }
         },
         molecheck: {
@@ -898,7 +899,7 @@ AN.addUnit({
           ],
           parts: {
             normal: ['normal moles', 'round, one even color, smooth edges, small, and not changing'],
-            warn: ['moles with melanoma warning signs', 'uneven shape, jagged border, more than one color, bigger, or changing: see a doctor (ABCDE)']
+            warn: ['moles with melanoma warning signs', 'uneven shape, jagged border, more than one color, bigger, or changing over time (evolving): see a doctor (ABCDE)']
           }
         } },
       q: [
@@ -946,8 +947,8 @@ AN.addUnit({
           w: ['Right. The review says varied color throughout a mole = yes, a warning sign.', 'Color does matter; it is the C in ABCDE.', 'Size is only one of five signs.', 'Being round (symmetrical) is actually normal. Varied color alone is a warning sign.'] },
         { q: 'Which mole is normal (no warning signs)?', c: ['round, one color, smooth border, smaller than a pencil eraser', 'two halves that don\'t match', 'jagged, blurry edges', 'several shades of brown and black'],
           w: ['Right. Symmetrical, one color, smooth border, and small are all normal.', 'Halves that don\'t match = A, asymmetry, a warning sign.', 'Jagged, blurry edges = B, border, a warning sign.', 'Several colors = C, color, a warning sign.'] },
-        { q: 'What does E stand for in ABCDE?', c: ['elevation in the class notes (many sources say evolving)', 'eraser', 'epidermis', 'eczema'],
-          w: ['Right. Your notes say E = elevation (raised, uneven surface). Many other sources say E = evolving (changing over time).', 'The pencil eraser is used to judge D, diameter.', 'The epidermis is a skin layer, not an ABCDE letter.', 'Eczema is a rash, not an ABCDE letter.'] },
+        { q: 'What does E stand for in ABCDE?', c: ['evolving: the mole changes over time', 'eraser', 'epidermis', 'eczema'],
+          w: ['Right. E = evolving: the mole changes in size, shape, or color, or starts to itch or bleed. (Your class slides say elevation, a raised spot. Becoming raised is one kind of change.)', 'The pencil eraser is used to judge D, diameter.', 'The epidermis is a skin layer, not an ABCDE letter.', 'Eczema is a rash, not an ABCDE letter.'] },
         { q: 'Which burn is shown glowing?', c: ['second-degree burn', 'first-degree burn', 'third-degree burn', 'blister only'], pic: 'burns', hl: 'second',
           w: ['Right. Damage into the upper dermis with a fluid blister = second-degree.', 'A first-degree burn is red in the epidermis only, without a blister.', 'A third-degree burn is charred black or gray-white through the whole skin.', 'The blister is part of it, but the whole block shows a second-degree burn.'] },
         { q: 'Which skin cancer is glowing?', c: ['basal cell carcinoma', 'squamous cell carcinoma', 'malignant melanoma', 'wart'], pic: 'cancersurface', hl: 'basal',
@@ -970,11 +971,11 @@ AN.addUnit({
         ['basal cell carcinoma', 'most common, least malignant skin cancer; from the stratum basale'],
         ['squamous cell carcinoma', 'skin cancer from the stratum spinosum; spreads to lymph nodes'],
         ['malignant melanoma', 'most deadly skin cancer; cancer of melanocytes'],
-        ['ABCDE rule', 'asymmetry, border, color, diameter, elevation (or evolving): melanoma warning signs']
+        ['ABCDE rule', 'asymmetry, border, color, diameter, evolving: melanoma warning signs']
       ],
       life: [
         ['molecheck', 'img/c/mole-check.jpg', 1400, 875, '<b>Normal or a warning sign?</b> Top row: normal moles (round, one even color, smooth edges, small). Bottom row: moles with the <b>ABCDE</b> warning signs. Melanoma can happen on any skin tone, so check every skin tone the same way.'],
-        ['abcde', 'img/c/abcde.jpg', 1400, 875, 'The <b>ABCDE</b> warning signs on five skin tones: <b>A</b>symmetry, <b>B</b>order, <b>C</b>olor, <b>D</b>iameter (bigger than a pencil eraser), and <b>E</b>. Your notes say E = <b>elevation</b>; this picture shows E = <b>evolving</b> (growing and changing).']
+        ['abcde', 'img/c/abcde.jpg', 1400, 875, 'The <b>ABCDE</b> warning signs on five skin tones: <b>A</b>symmetry, <b>B</b>order, <b>C</b>olor, <b>D</b>iameter (bigger than a pencil eraser), and <b>E</b>volving (the mole grows and changes over time). Your class slides say E = elevation; a mole that becomes raised is one kind of change.']
       ]
     }
   ],
@@ -1132,7 +1133,7 @@ AN.addUnit({
       pts: [ { t: 'Arms 9% each, front torso 18%', k: ['9', '18'] }, { t: 'Total 36%', k: ['36'] }, { t: 'Critical because over 25% with 2nd-degree burns', k: ['critical', '25'] } ],
       model: 'Each arm is 9% and the front of the torso is 18%, so 9 + 9 + 18 = 36% of the body is burned. A burn is critical when over 25% of the body has 2nd-degree burns, so this burn is critical.' },
     { id: 'u2w5', sec: 'burncancer', q: 'What does the ABCDE rule check for? Name what each letter stands for.',
-      pts: [ { t: 'It checks for melanoma', k: ['melanoma'] }, { t: 'Asymmetry and border', k: ['asymmetr', 'border'] }, { t: 'Color and diameter', k: ['colou?r', 'diameter'] }, { t: 'Elevation (or evolving)', k: ['elevat|evolv'] } ],
-      model: 'The ABCDE rule checks moles for signs of malignant melanoma. A is asymmetry, B is border (blurry or jagged), C is color (more than one), D is diameter (bigger than a pencil eraser), and E is elevation in our notes (many sources say evolving).' }
+      pts: [ { t: 'It checks for melanoma', k: ['melanoma'] }, { t: 'Asymmetry and border', k: ['asymmetr', 'border'] }, { t: 'Color and diameter', k: ['colou?r', 'diameter'] }, { t: 'Evolving (your slides: elevation)', k: ['evolv|elevat'] } ],
+      model: 'The ABCDE rule checks moles for signs of malignant melanoma. A is asymmetry, B is border (blurry or jagged), C is color (more than one), D is diameter (bigger than a pencil eraser), and E is evolving (the mole changes in size, shape, or color over time). Our class slides say elevation; a mole that becomes raised is one kind of change.' }
   ]
 });
