@@ -470,6 +470,17 @@
    "match": [
     "mitosis"
    ]
+  },
+  {
+   "id": "u23.meiosis",
+   "name": "Meiosis Lab",
+   "short": "Meiosis Lab",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "meiosis"
+   ]
   }
  ]
 }
