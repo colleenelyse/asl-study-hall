@@ -437,6 +437,17 @@
    "match": [
     "units"
    ]
+  },
+  {
+   "id": "u23.decoder",
+   "name": "Protein Decoder (decode a gene, mutation detective)",
+   "short": "Protein Decoder",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "decoder"
+   ]
   }
  ]
 }
