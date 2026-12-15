@@ -182,12 +182,96 @@
   var f76q12 = PG('ABCD', 96, 6, 3.5, 'Parallelogram ABCD. Angle A is 8x degrees. Angle B is 5x plus 24 degrees. Angle C is 4y degrees.', { ang: [['DAB', '(8x)°'], ['ABC', '(5x + 24)°'], ['BCD', '(4y)°']] });
   var f76ex3 = dlab(RC('ABCD', 5, 5, 'Square ABCD with diagonals AC and BD. AC is 5x minus 8. BD is 3x plus 6.', { tick: [['AB', 1], ['BC', 1], ['CD', 1], ['DA', 1]] }), 'ABCD', '5x − 8', '3x + 6');
 
+  /* ---------- 7.7 figures ---------- */
+  var f77def = PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD. AB and DC have one parallel arrow each. AD and BC have two parallel arrows each.');
+  var f77sides = PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD. AB and DC have one tick each. AD and BC have two ticks each. There are no arrows.', { tick: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]] }, true);
+  var f77angs = PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD. Angles A and C have one arc each. Angles B and D have two arcs each. No sides are marked.', { ang: [['DAB', '', 1, 'b'], ['BCD', '', 1, 'b'], ['ABC', '', 2, 'a'], ['CDA', '', 2, 'a']] }, true);
+  var f77diag = diag(PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD with diagonals AC and BD meeting at E. AE and EC have one tick each. BE and ED have two ticks each.', { tick: [['AE', 1], ['EC', 1], ['BE', 2], ['ED', 2]] }, true), 'ABCD', 'E');
+  f77diag.at = { E: 'n' };
+  var f77one = PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD. AB and DC each have one tick and one parallel arrow. AD and BC have no marks.', { tick: [['AB', 1], ['DC', 1]], par: [['AB', 1, 0.3], ['DC', 1, 0.3]] }, true);
+  var f77kite = KT('ABCD', 110, 70, 'Kite ABCD. AB and AD have one tick each. CB and CD have two ticks each. Each pair of congruent sides is next to each other.');
+  var f77iso = TZ('ABCD', 65, 65, 8, 3.5, 'Isosceles trapezoid ABCD. AB and DC have parallel arrows. Legs AD and BC have one tick each.', { tick: isoTicks('ABCD') });
+  var f77ex1 = PG('PQRS', 70, 6, 3.5, 'Quadrilateral PQRS. Angles P and R have one arc each. Angles Q and S have two arcs each. No sides are marked.', { ang: [['SPQ', '', 1, 'b'], ['QRS', '', 1, 'b'], ['PQR', '', 2, 'a'], ['RSP', '', 2, 'a']] }, true);
+  var f77ex2 = diag(PG('ABCD', 60, 7, 4, 'Quadrilateral ABCD with diagonals meeting at E. AE is 2x plus 3. EC is x plus 8. BE is 3y minus 1. ED is y plus 7.', { sl: [['AE', '2x + 3', -1], ['EC', 'x + 8', -1], ['BE', '3y − 1', 1], ['ED', 'y + 7', 1]] }, true), 'ABCD', 'E');
+  f77ex2.at = { E: 'n' };
+  var f77ex3 = diag(PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD with diagonals AC and BD meeting at E. No marks.', {}, true), 'ABCD', 'E');
+  f77ex3.at = { E: 'n' };
+  var f77q1 = PG('WXYZ', 65, 6, 3.5, 'Quadrilateral WXYZ. WX and ZY have one tick each. WZ and XY have two ticks each. There are no arrows.', { tick: [['WX', 1], ['ZY', 1], ['WZ', 2], ['XY', 2]] }, true);
+  var f77q2 = diag(PG('FGHJ', 60, 6, 3.5, 'Quadrilateral FGHJ with diagonals FH and GJ meeting at K. FK and KH have one tick each. GK and KJ have two ticks each.', { tick: [['FK', 1], ['KH', 1], ['GK', 2], ['KJ', 2]] }, true), 'FGHJ', 'K');
+  f77q2.at = { K: 'n' };
+  var f77q3 = PG('ABCD', 70, 6, 4, 'Quadrilateral ABCD. AD and BC each have one tick and one parallel arrow. AB and DC have no marks.', { tick: [['AD', 1], ['BC', 1]], par: [['AD', 1, 0.3], ['BC', 1, 0.3]] }, true);
+  var f77q4 = KT('PQRS', 100, 64, 'Quadrilateral PQRS with P at the top, Q on the left, R at the bottom, and S on the right. PQ and PS have one tick each. RQ and RS have two ticks each.');
+  var f77q5 = TZ('ABCD', 62, 62, 8, 3.5, 'Quadrilateral ABCD. AB and DC have parallel arrows. AD and BC have one tick each.', { tick: isoTicks('ABCD') });
+  var f77q6 = PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD. AB is 3x minus 5. DC is 2x plus 4. AD and BC have two ticks each.', { tick: [['AD', 2], ['BC', 2]], sl: [['AB', '3x − 5'], ['DC', '2x + 4']] }, true);
+  var f77q7 = diag(PG('ABCD', 60, 7, 4, 'Quadrilateral ABCD with diagonals meeting at E. AE is 4x minus 7. EC is 2x plus 5. BE and ED have two ticks each.', { sl: [['AE', '4x − 7', -1], ['EC', '2x + 5', -1]], tick: [['BE', 2], ['ED', 2]] }, true), 'ABCD', 'E');
+  f77q7.at = { E: 'n' };
+  var f77q8 = PG('ABCD', 85, 6, 4, 'Quadrilateral ABCD. Angle A is 5x plus 10 degrees. Angle B is 2y plus 5 degrees. Angle C is 3x plus 40 degrees. Angle D is y plus 50 degrees.', { ang: [['DAB', '(5x + 10)°', 1, null, 40], ['ABC', '(2y + 5)°', 1, null, 40], ['BCD', '(3x + 40)°', 1, null, 40], ['CDA', '(y + 50)°', 1, null, 40]] }, true);
+  var f77q9 = PG('ABCD', 65, 6.5, 5, 'Quadrilateral ABCD. AB is 2x plus 1. DC is x plus 7. AD is y plus 3. BC is 3y minus 11.', { sl: [['AB', '2x + 1'], ['DC', 'x + 7'], ['AD', 'y + 3'], ['BC', '3y − 11']] }, true);
+  var f77pf = PG('ABCD', 60, 6, 3.5, 'Quadrilateral ABCD with diagonal AC. AB and DC have one tick each. Angle BAC and angle DCA have one arc each.', { s: ['AC'], tick: [['AB', 1], ['DC', 1]], ang: [['BAC', '', 1, 'b', 44], ['DCA', '', 1, 'b', 44]] }, true);
+
+  /* ---------- 7.8 figures ---------- */
+  // regular polygon: names in counterclockwise order, bottom side flat, radius r, centered at (0, 0)
+  function regP(n, r) {
+    var k = n.length, P = {}, a0 = -90 - 180 / k;
+    for (var i = 0; i < k; i++) P[n.charAt(i)] = [r2(r * Math.cos((a0 + 360 * i / k) * R)), r2(r * Math.sin((a0 + 360 * i / k) * R))];
+    return P;
+  }
+  function allTicks(n) { var t = []; for (var i = 0; i < n.length; i++) t.push([n.charAt(i) + n.charAt((i + 1) % n.length), 1]); return t; }
+  // polygon with these interior angles (counterclockwise from n[0]); the first n − 2 side lengths are given, the last two close it
+  function polyA(n, angs, sides) {
+    var k = n.length, P = {}, x = 0, y = 0, h = 0, heads = [], i;
+    for (i = 0; i < k; i++) { if (i > 0) h += 180 - angs[i]; heads.push(h * R); }
+    P[n.charAt(0)] = [0, 0];
+    for (i = 0; i < k - 2; i++) { x += sides[i] * Math.cos(heads[i]); y += sides[i] * Math.sin(heads[i]); P[n.charAt(i + 1)] = [r2(x), r2(y)]; }
+    var u = [Math.cos(heads[k - 2]), Math.sin(heads[k - 2])], v = [Math.cos(heads[k - 1]), Math.sin(heads[k - 1])];
+    var a = (-x * v[1] + y * v[0]) / (u[0] * v[1] - u[1] * v[0]);
+    P[n.charAt(k - 1)] = [r2(x + a * u[0]), r2(y + a * u[1])];
+    return P;
+  }
+  function pva(n, i) { var k = n.length; return n.charAt((i + k - 1) % k) + n.charAt(i) + n.charAt((i + 1) % k); }
+  // exterior angles: extend each side past its end corner (hidden points _1, _2, ...); labs[i] labels the exterior angle at corner i
+  function extA(F, n, labs, len) {
+    var k = n.length, P = F.P;
+    for (var i = 0; i < k; i++) {
+      var p = P[n.charAt((i + k - 1) % k)], q = P[n.charAt(i)], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.sqrt(dx * dx + dy * dy), e = '_' + (i + 1);
+      P[e] = [r2(q[0] + dx / L * len), r2(q[1] + dy / L * len)];
+      F.s.push([n.charAt(i) + e, 'dash']);
+      F.ang = (F.ang || []).concat([[e + n.charAt(i) + n.charAt((i + 1) % k), labs[i], 1, null, 26]]);
+    }
+    return F;
+  }
+  var f78main = { alt: 'Regular hexagon ABCDEF. Dashed diagonals AC, AD, and AE come from corner A and cut it into 4 triangles, numbered 1 to 4.',
+    P: regP('ABCDEF', 4), s: ['ABCDEFA', ['AC', 'dash'], ['AD', 'dash'], ['AE', 'dash']],
+    poly: [['ABC', 'a', 0.15], ['ACD', 'b', 0.15], ['ADE', 'c', 0.15], ['AEF', 'e', 0.15]] };
+  (function () { var P = f78main.P, T = ['ABC', 'ACD', 'ADE', 'AEF']; f78main.txt = [];
+    for (var i = 0; i < 4; i++) { var a = P[T[i].charAt(0)], b = P[T[i].charAt(1)], c = P[T[i].charAt(2)];
+      f78main.txt.push([r2((a[0] + b[0] + c[0]) / 3), r2((a[1] + b[1] + c[1]) / 3) - 0.3, String(i + 1), 18]); } })();
+  var f78ext = extA({ alt: 'Pentagon ABCDE. Each side is extended past a corner with a dashed segment. The five exterior angles are numbered 1 to 5.',
+    P: polyA('ABCDE', [110, 100, 115, 105, 110], [5, 4, 4]), s: ['ABCDEA'] }, 'ABCDE', ['1', '2', '3', '4', '5'], 1.6);
+  var f78ex1 = { alt: 'Regular octagon ABCDEFGH with all eight sides marked congruent. Angle B is marked with a question mark.',
+    P: regP('ABCDEFGH', 4), s: ['ABCDEFGHA'], tick: allTicks('ABCDEFGH'), ang: [['ABC', '?']] };
+  var f78ex3 = { alt: 'Pentagon ABCDE. Angle A is 110 degrees. Angle B is 95 degrees. Angle C is 2x plus 10 degrees. Angle D is 3x minus 5 degrees. Angle E is 120 degrees.',
+    P: polyA('ABCDE', [110, 95, 94, 121, 120], [5, 4, 4]), s: ['ABCDEA'],
+    ang: [[pva('ABCDE', 0), '110°'], [pva('ABCDE', 1), '95°'], [pva('ABCDE', 2), '(2x + 10)°', 1, null, 34], [pva('ABCDE', 3), '(3x − 5)°', 1, null, 34], [pva('ABCDE', 4), '120°']] };
+  var f78q9 = { alt: 'Pentagon ABCDE. Angle A is 100 degrees. Angle B is 115 degrees. Angle C is a right angle. Angle D is 125 degrees. Angle E is x degrees.',
+    P: polyA('ABCDE', [100, 115, 90, 125, 110], [5, 4, 4]), s: ['ABCDEA'], rt: [pva('ABCDE', 2)],
+    ang: [[pva('ABCDE', 0), '100°'], [pva('ABCDE', 1), '115°'], [pva('ABCDE', 3), '125°'], [pva('ABCDE', 4), 'x°']] };
+  var f78q10 = { alt: 'Hexagon ABCDEF. Angle A is 125 degrees. Angle B is 130 degrees. Angle C is 110 degrees. Angle D is 135 degrees. Angle E is 2x plus 10 degrees. Angle F is x plus 30 degrees.',
+    P: polyA('ABCDEF', [125, 130, 110, 135, 130, 90], [4, 3, 3, 3]), s: ['ABCDEFA'],
+    ang: [[pva('ABCDEF', 0), '125°'], [pva('ABCDEF', 1), '130°'], [pva('ABCDEF', 2), '110°'], [pva('ABCDEF', 3), '135°'], [pva('ABCDEF', 4), '(2x + 10)°', 1, null, 34], [pva('ABCDEF', 5), '(x + 30)°', 1, null, 34]] };
+  var f78q11 = extA({ alt: 'Pentagon ABCDE with one exterior angle at each corner. The exterior angles are 70 degrees at A, 80 degrees at B, 65 degrees at C, 75 degrees at D, and x degrees at E.',
+    P: polyA('ABCDE', [110, 100, 115, 105, 110], [5, 4, 4]), s: ['ABCDEA'] }, 'ABCDE', ['70°', '80°', '65°', '75°', 'x°'], 1.6);
+
   var Y = '✓', N = '—';
   function row(name, v) { var h = '<tr><td>' + name + '</td>'; for (var i = 0; i < v.length; i++) h += '<td>' + (v.charAt(i) === '1' ? Y : N) + '</td>'; return h + '</tr>'; }
   var TABLE = '<table class="dt"><tr><th>Property</th><th>Parallelogram</th><th>Rectangle</th><th>Rhombus</th><th>Square</th><th>Kite</th><th>Isosceles trapezoid</th></tr>' +
     row('Both pairs of opposite sides ∥', '111100') + row('Both pairs of opposite sides ≅', '111100') + row('Both pairs of opposite angles ≅', '111100') +
     row('Diagonals bisect each other', '111100') + row('4 right angles', '010100') + row('4 ≅ sides', '001100') +
     row('Diagonals ≅', '010101') + row('Diagonals ⊥', '001110') + '</table>';
+
+  var NAMES = '<table class="dt"><tr><th>Sides</th><th>Name</th></tr><tr><td>3</td><td>triangle</td></tr><tr><td>4</td><td>quadrilateral</td></tr><tr><td>5</td><td>pentagon</td></tr>' +
+    '<tr><td>6</td><td>hexagon</td></tr><tr><td>7</td><td>heptagon</td></tr><tr><td>8</td><td>octagon</td></tr><tr><td>9</td><td>nonagon</td></tr>' +
+    '<tr><td>10</td><td>decagon</td></tr><tr><td>11</td><td>hendecagon</td></tr><tr><td>12</td><td>dodecagon</td></tr><tr><td>n</td><td>n-gon (a 15-gon has 15 sides)</td></tr></table>';
 
   GEO.U[7] = {
     lessons: [
@@ -389,7 +473,80 @@
               'AC = 5(7) − 8 = 27. Check: 3(7) + 6 = 27. ✓'],
             a: 'x = 7, AC = 27' }
         ],
-        tips: ['To test “always,” try to draw one that breaks the rule. If you can, it is not always true.', 'Name the most specific shape you know in your reason: “If square, then…” is better than “If quadrilateral, then…”.'] }
+        tips: ['To test “always,” try to draw one that breaks the rule. If you can, it is not always true.', 'Name the most specific shape you know in your reason: “If square, then…” is better than “If quadrilateral, then…”.'] },
+
+      /* ---------------- 7.7 ---------------- */
+      { id: '7.7', h: 'Proving a Quadrilateral Is a Parallelogram',
+        goal: 'Pick the test that proves a quadrilateral is a parallelogram, find x and y so it must be one, and give the if-then reason.',
+        f: f77diag,
+        b: [
+          'In 7.1 you KNEW the shape was a parallelogram: “If parallelogram, then ___.” Now you go the other way. You use the marks to <b>prove</b> it is a parallelogram. These reasons are <b>converses</b>, so “parallelogram” moves to the END: “If ___, then parallelogram.”',
+          { t: '<b>The definition:</b> If both pairs of opposite sides are ∥, then parallelogram.', f: f77def },
+          { t: 'If <b>both pairs of opposite sides are ≅</b>, then parallelogram.', f: f77sides },
+          { t: 'If <b>both pairs of opposite angles are ≅</b>, then parallelogram.', f: f77angs },
+          { t: 'If <b>the diagonals bisect each other</b>, then parallelogram. Each diagonal is cut into two ≅ pieces.', f: f77diag },
+          { t: 'If <b>one pair of opposite sides is both ≅ and ∥</b>, then parallelogram. The SAME pair needs both marks.', f: f77one },
+          { t: '<b>Not enough:</b> two pairs of ≅ sides that are <b>consecutive</b> (next to each other). That shape can be a kite.', f: f77kite },
+          { t: '<b>Not enough:</b> one pair of sides ∥ and the OTHER pair ≅. That shape can be an isosceles trapezoid.', f: f77iso }
+        ],
+        ex: [
+          { q: 'Which test proves PQRS is a parallelogram? Write the reason.', f: f77ex1,
+            steps: ['Read the marks. ∠P and ∠R have one arc each, so ∠P ≅ ∠R. ∠Q and ∠S have two arcs each, so ∠Q ≅ ∠S.',
+              '∠P and ∠R are across from each other. So are ∠Q and ∠S. Both pairs of OPPOSITE angles are ≅.',
+              'No sides are marked, so the side tests do not apply.',
+              'Reason: If both pairs of opposite angles are ≅, then parallelogram.'],
+            a: 'Both pairs of opposite angles are ≅, so PQRS is a parallelogram.' },
+          { q: 'The diagonals of ABCD meet at E. AE = 2x + 3, EC = x + 8, BE = 3y − 1, and ED = y + 7. Find x and y so that ABCD must be a parallelogram.', f: f77ex2,
+            steps: ['Use the diagonal test: If the diagonals bisect each other, then parallelogram. So we need AE = EC and BE = ED.',
+              'AE = EC: 2x + 3 = x + 8. Subtract x: x + 3 = 8. So x = 5.',
+              'BE = ED: 3y − 1 = y + 7. Subtract y: 2y − 1 = 7. Add 1: 2y = 8. So y = 4.',
+              'Check: AE = 13 and EC = 13. BE = 11 and ED = 11. ✓'],
+            a: 'x = 5, y = 4' },
+          { q: 'Given: E is the midpoint of <span class="ov">AC</span> and of <span class="ov">BD</span>. Prove: ABCD is a parallelogram.', f: f77ex3,
+            steps: ['1. E is the midpoint of <span class="ov">AC</span> and of <span class="ov">BD</span>. Reason: Given.',
+              '2. <span class="ov">AE</span> ≅ <span class="ov">EC</span> and <span class="ov">BE</span> ≅ <span class="ov">ED</span>. Reason: If midpoint, then it divides the segment into two ≅ segments.',
+              '3. <span class="ov">AC</span> and <span class="ov">BD</span> bisect each other. Reason: Definition of bisect (each one is cut into two ≅ pieces).',
+              '4. ABCD is a parallelogram. Reason: If the diagonals bisect each other, then parallelogram.'],
+            a: 'ABCD is a parallelogram, because its diagonals bisect each other.' }
+        ],
+        tips: ['Proving it IS a parallelogram? The word “parallelogram” goes at the END of your reason.', 'Find x and y so it must be a parallelogram: set the matching parts equal, just like in 7.1.', 'Check that the ≅ sides are ACROSS from each other. Next to each other = maybe a kite.'] },
+
+      /* ---------------- 7.8 ---------------- */
+      { id: '7.8', h: 'Angles of Polygons',
+        goal: 'Find the interior and exterior angle sums of any polygon, find each angle of a regular polygon, and work backward to find the number of sides.',
+        f: f78main,
+        b: [
+          'A <b>polygon</b> is a closed shape made of straight sides. Its name tells how many sides (n) it has: ' + NAMES,
+          { t: 'Draw every diagonal from ONE corner. They cut the polygon into <b>n − 2 triangles</b>, and each triangle has 180°. A hexagon makes 4 triangles: 4 · 180 = 720°.', f: f78main },
+          '<b>Polygon Interior Angles Theorem:</b> If a convex polygon has n sides, then its interior angles add to <b>(n − 2) · 180°</b>. (Convex means no corner points inward.)',
+          'A <b>regular polygon</b> has all sides ≅ and all angles ≅. Each interior angle = (n − 2) · 180° ÷ n.',
+          { t: 'An <b>exterior angle</b> is made by extending a side past a corner. At each corner, interior + exterior = 180°, because they form a linear pair.', f: f78ext },
+          '<b>Polygon Exterior Angles Theorem:</b> If a polygon is convex, then its exterior angles, one at each corner, add to <b>360°</b>. That is true for EVERY convex polygon, no matter how many sides.',
+          'Each exterior angle of a regular polygon = <b>360° ÷ n</b>.',
+          'Work backward to find n. From one exterior angle: n = 360 ÷ exterior. From one interior angle: find the exterior first (180 − interior). From the sum: divide by 180, then add 2.'
+        ],
+        ex: [
+          { q: 'A stop sign is a regular octagon. Find the sum of its interior angles. Then find each interior angle.', f: f78ex1,
+            steps: ['An octagon has n = 8 sides.',
+              'Sum = (8 − 2) · 180 = 6 · 180 = 1080°. Reason: If a convex polygon has n sides, then its interior angles add to (n − 2) · 180°.',
+              'Regular means all 8 angles are ≅: 1080 ÷ 8 = 135°.',
+              'Check with the exterior angle: 360 ÷ 8 = 45°, and 180 − 45 = 135°. ✓'],
+            a: 'Sum = 1080°. Each interior angle = 135°.' },
+          { q: 'Each interior angle of a regular polygon is 150°. How many sides does it have? Name it.',
+            steps: ['Find the exterior angle first: 180 − 150 = 30°.',
+              'The exterior angles add to 360°, and they are all ≅: n = 360 ÷ 30 = 12.',
+              'A 12-sided polygon is a dodecagon.',
+              'Check: (12 − 2) · 180 = 1800°, and 1800 ÷ 12 = 150°. ✓'],
+            a: '12 sides: a dodecagon' },
+          { q: 'Find x, m∠C, and m∠D in pentagon ABCDE.', f: f78ex3,
+            steps: ['A pentagon has 5 sides. Sum = (5 − 2) · 180 = 540°.',
+              'Equation: 110 + 95 + (2x + 10) + (3x − 5) + 120 = 540.',
+              'Combine like terms: 5x + 330 = 540. Subtract 330: 5x = 210. Divide by 5: x = 42.',
+              'm∠C = 2(42) + 10 = 94°. m∠D = 3(42) − 5 = 121°.',
+              'Check: 110 + 95 + 94 + 121 + 120 = 540. ✓'],
+            a: 'x = 42, m∠C = 94°, m∠D = 121°' }
+        ],
+        tips: ['Interior sum: (n − 2) · 180. Exterior sum: always 360.', 'Finding n? Go through the EXTERIOR angle: n = 360 ÷ exterior.', 'Interior + exterior at one corner = 180°.'] }
     ],
 
     traps: [
@@ -402,7 +559,11 @@
       ['Kite opposite sides', 'A kite’s ≅ sides are next to each other, not across from each other. A kite is not a parallelogram.'],
       ['Trapezoid 180° pair', 'In a trapezoid, the angles along one LEG add to 180°. The two angles on the same base do not (unless you know more).'],
       ['A reason with no shape', 'Every reason starts with the shape you know: “If rhombus, then the diagonals are ⊥.” Saying only “diagonals are ⊥” is not a full reason.'],
-      ['Using a property the shape does not have', 'Before you use a property, check the chart. “If parallelogram, then diagonals are ≅” is FALSE; that is a rectangle rule.']
+      ['Using a property the shape does not have', 'Before you use a property, check the chart. “If parallelogram, then diagonals are ≅” is FALSE; that is a rectangle rule.'],
+      ['Backward reason when proving a parallelogram', 'When you PROVE a shape is a parallelogram, “parallelogram” goes at the end: “If both pairs of opposite sides are ≅, then parallelogram.” A reason that starts “If parallelogram, then…” assumes what you are trying to prove.'],
+      ['Kites and isosceles trapezoids are not proof', 'Two pairs of ≅ sides prove a parallelogram only when they are OPPOSITE pairs. Consecutive pairs can make a kite. One pair ∥ and the other pair ≅ can make an isosceles trapezoid. For the one-pair test, the SAME pair must be ≅ and ∥.'],
+      ['n instead of n − 2', 'The interior angle sum is (n − 2) · 180°, not n · 180°. A pentagon has 540°, not 900°.'],
+      ['Dividing 360 by an interior angle', 'To find n from one angle, divide 360 by the EXTERIOR angle. If you are given the interior angle, subtract it from 180 first.']
     ],
 
     cards: [
@@ -430,7 +591,18 @@
       ['Always, sometimes, never', 'Always = true for every one. Sometimes = true for some. Never = true for none. Example: a square is ALWAYS a rectangle.'],
       ['Which shapes have ≅ diagonals?', 'Rectangle, square, and isosceles trapezoid.'],
       ['Which shapes have ⊥ diagonals?', 'Rhombus, square, and kite.'],
-      ['Equiangular', 'All angles are equal. A rectangle is equiangular (all 90°). A rhombus is only sometimes equiangular.']
+      ['Equiangular', 'All angles are equal. A rectangle is equiangular (all 90°). A rhombus is only sometimes equiangular.'],
+      ['Proving a parallelogram (sides)', 'If both pairs of opposite sides are ≅, then parallelogram. Also: if both pairs of opposite sides are ∥, then parallelogram (the definition).', f77sides],
+      ['Proving a parallelogram (angles)', 'If both pairs of opposite angles are ≅, then parallelogram.', f77angs],
+      ['Proving a parallelogram (diagonals)', 'If the diagonals bisect each other, then parallelogram.', f77diag],
+      ['Proving a parallelogram (one pair)', 'If one pair of opposite sides is both ≅ and ∥, then parallelogram. The same pair needs both marks.', f77one],
+      ['NOT enough to prove a parallelogram', 'Two pairs of consecutive ≅ sides (could be a kite). One pair ∥ and the other pair ≅ (could be an isosceles trapezoid).'],
+      ['Polygon names', '5 pentagon, 6 hexagon, 7 heptagon, 8 octagon, 9 nonagon, 10 decagon, 11 hendecagon, 12 dodecagon. Any other number: n-gon (a 15-gon).'],
+      ['Interior angle sum', '(n − 2) · 180°. Example: a hexagon has (6 − 2) · 180 = 720°.', f78main],
+      ['Each interior angle of a regular polygon', '(n − 2) · 180° ÷ n. Example: a regular octagon has 1080 ÷ 8 = 135° at each corner.'],
+      ['Exterior angle sum', 'One exterior angle at each corner of a convex polygon. They always add to 360°, for any number of sides.', f78ext],
+      ['Each exterior angle of a regular polygon', '360° ÷ n. Example: a regular decagon has 360 ÷ 10 = 36°.'],
+      ['Regular polygon', 'A polygon with all sides ≅ and all angles ≅. Example: a stop sign (regular octagon).']
     ],
 
     q: [
@@ -1092,7 +1264,243 @@
           'A rhombus’s diagonals are ⊥. These are not.',
           'A kite’s diagonals are ⊥ and do not usually bisect each other.'],
         h: 'Use the chart. Which column has “bisect” and “≅” but not “⊥”?',
-        sol: ['Diagonals bisect each other → parallelogram.', 'Diagonals ≅ → rectangle (or square).', 'Not ⊥ → not a square. It is a rectangle.'], lvl: 2 }
+        sol: ['Diagonals bisect each other → parallelogram.', 'Diagonals ≅ → rectangle (or square).', 'Not ⊥ → not a square. It is a rectangle.'], lvl: 2 },
+
+      /* ===== 7.7 ===== */
+      { t: '7.7', q: 'Which test proves WXYZ is a parallelogram?', f: f77q1,
+        c: ['Both pairs of opposite sides are ≅.', 'Both pairs of opposite sides are ∥.', 'The diagonals bisect each other.', 'One pair of opposite sides is both ≅ and ∥.'],
+        w: ['WX ≅ ZY (one tick) and WZ ≅ XY (two ticks). Both pairs of opposite sides are ≅.',
+          'Parallel sides are shown with arrows. This figure has ticks, not arrows.',
+          'No diagonals are drawn or marked.',
+          'No side has an arrow, so we do not know that any sides are ∥.'],
+        h: 'Ticks mean ≅. Arrows mean ∥. Which marks do you see?',
+        sol: ['The ticks show WX ≅ ZY and WZ ≅ XY.', 'Those are both pairs of opposite sides.', 'Reason: If both pairs of opposite sides are ≅, then parallelogram.'], lvl: 1 },
+      { t: '7.7', q: 'The diagonals of FGHJ meet at K. Which reason proves FGHJ is a parallelogram?', f: f77q2,
+        c: ['If the diagonals bisect each other, then parallelogram.', 'If the diagonals are ≅, then parallelogram.', 'If parallelogram, then the diagonals bisect each other.', 'If both pairs of opposite sides are ≅, then parallelogram.'],
+        w: ['FK ≅ KH and GK ≅ KJ, so K cuts each diagonal into two ≅ pieces. The diagonals bisect each other.',
+          'The marks do not say the two diagonals are the same length, and ≅ diagonals alone do not prove a parallelogram (an isosceles trapezoid has them).',
+          'This is backward. It starts with “parallelogram,” which is what we are trying to prove.',
+          'The ticks are on the pieces of the diagonals, not on the sides.'],
+        h: 'The ticks are on the pieces of the diagonals. What does that say about K?',
+        sol: ['FK ≅ KH: K is the midpoint of <span class="ov">FH</span>.', 'GK ≅ KJ: K is the midpoint of <span class="ov">GJ</span>.', 'Reason: If the diagonals bisect each other, then parallelogram.'], lvl: 1 },
+      { t: '7.7', q: 'Which test proves ABCD is a parallelogram?', f: f77q3,
+        c: ['One pair of opposite sides is both ≅ and ∥.', 'Both pairs of opposite sides are ∥.', 'Both pairs of opposite sides are ≅.', 'It cannot be proven from these marks.'],
+        w: ['<span class="ov">AD</span> and <span class="ov">BC</span> have a tick AND an arrow each. One pair of opposite sides is both ≅ and ∥.',
+          'Only one pair has arrows. <span class="ov">AB</span> and <span class="ov">DC</span> have no marks.',
+          'Only one pair has ticks. <span class="ov">AB</span> and <span class="ov">DC</span> have no marks.',
+          'One pair that is both ≅ and ∥ is enough. That is one of the tests.'],
+        h: 'Look at one pair of sides. Does it have ticks, arrows, or both?',
+        sol: ['AD and BC have one tick each: <span class="ov">AD</span> ≅ <span class="ov">BC</span>.', 'They also have one arrow each: <span class="ov">AD</span> ∥ <span class="ov">BC</span>.', 'Reason: If one pair of opposite sides is both ≅ and ∥, then parallelogram.'], lvl: 1 },
+      { t: '7.7', q: 'Do the marks prove PQRS is a parallelogram?', f: f77q4,
+        c: ['No. The ≅ sides are consecutive, so PQRS can be a kite.', 'Yes. Both pairs of opposite sides are ≅.', 'Yes. It has two pairs of ≅ sides.', 'Yes. One pair of opposite sides is both ≅ and ∥.'],
+        w: ['PQ ≅ PS and RQ ≅ RS. Each ≅ pair meets at a corner, so they are next to each other. That is a kite, not a parallelogram.',
+          'PQ and PS share corner P. They are consecutive, not opposite.',
+          'Two pairs of ≅ sides only work when the pairs are OPPOSITE. Here they are next to each other.',
+          'No sides are marked parallel.'],
+        h: 'Are the sides with one tick across from each other, or next to each other?',
+        sol: ['PQ and PS both touch P: they are consecutive.', 'RQ and RS both touch R: they are consecutive.', 'Two pairs of consecutive ≅ sides make a kite. That does not prove a parallelogram.'], lvl: 1 },
+      { t: '7.7', q: 'In ABCD, <span class="ov">AB</span> ∥ <span class="ov">DC</span> and <span class="ov">AD</span> ≅ <span class="ov">BC</span>. Does that prove ABCD is a parallelogram?', f: f77q5,
+        c: ['No. ABCD can be an isosceles trapezoid.', 'Yes. One pair of opposite sides is both ≅ and ∥.', 'Yes. Both pairs of opposite sides are ≅.', 'Yes. Both pairs of opposite sides are ∥.'],
+        w: ['One pair is ∥ and the OTHER pair is ≅. An isosceles trapezoid fits these marks, and it is not a parallelogram.',
+          'The ≅ pair and the ∥ pair are different pairs. The one-pair test needs the SAME pair to be both ≅ and ∥.',
+          'Only one pair (the legs) is marked ≅.',
+          'Only one pair (the bases) is marked ∥.'],
+        h: 'Which pair has the arrows? Which pair has the ticks? Is it the same pair?',
+        sol: ['The arrows are on AB and DC. The ticks are on AD and BC.', 'That is one pair ∥ and a different pair ≅.', 'An isosceles trapezoid has exactly these marks, so this does not prove a parallelogram.'], lvl: 2 },
+      { t: '7.7', q: 'In ABCD, AD ≅ BC as marked. AB = 3x − 5 and DC = 2x + 4. For what value of x must ABCD be a parallelogram?', f: f77q6,
+        c: ['x = 9', 'x = −1', 'x = 22', 'x = 1.8'],
+        w: ['Both pairs of opposite sides must be ≅: 3x − 5 = 2x + 4, so x = 9.',
+          'That subtracted 5 instead of adding it: x = 4 − 5. Undo − 5 by adding 5.',
+          '22 is the length AB = 3(9) − 5. The question asks for x.',
+          'That added 2x to 3x instead of subtracting: 5x − 5 = 4. Get the x terms on ONE side by subtracting 2x.'],
+        h: 'One pair of opposite sides is already ≅. Make the other pair ≅ too.',
+        sol: ['Reason: If both pairs of opposite sides are ≅, then parallelogram.', 'Equation: 3x − 5 = 2x + 4.', 'Subtract 2x: x − 5 = 4. Add 5: x = 9.', 'Check: AB = 22 and DC = 22. ✓'], lvl: 1 },
+      { t: '7.7', q: 'The diagonals of ABCD meet at E. BE ≅ ED as marked. AE = 4x − 7 and EC = 2x + 5. For what value of x must ABCD be a parallelogram?', f: f77q7,
+        c: ['x = 6', 'x = −1', 'x = 17', 'x = 2'],
+        w: ['The diagonals must bisect each other: 4x − 7 = 2x + 5, so 2x = 12 and x = 6.',
+          'That subtracted 7 instead of adding it: 2x = 5 − 7 = −2.',
+          '17 is the length AE = 4(6) − 7. The question asks for x.',
+          'That added 2x to 4x: 6x − 7 = 5, so 6x = 12. Subtract 2x instead.'],
+        h: 'BD is already cut in half. Make AE equal EC.',
+        sol: ['Reason: If the diagonals bisect each other, then parallelogram.', 'Equation: 4x − 7 = 2x + 5.', 'Subtract 2x: 2x − 7 = 5. Add 7: 2x = 12. So x = 6.', 'Check: AE = 17 and EC = 17. ✓'], lvl: 1 },
+      { t: '7.7', q: 'm∠A = (5x + 10)°, m∠B = (2y + 5)°, m∠C = (3x + 40)°, and m∠D = (y + 50)°. Find x and y so that ABCD must be a parallelogram.', f: f77q8,
+        c: ['x = 15, y = 45', 'x = 85, y = 95', 'x = 25, y = 45', 'x = 15, y = 55'],
+        w: ['∠A ≅ ∠C: 5x + 10 = 3x + 40, so x = 15. ∠B ≅ ∠D: 2y + 5 = y + 50, so y = 45. Check: 85 + 95 + 85 + 95 = 360. ✓',
+          '85 and 95 are the angle measures. The question asks for x and y.',
+          'That added 10 instead of subtracting it: 2x = 50. It should be 2x = 30.',
+          'That forgot to subtract the 5: y = 50 + 5. It should be y = 50 − 5 = 45.'],
+        h: 'Use the opposite-angles test. Which angle is across from ∠A? From ∠B?',
+        sol: ['Reason: If both pairs of opposite angles are ≅, then parallelogram.', '5x + 10 = 3x + 40 → 2x = 30 → x = 15. So m∠A = m∠C = 85°.', '2y + 5 = y + 50 → y = 45. So m∠B = m∠D = 95°.', 'Check: 85 + 95 = 180, as consecutive angles of a parallelogram should be. ✓'], lvl: 2 },
+      { t: '7.7', q: 'AB = 2x + 1, DC = x + 7, AD = y + 3, and BC = 3y − 11. Find x and y so that ABCD must be a parallelogram.', f: f77q9,
+        c: ['x = 6, y = 7', 'x = 6, y = 4', 'x = 13, y = 10', 'x = 2, y = 7'],
+        w: ['2x + 1 = x + 7 gives x = 6. y + 3 = 3y − 11 gives 14 = 2y, so y = 7.',
+          'That used 11 − 3 = 8 instead of 11 + 3 = 14. From 3 = 2y − 11, add 11 to both sides: 14 = 2y.',
+          '13 and 10 are the side lengths AB and AD, not x and y.',
+          'That added x to 2x: 3x + 1 = 7. Subtract x from both sides instead.'],
+        h: 'Make two equations, one for each pair of opposite sides.',
+        sol: ['Reason: If both pairs of opposite sides are ≅, then parallelogram.', '2x + 1 = x + 7 → x + 1 = 7 → x = 6.', 'y + 3 = 3y − 11 → 3 = 2y − 11 → 14 = 2y → y = 7.', 'Check: AB = DC = 13 and AD = BC = 10. ✓'], lvl: 2 },
+      { t: '7.7', q: 'Which of these is NOT enough to prove a quadrilateral is a parallelogram?',
+        c: ['Two pairs of consecutive sides are ≅.', 'Both pairs of opposite sides are ≅.', 'The diagonals bisect each other.', 'One pair of opposite sides is both ≅ and ∥.'],
+        w: ['Consecutive ≅ pairs can make a kite, which is not a parallelogram.',
+          'This is one of the tests. It proves a parallelogram.',
+          'This is one of the tests. It proves a parallelogram.',
+          'This is one of the tests. It proves a parallelogram.'],
+        h: 'Which description also fits a kite?',
+        sol: ['The tests: both pairs of opposite sides ∥, both pairs of opposite sides ≅, both pairs of opposite angles ≅, diagonals bisect each other, or one pair of opposite sides both ≅ and ∥.', 'Consecutive ≅ sides are not on the list. A kite has them.'], lvl: 1 },
+      { t: '7.7', q: 'Given: <span class="ov">AB</span> ≅ <span class="ov">DC</span> and ∠BAC ≅ ∠DCA. Prove: ABCD is a parallelogram.<br>1. <span class="ov">AB</span> ≅ <span class="ov">DC</span> and ∠BAC ≅ ∠DCA. Given.<br>2. <span class="ov">AB</span> ∥ <span class="ov">DC</span>. <b>?</b><br>3. ABCD is a parallelogram. (reason not shown)<br>Which reason goes in step 2?', f: f77pf,
+        c: ['If alternate interior angles are ≅, then the lines are ∥.', 'If the lines are ∥, then alternate interior angles are ≅.', 'If parallelogram, then opposite sides are ∥.', 'If corresponding angles are ≅, then the lines are ∥.'],
+        w: ['∠BAC and ∠DCA are alternate interior angles for <span class="ov">AB</span> and <span class="ov">DC</span> with transversal <span class="ov">AC</span>. They are ≅, so the lines are ∥.',
+          'This is backward. It starts with ∥ lines, but ∥ is what step 2 is trying to show.',
+          'This starts with “parallelogram,” which is what the whole proof is trying to prove.',
+          'The angles are on opposite sides of <span class="ov">AC</span> and between the two lines. They are alternate interior, not corresponding.'],
+        h: 'Where are ∠BAC and ∠DCA compared to the transversal <span class="ov">AC</span>?',
+        sol: ['<span class="ov">AC</span> is a transversal for <span class="ov">AB</span> and <span class="ov">DC</span>.', '∠BAC and ∠DCA are between the lines, on opposite sides of <span class="ov">AC</span>: alternate interior angles.', 'They are ≅, so: If alternate interior angles are ≅, then the lines are ∥.'], lvl: 2 },
+      { t: '7.7', q: 'Same proof. 1. <span class="ov">AB</span> ≅ <span class="ov">DC</span> and ∠BAC ≅ ∠DCA. Given.<br>2. <span class="ov">AB</span> ∥ <span class="ov">DC</span>. If alternate interior angles are ≅, then the lines are ∥.<br>3. ABCD is a parallelogram. <b>?</b><br>Which reason goes in step 3?', f: f77pf,
+        c: ['If one pair of opposite sides is both ≅ and ∥, then parallelogram.', 'If both pairs of opposite sides are ≅, then parallelogram.', 'If parallelogram, then opposite sides are ≅ and ∥.', 'If the diagonals bisect each other, then parallelogram.'],
+        w: ['Steps 1 and 2 show the SAME pair, <span class="ov">AB</span> and <span class="ov">DC</span>, is both ≅ and ∥.',
+          'We only know about one pair of sides. Nothing is known about <span class="ov">AD</span> and <span class="ov">BC</span>.',
+          'This is backward. It starts with “parallelogram,” which is what we are proving.',
+          'Only one diagonal is drawn, and nothing says it is bisected.'],
+        h: 'What do steps 1 and 2 say about <span class="ov">AB</span> and <span class="ov">DC</span> together?',
+        sol: ['Step 1: <span class="ov">AB</span> ≅ <span class="ov">DC</span>.', 'Step 2: <span class="ov">AB</span> ∥ <span class="ov">DC</span>.', 'One pair of opposite sides is both ≅ and ∥: If one pair of opposite sides is both ≅ and ∥, then parallelogram.'], lvl: 2 },
+      { t: '7.7', q: 'Given: ∠A ≅ ∠C and ∠B ≅ ∠D in quadrilateral ABCD. Conclusion: ABCD is a parallelogram. Which reason is correct?', f: f77angs,
+        c: ['If both pairs of opposite angles are ≅, then parallelogram.', 'If parallelogram, then both pairs of opposite angles are ≅.', 'If both pairs of opposite sides are ≅, then parallelogram.', 'Vertical angles are ≅.'],
+        w: ['The given facts are about opposite angles, and the conclusion is “parallelogram,” so this converse matches.',
+          'This is backward. It assumes the shape is a parallelogram, which is the conclusion.',
+          'No sides are marked. The given facts are about angles.',
+          'Vertical angles are made by two crossing lines at one point. ∠A and ∠C are at different corners.'],
+        h: 'The given facts go in the “if” part. The conclusion goes in the “then” part.',
+        sol: ['If: both pairs of opposite angles are ≅ (the given).', 'Then: parallelogram (the conclusion).', 'Reason: If both pairs of opposite angles are ≅, then parallelogram.'], lvl: 1 },
+      { t: '7.7', q: 'In quadrilateral ABCD, you know <span class="ov">AB</span> ∥ <span class="ov">DC</span>. Which ONE more fact proves ABCD is a parallelogram?',
+        c: ['<span class="ov">AB</span> ≅ <span class="ov">DC</span>', '<span class="ov">AD</span> ≅ <span class="ov">BC</span>', '∠A ≅ ∠B', '<span class="ov">AC</span> ≅ <span class="ov">BD</span>'],
+        w: ['Then the same pair, <span class="ov">AB</span> and <span class="ov">DC</span>, is both ≅ and ∥. That proves a parallelogram.',
+          'That is one pair ∥ and the other pair ≅. An isosceles trapezoid fits, so it is not proof.',
+          'An isosceles trapezoid also has ≅ lower base angles, so it is not proof.',
+          'An isosceles trapezoid also has ≅ diagonals, so it is not proof.'],
+        h: 'Three of these facts are also true for an isosceles trapezoid. Which one is not?',
+        sol: ['The one-pair test: the same pair of opposite sides must be ≅ and ∥.', 'You already have <span class="ov">AB</span> ∥ <span class="ov">DC</span>. Add <span class="ov">AB</span> ≅ <span class="ov">DC</span>.', 'Reason: If one pair of opposite sides is both ≅ and ∥, then parallelogram.'], lvl: 2 },
+
+      /* ===== 7.8 ===== */
+      { t: '7.8', q: 'What is the sum of the interior angles of a hexagon?',
+        c: ['720°', '1080°', '360°', '120°'],
+        w: ['A hexagon has 6 sides: (6 − 2) · 180 = 4 · 180 = 720°.',
+          '1080 is 6 · 180. That forgot to subtract 2 from n.',
+          '360° is the EXTERIOR angle sum (and the interior sum of a quadrilateral).',
+          '120° is ONE angle of a regular hexagon, not the sum of all six.'],
+        h: 'How many sides does a hexagon have? Use (n − 2) · 180.',
+        sol: ['Hexagon: n = 6.', 'Sum = (6 − 2) · 180 = 720°.'], lvl: 1 },
+      { t: '7.8', q: 'Find the measure of each interior angle of a regular decagon.',
+        c: ['144°', '36°', '1440°', '162°'],
+        w: ['Sum = (10 − 2) · 180 = 1440°. Each angle = 1440 ÷ 10 = 144°.',
+          '36° is each EXTERIOR angle (360 ÷ 10). The interior angle is 180 − 36.',
+          '1440° is the sum of all ten angles. Divide by 10.',
+          'That used (n − 1) instead of (n − 2): 9 · 180 ÷ 10 = 162.'],
+        h: 'A decagon has 10 sides. Find the sum, then share it equally.',
+        sol: ['Sum = (10 − 2) · 180 = 1440°.', 'Regular, so all 10 angles are ≅: 1440 ÷ 10 = 144°.', 'Check: exterior = 360 ÷ 10 = 36°, and 180 − 36 = 144°. ✓'], lvl: 1 },
+      { t: '7.8', q: 'What is the sum of the exterior angles of a convex nonagon, one at each corner?',
+        c: ['360°', '1260°', '40°', '1620°'],
+        w: ['The exterior angles of ANY convex polygon add to 360°.',
+          '1260° is the INTERIOR angle sum: (9 − 2) · 180.',
+          '40° is ONE exterior angle of a regular nonagon (360 ÷ 9), not the sum.',
+          '1620 is 9 · 180. That is not an angle sum of a nonagon.'],
+        h: 'Does the number of sides change the exterior angle sum?',
+        sol: ['Polygon Exterior Angles Theorem: the sum is always 360°.', 'A nonagon is no different: 360°.'], lvl: 1 },
+      { t: '7.8', q: 'Find the measure of each exterior angle of a regular octagon.',
+        c: ['45°', '135°', '1080°', '360°'],
+        w: ['The exterior angles add to 360°, and all 8 are ≅: 360 ÷ 8 = 45°.',
+          '135° is each INTERIOR angle. The exterior angle is 180 − 135.',
+          '1080° is the interior angle sum of an octagon.',
+          '360° is the sum of all eight exterior angles. Divide by 8.'],
+        h: 'Exterior angles add to 360°. How many are there?',
+        sol: ['Octagon: n = 8.', 'Each exterior angle = 360 ÷ 8 = 45°.'], lvl: 1 },
+      { t: '7.8', q: 'What is the name of a polygon with 7 sides?',
+        c: ['Heptagon', 'Hexagon', 'Octagon', 'Nonagon'],
+        w: ['Hepta- means 7. A heptagon has 7 sides.',
+          'A hexagon has 6 sides.',
+          'An octagon has 8 sides, like a stop sign.',
+          'A nonagon has 9 sides.'],
+        h: 'Hexa- is 6 and octa- is 8. What comes between them?',
+        sol: ['6 hexagon, 7 heptagon, 8 octagon.', 'So 7 sides is a heptagon.'], lvl: 1 },
+      { t: '7.8', q: 'Each exterior angle of a regular polygon is 40°. How many sides does it have?',
+        c: ['9', '7', '4.5', '11'],
+        w: ['The exterior angles add to 360°: n = 360 ÷ 40 = 9 (a nonagon).',
+          'That subtracted 2 from 9. The “− 2” belongs to the interior sum, not this formula.',
+          'That divided 180 by 40. The exterior angles add to 360, not 180.',
+          'That added 2 to 9. The “n − 2” idea does not belong in the exterior formula.'],
+        h: 'Each exterior angle = 360 ÷ n. Work backward.',
+        sol: ['360 ÷ n = 40.', 'n = 360 ÷ 40 = 9.', 'Check: 9 · 40 = 360. ✓'], lvl: 2 },
+      { t: '7.8', q: 'Each interior angle of a regular polygon is 156°. How many sides does it have?',
+        c: ['15', '24', 'about 2.3', '17'],
+        w: ['Exterior = 180 − 156 = 24°. n = 360 ÷ 24 = 15.',
+          '24° is the exterior angle. Divide 360 by it to get n.',
+          'That divided 360 by the INTERIOR angle (360 ÷ 156 ≈ 2.3). Use the exterior angle.',
+          'That added 2 at the end, as if 15 were n − 2. The answer 360 ÷ 24 is already n.'],
+        h: 'Find the exterior angle first.',
+        sol: ['Exterior angle = 180 − 156 = 24°.', 'n = 360 ÷ 24 = 15.', 'Check: (15 − 2) · 180 = 2340°, and 2340 ÷ 15 = 156°. ✓'], lvl: 2 },
+      { t: '7.8', q: 'The interior angles of a convex polygon add to 1800°. How many sides does it have?',
+        c: ['12', '10', '8', '5'],
+        w: ['(n − 2) · 180 = 1800, so n − 2 = 10 and n = 12 (a dodecagon).',
+          '10 is n − 2. Add 2 to get n.',
+          'That subtracted 2 instead of adding it.',
+          'That divided 1800 by 360. The interior sum uses 180 per triangle.'],
+        h: 'Set (n − 2) · 180 equal to 1800.',
+        sol: ['(n − 2) · 180 = 1800.', 'Divide by 180: n − 2 = 10.', 'Add 2: n = 12.'], lvl: 2 },
+      { t: '7.8', q: 'Find x in pentagon ABCDE.', f: f78q9,
+        c: ['110', '470', '290', '108'],
+        w: ['Sum = 540°. 100 + 115 + 90 + 125 = 430, and 540 − 430 = 110.',
+          'That used 900° (5 · 180) as the sum. A pentagon has (5 − 2) · 180 = 540°.',
+          'That used 720°, the hexagon sum. A pentagon has 540°.',
+          '108° is each angle of a REGULAR pentagon. This pentagon is not regular.'],
+        h: 'Find the pentagon’s angle sum. Subtract the angles you know.',
+        sol: ['Sum = (5 − 2) · 180 = 540°.', 'Known angles: 100 + 115 + 90 + 125 = 430.', 'x = 540 − 430 = 110.'], lvl: 1 },
+      { t: '7.8', q: 'Find m∠E in hexagon ABCDEF.', f: f78q10,
+        c: ['130°', '60°', '90°', '120°'],
+        w: ['Sum = 720°: 500 + (2x + 10) + (x + 30) = 720, so 3x = 180, x = 60, and m∠E = 2(60) + 10 = 130°.',
+          '60 is x. Plug it in to get m∠E.',
+          '90° is m∠F = 60 + 30. The question asks for ∠E.',
+          '120° is each angle of a REGULAR hexagon. This hexagon is not regular.'],
+        h: 'The six angles add to (6 − 2) · 180. Solve for x, then plug it in.',
+        sol: ['Sum = (6 − 2) · 180 = 720°.', '125 + 130 + 110 + 135 = 500. So 500 + (2x + 10) + (x + 30) = 720.', '3x + 540 = 720 → 3x = 180 → x = 60.', 'm∠E = 2(60) + 10 = 130°.'], lvl: 2 },
+      { t: '7.8', q: 'The exterior angles of pentagon ABCDE are 70°, 80°, 65°, 75°, and x°. Find x.', f: f78q11,
+        c: ['70', '250', '110', '72'],
+        w: ['Exterior angles add to 360°. 70 + 80 + 65 + 75 = 290, and 360 − 290 = 70.',
+          'That used 540°, the INTERIOR sum. Exterior angles add to 360°.',
+          '110° is the interior angle at E (180 − 70). The question asks for the exterior angle.',
+          '72° is each exterior angle of a REGULAR pentagon (360 ÷ 5). This one is not regular.'],
+        h: 'What do the exterior angles of any convex polygon add to?',
+        sol: ['Exterior angle sum = 360°.', 'Known: 70 + 80 + 65 + 75 = 290.', 'x = 360 − 290 = 70.'], lvl: 1 },
+      { t: '7.8', q: 'Each interior angle of a regular polygon is 5 times as big as each exterior angle. How many sides does it have?',
+        c: ['12', '30', '10', '6'],
+        w: ['Let the exterior be e. Interior + exterior = 180: 5e + e = 180, so e = 30 and n = 360 ÷ 30 = 12.',
+          '30° is the exterior angle, not the number of sides.',
+          'That used e = 180 ÷ 5 = 36. The interior AND exterior together make 180, so divide by 6.',
+          '6 is the number of “parts” (5e + e). It is not n.'],
+        h: 'Interior + exterior = 180°. Call the exterior angle e.',
+        sol: ['5e + e = 180 → 6e = 180 → e = 30°.', 'n = 360 ÷ 30 = 12.', 'Check: interior = 150° = 5 · 30. ✓'], lvl: 2 },
+      { t: '7.8', q: 'A student writes: “m∠1 + m∠2 + m∠3 + m∠4 + m∠5 = 360°” for the five exterior angles of a pentagon. Which reason is correct?', f: f78ext,
+        c: ['If a polygon is convex, then its exterior angles, one at each corner, add to 360°.', 'If a convex polygon has n sides, then its interior angles add to (n − 2) · 180°.', 'If a figure is a triangle, then its angles add to 180°.', 'If two angles form a linear pair, then they are supplementary.'],
+        w: ['This is the Polygon Exterior Angles Theorem. It matches the 360° sum of exterior angles.',
+          'This is about INTERIOR angles. For a pentagon it gives 540°, not 360°.',
+          'The figure is a pentagon, not a triangle.',
+          'A linear pair links ONE interior and ONE exterior angle. It does not add up all five exterior angles.'],
+        h: 'The equation adds exterior angles. Which theorem is about exterior angles?',
+        sol: ['∠1 through ∠5 are exterior angles, one at each corner.', 'Reason: If a polygon is convex, then its exterior angles add to 360°.'], lvl: 1 },
+      { t: '7.8', q: 'Honeycomb cells are shaped like regular hexagons. What is each interior angle of a regular hexagon?',
+        c: ['120°', '60°', '720°', '108°'],
+        w: ['Sum = (6 − 2) · 180 = 720°. Each angle = 720 ÷ 6 = 120°.',
+          '60° is each EXTERIOR angle (360 ÷ 6).',
+          '720° is the sum of all six angles. Divide by 6.',
+          '108° is each angle of a regular PENTAGON (5 sides).'],
+        h: 'Find the sum for 6 sides, then divide by 6.',
+        sol: ['Sum = (6 − 2) · 180 = 720°.', 'Each angle = 720 ÷ 6 = 120°.'], lvl: 1 },
+      { t: '7.8', q: 'Can a regular polygon have interior angles of 130° each?',
+        c: ['No. The exterior angle would be 50°, and 360 ÷ 50 = 7.2 is not a whole number.', 'Yes. It would be a heptagon.', 'Yes. Any angle less than 180° works.', 'Yes. 360 ÷ 130 ≈ 2.8, so it has about 3 sides.'],
+        w: ['n must be a whole number of sides. 7.2 sides is impossible, so no.',
+          'A regular heptagon has angles of 900 ÷ 7 ≈ 128.6°, not 130°.',
+          'n = 360 ÷ (180 − interior) must come out to a whole number. Many angles do not work.',
+          'That divided 360 by the INTERIOR angle. Use the exterior angle, and a polygon cannot have “about” 3 sides.'],
+        h: 'Find the exterior angle, then n. Is n a whole number?',
+        sol: ['Exterior = 180 − 130 = 50°.', 'n = 360 ÷ 50 = 7.2.', 'A polygon cannot have 7.2 sides, so no regular polygon has 130° angles.'], lvl: 2 }
     ]
   };
 })();

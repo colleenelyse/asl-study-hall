@@ -142,6 +142,29 @@
   var g58q4 = { alt: 'Coordinate plane with triangle J(−5, 1), K(−1, 1), L(−5, 4) and triangle M(1, −1), N(4, −1), P(1, −5).', grid: [-6, 6, -6, 5], P: { J: [-5, 1], K: [-1, 1], L: [-5, 4], M: [1, -1], N: [4, -1], P: [1, -5] }, poly: [['JKL', 'a'], ['MNP', 'b']] };
   var g58q9 = { alt: 'Coordinate plane with right triangle A(0, 0), B(4, 0), C(0, 3).', grid: [-6, 6, -2, 5], P: { A: [0, 0], B: [4, 0], C: [0, 3] }, L: { A: 'A(0, 0)', B: 'B(4, 0)', C: 'C(0, 3)' }, poly: [['ABC', 'a']], rt: ['BAC'], at: { A: 'sw', C: 'w' } };
 
+  /* ---------- 5.9 figures ---------- */
+  function onC(deg, r) { return [r2(r * Math.cos(deg * R)), r2(r * Math.sin(deg * R))]; }
+  // overlapping triangles ACE and DBF on one line A-B-C-D (AB = CD = 2, BC = 4)
+  var OVP = { A: [0, 0], B: [2, 0], C: [6, 0], D: [8, 0], E: [5.5, 3], F: [2.5, 3] };
+  function over(alt, add) { var F = { alt: alt, P: OVP, s: ['ABCD', 'AE', 'CE', 'DF', 'BF'], at: { A: 'sw', B: 's', C: 's', D: 'se', E: 'n', F: 'n' } }; for (var k in add) F[k] = add[k]; return F; }
+  var OVM = { tick: [['AE', 1], ['DF', 1], ['AB', 2], ['CD', 2]], ang: [['CAE', '', 1, 'b'], ['BDF', '', 1, 'b']] };
+  var fOver = over('Points A, B, C, and D are on a line in that order. Triangles ACE and DBF overlap. AE and DF have one tick. AB and CD have two ticks. Angles A and D have one arc.', OVM);
+  var fOverX = over('Overlapping triangles ACE and DBF on line ABCD. AE and DF have one tick. AB and CD have two ticks. Angles A and D have one arc. CE is labeled 2x plus 3. BF is labeled 4x minus 9.', cp(OVM, { sl: [['CE', '2x + 3'], ['BF', '4x − 9']] }));
+  var fOverSep = pair('ACE', 'DBF', [OVP.A, OVP.C, OVP.E], { flip: 'h', sides: [['AE', 1], ['AC', 2]], angs: [['CAE', 1]], alt: 'The two overlapping triangles pulled apart: triangle ACE and its mirror image, triangle DBF. AE and DF have one tick. AC and DB have two ticks. Angles A and D have one arc.' });
+  // two triangles that share the angle at A: B, D on one ray and C, E on the other (AB = AC = 4, BD = CE = 3)
+  var SHP = { A: [4, 7] }; SHP.B = [r2(4 + 4 * Math.cos(245 * R)), r2(7 + 4 * Math.sin(245 * R))]; SHP.D = [r2(4 + 7 * Math.cos(245 * R)), r2(7 + 7 * Math.sin(245 * R))];
+  SHP.C = [r2(8 - SHP.B[0]), SHP.B[1]]; SHP.E = [r2(8 - SHP.D[0]), SHP.D[1]];
+  var fShare = { alt: 'Point A at the top. B and D are on one side going down to the left. C and E are on the other side going down to the right. Segments BE and CD cross, making overlapping triangles ABE and ACD. AB and AC have one tick. BD and CE have two ticks.', P: SHP, s: ['ABD', 'ACE', 'BE', 'CD'], tick: [['AB', 1], ['AC', 1], ['BD', 2], ['CE', 2]], at: { B: 'w', C: 'e', D: 'sw', E: 'se' } };
+  // trapezoid-shaped picture: triangles ABC and BAD share side AB
+  var TZP = { A: [0, 0], B: [6, 0], D: [1, 3.5], C: [5, 3.5] };
+  var fTrap = { alt: 'Triangles ABC and BAD overlap and share the bottom side AB. AD and BC have one tick. AC and BD have two ticks.', P: TZP, s: ['DABC', 'AC', 'BD'], tick: [['AD', 1], ['BC', 1], ['AC', 2], ['BD', 2]] };
+  var fTrapAng = { alt: 'Triangles DAB and CBA overlap and share the bottom side AB. AD and BC have one tick. Angles DAB and CBA have one arc. Angle BDA is 2x minus 10 degrees. Angle ACB is x plus 30 degrees.', P: TZP, s: ['DABC', 'AC', 'BD'], tick: [['AD', 1], ['BC', 1]], ang: [['DAB', '', 1, 'b'], ['CBA', '', 1, 'b'], ['BDA', '(2x − 10)°'], ['ACB', '(x + 30)°']] };
+  // circles (radius 3, center O)
+  var fIsoC = { alt: 'Circle with center O. A and B are on the circle. Triangle OAB is drawn. Angle AOB is 110 degrees.', P: { O: [0, 0], A: onC(215, 3), B: onC(-35, 3) }, s: ['OA', 'OB', 'AB'], c: [['O', 3, 'e']], ang: [['AOB', '110°']], at: { O: 'n' } };
+  var fDiam = { alt: 'Circle with center O. Diameters AC and BD cross at O. Chords AB and CD make triangles AOB and COD.', P: { O: [0, 0], A: onC(160, 3), B: onC(50, 3), C: onC(-20, 3), D: onC(230, 3) }, s: ['AOC', 'BOD', 'AB', 'CD'], c: [['O', 3, 'e']], at: { O: 'n' } };
+  var MIDP = { O: [0, 0], A: onC(-140, 3), B: onC(-40, 3) }; MIDP.M = [0, MIDP.A[1]];
+  var fMid = { alt: 'Circle with center O. A and B are on the circle. Chord AB has midpoint M. AM and MB have one tick. Segments OA, OB, and OM are drawn.', P: MIDP, s: ['AMB', 'OA', 'OB', 'OM'], c: [['O', 3, 'e']], tick: [['AM', 1], ['MB', 1]], at: { O: 'n', M: 's' } };
+  var fMidX = cp(fMid, { alt: 'Circle with center O. Chord AB has midpoint M. AM and MB have one tick. Segments OA, OB, and OM are drawn. Angle AOM is marked 1. Angle BOM is marked 2.', ang: [['AOM', '1'], ['BOM', '2']] });
   GEO.U[5] = {
     lessons: [
       /* ===================== 5.1 ===================== */
@@ -339,7 +362,33 @@
             steps: ['Midpoint of ' + ov('OB') + ': ((0 + 6) ÷ 2, (0 + 4) ÷ 2) = (3, 2).', 'Midpoint of ' + ov('AC') + ': ((6 + 0) ÷ 2, (0 + 4) ÷ 2) = (3, 2).', 'Both diagonals have the same midpoint, so each one cuts the other in half.'],
             a: 'Both midpoints are (3, 2), so the diagonals bisect each other.' }
         ],
-        tips: ['Write the formula first, then plug in. Put negative numbers in parentheses.'] }
+        tips: ['Write the formula first, then plug in. Put negative numbers in parentheses.'] },
+
+      /* ===================== 5.9 ===================== */
+      { id: '5.9', h: 'Overlapping Triangles and Circles in Proofs',
+        goal: 'Pull apart overlapping triangles to find shared and added parts, and use radii of a circle to prove triangles congruent.',
+        b: [
+          { t: '<b>Overlapping triangles</b> share part of their insides. Here △ACE and △DBF overlap. It is hard to see which parts match.', f: fOver },
+          { t: '<b>Pull them apart.</b> Redraw the two triangles side by side, and copy the marks onto each one. Now the matching parts are easy to see.', f: fOverSep },
+          'Look for a <b>shared side</b> or a <b>shared angle</b>. A part that is in both triangles is congruent to itself. The reason is the <b>Reflexive Property of Congruence</b>.',
+          '<b>Add the middle piece.</b> If ' + ov('AB') + ' ≅ ' + ov('CD') + ', add ' + ov('BC') + ' to both. <i>AB</i> + <i>BC</i> = <i>BC</i> + <i>CD</i>, so ' + ov('AC') + ' ≅ ' + ov('BD') + ' (Segment Addition). Angles work the same way (Angle Addition).',
+          'Then use SSS, SAS, ASA, or AAS to prove the triangles congruent. After that, use CPCTC for the other parts.',
+          { t: '<b>Circles:</b> a <b>radius</b> goes from the center to the circle. All radii of a circle are congruent. Reason: “If two segments are radii of the same circle, then they are ≅.”', f: fDiam },
+          { t: 'Two radii make an <b>isosceles triangle</b>. Its base angles are congruent.', f: fIsoC },
+          'A <b>chord</b> joins two points on the circle. A chord is NOT a radius, because neither end is at the center.'
+        ],
+        ex: [
+          { q: 'Given: ' + ov('AB') + ' ≅ ' + ov('CD') + ', ' + ov('AE') + ' ≅ ' + ov('DF') + ', and ∠A ≅ ∠D. Prove: △ACE ≅ △DBF.', f: fOver,
+            steps: ['Pull the triangles apart: △ACE and △DBF. A matches D, and E matches F.', 'The sides along the line are ' + ov('AC') + ' and ' + ov('DB') + '. Both contain the middle piece ' + ov('BC') + '.', '<i>AB</i> + <i>BC</i> = <i>CD</i> + <i>BC</i>, so ' + ov('AC') + ' ≅ ' + ov('DB') + '.', '∠A is between ' + ov('AE') + ' and ' + ov('AC') + '. Use SAS.'],
+            a: pf([[ov('AB') + ' ≅ ' + ov('CD') + ', ' + ov('AE') + ' ≅ ' + ov('DF') + ', ∠A ≅ ∠D', 'Given'], [ov('BC') + ' ≅ ' + ov('BC'), 'Reflexive Property of Congruence'], [ov('AC') + ' ≅ ' + ov('DB'), 'If ≅ segments are added to the same segment, then the sums are ≅ (Segment Addition).'], ['△ACE ≅ △DBF', 'SAS']]) },
+          { q: 'Given: ' + ov('AB') + ' ≅ ' + ov('AC') + ' and ' + ov('BD') + ' ≅ ' + ov('CE') + '. Prove: ' + ov('BE') + ' ≅ ' + ov('CD') + '.', f: fShare,
+            steps: ['The overlapping triangles are △ABE and △ACD. They share ∠A.', '<i>AB</i> + <i>BD</i> = <i>AC</i> + <i>CE</i>, so ' + ov('AD') + ' ≅ ' + ov('AE') + '.', 'Two sides and the angle between them: △ABE ≅ △ACD by SAS.', ov('BE') + ' and ' + ov('CD') + ' are matching sides. Use CPCTC.'],
+            a: pf([[ov('AB') + ' ≅ ' + ov('AC') + ', ' + ov('BD') + ' ≅ ' + ov('CE'), 'Given'], [ov('AD') + ' ≅ ' + ov('AE'), 'If ≅ segments are added to ≅ segments, then the sums are ≅ (Segment Addition).'], ['∠A ≅ ∠A', 'Reflexive Property of Congruence'], ['△ABE ≅ △ACD', 'SAS'], [ov('BE') + ' ≅ ' + ov('CD'), 'CPCTC']]) },
+          { q: 'Given: O is the center of the circle, and M is the midpoint of chord ' + ov('AB') + '. Prove: ∠AOM ≅ ∠BOM.', f: fMid,
+            steps: [ov('OA') + ' and ' + ov('OB') + ' are radii, so they are congruent.', 'M is the midpoint, so ' + ov('AM') + ' ≅ ' + ov('BM') + '.', 'The triangles share ' + ov('OM') + '. Three pairs of sides: SSS.', '∠AOM and ∠BOM are matching angles. Use CPCTC.'],
+            a: pf([['O is the center. M is the midpoint of ' + ov('AB') + '.', 'Given'], [ov('OA') + ' ≅ ' + ov('OB'), 'If two segments are radii of the same circle, then they are ≅.'], [ov('AM') + ' ≅ ' + ov('BM'), 'If midpoint, then two ≅ segments.'], [ov('OM') + ' ≅ ' + ov('OM'), 'Reflexive Property of Congruence'], ['△OMA ≅ △OMB', 'SSS'], ['∠AOM ≅ ∠BOM', 'CPCTC']]) }
+        ],
+        tips: ['Overlap? Trace each triangle with a different color, or redraw them apart.', 'See a circle with its center marked? Every segment from the center to the circle is a radius, and they are all ≅.'] }
     ],
 
     traps: [
@@ -352,7 +401,9 @@
       ['CPCTC too early', 'You may use CPCTC only after a step that proves the triangles congruent.'],
       ['ASA or AAS?', 'If the side is between the two angles, it is ASA. If it is not, it is AAS. Both work, but name the right one.'],
       ['HL without a right angle', 'HL works only for right triangles. Make sure both triangles have a right angle.'],
-      ['Stopping at x', 'If the question asks for an angle or a side, plug x back in. The value of x is not the answer.']
+      ['Stopping at x', 'If the question asks for an angle or a side, plug x back in. The value of x is not the answer.'],
+      ['Treating a chord as a radius', 'Only segments from the CENTER to the circle are radii. A chord joins two points on the circle, so the radius reason does not work for it.'],
+      ['Missing the shared or middle piece', 'In overlapping triangles, look for an angle both triangles use, or a middle segment both long sides contain. Add the middle piece to get the congruent sides.']
     ],
 
     cards: [
@@ -386,7 +437,11 @@
       ['CPCTC', 'Corresponding Parts of Congruent Triangles are Congruent. Use it AFTER proving the triangles congruent.'],
       ['Coordinate proof', 'A proof on the coordinate plane that uses distance, midpoint, and slope.'],
       ['Distance formula', 'd = √((x<sub>2</sub> − x<sub>1</sub>)² + (y<sub>2</sub> − y<sub>1</sub>)²). From (1, 1) to (5, 4): √(16 + 9) = 5.'],
-      ['Midpoint formula', 'Average the x-values and average the y-values. Midpoint of (0, 0) and (6, 4) is (3, 2).']
+      ['Midpoint formula', 'Average the x-values and average the y-values. Midpoint of (0, 0) and (6, 4) is (3, 2).'],
+      ['Overlapping triangles', 'Two triangles that share part of their insides. Pull them apart and redraw them side by side to see the matching parts.', fOverSep],
+      ['Adding the middle piece', 'If ' + ov('AB') + ' ≅ ' + ov('CD') + ' on line ABCD, then ' + ov('AC') + ' ≅ ' + ov('BD') + ', because <i>AB</i> + <i>BC</i> = <i>BC</i> + <i>CD</i>.'],
+      ['Radii in proofs', 'If two segments are radii of the same circle, then they are ≅. A radius goes from the center to the circle.', fIsoC],
+      ['Chord', 'A segment with both ends on the circle. It is NOT a radius (a radius has one end at the center).']
     ],
 
     q: [
@@ -884,7 +939,84 @@
         c: ['The diagonals bisect each other.', 'The diagonals are perpendicular.', 'The diagonals are parallel.', 'The rectangle is a square.'],
         w: ['Each diagonal’s middle point is on the other diagonal, so each cuts the other in half.', 'Midpoints do not tell you about angles. (These diagonals are not perpendicular.)', 'The diagonals cross at (3, 2), so they cannot be parallel.', 'The sides are 6 and 4, so it is not a square.'],
         h: 'What does it mean when two segments share the same midpoint?',
-        sol: ['Midpoint of ' + ov('OB') + ' = (3, 2) and midpoint of ' + ov('AC') + ' = (3, 2).', 'They share a midpoint, so each one cuts the other in half.', 'The diagonals bisect each other.'], lvl: 2 }
+        sol: ['Midpoint of ' + ov('OB') + ' = (3, 2) and midpoint of ' + ov('AC') + ' = (3, 2).', 'They share a midpoint, so each one cuts the other in half.', 'The diagonals bisect each other.'], lvl: 2 },
+
+      /* ---------- 5.9 ---------- */
+      { t: '5.9', q: 'The marks show ' + ov('AB') + ' ≅ ' + ov('CD') + '. Why is ' + ov('AC') + ' ≅ ' + ov('DB') + '?', f: fOver,
+        c: ['Add the same middle piece to both: <i>AB</i> + <i>BC</i> = <i>CD</i> + <i>BC</i> (Segment Addition).', 'Reflexive Property of Congruence', 'CPCTC', 'If two segments are radii of the same circle, then they are ≅.'],
+        w: ['Each long segment is a marked piece plus the shared middle piece ' + ov('BC') + '. Equal pieces plus the same piece give equal wholes.', 'The Reflexive Property is for ONE segment in both triangles. ' + ov('AC') + ' and ' + ov('DB') + ' are two different segments.', 'CPCTC comes after the triangles are proved congruent. You need this step before that.', 'There is no circle in this picture.'],
+        h: 'Which small piece is inside BOTH ' + ov('AC') + ' and ' + ov('DB') + '?',
+        sol: ['<i>AB</i> = <i>CD</i> (marked).', 'Add <i>BC</i> to both: <i>AB</i> + <i>BC</i> = <i>CD</i> + <i>BC</i>.', 'Segment Addition: <i>AB</i> + <i>BC</i> = <i>AC</i> and <i>CD</i> + <i>BC</i> = <i>DB</i>. So ' + ov('AC') + ' ≅ ' + ov('DB') + '.'], lvl: 1 },
+      { t: '5.9', q: 'Which congruence statement is correct?', f: fOver,
+        c: ['△ACE ≅ △DBF', '△ACE ≅ △BDF', '△ACE ≅ △FDB', '△ABE ≅ △DCF'],
+        w: ['The arcs match A with D. The one-tick sides match E with F. So C goes with B.', 'This matches A with B. The arcs show that A goes with D.', 'This matches A with F. A must match D, the other angle with an arc.', 'No segment joins B and E, so △ABE is not one of the triangles. The triangles use the long sides ' + ov('AC') + ' and ' + ov('DB') + '.'],
+        h: 'Pull the triangles apart. Which vertex has the same arc as A?',
+        sol: ['The two triangles are △ACE and △DBF.', '∠A ≅ ∠D (arcs), so A ↔ D. ' + ov('AE') + ' ≅ ' + ov('DF') + ', so E ↔ F.', 'The last letters match: C ↔ B. So △ACE ≅ △DBF.'], lvl: 1 },
+      { t: '5.9', q: 'Which shortcut proves △ACE ≅ △DBF?', f: fOver,
+        c: ['SAS', 'SSS', 'ASA', 'HL'],
+        w: [ov('AE') + ' ≅ ' + ov('DF') + ' and ∠A ≅ ∠D are marked. ' + ov('AC') + ' ≅ ' + ov('DB') + ' comes from adding the middle piece. ∠A is between ' + ov('AE') + ' and ' + ov('AC') + '.', 'SSS needs a third pair of sides. ' + ov('CE') + ' and ' + ov('BF') + ' are not marked.', 'ASA needs two pairs of angles. Only ∠A and ∠D are marked.', 'HL needs right triangles. No right angles are marked.'],
+        h: 'First get ' + ov('AC') + ' ≅ ' + ov('DB') + ' from the middle piece. Then check where the marked angle is.',
+        sol: [ov('AE') + ' ≅ ' + ov('DF') + ' (marked) and ∠A ≅ ∠D (marked).', ov('AC') + ' ≅ ' + ov('DB') + ' (Segment Addition with the middle piece ' + ov('BC') + ').', '∠A is between the two sides: SAS.'], lvl: 1 },
+      { t: '5.9', q: 'The marks prove △ACE ≅ △DBF. Find <i>CE</i>.', f: fOverX,
+        c: ['15', '6', '12', '9'],
+        w: ['CPCTC: <i>CE</i> = <i>BF</i>, so 2x + 3 = 4x − 9. Then x = 6, and <i>CE</i> = 2(6) + 3 = 15.', '6 is x. Plug it back in to find <i>CE</i>.', '12 is 2x. Divide by 2 to get x = 6, then find <i>CE</i>.', '9 comes from x = 3. That happens if you write 2x = 9 − 3 instead of 9 + 3.'],
+        h: 'Which side of △DBF matches ' + ov('CE') + '? Use the letter order.',
+        sol: ['C ↔ B and E ↔ F, so ' + ov('CE') + ' ↔ ' + ov('BF') + '. CPCTC: 2x + 3 = 4x − 9.', '12 = 2x, so x = 6.', '<i>CE</i> = 2(6) + 3 = 15. Check: <i>BF</i> = 4(6) − 9 = 15. ✓'], lvl: 1 },
+      { t: '5.9', q: 'Given: ' + ov('AB') + ' ≅ ' + ov('AC') + ' and ' + ov('BD') + ' ≅ ' + ov('CE') + '. Which reason shows ' + ov('AD') + ' ≅ ' + ov('AE') + '?', f: fShare,
+        c: ['Segment Addition: <i>AB</i> + <i>BD</i> = <i>AD</i> and <i>AC</i> + <i>CE</i> = <i>AE</i>, and ≅ pieces add up to ≅ wholes.', 'Reflexive Property of Congruence', 'CPCTC', 'If midpoint, then two ≅ segments.'],
+        w: ['Each whole segment is made of two pieces, and the pieces are congruent.', ov('AD') + ' and ' + ov('AE') + ' are two different segments, not one shared segment.', 'No triangles have been proved congruent yet.', 'No midpoint is given. (B is not the middle of ' + ov('AD') + ': <i>AB</i> and <i>BD</i> have different marks.)'],
+        h: ov('AD') + ' is made of two pieces. So is ' + ov('AE') + '.',
+        sol: ['<i>AB</i> = <i>AC</i> and <i>BD</i> = <i>CE</i> (given).', 'Add: <i>AB</i> + <i>BD</i> = <i>AC</i> + <i>CE</i>.', 'Segment Addition: <i>AD</i> = <i>AE</i>, so ' + ov('AD') + ' ≅ ' + ov('AE') + '.'], lvl: 2 },
+      { t: '5.9', q: 'Given: ' + ov('AB') + ' ≅ ' + ov('AC') + ' and ' + ov('BD') + ' ≅ ' + ov('CE') + '. Which shortcut proves △ABE ≅ △ACD?', f: fShare,
+        c: ['SAS', 'SSS', 'ASA', 'Not enough information'],
+        w: [ov('AB') + ' ≅ ' + ov('AC') + ' (given), ∠A ≅ ∠A (shared), and ' + ov('AE') + ' ≅ ' + ov('AD') + ' (Segment Addition). ∠A is between the two sides.', 'SSS needs ' + ov('BE') + ' ≅ ' + ov('CD') + '. You do not know that yet. It comes later, from CPCTC.', 'ASA needs two pairs of angles. You only have the shared angle.', 'The shared angle ∠A is a free pair. Do not forget it.'],
+        h: 'Both triangles use the corner at A. What does that give you?',
+        sol: [ov('AB') + ' ≅ ' + ov('AC') + ' (given).', '<i>AB</i> + <i>BD</i> = <i>AC</i> + <i>CE</i>, so ' + ov('AE') + ' ≅ ' + ov('AD') + ' (Segment Addition).', '∠A ≅ ∠A (Reflexive Property). ∠A is between the sides: SAS.'], lvl: 2 },
+      { t: '5.9', q: 'Which part do △ABC and △BAD share?', f: fTrap,
+        c: ['Side ' + ov('AB'), 'Side ' + ov('AC'), 'Side ' + ov('BD'), 'They share no parts.'],
+        w: ['Both triangles have A and B as vertices, so ' + ov('AB') + ' is in both. Reason: Reflexive Property of Congruence.', ov('AC') + ' is only in △ABC.', ov('BD') + ' is only in △BAD.', 'Overlapping triangles often share a side or an angle. Here they share the bottom side.'],
+        h: 'Find the two letters that are in both names.',
+        sol: ['△ABC has A, B, and C. △BAD has B, A, and D.', 'Both have A and B, so both have side ' + ov('AB') + '.', ov('AB') + ' ≅ ' + ov('AB') + ' by the Reflexive Property of Congruence.'], lvl: 1 },
+      { t: '5.9', q: 'The marks show ' + ov('AD') + ' ≅ ' + ov('BC') + ' and ' + ov('AC') + ' ≅ ' + ov('BD') + '. Which statement is correct?', f: fTrap,
+        c: ['△ABC ≅ △BAD by SSS', '△ABC ≅ △ABD by SSS', '△ABC ≅ △BAD by SAS', '△ABC ≅ △DAB by SSS'],
+        w: ['A ↔ B, B ↔ A, and C ↔ D. Then ' + ov('BC') + ' ↔ ' + ov('AD') + ' and ' + ov('CA') + ' ↔ ' + ov('DB') + ', just like the marks. The third pair is the shared side ' + ov('AB') + '.', 'This matches ' + ov('BC') + ' with ' + ov('BD') + ' and ' + ov('AC') + ' with ' + ov('AD') + '. Those are not the marked pairs. Watch the letter order.', 'The triangle names are right, but no angles are marked. Three pairs of sides is SSS.', 'This matches A with D. Then ' + ov('BC') + ' would match ' + ov('AB') + ', which is not marked.'],
+        h: 'Match ' + ov('BC') + ' with its marked partner first. Which letters have to swap?',
+        sol: ['Marked: ' + ov('BC') + ' ≅ ' + ov('AD') + ' and ' + ov('CA') + ' ≅ ' + ov('DB') + '. Shared: ' + ov('AB') + '.', ov('BC') + ' ↔ ' + ov('AD') + ' means B ↔ A and C ↔ D. Then A ↔ B.', '△ABC ≅ △BAD by SSS.'], lvl: 1 },
+      { t: '5.9', q: 'Find m∠ACB.', f: fTrapAng,
+        c: ['70°', '40°', '50°', '110°'],
+        w: ['△DAB ≅ △CBA by SAS (shared side ' + ov('AB') + '), so ∠BDA ≅ ∠ACB by CPCTC. 2x − 10 = x + 30, so x = 40 and m∠ACB = 70°.', '40 is x. Plug it in: 40 + 30 = 70.', '50 comes from x = 20. That happens if you subtract the 10 instead of adding it.', '110 is the supplement of 70. The two angles are congruent, not supplementary.'],
+        h: 'Prove the triangles congruent first (look at the shared bottom side). Then find the partner of ∠BDA.',
+        sol: ['SAS: ' + ov('AD') + ' ≅ ' + ov('BC') + ', ∠DAB ≅ ∠CBA, and the shared side ' + ov('AB') + '. So △DAB ≅ △CBA.', 'D ↔ C, so CPCTC gives ∠BDA ≅ ∠ACB: 2x − 10 = x + 30.', 'x = 40, so m∠ACB = 40 + 30 = 70°. Check: 2(40) − 10 = 70. ✓'], lvl: 2 },
+      { t: '5.9', q: 'O is the center of the circle. Find m∠OAB.', f: fIsoC,
+        c: ['35°', '70°', '55°', '110°'],
+        w: [ov('OA') + ' and ' + ov('OB') + ' are radii, so △OAB is isosceles and its base angles are equal: (180 − 110) ÷ 2 = 35.', '70 is 180 − 110, the two base angles together. Divide by 2.', '55 is 110 ÷ 2. The base angles share what is LEFT of 180°, not the 110°.', '110 is the angle at the center. ∠OAB is a base angle.'],
+        h: 'Two sides of △OAB are radii. What kind of triangle is it?',
+        sol: [ov('OA') + ' ≅ ' + ov('OB') + ' (radii), so △OAB is isosceles and ∠OAB ≅ ∠OBA.', 'The base angles together: 180 − 110 = 70.', '70 ÷ 2 = 35, so m∠OAB = 35°.'], lvl: 1 },
+      { t: '5.9', q: 'O is the center of the circle. Which reason shows ' + ov('OA') + ' ≅ ' + ov('OB') + '?', f: fIsoC,
+        c: ['If two segments are radii of the same circle, then they are ≅.', 'If midpoint, then two ≅ segments.', 'Reflexive Property of Congruence', 'CPCTC'],
+        w: [ov('OA') + ' and ' + ov('OB') + ' both go from the center to the circle. They are radii.', 'O is not the midpoint of any segment here. ' + ov('AB') + ' is a chord, and O is not on it.', 'The Reflexive Property is for one shared segment. ' + ov('OA') + ' and ' + ov('OB') + ' are two different segments.', 'No triangles have been proved congruent.'],
+        h: 'Where do ' + ov('OA') + ' and ' + ov('OB') + ' start and end?',
+        sol: [ov('OA') + ' and ' + ov('OB') + ' both go from the center O to a point on the circle.', 'So they are radii, and radii of the same circle are ≅.'], lvl: 1 },
+      { t: '5.9', q: 'O is the center. ' + ov('AC') + ' and ' + ov('BD') + ' are diameters. Which pair is NOT congruent just because the segments are radii?', f: fDiam,
+        c: [ov('AB') + ' and ' + ov('CD'), ov('OA') + ' and ' + ov('OC'), ov('OB') + ' and ' + ov('OD'), ov('OA') + ' and ' + ov('OD')],
+        w: [ov('AB') + ' and ' + ov('CD') + ' are chords: both ends are on the circle. They are not radii. (You CAN prove them ≅, but it takes SAS and CPCTC.)', 'Both go from the center to the circle. They are radii.', 'Both go from the center to the circle. They are radii.', 'Both are radii, even though they are in different triangles.'],
+        h: 'A radius has one end at the center.',
+        sol: ['The radii are ' + ov('OA') + ', ' + ov('OB') + ', ' + ov('OC') + ', and ' + ov('OD') + '. Each one starts at O.', ov('AB') + ' and ' + ov('CD') + ' join two points on the circle, so they are chords.', 'Chords are not radii, so the radius reason does not work for them.'], lvl: 1 },
+      { t: '5.9', q: 'Which reason goes in step 2?<br>' + pf([['O is the center. ' + ov('AC') + ' and ' + ov('BD') + ' are diameters.', 'Given'], [ov('OA') + ' ≅ ' + ov('OC') + ', ' + ov('OB') + ' ≅ ' + ov('OD'), '?'], ['∠AOB ≅ ∠COD', 'If two angles are vertical, then they are ≅.'], ['△AOB ≅ △COD', 'SAS'], [ov('AB') + ' ≅ ' + ov('CD'), 'CPCTC']]), f: fDiam,
+        c: ['If two segments are radii of the same circle, then they are ≅.', 'If two angles are vertical, then they are ≅.', 'CPCTC', 'Reflexive Property of Congruence'],
+        w: ['All four segments go from the center O to the circle, so they are radii.', 'That is the reason for step 3, about angles. Step 2 is about segments.', 'CPCTC can come only after step 4 proves the triangles congruent.', 'The Reflexive Property is for one shared part. ' + ov('OA') + ' and ' + ov('OC') + ' are different segments.'],
+        h: 'Where do ' + ov('OA') + ', ' + ov('OB') + ', ' + ov('OC') + ', and ' + ov('OD') + ' start and end?',
+        sol: ['Each segment in step 2 goes from the center O to the circle.', 'So each one is a radius.', 'Reason: If two segments are radii of the same circle, then they are ≅.'], lvl: 2 },
+      { t: '5.9', q: 'O is the center, and M is the midpoint of chord ' + ov('AB') + '. Which shortcut proves △OMA ≅ △OMB?', f: fMid,
+        c: ['SSS', 'SAS', 'HL', 'Not enough information'],
+        w: [ov('OA') + ' ≅ ' + ov('OB') + ' (radii), ' + ov('AM') + ' ≅ ' + ov('BM') + ' (midpoint), and ' + ov('OM') + ' ≅ ' + ov('OM') + ' (shared). Three pairs of sides.', 'SAS needs a pair of congruent angles. No angles are given.', 'HL needs right angles, and none are marked or given.', 'You have three pairs of sides: the radii, the two halves of the chord, and the shared side.'],
+        h: 'Count the sides: the radii, the midpoint, and the shared side.',
+        sol: [ov('OA') + ' ≅ ' + ov('OB') + ': If two segments are radii of the same circle, then they are ≅.', ov('AM') + ' ≅ ' + ov('BM') + ': If midpoint, then two ≅ segments.', ov('OM') + ' ≅ ' + ov('OM') + ' (Reflexive Property). Three pairs of sides: SSS.'], lvl: 1 },
+      { t: '5.9', q: 'O is the center, and M is the midpoint of chord ' + ov('AB') + '. m∠1 = (3x + 5)° and m∠2 = (5x − 25)°. Find m∠AOB.', f: fMidX,
+        c: ['100°', '50°', '15°', '30°'],
+        w: ['△OMA ≅ △OMB by SSS, so ∠1 ≅ ∠2 by CPCTC. 3x + 5 = 5x − 25 gives x = 15. Each angle is 50°, and 50 + 50 = 100.', '50° is only ∠1. ∠AOB is ∠1 and ∠2 together.', '15 is x. Plug it back in.', '30 is 2x. Divide by 2 to get x = 15.'],
+        h: 'First prove the two small triangles congruent. Then set ∠1 and ∠2 equal.',
+        sol: ['SSS: radii, midpoint halves, and the shared side ' + ov('OM') + '. So △OMA ≅ △OMB.', 'CPCTC: ∠1 ≅ ∠2, so 3x + 5 = 5x − 25. Then 30 = 2x and x = 15.', 'm∠1 = 3(15) + 5 = 50° and m∠2 = 5(15) − 25 = 50°. m∠AOB = 50 + 50 = 100°.'], lvl: 2 }
     ]
   };
 })();

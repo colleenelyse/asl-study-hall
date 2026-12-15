@@ -41,16 +41,16 @@
       { k: '1', name: 'Algebra Review and Tools of Geometry', les: ['1.1', '1.2', '1.3', '2.3', '1.5', '1.6'] },
       { k: '2', name: 'Logical Arguments and Proof', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
       { k: '3', name: 'Relationships in Triangles', les: ['5.1', '6.4', '6.3'] },
-      { k: '4', name: 'Congruent Triangles', les: ['5.2', '5.3', '5.5', '5.6', '5.7', '5.4'] },
+      { k: '4', name: 'Congruent Triangles', les: ['5.2', '5.3', '5.5', '5.6', '5.7', '5.9', '5.4'] },
       { k: '5', name: 'Parallel and Perpendicular Lines', les: ['3.1', '3.2', '3.3', '3.7', '3.4'] },
       { k: '6', name: 'Special Quadrilaterals', les: ['7.1', '7.2', '7.3', '7.4', '7.5', '7.6'] }
     ] },
     honors: { name: 'Geometry Honors', units: [
       { k: '1', name: 'Introduction to Geometry', les: ['1.1', '1.2', '1.3', '2.3', '1.5', '1.6'] },
       { k: '2', name: 'Basic Concepts and Proof', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
-      { k: '3', name: 'Congruent Triangles', les: ['5.1', '5.2', '5.3', '5.5', '5.6', '5.7', '5.4', '6.5'] },
+      { k: '3', name: 'Congruent Triangles', les: ['5.1', '5.2', '5.3', '5.5', '5.6', '5.7', '5.9', '5.4', '6.5'] },
       { k: '4', name: 'Lines in the Plane', les: ['6.4', '3.5', '3.6', '6.1', '6.2', '6.3'] },
-      { k: '5', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '5.8'] }
+      { k: '5', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '7.7', '5.8', '7.8'] }
     ] }
   };
   function course() { return store.course && COURSES[store.course] && (!window.ASLF || window.ASLF.show('myclass') !== false) ? COURSES[store.course] : null; }      // Teacher Portal switch 'myclass'

@@ -271,18 +271,18 @@
     "p/3.6"
    ]
   },
- {
-  "id": "u3.l3.7",
-  "name": "Lesson 3.7: Crook Problems and the Parallel Postulate",
-  "short": "Lesson 3.7: Crook Problems and the Parallel Postulate",
-  "kind": "activity",
-  "parent": "u3",
-  "added": "2026-12-14",
-  "match": [
-   "l/3.7",
-   "p/3.7"
-  ]
- },
+  {
+   "id": "u3.l3.7",
+   "name": "Lesson 3.7: Crook Problems and the Parallel Postulate",
+   "short": "Lesson 3.7: Crook Problems and the Parallel Postulate",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.7",
+    "p/3.7"
+   ]
+  },
   {
    "id": "u3.test",
    "name": "Unit 3 Practice Test",
@@ -494,6 +494,18 @@
    ]
   },
   {
+   "id": "u5.l5.9",
+   "name": "Lesson 5.9: Overlapping Triangles and Circles in Proofs",
+   "short": "Lesson 5.9: Overlapping Triangles and Circles in Proofs",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.9",
+    "p/5.9"
+   ]
+  },
+  {
    "id": "u5.test",
    "name": "Unit 5 Practice Test",
    "short": "Practice Test",
@@ -597,111 +609,135 @@
     "test/6"
    ]
   },
- {
-  "id": "u7",
-  "name": "Unit 7: Quadrilaterals",
-  "kind": "unit",
-  "added": "2026-12-14",
-  "match": [
-   "u/7",
-   "p/7"
-  ]
- },
- {
-  "id": "u7.l7.1",
-  "name": "Lesson 7.1: Parallelograms",
-  "short": "Lesson 7.1: Parallelograms",
-  "kind": "activity",
-  "parent": "u7",
-  "added": "2026-12-14",
-  "match": [
-   "l/7.1",
-   "p/7.1"
-  ]
- },
- {
-  "id": "u7.l7.2",
-  "name": "Lesson 7.2: Rectangles",
-  "short": "Lesson 7.2: Rectangles",
-  "kind": "activity",
-  "parent": "u7",
-  "added": "2026-12-14",
-  "match": [
-   "l/7.2",
-   "p/7.2"
-  ]
- },
- {
-  "id": "u7.l7.3",
-  "name": "Lesson 7.3: Rhombi and Squares",
-  "short": "Lesson 7.3: Rhombi and Squares",
-  "kind": "activity",
-  "parent": "u7",
-  "added": "2026-12-14",
-  "match": [
-   "l/7.3",
-   "p/7.3"
-  ]
- },
- {
-  "id": "u7.l7.4",
-  "name": "Lesson 7.4: Kites",
-  "short": "Lesson 7.4: Kites",
-  "kind": "activity",
-  "parent": "u7",
-  "added": "2026-12-14",
-  "match": [
-   "l/7.4",
-   "p/7.4"
-  ]
- },
- {
-  "id": "u7.l7.5",
-  "name": "Lesson 7.5: Trapezoids and Isosceles Trapezoids",
-  "short": "Lesson 7.5: Trapezoids and Isosceles Trapezoids",
-  "kind": "activity",
-  "parent": "u7",
-  "added": "2026-12-14",
-  "match": [
-   "l/7.5",
-   "p/7.5"
-  ]
- },
- {
-  "id": "u7.l7.6",
-  "name": "Lesson 7.6: The Quadrilateral Family",
-  "short": "Lesson 7.6: The Quadrilateral Family",
-  "kind": "activity",
-  "parent": "u7",
-  "added": "2026-12-14",
-  "match": [
-   "l/7.6",
-   "p/7.6"
-  ]
- },
- {
-  "id": "u7.test",
-  "name": "Unit 7 Practice Test",
-  "short": "Practice Test",
-  "kind": "activity",
-  "parent": "u7",
-  "added": "2026-12-14",
-  "match": [
-   "test/7"
-  ]
- },
- {
-  "id": "myclass",
-  "name": "My Class (Prep, Accel, Honors units)",
-  "kind": "section",
-  "added": "2026-12-14",
-  "match": [
-   "myclass",
-   "c",
-   "cp",
-   "ct"
-  ]
- },
+  {
+   "id": "u7",
+   "name": "Unit 7: Quadrilaterals",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/7",
+    "p/7"
+   ]
+  },
+  {
+   "id": "u7.l7.1",
+   "name": "Lesson 7.1: Parallelograms",
+   "short": "Lesson 7.1: Parallelograms",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.1",
+    "p/7.1"
+   ]
+  },
+  {
+   "id": "u7.l7.2",
+   "name": "Lesson 7.2: Rectangles",
+   "short": "Lesson 7.2: Rectangles",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.2",
+    "p/7.2"
+   ]
+  },
+  {
+   "id": "u7.l7.3",
+   "name": "Lesson 7.3: Rhombi and Squares",
+   "short": "Lesson 7.3: Rhombi and Squares",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.3",
+    "p/7.3"
+   ]
+  },
+  {
+   "id": "u7.l7.4",
+   "name": "Lesson 7.4: Kites",
+   "short": "Lesson 7.4: Kites",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.4",
+    "p/7.4"
+   ]
+  },
+  {
+   "id": "u7.l7.5",
+   "name": "Lesson 7.5: Trapezoids and Isosceles Trapezoids",
+   "short": "Lesson 7.5: Trapezoids and Isosceles Trapezoids",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.5",
+    "p/7.5"
+   ]
+  },
+  {
+   "id": "u7.l7.6",
+   "name": "Lesson 7.6: The Quadrilateral Family",
+   "short": "Lesson 7.6: The Quadrilateral Family",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.6",
+    "p/7.6"
+   ]
+  },
+  {
+   "id": "u7.l7.7",
+   "name": "Lesson 7.7: Proving a Quadrilateral Is a Parallelogram",
+   "short": "Lesson 7.7: Proving a Quadrilateral Is a Parallelogram",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.7",
+    "p/7.7"
+   ]
+  },
+  {
+   "id": "u7.l7.8",
+   "name": "Lesson 7.8: Angles of Polygons",
+   "short": "Lesson 7.8: Angles of Polygons",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "l/7.8",
+    "p/7.8"
+   ]
+  },
+  {
+   "id": "u7.test",
+   "name": "Unit 7 Practice Test",
+   "short": "Practice Test",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "test/7"
+   ]
+  },
+  {
+   "id": "myclass",
+   "name": "My Class (Prep, Accel, Honors units)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "myclass",
+    "c",
+    "cp",
+    "ct"
+   ]
+  },
   {
    "id": "final",
    "name": "Semester 1 Final Review",
