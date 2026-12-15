@@ -31,7 +31,7 @@
     prep: { name: 'Geometry Prep', units: [
       { k: '1A', name: 'Algebra Review and Tools for Geometry (Segments)', les: ['1.1', '1.2', '1.3', '2.3'] },
       { k: '1B', name: 'Tools for Geometry and Angles', les: ['1.5', '1.6'] },
-      { k: '2', name: 'Drawing Conclusions', les: ['2.1', '2.4', '2.5', '2.6'] },
+      { k: '2', name: 'Drawing Conclusions', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
       { k: '3', name: 'Triangles', les: ['5.1', '6.5', '5.4', '6.3'] },
       { k: '4', name: 'Congruent Triangles', les: ['5.2', '5.3', '5.5', '5.6', '5.7'] },
       { k: '5', name: 'Parallel Lines', les: ['3.1', '3.2', '3.7', '3.3'] },
@@ -50,7 +50,7 @@
       { k: '2', name: 'Basic Concepts and Proof', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
       { k: '3', name: 'Congruent Triangles', les: ['5.1', '5.2', '5.3', '5.5', '5.6', '5.7', '5.9', '5.4', '6.5'] },
       { k: '4', name: 'Lines in the Plane', les: ['6.4', '3.5', '3.6', '6.1', '6.2', '6.3'] },
-      { k: '5', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '7.7', '5.8', '7.8'] }
+      { k: '5', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7', '5.8', '7.8'] }
     ] }
   };
   function course() { return store.course && COURSES[store.course] && (!window.ASLF || window.ASLF.show('myclass') !== false) ? COURSES[store.course] : null; }      // Teacher Portal switch 'myclass'
@@ -83,6 +83,16 @@
     });
   });
   function qOf(filter) { var out = []; for (var k in Q) if (uOpen(Q[k].u) && !qo(Q[k].q) && filter(Q[k])) out.push(Q[k]); return out; }
+  var CSHORT = { prep: 'Prep', accel: 'Accel', honors: 'Honors' };
+  function classesOf(id) { return Object.keys(COURSES).filter(function (k) { return COURSES[k].units.some(function (u) { return u.les.indexOf(id) >= 0; }); }); }
+  function ctags(id) {      // 2026-12-14 Colleen: tags show which LTHS classes have this lesson in Semester 1
+    if (!on2('myclass')) return '';
+    var ks = classesOf(id), all = Object.keys(COURSES);
+    if (!ks.length) return '<span class="ctag ctag-no" title="Not in any Semester 1 class">Not in Semester 1</span>';
+    if (ks.length === all.length) return '<span class="ctag" title="In Geometry Prep, Accel, and Honors">All classes</span>';
+    return '<span class="ctag' + (store.course && ks.indexOf(store.course) >= 0 ? ' ctag-me' : '') + '" title="In ' + ks.map(function (k) { return COURSES[k].name; }).join(' and ') + '">' + ks.map(function (k) { return CSHORT[k]; }).join(' · ') + (ks.length === 1 ? ' only' : '') + '</span>';
+  }
+  function uClasses(n) { var ks = {}; U(n).lessons.forEach(function (L) { classesOf(L.id).forEach(function (k) { ks[k] = 1; }); }); return Object.keys(ks); }
   function lessonShown(id) { var AF = window.ASLF; return !!LESS[id] && uOpen(LESS[id].u) && !(AF && AF.hit && !(AF.teacher && !AF.preview) && AF.hit('#/l/' + id)); }
   function cunit(k) { var c = course(); if (!c) return null; for (var i = 0; i < c.units.length; i++) if (c.units[i].k === k) return c.units[i]; return null; }
   function cles(cu) { return cu.les.filter(lessonShown); }
@@ -262,10 +272,10 @@
   function myClassPage() {
     var h = back('#/', 'Home') + '<div class="card"><h2>🏫 My Class</h2><p class="lead">Pick your Geometry class. Then the units, the Final Review, and Am I Ready? use your class\'s own units, in your class\'s order.</p><div class="ways">' +
       Object.keys(COURSES).map(function (k) { return '<button type="button" class="way" data-c="' + k + '"><span class="wi">' + I('book') + '</span><span><b>' + esc(COURSES[k].name) + (store.course === k ? ' ✓' : '') + '</b><small>' + COURSES[k].units.length + ' units: ' + COURSES[k].units.map(function (u) { return u.k; }).join(', ') + '</small></span></button>'; }).join('') +
-      '<button type="button" class="way" data-c=""><span class="wi">' + I('book') + '</span><span><b>Another class' + (!store.course ? ' ✓' : '') + '</b><small>Use this site\'s own units (1 to 7)</small></span></button></div>' +
+      '<button type="button" class="way" data-c=""><span class="wi">' + I('book') + '</span><span><b>Another class' + (store.course === 'other' ? ' ✓' : '') + '</b><small>Use this site\'s own units (1 to 7)</small></span></button></div>' +
       '<p class="mute" style="margin-top:12px">Your choice is saved in this browser only.</p></div>';
     page(h, 'My Class');
-    app.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-c') || null; save(); location.hash = '#/'; }; });
+    app.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-c') || 'other'; save(); location.hash = '#/'; }; });
   }
   function cunitPage(k) {
     var c = course(), cu = cunit(k); if (!c || !cu) return homeAll();
@@ -280,10 +290,17 @@
     var cu = cunit(k); if (!cu) return homeAll();
     runQuiz({ id: (test ? 'ct' : 'cp') + store.course + cu.k, title: test ? 'Unit ' + cu.k + ' Practice Test' : 'Unit ' + cu.k + ' Mixed Practice', sub: cu.name, items: spreadIds(cles(cu), test ? 20 : 12), back: ['#/c/' + cu.k, 'Unit ' + cu.k], test: test, kind: test ? 'test' : 'mixed', bestKey: test ? 'c' + store.course + cu.k : null });
   }
+  function firstAsk() {      // 2026-12-14 Colleen: ask the class on the first visit
+    if (!on2('myclass') || store.course) return '';
+    return '<section class="card myc" aria-labelledby="mych"><h2 id="mych" style="font-size:1.2rem;margin:0 0 4px">🏫 Which Geometry class are you in?</h2><p class="mute" style="margin:0 0 10px">Your units, in your class\'s order, and a final review that matches. You can change it any time.</p><div class="row">' +
+      Object.keys(COURSES).map(function (k) { return '<button type="button" class="k-btn k-secondary" data-fc="' + k + '">' + esc(COURSES[k].name) + '</button>'; }).join('') +
+      '<button type="button" class="k-btn k-tertiary" data-fc="other">Another class</button></div></section>';
+  }
   function classBlock() {
     if (!on2('myclass')) return '';
     var c = course();
-    if (!c) return '<section class="card myc"><div class="ntxt"><b>🏫 Which Geometry class are you in?</b><span class="where">Pick your class to see your own units, in your class\'s order, and a final review that matches.</span></div><a class="k-btn k-secondary" href="#/myclass">Pick my class</a></section>';
+    if (!c && store.course === 'other') return '<p class="mute sec">Using this site\'s own units. <a href="#/myclass">Pick my Geometry class</a></p>';
+    if (!c) return '';      // first visit: the question is at the top of the home page (firstAsk)
     return '<div class="label sec">' + esc(c.name) + ' units <a class="k-btn k-tertiary" href="#/myclass" style="font-size:.85rem">Change my class</a></div><div class="units">' + c.units.map(function (cu) {
       var ids = cles(cu), n = ids.length ? LESS[ids[0]].u : 1, rd = ids.filter(function (id) { return store.read[id]; }).length;
       if (!ids.length) return '';
@@ -292,7 +309,7 @@
     }).join('') + '</div>';
   }
   function homeAll() {
-    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + nextCard();
+    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + firstAsk() + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
@@ -305,7 +322,7 @@
     h += '<div class="label sec">' + (course() ? 'Every unit on this site' : 'Units') + '</div><div class="units">' + ALLU.map(function (n) {
       var u = UNITS[n], L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length, best = store.best['t' + n];
       if (!ready(n)) return '<div class="utile" style="--uc:' + uc(n) + ';opacity:.6"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>Coming soon.</p></div></div>';
-      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
+      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + (on2('myclass') ? ' · ' + (uClasses(n).length ? (uClasses(n).length === 3 ? 'All classes' : uClasses(n).map(function (k) { return CSHORT[k]; }).join(' · ')) : 'Not on the Semester 1 final') : '') + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
         '<span class="k-status ' + (rd === L.length && L.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + L.length + ' lessons read</span>' + (best != null ? ' <span class="k-status k-done">Test best: ' + best + '%</span>' : '') + '</div></a>';
     }).join('') + '</div>';
     h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
@@ -322,6 +339,7 @@
       '<a class="k-btn k-primary" href="/geometry/maker" target="_blank" rel="noopener">Try the Figure Maker</a></section>';
     h += '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>';
     page(h);
+    app.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-fc'); save(); homeAll(); var t = app.querySelector('.label.sec'); if (window.KIT && KIT.announce) KIT.announce(store.course === 'other' ? 'Showing every unit' : 'Showing ' + COURSES[store.course].name + ' units'); }; });
   }
   function way(href, icon, b, small) { return '<a class="way" href="' + href + '"><span class="wi">' + I(icon) + '</span><span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
@@ -337,7 +355,7 @@
       { key: 'learn', note: rd + ' of ' + L.length + ' lessons read', done: rd >= L.length,
         html: '<ul class="list" style="--uc:' + uc(n) + '">' + L.map(function (x) {
           var st = tstat(x.id);
-          return '<li class="litem"><span class="lnum">' + x.id + '</span><span class="lname"><a href="#/l/' + x.id + '">' + esc(x.h) + '</a></span>' + badge(st) +
+          return '<li class="litem"><span class="lnum">' + x.id + '</span><span class="lname"><a href="#/l/' + x.id + '">' + esc(x.h) + '</a> ' + ctags(x.id) + '</span>' + badge(st) +
             '<span class="row"><a class="k-btn k-secondary" href="#/l/' + x.id + '">Lesson</a><a class="k-btn k-secondary" href="#/p/' + x.id + '">Practice</a></span></li>';
         }).join('') + '</ul>' },
       { key: 'practice', note: prac + ' of ' + L.length + ' lessons practiced', done: prac >= L.length,
@@ -367,7 +385,8 @@
     if (cuL) { list = cles(cuL).map(function (q) { return LESS[q].L; }); i = Math.max(0, cles(cuL).indexOf(id)); nextL = list[i + 1]; }      // My Class order
     spot.save({ href: '#/l/' + id, label: 'Lesson ' + id + ': ' + L.h, where: 'Unit ' + n + ' · ' + UNITS[n].name + ' · Lesson ' + (i + 1) + ' of ' + list.length, u: n });
     var cu0 = cOf(id), h = '<div class="k-bar"><a class="k-btn k-tertiary" href="' + (cu0 ? '#/c/' + cu0.k : '#/u/' + n) + '">← Return to Unit</a><span class="k-name">Unit ' + (cu0 ? cu0.k : n) + ' · <b>' + esc(cu0 ? cu0.name : UNITS[n].name) + '</b></span><span class="k-prog">Lesson ' + (i + 1) + ' of ' + list.length + '</span></div>' +
-      '<article class="lesson" style="--uc:' + uc(n) + '"><div class="label">Lesson ' + id + '</div><h2>' + L.h + '</h2>' +
+      '<article class="lesson" style="--uc:' + uc(n) + '"><div class="label">Lesson ' + id + ' ' + ctags(id) + '</div><h2>' + L.h + '</h2>' +
+      (course() && classesOf(id).indexOf(store.course) < 0 ? '<div class="tip notfinal"><b>Not on your ' + esc(course().name) + ' Semester 1 final.</b> ' + (classesOf(id).length ? 'This lesson is in ' + classesOf(id).map(function (k) { return COURSES[k].name; }).join(' and ') + '. ' : 'No Geometry class covers this in Semester 1. ') + 'You can still study it. <a href="#/">Back to my units</a></div>' : '') +
       '<div class="goal">' + L.goal + '</div><div class="spkrow">' + spk(L.h + '. ' + L.goal + '. ' + L.b.map(function (b) { return typeof b === 'object' ? b.t : b; }).join('. '), 'Read Aloud') + '</div>';
     if (L.f) h += '<div style="margin:0 0 16px">' + fig(L.f) + '</div>';
     h += '<div class="card"><ul class="bul">' + L.b.map(function (b) {
