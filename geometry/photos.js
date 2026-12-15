@@ -493,3 +493,22 @@ GEO.cartoons = { 'bicycle-wheel': 1, 'broken-tree': 1, 'cardboard-box': 1, 'diam
   'garden-walkway': 1, 'camera-tripod': 1, 'rectangular-window': 1, 'stop-sign': 1, 'bicycle-frame': 1, 'honeycomb': 1, 'rectangle-shortcut': 1, 'circular-window': 1, 'building-observer': 1,
   'lifeguard-tower': 1, 'circular-running-track': 1, 'trapezoid-yard': 1, 'flagpole-rope': 1, 'ski-slope': 1, 'rotating-windshield-wiper': 1, 'floor-plan': 1, 'nested-triangles': 1, 'building-person-shadow': 1,
   'l-shaped-pool-steps': 1, 'garden-walkway-steps': 1, 'ladder-wall-steps': 1 };
+/* 2026-12-14 Colleen's realistic photo set (practical-photo-candidates) */
+GEO.photos['6.4'] = (GEO.photos['6.4'] || []).concat([
+  { src: 'midsegment-greenhouse', alt: 'A triangle-shaped wooden greenhouse frame with clear panels, plants inside, and one wooden crossbar across the middle.',
+    cap: 'Suppose the crossbar joins the <b>midpoints</b> of the two slanted sides. Then it is a <b>midsegment</b> of the triangle.',
+    q: 'The bottom board is 8 ft long. How long is the crossbar? How do the crossbar and the bottom board sit?',
+    a: 'The crossbar is 4 ft: a midsegment is half as long as the third side, and 8 ÷ 2 = 4. It is also ∥ to the bottom board.' }
+]);
+GEO.photos['6.5'] = (GEO.photos['6.5'] || []).concat([
+  { src: 'triangle-length-rods', alt: 'Three wooden rods of different lengths lying side by side on a tan surface.',
+    cap: 'Suppose the rods are 6 in, 11 in, and 14 in long.',
+    q: 'Can these three rods be joined end to end to make a triangle? What if the longest rod were 18 in instead?',
+    a: 'Yes for 14 in: 6 + 11 = 17, and 17 > 14 (the two shorter sides must add to more than the longest). No for 18 in: 6 + 11 = 17, and 17 is not more than 18, so the two short rods could not meet.' }
+]);
+GEO.photos['6.6'] = (GEO.photos['6.6'] || []).concat([
+  { src: 'hinge-theorem-compasses', alt: 'Two metal drawing compasses with legs of the same length on a wooden table. The right one is opened wider.',
+    cap: 'The two compasses have legs of the same length. Only the angle at the hinge is different.',
+    q: 'Which compass has its two points farther apart? Which theorem tells you?',
+    a: 'The right one. Its legs (two sides) match the other compass, but its hinge angle is larger, so the side across from that angle, the gap between the points, is longer. That is the Hinge Theorem.' }
+]);

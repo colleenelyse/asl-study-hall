@@ -313,7 +313,7 @@
   }
   function homeAll() {
     var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + firstAsk() + nextCard();
-    if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
+    if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final">' + fpic('final-review', 'fbig') + '<div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
       (on2('ready') ? way('#/ready', 'test', 'Am I Ready?', 'Every lesson gets a color, then a day-by-day plan to your final') : '') +
@@ -344,7 +344,11 @@
     page(h);
     app.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-fc'); save(); homeAll(); var t = app.querySelector('.label.sec'); if (window.KIT && KIT.announce) KIT.announce(store.course === 'other' ? 'Showing every unit' : 'Showing ' + COURSES[store.course].name + ' units'); }; });
   }
-  function way(href, icon, b, small) { return '<a class="way" href="' + href + '"><span class="wi">' + I(icon) + '</span><span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
+  /* 2026-12-14 Colleen's picture set (geometry-site-visual-web-ready-01): a picture for each lesson and for the main study tools. Decorative (alt=""). */
+  var FPIC = { '#/ready': 'progress', '#/sheet': 'formula-sheet', '#/word': 'real-world-problems', '#/daily': 'daily-practice', '#/missed': 'missed-questions', '#/cards': 'flashcards', '#/labs': 'interactive-labs', '#/steps': 'step-by-step', '#/final': 'final-review' };
+  function fpic(key, cls) { return '<img class="' + (cls || 'fpic') + '" src="img/features/' + key + '.webp" alt="" loading="lazy" width="96" height="64">'; }
+  function lpic(id, big) { return LESS[id] ? '<img class="' + (big ? 'lban' : 'lthumb') + '" src="img/lessons/' + String(id).replace('.', '-') + '.webp" alt="" loading="lazy" width="' + (big ? 240 : 72) + '" height="' + (big ? 160 : 48) + '">' : ''; }
+  function way(href, icon, b, small) { var fk = FPIC[href] || (icon === 'game' ? 'games' : ''); return '<a class="way' + (fk ? ' wpic' : '') + '" href="' + href + '">' + (fk ? fpic(fk) : '<span class="wi">' + I(icon) + '</span>') + '<span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
   /* ================= UNIT ================= */
   /* 2026-12-11 unit hub (kit/hub.js): Simulators for class first, then Learn · Practice · Quiz, each on its own page (#/u/3/learn) */
@@ -358,7 +362,7 @@
       { key: 'learn', note: rd + ' of ' + L.length + ' lessons read', done: rd >= L.length,
         html: '<ul class="list" style="--uc:' + uc(n) + '">' + L.map(function (x) {
           var st = tstat(x.id);
-          return '<li class="litem"><span class="lnum">' + x.id + '</span><span class="lname"><a href="#/l/' + x.id + '">' + esc(x.h) + '</a> ' + ctags(x.id) + '</span>' + badge(st) +
+          return '<li class="litem">' + lpic(x.id) + '<span class="lnum">' + x.id + '</span><span class="lname"><a href="#/l/' + x.id + '">' + esc(x.h) + '</a> ' + ctags(x.id) + '</span>' + badge(st) +
             '<span class="row"><a class="k-btn k-secondary" href="#/l/' + x.id + '">Lesson</a><a class="k-btn k-secondary" href="#/p/' + x.id + '">Practice</a></span></li>';
         }).join('') + '</ul>' },
       { key: 'practice', note: prac + ' of ' + L.length + ' lessons practiced', done: prac >= L.length,
@@ -366,7 +370,7 @@
           { href: '#/cards/' + n, icon: I('cards'), name: 'Flashcards', sub: U(n).cards.length + ' cards for Unit ' + n }].concat(kitOn('present', 'KPRES') ? [{ href: '#/present/' + n, icon: '🖥️', name: 'Present the cards', sub: 'For class: one big card at a time on the board' }] : []).concat([
           { href: '#/missed/' + n, icon: I('review'), name: 'Practice Missed Questions', sub: nm ? nm + ' waiting from this unit' : 'None waiting right now' }].concat(summitOn() && (n === 1 || n === 4) ? [{ href: '#/summit', icon: I('game'), name: 'Summit or Sea Floor (game)', sub: n === 1 ? 'Midpoints lead you up the mountain' : 'Transformations lead you up the mountain' }] : []).concat(stepsFor(n).map(function (id) { var k = GEO.steps[id]; return { href: '#/steps/' + id, icon: I('example'), name: 'Step by Step: ' + esc(k.name), sub: k.blurb }; }))),
         html: U(n).traps.length ? '<details class="more sec"><summary>Common mistakes in this unit (' + U(n).traps.length + ')</summary>' + U(n).traps.map(function (t) { return '<div class="trap"><b>' + t[0] + '</b>' + t[1] + ' ' + spk(t[0] + '. ' + t[1]) + '</div>'; }).join('') + '</details>' : '' },
-      { key: 'quiz', done: best != null, items: [{ href: '#/test/' + n, icon: I('test'), name: 'Unit ' + n + ' Practice Test', sub: '20 questions. See your answers at the end.', best: best }] },
+      { key: 'quiz', done: best != null, items: [{ href: '#/test/' + n, icon: fpic('practice-test', 'fhub'), name: 'Unit ' + n + ' Practice Test', sub: '20 questions. See your answers at the end.', best: best }] },
       { key: 'games', items: arcadeTiles('/' + n) }      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     if (labs.length > 6) hub.simCap = 4;
@@ -388,7 +392,7 @@
     if (cuL) { list = cles(cuL).map(function (q) { return LESS[q].L; }); i = Math.max(0, cles(cuL).indexOf(id)); nextL = list[i + 1]; }      // My Class order
     spot.save({ href: '#/l/' + id, label: 'Lesson ' + id + ': ' + L.h, where: 'Unit ' + n + ' · ' + UNITS[n].name + ' · Lesson ' + (i + 1) + ' of ' + list.length, u: n });
     var cu0 = cOf(id), h = '<div class="k-bar"><a class="k-btn k-tertiary" href="' + (cu0 ? '#/c/' + cu0.k : '#/u/' + n) + '">← Return to Unit</a><span class="k-name">Unit ' + (cu0 ? cu0.k : n) + ' · <b>' + esc(cu0 ? cu0.name : UNITS[n].name) + '</b></span><span class="k-prog">Lesson ' + (i + 1) + ' of ' + list.length + '</span></div>' +
-      '<article class="lesson" style="--uc:' + uc(n) + '"><div class="label">Lesson ' + id + ' ' + ctags(id) + '</div><h2>' + L.h + '</h2>' +
+      '<article class="lesson" style="--uc:' + uc(n) + '">' + lpic(id, 1) + '<div class="label">Lesson ' + id + ' ' + ctags(id) + '</div><h2>' + L.h + '</h2>' +
       (course() && classesOf(id).indexOf(store.course) < 0 ? '<div class="tip notfinal"><b>Not on your ' + esc(course().name) + ' Semester 1 final.</b> ' + (classesOf(id).length ? 'This lesson is in ' + classesOf(id).map(function (k) { return COURSES[k].name; }).join(' and ') + '. ' : 'No Geometry class covers this in Semester 1. ') + 'You can still study it. <a href="#/">Back to my units</a></div>' : '') +
       '<div class="goal">' + L.goal + '</div><div class="spkrow">' + spk(L.h + '. ' + L.goal + '. ' + L.b.map(function (b) { return typeof b === 'object' ? b.t : b; }).join('. '), 'Read Aloud') + '</div>';
     if (L.f) h += '<div style="margin:0 0 16px">' + fig(L.f) + '</div>';
