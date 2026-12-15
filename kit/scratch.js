@@ -3,6 +3,8 @@
    "Click the page" keeps the ink but lets clicks reach the page (answer buttons). Undo, Clear. Nothing is saved or sent anywhere:
    the ink is cleared when the question or page changes. Once a stylus is used, finger and palm touches are ignored (palm rejection).
    Sits above the yellow Teacher view bar when a teacher is signed in. Works in the arcade games too (ink clears on each new question).
+   2026-12-14: Writing panel (default): the page moves left and the right side becomes a paper area (bottom half on phones);
+   the page stays clickable. Pen sizes Extra fine to Thick (pressure changes the width only a little). Paper and size are remembered.
    Teacher Portal switch: 'scratch'. Plain ES5, no libraries. */
 (function () {
   var CSS = '#scrBtn{position:fixed;left:14px;bottom:14px;z-index:62;display:flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid var(--k-line,#3a3f6b);background:var(--k-surface2,#23264a);color:var(--k-ink,#fff);font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}#scrBtn:hover{border-color:var(--k-accent,#4fd1c5)}' +
@@ -14,10 +16,18 @@
     '#scrBar button{min-width:44px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid transparent;background:#262a52;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}#scrBar button:hover{border-color:#6c74c9}#scrBar button[aria-pressed="true"]{border-color:var(--k-accent,#4fd1c5);background:#1f4d52}' +
     '#scrBar .sw{width:44px;padding:0;justify-content:center}#scrBar .sw i{display:block;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}#scrBar .sep{width:2px;align-self:stretch;background:#3a3f6b;margin:0 2px}#scrBar .done{background:var(--k-accent,#4fd1c5);color:var(--k-accent-ink,#06201e)}' +
     '#scrTip{position:fixed;left:8px;right:8px;margin:0 auto;width:fit-content;max-width:calc(100vw - 16px);top:42%;z-index:62;background:#262a52;color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;display:none}' +
+    ':root{--scrW:clamp(380px,45vw,760px);--scrH:52vh}#scrSide{position:fixed;top:0;right:0;bottom:0;width:var(--scrW);z-index:57;display:none;background-color:#12142e;background-image:linear-gradient(rgba(140,160,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(140,160,255,.16) 1px,transparent 1px);background-size:28px 28px;border-left:3px solid var(--k-accent,#4fd1c5);box-shadow:-8px 0 24px rgba(0,0,0,.4);overflow:hidden}body.scr-side #scrSide{display:block}' +
+    '#scrSide .hd{position:absolute;left:12px;top:8px;font-weight:800;font-size:14px;color:#aab0e8;pointer-events:none}body.scr-side #scrBar{left:auto;right:8px;width:auto;max-width:calc(var(--scrW) - 16px)}body.scr-side #scrTip{left:auto;right:12px;top:36px;max-width:calc(var(--scrW) - 24px)}body.scr-side [data-a="click"]{display:none!important}' +
+    'body.scr-side.scr-narrow #scrSide{top:auto;left:0;width:auto;height:var(--scrH);border-left:0;border-top:3px solid var(--k-accent,#4fd1c5)}body.scr-side.scr-narrow #scrBar{left:8px;right:8px;max-width:calc(100vw - 16px)}body.scr-side.scr-narrow.scr-top #scrBar{top:calc(100vh - var(--scrH) + 8px)}body.scr-side.scr-narrow #scrTip{left:8px;right:8px;top:calc(100vh - var(--scrH) + 34px);max-width:none}' +
+    '#scrBar .sz{width:44px;padding:0;justify-content:center}#scrBar .sz i{display:block;border-radius:50%;background:#fff}' +
     '@media (max-width:700px){#scrBar .lb{display:none}#scrBtn .lb{display:none}#scrBtn{padding:8px 13px}}';
+  var SIZES = [[1, 'Extra fine'], [2, 'Fine'], [3.5, 'Medium'], [6, 'Thick']];
   var COLORS = [['#ffffff', 'White'], ['#ffe066', 'Yellow'], ['#ff8fb1', 'Pink'], ['#6ee7f2', 'Blue']];
-  var on = false, tool = 'pen', color = COLORS[0][0], paper = 'see', strokes = [], cur = null, penSeen = false, pageKey = '', dpr = 1, W = 0, H = 0;
-  var cv, lv, cx, lx, bar, btn, bg, pin, tip;
+  var on = false, tool = 'pen', color = COLORS[0][0], paper = mem('scrPaper', 'side'), pen = +mem('scrSize', 2) || 2, strokes = [], cur = null, penSeen = false, pageKey = '', dpr = 1, W = 0, H = 0;
+  var cv, lv, cx, lx, bar, btn, bg, pin, tip, side;
+  function mem(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function narrow() { return window.innerWidth < 900; }
 
   function show() { return !window.ASLF || !window.ASLF.show || window.ASLF.show('scratch'); }
   function hidden() { return /^#\/class/.test(location.hash) || !show(); }
@@ -27,21 +37,23 @@
   function build() {
     var st = el('style', 'scrCss'); st.textContent = CSS; document.head.appendChild(st);
     btn = el('button', 'scrBtn', '✏️<span class="lb">Scratch Paper</span>'); btn.type = 'button'; btn.setAttribute('aria-label', 'Open scratch paper: write on the screen');
-    bg = el('div', 'scrBg'); pin = el('div', 'scrPin'); tip = el('div', 'scrTip'); tip.setAttribute('role', 'status');
+    side = el('div', 'scrSide', '<div class="hd">✏️ Scratch paper · nothing is saved</div>'); bg = el('div', 'scrBg'); pin = el('div', 'scrPin'); tip = el('div', 'scrTip'); tip.setAttribute('role', 'status');
     cv = el('canvas', 'scrCv'); lv = el('canvas', 'scrLive'); cv.setAttribute('aria-label', 'Scratch paper: draw here'); cv.setAttribute('role', 'img');
     bar = el('div', 'scrBar'); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Scratch paper tools');
     bar.innerHTML = b('pen', '✏️', 'Pen') + b('marker', '🖍️', 'Marker') + b('eraser', '🧽', 'Eraser') + '<span class="sep"></span>' +
+      SIZES.map(function (z) { var d = Math.round(3 + z[0] * 2.2); return '<button type="button" class="sz" data-s="' + z[0] + '" aria-label="Pen size: ' + z[1] + '" title="' + z[1] + '"><i style="width:' + d + 'px;height:' + d + 'px"></i></button>'; }).join('') + '<span class="sep"></span>' +
       COLORS.map(function (c) { return '<button type="button" class="sw" data-c="' + c[0] + '" aria-label="' + c[1] + ' ink" title="' + c[1] + '"><i style="background:' + c[0] + '"></i></button>'; }).join('') + '<span class="sep"></span>' +
       b('paper', '📄', 'Paper: See-through') + b('click', '👆', 'Click the page') + '<span class="sep"></span>' + b('move', '⇅', 'Move tools') + b('undo', '↩', 'Undo') + b('clear', '🗑️', 'Clear') + '<button type="button" class="done" data-a="close" aria-label="Close scratch paper">✕<span class="lb">Close</span></button>';
-    [bg, pin, cv, lv, bar, tip, btn].forEach(function (e) { document.body.appendChild(e); });
+    [side, bg, pin, cv, lv, bar, tip, btn].forEach(function (e) { document.body.appendChild(e); });
     cv.style.display = lv.style.display = 'none';
     cx = cv.getContext('2d'); lx = lv.getContext('2d');
     btn.onclick = open;
     bar.addEventListener('click', function (e) {
-      var t = e.target.closest('button'); if (!t) return; var a = t.getAttribute('data-a'), c = t.getAttribute('data-c');
-      if (c) { color = c; if (tool === 'eraser') tool = 'pen'; setClick(false); }
+      var t = e.target.closest('button'); if (!t) return; var a = t.getAttribute('data-a'), c = t.getAttribute('data-c'), z = t.getAttribute('data-s');
+      if (z) { pen = +z; keep('scrSize', z); if (tool === 'eraser') tool = 'pen'; }
+      else if (c) { color = c; if (tool === 'eraser') tool = 'pen'; setClick(false); }
       else if (a === 'pen' || a === 'marker' || a === 'eraser') { tool = a; setClick(false); }
-      else if (a === 'paper') { paper = paper === 'see' ? 'grid' : paper === 'grid' ? 'blank' : 'see'; setPaper(); }
+      else if (a === 'paper') { paper = { side: 'see', see: 'grid', grid: 'blank', blank: 'side' }[paper] || 'side'; keep('scrPaper', paper); setPaper(); size(); }
       else if (a === 'click') setClick(!document.body.classList.contains('scr-click'));
       else if (a === 'undo') { strokes.pop(); redraw(); }
       else if (a === 'clear') { strokes = []; redraw(); }
@@ -51,7 +63,7 @@
     });
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
     document.addEventListener('keydown', function (e) { if (on && e.key === 'Escape') close(); });
-    window.addEventListener('resize', function () { if (on) size(); });
+    window.addEventListener('resize', function () { if (on) { setPaper(); size(); pad(hidden()); } });
     window.addEventListener('hashchange', check);
     new MutationObserver(function () { clearTimeout(check.t); check.t = setTimeout(check, 120); }).observe(document.body, { childList: true, subtree: true, characterData: true });
     check();
@@ -59,28 +71,40 @@
   function keyNow() { var q = document.querySelector('#ka-read .ka-qt') || document.querySelector('#qtext') || document.querySelector('.stp .prob') || document.querySelector('main h2, h2'); return location.hash + '|' + (q ? q.textContent : ''); }
   function check() {
     if (!btn) return;
-    var hide = hidden(), L = lift(); btn.style.display = hide || on ? 'none' : ''; btn.style.bottom = (14 + L) + 'px'; bar.style.bottom = L && !document.body.classList.contains('scr-top') ? (10 + L) + 'px' : ''; pad(hide);
+    var hide = hidden(), L = lift(); btn.style.display = hide || on ? 'none' : ''; btn.style.bottom = (14 + L) + 'px'; bar.style.bottom = L && !document.body.classList.contains('scr-top') && !(on && paper === 'side' && !narrow()) ? (10 + L) + 'px' : ''; pad(hide);
     if (hide && on) close();
     var k = keyNow(); if (k !== pageKey) { pageKey = k; if (strokes.length) { strokes = []; redraw(); } if (on) { size(); setPin(); } }
   }
   function lift() { var t = document.getElementById('aslf-bar'); return t && t.getClientRects().length ? t.offsetHeight + 10 : 0; }   /* the Teacher view bar sits in the same corner */
-  function pad(hide) { var top = on && document.body.classList.contains('scr-top'), h = (on ? bar.offsetHeight + 24 : 70) + lift(); document.body.style.paddingBottom = hide ? '' : (top ? '70px' : h + 'px'); if (on) size(); }
+  function pad(hide) {
+    var sd = on && paper === 'side' && !hide, nw = narrow();
+    document.body.style.paddingRight = sd && !nw ? side.offsetWidth + 'px' : '';
+    if (sd) { side.style.bottom = nw ? lift() + 'px' : ''; document.body.style.paddingBottom = nw ? (side.offsetHeight + lift() + 16) + 'px' : '24px'; size(); return; }
+    side.style.bottom = '';
+    var top = on && document.body.classList.contains('scr-top'), h = (on ? bar.offsetHeight + 24 : 70) + lift(); document.body.style.paddingBottom = hide ? '' : (top ? '70px' : h + 'px'); if (on) size(); }
   function sync() {
     pad(hidden());
     [].forEach.call(bar.querySelectorAll('[data-a]'), function (t) { var a = t.getAttribute('data-a'); if (/^(pen|marker|eraser)$/.test(a)) t.setAttribute('aria-pressed', String(tool === a)); });
     [].forEach.call(bar.querySelectorAll('[data-c]'), function (t) { t.setAttribute('aria-pressed', String(t.getAttribute('data-c') === color && tool !== 'eraser')); });
     var ck = document.body.classList.contains('scr-click'), cb = bar.querySelector('[data-a="click"]'); cb.setAttribute('aria-pressed', String(ck)); cb.querySelector('.lb').textContent = ck ? 'Back to writing' : 'Click the page';
-    var pl = { see: 'Paper: See-through', grid: 'Paper: Grid lines', blank: 'Paper: Blank page' }[paper], pb = bar.querySelector('[data-a="paper"]'); pb.querySelector('.lb').textContent = pl; pb.setAttribute('aria-label', pl + ' (tap to change)'); pb.title = pl;
+    [].forEach.call(bar.querySelectorAll('[data-s]'), function (t) { t.setAttribute('aria-pressed', String(+t.getAttribute('data-s') === pen && tool !== 'eraser')); });
+    var pl = { side: 'Paper: Writing panel', see: 'Paper: See-through', grid: 'Paper: Grid lines', blank: 'Paper: Blank page' }[paper], pb = bar.querySelector('[data-a="paper"]'); pb.querySelector('.lb').textContent = pl; pb.setAttribute('aria-label', pl + ' (tap to change)'); pb.title = pl;
   }
   function say(t) { tip.textContent = t; tip.style.display = 'block'; clearTimeout(say.t); say.t = setTimeout(function () { tip.style.display = 'none'; }, 2600); }
   function setClick(v) { document.body.classList.toggle('scr-click', v); if (v) say('Your writing stays. Click answers and buttons now.'); }
-  function setPaper() { bg.className = paper === 'see' ? '' : paper; document.body.classList.toggle('scr-blank', paper === 'blank'); setPin(); }
+  function setPaper() {
+    var sd = on && paper === 'side', B = document.body;
+    bg.className = paper === 'see' || paper === 'side' ? '' : paper; B.classList.toggle('scr-blank', paper === 'blank'); B.classList.toggle('scr-side', sd); B.classList.toggle('scr-narrow', narrow());
+    var home = sd ? side : B; if (cv.parentNode !== home) { home.appendChild(cv); home.appendChild(lv); W = H = 0; }
+    if (sd) B.classList.remove('scr-click');
+    setPin();
+  }
   function setPin() { var q = document.querySelector('#qtext') || document.querySelector('.stp .prob') || document.querySelector('main h2, h2'); pin.innerHTML = q ? q.innerHTML : ''; }
-  function open() { on = true; document.body.classList.add('scr-on'); cv.style.display = lv.style.display = 'block'; setClick(false); setPaper(); size(); sync(); btn.style.display = 'none'; say('Write anywhere. Nothing is saved.'); var f = bar.querySelector('[data-a="pen"]'); if (f) f.focus(); }
-  function close() { on = false; document.body.classList.remove('scr-on', 'scr-click', 'scr-blank'); bg.className = ''; cv.style.display = lv.style.display = 'none'; check(); btn.focus(); }
+  function open() { on = true; document.body.classList.add('scr-on'); cv.style.display = lv.style.display = 'block'; setClick(false); setPaper(); size(); sync(); btn.style.display = 'none'; say(paper === 'side' ? 'Write here. The page still works.' : 'Write anywhere. Nothing is saved.'); var f = bar.querySelector('[data-a="pen"]'); if (f) f.focus(); }
+  function close() { on = false; document.body.classList.remove('scr-on', 'scr-click', 'scr-blank', 'scr-side'); document.body.style.paddingRight = ''; bg.className = ''; cv.style.display = lv.style.display = 'none'; check(); btn.focus(); }
 
   function size() {
-    var w = document.documentElement.clientWidth, h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+    var sd = cv.parentNode === side, w = sd ? side.clientWidth : document.documentElement.clientWidth, h = sd ? side.clientHeight : Math.max(document.documentElement.scrollHeight, window.innerHeight);
     dpr = Math.min(window.devicePixelRatio || 1, 2); if (h * dpr > 16000) dpr = Math.max(1, 16000 / h);
     if (w === W && h === H) return; W = w; H = h;
     [cv, lv].forEach(function (c) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; });
@@ -91,9 +115,9 @@
     if (e.pointerType === 'pen') penSeen = true;
     if (penSeen && e.pointerType === 'touch') return;       // palm rejection once a stylus has been used
     if (e.button > 0) return;
-    if (document.documentElement.scrollHeight > H) size();
+    if (cv.parentNode !== side && document.documentElement.scrollHeight > H) size();
     e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-    cur = { id: e.pointerId, tool: tool, color: color, p: [pt(e)] };
+    cur = { id: e.pointerId, tool: tool, color: color, size: pen, p: [pt(e)] };
   }
   function move(e) {
     if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
@@ -111,9 +135,9 @@
   }
   function strokeOn(g, s, from) {
     var p = s.p; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.save(); g.lineCap = g.lineJoin = 'round';
-    if (s.tool === 'eraser') { g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; g.lineWidth = 26; }
-    else if (s.tool === 'marker') { g.globalAlpha = 0.35; g.strokeStyle = s.color; g.lineWidth = 18; }
-    else { g.strokeStyle = s.color; g.lineWidth = 1.5 + 3.5 * avgP(p); }
+    if (s.tool === 'eraser') { g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; g.lineWidth = 12 + 4 * (s.size || 3); }
+    else if (s.tool === 'marker') { g.globalAlpha = 0.35; g.strokeStyle = s.color; g.lineWidth = 8 + 3 * (s.size || 3); }
+    else { g.strokeStyle = s.color; g.lineWidth = (s.size || 3) * (0.8 + 0.4 * avgP(p)); }   /* mouse and finger: exactly the size; stylus pressure: 80% to 120% */
     g.beginPath(); g.moveTo(p[from][0], p[from][1]);
     for (var i = from + 1; i < p.length - 1; i++) { var mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2; g.quadraticCurveTo(p[i][0], p[i][1], mx, my); }
     g.lineTo(p[p.length - 1][0], p[p.length - 1][1]); g.stroke(); g.restore();
@@ -121,6 +145,6 @@
   function avgP(p) { var t = 0; for (var i = 0; i < p.length; i++) t += p[i][2]; return t / p.length; }
   function redraw() { if (!cx) return; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); strokes.forEach(function (s) { strokeOn(cx, s, 0); }); }
 
-  window.KSCRATCH = window.ALG2SCRATCH = { open: function () { if (!on) open(); }, close: function () { if (on) close(); }, _state: function () { return { on: on, tool: tool, color: color, paper: paper, strokes: strokes.length, penSeen: penSeen, W: W, H: H }; } };
+  window.KSCRATCH = window.ALG2SCRATCH = { open: function () { if (!on) open(); }, close: function () { if (on) close(); }, _state: function () { return { on: on, tool: tool, color: color, paper: paper, size: pen, strokes: strokes.length, penSeen: penSeen, W: W, H: H }; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
