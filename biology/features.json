@@ -459,6 +459,17 @@
    "match": [
     "karyotype"
    ]
+  },
+  {
+   "id": "u23.mitosis",
+   "name": "Mitosis Sorter",
+   "short": "Mitosis Sorter",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "mitosis"
+   ]
   }
  ]
 }
