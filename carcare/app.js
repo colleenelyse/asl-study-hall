@@ -159,8 +159,13 @@
     function T(href, icon, name, sub, b) { return { href: href, icon: icon, name: name, sub: sub, best: b }; }
     function uOpt(u, sub) { return { key: u.id, href: '#u/' + u.id, icon: '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + u.color + ';color:#0d0f20;font-size:22px">' + u.n + '</b>', label: esc(u.name), sub: sub }; }
     var fb = best('finaltest'), d = daysLeft(), mc = missCount();
+    /* 🌙 Night before the final: first in the list when the final is today or tomorrow, last otherwise */
+    function nightFirstOpt(o) {
+      var n = { key: 'night', href: '#night', icon: '🌙', label: 'Night before the final', sub: 'The test format, your class’s answers, mix-ups, and a 10-question last check' };
+      return d === 0 || d === 1 ? [n].concat(o) : o.concat([n]);
+    }
     var tree = { q: 'What are you getting ready for?', opts: [
-      { key: 'final', icon: '🏁', label: 'The final exam', sub: 'Every unit, then Part ID with a word bank', next: { q: 'How do you want to study for the final?', opts: [
+      { key: 'final', icon: '🏁', label: 'The final exam', sub: 'Every unit, then Part ID with a word bank', next: { q: 'How do you want to study for the final?', opts: nightFirstOpt([
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'The big ideas, your teacher’s answers, and the pictures', title: 'Go over what you need to know', items: [
           T('#ready', '📊', 'How ready am I?', 'Every unit’s score in one place, and what to study'),
           T('#explain', '▶️', 'See it move', 'Short animations: brakes, oil, tires, jump-starting, and more'),
@@ -182,7 +187,7 @@
           T('#print', '🖨️', 'Print a practice test', 'On paper, with an answer key'),
           T('#sim/mystery', '🕵️', 'Mystery car: the final challenge', 'Inspect a car, find its 3 problems', best('sim:mystery'))] },
         { key: 'hands', href: '#play', icon: '🎮', label: 'Hands-on practice', sub: playCount() + ' simulators and activities, by unit or by part of the car' }
-      ] } },
+      ]) } },
       { key: 'utest', icon: '📋', label: 'A unit test', sub: 'Units 1 to 7 each have a test', next: { q: 'Which unit test?', opts: units.filter(function (u) { return utestLen(u.id); }).map(function (u) {
         var b = best('utest:' + u.id); return uOpt(u, esc(u.test) + (b !== undefined ? ' · Best ' + b + '%' : ''));
       }) } },
@@ -226,7 +231,7 @@
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>A 50-question test like the real final, or practice with answers as you go.' + (fb !== undefined ? ' Your best test: ' + fb + '%.' : fbp !== undefined ? ' Your best practice: ' + fbp + '%.' : '') + '</div></a>' +
       '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
-      '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a><a href="#explain" class="qk">▶ See it move</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
+      '<div class="quick"><a href="#night" class="qk">🌙 Night before the final</a><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a><a href="#explain" class="qk">▶ See it move</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       gamesCard() +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
@@ -270,11 +275,12 @@
     var sim = sims.filter(function (x) { return best('sim:' + x.id) === undefined; })[0] || sims[0];
     var T = [];
     if (d === 0) {
+      T.push(['#night', '🌙 One calm last look: Night before the final']);
       T.push(['#final/quick', '⚡ Warm up with a Quick review (5 minutes)']);
       T.push(['#u/' + u.id + '/learn', '📖 Skim your ' + u.name + ' notes one last time']);
     } else if (d === 1) {
+      T.push(['#night', '🌙 Night before the final: format, mix-ups, last check']);
       T.push(['#final/safety', '🦺 Safety challenge']);
-      T.push(['#study', '🎯 Study what I need most']);
       T.push(['#partid', '🔎 Part ID round']);
     } else if (d === 2) {
       T.push(['#final/test', '📝 Full practice test (test mode)']);
@@ -302,7 +308,7 @@
     var today = dayKey(), done = (store.planDone && store.planDone[today]) || [], T = planTasks(d);
     var head = d === 0 ? '📅 Your final is TODAY. You’ve got this!' : d === 1 ? '📅 Your final is TOMORROW' : '📅 ' + d + ' days until your final';
     var talk = head.replace('📅 ', '') + '. Today’s plan: ' + T.map(function (t) { return t[1].replace(/^\S+\s/, ''); }).join('. ') + '.';
-    return '<div class="cdown"><div class="cdhead"><b>' + head + '</b>' + sayBtn(talk, 'Read') + '<button type="button" class="linkbtn" id="exchange">Change date</button></div>' +
+    return '<div class="cdown"><div class="cdhead"><b>' + (d <= 1 ? '<a href="#night" class="cdnight">' + head + ' 🌙</a>' : head) + '</b>' + sayBtn(talk, 'Read') + '<button type="button" class="linkbtn" id="exchange">Change date</button></div>' +
       '<div class="cdsub">Today’s plan' + (d === 1 ? ' (and get some sleep tonight)' : '') + ':</div><div class="cdtasks">' +
       T.map(function (t, k) { var ok = done.indexOf(t[0]) >= 0; return '<a class="cdtask' + (ok ? ' ok' : '') + '" href="' + t[0] + '" data-t="' + esc(t[0]) + '"><span class="ck">' + (ok ? '✓' : (k + 1)) + '</span>' + esc(t[1]) + '</a>'; }).join('') + '</div></div>';
   }
@@ -1395,6 +1401,7 @@
       '<p class="lead fstyle">These practice questions are written the way your teacher writes his tests.</p>' +
       '<div class="fmodes">' +
       '<a class="fmode" href="#final/test"><span class="big">📝</span><div><b>Test mode: like the real final</b>50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in, just like a real test. Then you see your score for each unit and the why for everything you missed. Takes about 30 to 40 minutes.</div></a>' +
+      '<a class="fmode m9" href="#night"><span class="big">🌙</span><div><b>Night before the final</b>A short, calm last look: what the final looks like, your class’s answers, the mix-ups to keep straight, and a 10-question last check.</div></a>' +
       '<a class="fmode m2" href="#final/practice"><span class="big">💬</span><div><b>Practice mode: answers as you go</b>30 mixed questions. After each one you see if you were right and why. Good for warming up.</div></a>' +
       '<a class="fmode m6" href="#final/unit"><span class="big">📋</span><div><b>Unit test practice</b>Pick a unit (1 to 7) and take a test as long as the real unit test, worth the same points: multiple choice, true or false, and mark all that apply. Answers at the end.' + utestBests() + '</div></a>' +
       '<a class="fmode m8" href="#class"><span class="big">📚</span><div><b>Your class vs. real cars</b>Every place your teacher’s answer is different from a real car, side by side, and a drill to practice giving his answer.</div></a>' +
@@ -1402,7 +1409,7 @@
       '<a class="fmode m3" href="#final/quick"><span class="big">⚡</span><div><b>Quick review</b>10 mixed questions, answers as you go. About 5 minutes.' + (best('quick') !== undefined ? ' Best: ' + best('quick') + '%.' : '') + '</div></a>' +
       '<a class="fmode m5" href="#sim/mystery"><span class="big">🕵️</span><div><b>Mystery car: the final challenge</b>A hands-on test of everything: gear up, inspect a car, find its 3 problems, and decide if it is safe to drive. New car every time.' + (best('sim:mystery') !== undefined ? ' Best: ' + best('sim:mystery') + '%.' : '') + '</div></a>' +
       '<a class="fmode m4" href="#final/safety"><span class="big">🦺</span><div><b>Safety challenge</b>12 questions about staying safe: in the shop, on the road, and under the car.' + (best('safetyc') !== undefined ? ' Best: ' + best('safetyc') + '%.' : '') + '</div></a>' +
-      '</div>' + sayBtn('Final Exam Review. These practice questions are written the way your teacher writes his tests. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Your class versus real cars: every place your teacher’s answer is different from a real car, and a drill to practice giving his answer. Print a practice test: a paper copy of the full final or one unit test, with an answer key. Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
+      '</div>' + sayBtn('Final Exam Review. These practice questions are written the way your teacher writes his tests. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Night before the final: a short, calm last look, with the test format, your class’s answers, the mix-ups to keep straight, and a 10-question last check. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Your class versus real cars: every place your teacher’s answer is different from a real car, and a drill to practice giving his answer. Print a practice test: a paper copy of the full final or one unit test, with an answer key. Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
   }
   /* ---------- 📚 Your class vs. real cars (2026-12-10) ----------
      Every lesson note with a "For your class / On a real car" pair, gathered by unit (read straight from the notes,
@@ -2726,6 +2733,156 @@
     sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#">Home</a></div>'; };
     document.body.appendChild(sc);
   }
+  /* ---------- 🌙 Night before the final (2026-12-13, #night) ----------
+     One calm page: what the final looks like, every "answer it your class's way" difference (read from the notes, like #class),
+     the mix-ups students confuse (each fact copied from data1.js / data2.js / finalstyle.js), a 10-question last check
+     (#night/check: her try-again list first, then her weakest units), a Part ID warm-up, and a short "you're ready".
+     🖨️ prints sections 1 to 3 on one or two pages (the hidden .nsheet; same body:has(.psheet) print rules as #print). */
+  var NIGHT_MIX = [
+    { u: 'brakes', t: 'Pads vs. shoes', ex: 'discdrum', rows: [['Disc brakes', 'use <b>pads</b>, squeezed by a caliper.'], ['Drum brakes', 'use <b>shoes</b>, pushed by a wheel cylinder.']] },
+    { u: 'brakes', t: '1/8 inch pads, 1/16 inch shoes', ex: 'padwear', rows: [['Disc pads', 'need at least <b>1/8 inch</b> of lining (your class).'], ['Drum shoes', 'need at least <b>1/16 inch</b> (your class).']] },
+    { u: 'tires', t: '2/32 inch tread', ex: 'penny', rows: [['Legal minimum', 'tread depth in most states is <b>2/32 inch</b>. Careful: 2/32 inch is the same as 1/16 inch.'], ['Penny test', 'penny upside down in the tread: if you see all of Lincoln’s head, replace the tire.']] },
+    { u: 'brakes', t: 'DOT 3, DOT 4, DOT 5', ex: 'dotfluid', rows: [['DOT 3', 'glycol-based, hygroscopic (soaks up water from the air). Your class: most brake systems use DOT 3.'], ['DOT 4', 'like DOT 3 with a higher boiling point. DOT 3 + DOT 4 = OK.'], ['DOT 5', 'silicone-based, purple, not hygroscopic. <b>Never mix it with the others.</b>']] },
+    { u: 'road', t: 'Blue, white, or black smoke', ex: 'smoke', rows: [['Blue (blue-gray)', 'burning <b>oil</b>.'], ['Thick white, sweet-smelling', '<b>coolant</b>.'], ['Black', 'too much <b>fuel</b> (running rich).']] },
+    { u: 'brakes', t: 'Floating vs. fixed caliper', ex: 'caliper', rows: [['Floating (sliding)', 'piston(s) on the <b>inside only</b>; the caliper slides on pins and pulls the outer pad in. Common on regular cars.'], ['Fixed', 'bolted solid, pistons on <b>both sides</b> of the rotor.'], ['How to tell', 'look at where the pistons are, not how many.']] },
+    { u: 'safety', t: 'OSHA vs. EPA vs. SDS', ex: 'groups', rows: [['OSHA', 'makes the rules that keep <b>workers</b> safe at work.'], ['EPA', 'protects the <b>environment</b>: how shops store and get rid of oil, coolant, batteries and other waste.'], ['SDS (MSDS)', 'the <b>sheet</b> that comes with every chemical: its dangers, how to handle it, and first aid.']] },
+    { u: 'safety', t: 'Fire classes A, B, C, D', ex: 'fireclass', rows: [['A', 'ordinary things that leave <b>A</b>sh (wood, paper, cloth).'], ['B', 'flammable liquids (gas, oil, paint). Think <b>B</b>arrel.'], ['C', 'electrical fires. Think <b>C</b>urrent.'], ['D', 'burning metals (like magnesium).']] },
+    { u: 'tires', t: 'Under- vs. over-inflation wear', ex: 'wear', rows: [['Worn in the center', '<b>over</b>-inflated (too much air).'], ['Worn on both edges', '<b>under</b>-inflated (too little air).'], ['Worn on one edge', 'an alignment problem.']] },
+    { u: 'oil', t: 'What 5W-30 means', ex: 'oilgrade', rows: [['W', 'means <b>winter</b> (not weight, not weather).'], ['5 and 30', 'flows like a 5 when cold and protects like a 30 when hot.'], ['Heat', 'all oil gets thinner as it gets hotter.']] },
+    { u: 'road', t: 'The jump-start order', ex: 'jump', rows: [['1', 'Red (+) on the <b>dead</b> battery’s +.'], ['2', 'Red (+) on the <b>good</b> battery’s +.'], ['3', 'Black (−) on the <b>good</b> battery’s −.'], ['4', 'Black on <b>bare metal</b> of the dead car, away from the battery. The last clamp sparks.']] },
+    { u: 'road', t: 'No crank vs. cranks but won’t start', ex: 'nostart', rows: [['No crank (clicks or nothing)', 'dead battery, loose or corroded battery cables, or a bad starter.'], ['Cranks but won’t start', 'usually no fuel or no spark.']] },
+    { u: 'usedcar', t: 'Clean vs. salvage vs. rebuilt title', ex: 'titles', rows: [['Clean', 'never declared a total loss.'], ['Salvage', 'an insurance company declared it a total loss (wreck, flood, fire).'], ['Rebuilt', 'a salvage car that was repaired and passed inspection. Cheaper, but harder to insure, resell or trust.']] },
+    { u: 'safety', t: 'Jack vs. jack stand', ex: 'jack', rows: [['Floor jack', 'only <b>lifts</b>.'], ['Jack stands', '<b>hold</b> the car. Never get under a car held up only by a jack.']] }
+  ];
+  var NIGHT_CSS = '.nsec{margin-bottom:14px}.nsec h3{margin:0 0 8px;font-size:22px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.nsec h3 .say{margin:0}' +
+    '.nfacts{margin:0 0 6px;padding-left:22px;line-height:1.55;font-size:17px}.nfacts li{margin:4px 0}' +
+    '.ntips{background:var(--card2);border-radius:10px;padding:10px 14px;margin-top:10px}.ntips b{display:block;margin-bottom:4px}.ntips ul{margin:0;padding-left:20px;line-height:1.5}' +
+    '.nunit{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}' +
+    '.ncls{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ncls li{background:var(--card2);border-left:4px solid var(--purple);border-radius:8px;padding:8px 12px;line-height:1.5}' +
+    '.ncls .nlbl{font-weight:800}.ncls .nreal{display:block;color:var(--mute);font-size:15px;margin-top:2px}' +
+    '.nmixg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
+    '.nmx{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}' +
+    '.nmx h4{margin:0;font-size:18px}.nmx dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;line-height:1.45}.nmx dt{font-weight:800;color:#d9c9ff}.nmx dd{margin:0}' +
+    '.nmx .exbtn{align-self:flex-start}.nmx .exbox{width:100%}' +
+    '.nready{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px;font-size:17px}' +
+    '.fmode.m9{background:linear-gradient(90deg,#283a7a,#47307a)}' +
+    '.cdnight{color:inherit;text-decoration:underline;text-underline-offset:3px}.cdnight:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}' +
+    '.nsheet{display:none}' +
+    '@media (max-width:700px){.nmixg{grid-template-columns:1fr}.nmx dl{grid-template-columns:1fr;gap:0 0}.nmx dd{margin-bottom:4px}}' +
+    '@media print{body:has(.nsheet) #app>:not(.nsheet),body:has(.nsheet)>:not(main){display:none!important}' +
+    '.psheet.nsheet{display:block;font:10pt/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+    '.nsheet h1{font-size:17pt;margin:0 0 2pt}.nsheet .nsub{margin:0 0 6pt;color:#333}.nsheet h2{font-size:12.5pt;margin:8pt 0 3pt;border-bottom:1.5px solid #000;padding-bottom:1pt;break-after:avoid;page-break-after:avoid}' +
+    '.nsheet ul{margin:0;padding-left:15pt}.nsheet li{margin:1pt 0}.nsheet b{color:#000}' +
+    '.nsheet .pcls{columns:2;column-gap:16pt;padding-left:0;list-style:none}.nsheet .pcls li{break-inside:avoid;page-break-inside:avoid;margin:0 0 3pt}.nsheet .pcls i{color:#333}' +
+    '.nsheet .pmix{columns:2;column-gap:16pt}.nsheet .pmx{break-inside:avoid;page-break-inside:avoid;margin:0 0 5pt}.nsheet .pmx b.t{display:block;font-size:10.5pt}' +
+    '.nsheet .pmx div{padding-left:8pt}@page{margin:.5in .55in}}';
+  function nightCss() { if (document.getElementById('nightcss')) return; var st = document.createElement('style'); st.id = 'nightcss'; st.textContent = NIGHT_CSS; document.head.appendChild(st); }
+  function nightN1() { var n = 0; TEST_MIX.forEach(function (m) { n += m[1]; }); return n; }
+  /* one-line label for a class-vs-real note: its first bold phrase, or its first sentence */
+  function nightLabel(lead) {
+    var m = /^<b>([^<]+)<\/b>/.exec(lead), t = m ? m[1] : ptext(lead).split(/\.\s/)[0];
+    return t.replace(/[:.]\s*$/, '').trim();
+  }
+  function nightFirst(html) {
+    var t = ptext(html), re = /[.!?](\s|$)/g, m, end = t.length;
+    while ((m = re.exec(t))) { if (!/(^|[\s.])[A-Z]\.$/.test(t.slice(0, m.index + 1))) { end = m.index + 1; break; } } /* not after U.S. */
+    t = t.slice(0, end);
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function nightClass() {
+    var out = [];
+    openUnits().forEach(function (u) {
+      var items = [];
+      (u.notes || []).forEach(function (sec) { sec[1].forEach(function (x) { var p = pairOf(x); if (p) { p.sec = plain(sec[0]); items.push(p); } }); });
+      if (items.length) out.push({ u: u, items: items });
+    });
+    return out;
+  }
+  function nightMixes() { return NIGHT_MIX.filter(function (m) { return unitOpen(m.u); }); }
+  function nightCheckQs() {
+    var idx = bankIndex(), taken = {}, qs = [], mq = store.mq || {};
+    Object.keys(mq).filter(function (k) { return idx[k]; }).sort(function (a, b) { return mq[b].w - mq[a].w || mq[a].t - mq[b].t; }).slice(0, 10)
+      .forEach(function (k) { taken[k] = 1; qs.push(fromBank(idx[k][0], idx[k][1])); });
+    var mine = qs.length;
+    if (mine) {
+      weakUnits(3).forEach(function (u) { if (qs.length < 10) qs = qs.concat(styleTake(u.id, 2).filter(function (q) { return !taken[q.key]; })); });
+    }
+    if (qs.length < 10) openMix(TEST_MIX).forEach(function (m) { qs = qs.concat(styleTake(m[0], 2)); });
+    var first = qs.slice(0, mine), rest = shuffle(dedupe(qs.slice(mine))).filter(function (q) { return !taken[q.key]; });
+    return { qs: shuffle(dedupe(first.concat(rest)).slice(0, 10)), mine: mine };
+  }
+  function nightCheck() {
+    nightCss();
+    var D = nightCheckQs();
+    page('🌙 Last check: 10 questions', D.mine ? 'Starting with ' + (D.mine === 1 ? 'the question' : 'the ' + D.mine + ' questions') + ' on your try-again list, then your weakest units. You see why after each one.' : 'A mixed set from every unit, written the way your teacher writes his tests. You see why after each one.', ['#night', 'Night before the final'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    function extra() {
+      return '<div class="card inner"><h3>Next</h3><p>Warm up for the last part of the final: <a class="chipbtn on" href="#partid/label">🏷️ Label 3 pictures</a> <a class="chipbtn" href="#partid">🔎 Part ID word-bank quiz</a></p>' +
+        '<p class="small" style="margin:0">Then close the books and get some sleep. <a href="#night">Back to the night-before page</a></p></div>';
+    }
+    (function go() { runQuiz(box, nightCheckQs().qs, { id: 'night', back: '#night', again: go, byUnit: true, extra: extra }); })();
+  }
+  function nightPage(sub) {
+    if (sub === 'check') return nightCheck();
+    nightCss();
+    var N1 = nightN1(), fb = best('finaltest'), d = daysLeft(), idx0 = bankIndex(), mc = Object.keys(store.mq || {}).filter(function (k) { return idx0[k]; }).length;
+    var facts = [
+      '<b>' + (N1 + 10) + ' questions</b> in all.',
+      '<b>Part 1: ' + N1 + ' questions from every unit</b>, Units 1 to 9: multiple choice, true or false, and mark all that apply, written the way your teacher writes his tests.',
+      '<b>Part 2, at the end: 10 Part ID questions</b> with a word bank. Name the part, tool, or dashboard light in each picture.'
+    ];
+    var tips = [
+      'Give <b>your class’s answer</b>, the one your teacher taught, even where a real car is different.',
+      'True or false: if <b>any part</b> of the sentence is wrong, the whole thing is false.',
+      'Read <b>every</b> choice before you pick. “All of the above” or “A or C” can be the right one. Mark all that apply: mark every right answer and nothing extra.'
+    ];
+    var s1talk = 'What the final looks like. ' + facts.map(ptext).join(' ') + ' Test tips. ' + tips.map(ptext).join(' ');
+    var s1 = '<div class="card nsec"><h3>📋 What the final looks like ' + sayBtn(s1talk, 'Read') + '</h3><ul class="nfacts">' + facts.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
+      '<div class="ntips"><b>3 test tips</b><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div></div>';
+    var cl = nightClass(), nCl = 0, clTalk = [];
+    var clHtml = cl.map(function (g) {
+      nCl += g.items.length;
+      return '<div class="nunit">Unit ' + g.u.n + ': ' + esc(g.u.name) + '</div><ul class="ncls">' + g.items.map(function (p) {
+        var lbl = p.lead ? nightLabel(p.lead) : (p.sec || ''), real = nightFirst(p.real);
+        clTalk.push((lbl ? lbl + '. ' : '') + 'For your class: ' + plain(p.cls) + ' ' + p.rl + ': ' + plain(real));
+        return '<li>' + (lbl ? '<span class="nlbl">' + esc(lbl) + ':</span> ' : '') + '📚 ' + p.cls + '<span class="nreal">🚗 ' + esc(p.rl) + ': ' + esc(real) + '</span></li>';
+      }).join('') + '</ul>';
+    }).join('');
+    var s2 = nCl ? '<div class="card nsec"><h3>📚 Answer it your class’s way ' + sayBtn('Answer it your class’s way. On the final, the class answer counts. ' + clTalk.join(' '), 'Read') + '</h3>' +
+      '<p style="margin:0 0 4px">In these ' + nCl + ' places, your teacher’s answer is different from a real car. <b>On the final, the class answer counts.</b> The 🚗 line is the real-car fact, for later.</p>' + clHtml +
+      '<p class="rtip noprint" style="margin-bottom:0"><a href="#class">Both sides in full</a> · <a href="#class/quiz">Drill: answer it your class’s way</a></p></div>' : '';
+    var mx = nightMixes(), mxTalk = [];
+    var mxHtml = mx.map(function (m) {
+      mxTalk.push(m.t + '. ' + m.rows.map(function (r) { return plain(r[0]) + ': ' + plain(r[1]); }).join(' '));
+      return '<div class="nmx"><h4>' + esc(m.t) + '</h4><dl>' + m.rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+        (CC.ex && CC.ex.byId(m.ex) ? CC.ex.btn(m.ex, true, true) : '') + '</div>';
+    }).join('');
+    var s3 = mx.length ? '<div class="card nsec"><h3>🔀 Mix-ups to keep straight ' + sayBtn('Mix-ups to keep straight. ' + mxTalk.join(' '), 'Read') + '</h3>' +
+      '<p class="small" style="margin:0 0 10px">The pairs students confuse most. Tap ▶ Show me to watch a short animation.</p><div class="nmixg">' + mxHtml + '</div></div>' : '';
+    var s4txt = mc ? 'Ten questions, starting with ' + (mc === 1 ? 'the 1 question' : 'the ' + Math.min(mc, 10) + ' questions') + ' on your try-again list, then your weakest units.' : 'Ten mixed questions from every unit, written the way your teacher writes his tests.';
+    var s4 = '<div class="card nsec"><h3>✅ Last check: 10 questions ' + sayBtn('Last check. ' + s4txt + ' After each one you see why, and what you missed is shown next to the right answer.', 'Read') + '</h3>' +
+      '<p style="margin:0 0 4px">' + esc(s4txt) + ' You see why after each one.' + (best('night') !== undefined ? ' <span class="pill">Best: ' + best('night') + '%</span>' : '') + '</p>' +
+      '<div class="actions"><a class="btn primary" href="#night/check">Start the last check →</a></div></div>';
+    var s5 = '<div class="card nsec"><h3>🔎 Part ID warm-up ' + sayBtn('Part ID warm-up. The last 10 questions of the final are Part ID with a word bank. Label 3 whole pictures, or take the word-bank quiz.', 'Read') + '</h3>' +
+      '<p style="margin:0 0 4px">The last 10 questions of the final. Warm up with a word bank, like the test.</p>' +
+      '<div class="actions"><a class="btn" href="#partid/label">🏷️ Label 3 pictures</a><a class="btn" href="#partid">🔎 Word-bank quiz</a></div></div>';
+    var ready = ['😴 Go to bed on time. Sleep helps you remember more than one more hour of studying.', '🍳 Eat breakfast before the test.', '✏️ Bring a pencil, and charge your Chromebook.', '🧘 Stuck on a question? Skip it, answer the rest, then come back.'];
+    var s6 = '<div class="card nsec"><h3>💙 You’re ready ' + sayBtn('You’re ready. ' + (fb !== undefined ? 'Your best practice test: ' + fb + ' percent. ' : '') + ready.map(function (r) { return r.replace(/^\S+\s/, ''); }).join(' ') + ' Good luck.', 'Read') + '</h3>' +
+      (fb !== undefined ? '<p style="margin:0 0 4px">Your best practice test: <b>' + fb + '%</b>. ' + (fb >= 80 ? 'That’s strong.' : 'Every practice test made you better at this one.') + '</p>' : '') +
+      '<ul class="nready">' + ready.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul><p style="margin:10px 0 0">Good luck. You’ve got this.</p></div>';
+    /* the printout: sections 1 to 3 only, plain and small */
+    var sheet = '<div class="psheet nsheet"><h1>🌙 Car Care Essentials: the night before the final</h1><p class="nsub">' + (N1 + 10) + ' questions: ' + N1 + ' from every unit, then 10 Part ID with a word bank.</p>' +
+      '<h2>What the final looks like</h2><ul>' + facts.map(function (f) { return '<li>' + f + '</li>'; }).join('') + tips.map(function (t) { return '<li>Tip: ' + t + '</li>'; }).join('') + '</ul>' +
+      (nCl ? '<h2>Answer it your class’s way (the class answer counts)</h2><ul class="pcls">' + cl.map(function (g) {
+        return g.items.map(function (p) { var lbl = p.lead ? nightLabel(p.lead) : (p.sec || ''); return '<li><b>U' + g.u.n + (lbl ? ' ' + esc(lbl) : '') + ':</b> ' + p.cls + ' <i>(Real car: ' + esc(nightFirst(p.real)) + ')</i></li>'; }).join('');
+      }).join('') + '</ul>' : '') +
+      (mx.length ? '<h2>Mix-ups to keep straight</h2><div class="pmix">' + mx.map(function (m) { return '<div class="pmx"><b class="t">' + esc(m.t) + '</b>' + m.rows.map(function (r) { return '<div><b>' + esc(r[0]) + ':</b> ' + r[1] + '</div>'; }).join('') + '</div>'; }).join('') + '</div>' : '') + '</div>';
+    page('🌙 Night before the final', 'A short, calm last look. Not a cram session.' + (d === 1 ? ' Your final is tomorrow.' : d === 0 ? ' Your final is today.' : ''), ['#final', 'Final Exam Review'],
+      '<div class="actions" style="margin-top:0"><button type="button" class="btn" id="nprint">🖨️ Print sections 1 to 3</button>' + sayBtn('Night before the final. A short, calm last look. Six parts: what the final looks like, answer it your class’s way, mix-ups to keep straight, a last check of 10 questions, a Part ID warm-up, and you’re ready.', 'Read') + '</div>' +
+      s1 + s2 + s3 + s4 + s5 + s6 +
+      '<div class="actions"><a class="btn ghost" href="#final">Final Exam Review</a><a class="btn ghost" href="#">Home</a></div>' + sheet);
+    document.getElementById('nprint').onclick = function () { stopTalk(); window.print(); };
+  }
   function route() {
     stopTalk();
     var h = location.hash.replace(/^#/, ''), parts = h.split('/');
@@ -2756,11 +2913,13 @@
       case 'arcade': case 'present': return kitTool(parts);
       case 'go': return home(parts.slice(1));
       case 'all': return homeAll();
+      case 'night': return nightPage(parts[1]);
       default: return home();
     }
   }
   window.addEventListener('hashchange', route);
   CC.units.sort(function (a, b) { return a.n - b.n; });
   speedBtn();
+  nightCss();
   route();
 })();
