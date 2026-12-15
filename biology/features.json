@@ -427,6 +427,16 @@
    "match": [
     "classify"
    ]
+  },
+  {
+   "id": "u23",
+   "name": "Units 2 and 3 review (DNA, protein synthesis, karyotypes, mitosis, meiosis)",
+   "short": "Units 2 and 3 review",
+   "kind": "unit",
+   "added": "2026-12-15",
+   "match": [
+    "units"
+   ]
   }
  ]
 }
