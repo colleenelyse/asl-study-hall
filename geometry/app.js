@@ -470,6 +470,62 @@
     var d = document.createElement('div'); d.innerHTML = h;
     if (anim) anim.parentNode.insertBefore(d, anim.nextSibling); else fbx.insertBefore(d, fbx.querySelector('.kx, details'));
   }
+  /* ===== 2026-12-14 Colleen: "What is it asking?" Highlights the points named in the question (m∠AHR, segment AB, △ABC) on the
+     figure, one at a time and in order, so students see WHERE the angle, segment, or triangle is before solving. Uses the point positions
+     fig.js stores on each figure (data-pts). Teacher Portal switch 'clarify'. ===== */
+  var CLR = ['#ffe066', '#ff8fb1', '#6ee7f2'];
+  function figPts(svg) { var o = {}; String(svg.getAttribute('data-pts') || '').split(';').forEach(function (x) { var m = x.match(/^(.+):(-?[\d.]+),(-?[\d.]+)$/); if (m) o[m[1]] = [+m[2], +m[3]]; }); return o; }
+  function splitNames(str, P) { var out = [], i = 0; while (i < str.length) { var best = null; for (var k in P) if (str.substr(i, k.length) === k && (!best || k.length > best.length)) best = k; if (!best) return null; out.push(best); i += best.length; } return out; }
+  function clarTargets(html, P) {
+    var t = String(html).replace(/<span class="ov">([^<]+)<\/span>/g, '\u27e8$1\u27e9').replace(/<[^>]+>/g, ' ').replace(/[\u2060\u200b]/g, ''), out = [], seen = {};
+    function add(kind, str) { var ns = splitNames(str, P); if (!ns || seen[kind + str]) return; if ((kind === 'ang' && ns.length !== 3 && ns.length !== 1) || (kind === 'seg' && ns.length !== 2) || (kind === 'tri' && ns.length !== 3)) return; seen[kind + str] = 1; out.push({ k: kind, n: ns, s: str }); }
+    var m, re = /(\u2220|\u25b3)\s*([A-Z][A-Z0-9\u2032']*)/g;
+    while ((m = re.exec(t))) add(m[1] === '\u2220' ? 'ang' : 'tri', m[2]);
+    re = /\u27e8([A-Z][A-Z0-9\u2032']*)\u27e9/g; while ((m = re.exec(t))) add('seg', m[1]);
+    return out.slice(0, 3);
+  }
+  function clarSay(g) {
+    var n = g.n;
+    if (g.k === 'ang' && n.length === 3) return '<b>∠' + esc(g.s) + '</b>: start at <b>' + n[0] + '</b>, go to <b>' + n[1] + '</b>, and end at <b>' + n[2] + '</b>. The middle letter, <b>' + n[1] + '</b>, is the vertex: the angle opens at ' + n[1] + ', between the sides ' + n[1] + n[0] + ' and ' + n[1] + n[2] + '.';
+    if (g.k === 'ang') return '<b>∠' + esc(g.s) + '</b> is the angle with its vertex at <b>' + n[0] + '</b>.';
+    if (g.k === 'seg') return '<b>' + esc(g.s) + '</b> is the segment that goes from <b>' + n[0] + '</b> to <b>' + n[1] + '</b>.';
+    return '<b>△' + esc(g.s) + '</b> is the triangle with corners <b>' + n[0] + '</b>, <b>' + n[1] + '</b>, and <b>' + n[2] + '</b>.';
+  }
+  function clarDraw(svg, P, gs) {
+    var old = svg.querySelector('.clar'); if (old) old.parentNode.removeChild(old);
+    var d = 0, out = '';
+    function ring(p, col) { out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="none" stroke="' + col + '" stroke-width="3.5" class="clr-in" style="animation-delay:' + d + 's"/>'; d += 0.35; }
+    function line(a, b, col) { out += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + col + '" stroke-width="6" stroke-linecap="round" opacity=".8" class="clr-in" style="animation-delay:' + d + 's"/>'; }
+    gs.forEach(function (g, gi) {
+      var col = CLR[gi % CLR.length], p = g.n.map(function (k) { return P[k]; });
+      if (g.k === 'ang' && p.length === 3) {
+        ring(p[0], col); ring(p[1], col); ring(p[2], col);
+        line(p[1], p[0], col); line(p[1], p[2], col);
+        var a1 = Math.atan2(p[0][1] - p[1][1], p[0][0] - p[1][0]), a2 = Math.atan2(p[2][1] - p[1][1], p[2][0] - p[1][0]), r = 26, sw = a2 - a1;
+        while (sw > Math.PI) sw -= 2 * Math.PI; while (sw < -Math.PI) sw += 2 * Math.PI;
+        var e1 = [p[1][0] + r * Math.cos(a1), p[1][1] + r * Math.sin(a1)], e2 = [p[1][0] + r * Math.cos(a1 + sw), p[1][1] + r * Math.sin(a1 + sw)];
+        out += '<path d="M' + e1[0].toFixed(1) + ' ' + e1[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 ' + (sw > 0 ? 1 : 0) + ' ' + e2[0].toFixed(1) + ' ' + e2[1].toFixed(1) + ' L' + p[1][0] + ' ' + p[1][1] + ' Z" fill="' + col + '" fill-opacity=".35" stroke="' + col + '" stroke-width="3" class="clr-in" style="animation-delay:' + d + 's"/>';
+        d += 0.4;
+      } else if (g.k === 'ang') { ring(p[0], col); }
+      else if (g.k === 'seg') { ring(p[0], col); ring(p[1], col); line(p[0], p[1], col); d += 0.4; }
+      else { ring(p[0], col); ring(p[1], col); ring(p[2], col); line(p[0], p[1], col); line(p[1], p[2], col); line(p[2], p[0], col); d += 0.4; }
+    });
+    var gEl = document.createElementNS('http://www.w3.org/2000/svg', 'g'); gEl.setAttribute('class', 'clar'); gEl.setAttribute('aria-hidden', 'true'); gEl.innerHTML = out;
+    var first = svg.querySelector('circle'); svg.insertBefore(gEl, first || null);      // under the dots and labels, so the letters stay readable
+  }
+  function clarBtn(it) { return on2('clarify') && it.f && !it.f.nl ? '<button class="k-btn k-secondary" id="clarB" type="button">🔍 What is it asking?</button>' : ''; }
+  function clarWire(it) {
+    var b = document.getElementById('clarB'); if (!b) return;
+    var svg = app.querySelector('.qfig svg.gfig'), P = svg ? figPts(svg) : {}, gs = svg ? clarTargets(it.q, P) : [];
+    if (!gs.length) { b.parentNode.removeChild(b); return; }
+    b.onclick = function () {
+      clarDraw(svg, P, gs);
+      var box = document.getElementById('clar') || (function () { var e = document.createElement('div'); e.id = 'clar'; var hEl = document.getElementById('hint'); hEl.parentNode.insertBefore(e, hEl); return e; })();
+      box.innerHTML = '<div class="clarbox" role="status"><div class="label">What is it asking?</div>' + gs.map(function (g, i) { return '<p style="border-left:4px solid ' + CLR[i % CLR.length] + ';padding-left:8px">' + clarSay(g) + '</p>'; }).join('') + '<button type="button" class="k-btn k-tertiary" id="clarAgain">↻ Show me again</button></div>';
+      symFix(box); if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      document.getElementById('clarAgain').onclick = function () { clarDraw(svg, P, gs); };
+    };
+  }
   function runQuiz(o) {
     if (!o.items.length) { page(back(o.back[0], o.back[1]) + '<div class="card"><h2>' + esc(o.title) + '</h2><p>There are no questions here right now.</p>' + btn(o.back[0], o.back[1], 'primary') + '</div>'); return; }
     var c = store.cur;
@@ -497,7 +553,7 @@
         '<div class="spkrow">' + spk(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. '), 'Read Aloud') + '</div>' +
         '<div role="group" aria-labelledby="qtext">' + ch.map(function (c, i) { return '<button class="k-opt" type="button" data-i="' + i + '" aria-pressed="false"><span class="k-l">' + 'ABCD'[i] + '</span><span>' + c.t + '</span><span class="k-mark"></span></button>'; }).join('') + '</div>' +
         '<div id="hint"></div><div id="fb"></div></div></div>' +
-        '<div class="k-actions">' + (o.test ? '' : (it.h ? '<button class="k-btn k-secondary" id="hintB" type="button">Show Hint</button>' : '') + stepsBtn(it.t)) + '<span class="k-grow"></span>' +
+        '<div class="k-actions">' + clarBtn(it) + (o.test ? '' : (it.h ? '<button class="k-btn k-secondary" id="hintB" type="button">Show Hint</button>' : '') + stepsBtn(it.t)) + '<span class="k-grow"></span>' +
         '<button class="k-btn k-primary" id="go" type="button" disabled>' + (o.test ? (st.i + 1 < total ? 'Next Question' : 'Finish Test') : 'Check Answer') + '</button></div></div>';
       page(h, o.title);
       var opts = app.querySelectorAll('.k-opt'), goB = document.getElementById('go'), fbEl = document.getElementById('fb');
@@ -509,6 +565,7 @@
           goB.disabled = false;
         };
       });
+      clarWire(it);
       var hb = document.getElementById('hintB');
       if (hb) hb.onclick = function () { var hEl = document.getElementById('hint'); hEl.innerHTML = '<div class="hint" role="status"><b>Hint:</b> ' + it.h + ' ' + spk(it.h, 'Read Hint') + '</div>'; symFix(hEl); hb.remove(); };
       goB.onclick = function () {

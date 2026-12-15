@@ -19,7 +19,7 @@
   /* groups: site units 1–6 (by matching lesson), then next-semester topics */
   function groups() {
     var P = vis(), g = [], i, n;
-    for (n = 1; n <= 6; n++) {
+    for (n = 1; n <= 7; n++) {
       var a = P.filter(function (p) { return unitOf(p.les) === n; });
       if (a.length) g.push({ key: 'u' + n, n: n, items: a });
     }

@@ -221,7 +221,9 @@
     var defs = '<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + INK + '"/></marker>' +
       '<marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + AXIS + '"/></marker></defs>';
     var cap = spec.nts ? '<text x="' + n2(W - 4) + '" y="' + n2(H - 4) + '" font-size="12" fill="' + MUTE + '" text-anchor="end" font-style="italic">Not drawn to scale</text>' : '';
-    return '<svg class="gfig" viewBox="0 0 ' + n2(W) + ' ' + n2(H) + '" width="' + n2(W) + '" height="' + n2(H) + '" role="img" aria-label="' + alt + '" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">' +
+    // 2026-12-14 point positions in pixels, for the "What is it asking?" highlighter (app.js clarify)
+    var pp = []; for (k in pts) { var qq = px(k); pp.push(k + ':' + n2(qq[0]) + ',' + n2(qq[1])); }
+    return '<svg class="gfig" data-pts="' + esc(pp.join(';')) + '" viewBox="0 0 ' + n2(W) + ' ' + n2(H) + '" width="' + n2(W) + '" height="' + n2(H) + '" role="img" aria-label="' + alt + '" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">' +
       defs + out.join('') + over.join('') + labels.join('') + cap + '</svg>';
   };
 
