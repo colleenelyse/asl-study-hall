@@ -117,22 +117,27 @@
   function render(ctx) {
     var esc = ctx.esc, setMain = ctx.setMain, shuffled = ctx.shuffled, head = ctx.pageHead;
     var p = load(); p.m = p.m || {}; p.best = p.best || {};
-    function missedCount() { return Q.filter(function (q) { return p.m[q.id] === 0; }).length; }
-    function pool(unit) { return Q.filter(function (q) { return unit === 'all' || TOPICS[q[0]][0] === unit; }); }
+    var U4 = ctx.unit4 ? ctx.unit4() : [];
+    U4.forEach(function (q) { q.id = hash(q[1] + q[2]); });
+    var ALL = Q.concat(U4);
+    function unitOf(q) { return TOPICS[q[0]] ? TOPICS[q[0]][0] : 'u4'; }
+    function topicOf(q) { return TOPICS[q[0]] ? TOPICS[q[0]][1] : q[5]; }
+    function missedCount() { return ALL.filter(function (q) { return p.m[q.id] === 0; }).length; }
+    function pool(unit) { return unit === 'final' ? ALL : unit === 'all' ? Q : ALL.filter(function (q) { return unitOf(q) === unit; }); }
 
     function home() {
       var done = Object.keys(p.m).length, right = Object.keys(p.m).filter(function (k) { return p.m[k] === 1; }).length;
       var lessonHtml = LESSONS.map(function (l) {
         return '<details class="card lesson"><summary><span>' + esc('Unit ' + TOPICS[l.t][0].slice(1)) + ' · ' + esc(l.h) + '</span></summary><ul class="teach">' + l.p.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
       }).join('');
-      setMain(head('Earlier units', 'Units 1 to 3 review', 'Practice for Unit 1 (claims, evidence and the microscope), Unit 2 (DNA and protein synthesis) and Unit 3 (karyotypes, the cell cycle, mitosis and meiosis). Original questions, untimed, with an explanation for every answer. Unit 1 questions cover general science skills, so check them against your own study guide.') +
-        '<div class="statline"><div class="stat"><strong>' + done + ' / ' + Q.length + '</strong><span>Questions tried</span></div><div class="stat"><strong>' + (done ? Math.round(100 * right / done) + '%' : '—') + '</strong><span>Currently right</span></div><div class="stat"><strong>' + missedCount() + '</strong><span>To revisit</span></div></div>' +
-        '<section class="section card"><h2>Start a practice round</h2><div class="toolbar"><label for="u-unit">Unit</label><select id="u-unit"><option value="all">Units 1 to 3</option><option value="u1">Unit 1: Claims, evidence, microscope</option><option value="u2">Unit 2: DNA and protein synthesis</option><option value="u3">Unit 3: Karyotypes, cell cycle, mitosis, meiosis</option></select><label for="u-n">Questions</label><select id="u-n"><option>10</option><option>20</option><option>30</option></select></div><div class="row"><button id="u-go" class="primary">Start practice</button><button id="u-miss"' + (missedCount() ? '' : ' disabled') + '>Practice my missed questions (' + missedCount() + ')</button></div></section>' +
+      setMain(head('Earlier units', 'Units 1 to 3 review', 'Practice for Unit 1 (claims, evidence and the microscope), Unit 2 (DNA and protein synthesis) and Unit 3 (karyotypes, the cell cycle, mitosis and meiosis). Original questions, untimed, with an explanation for every answer. Unit 1 questions cover general science skills, so check them against your own study guide. Pick \u201CFinal mix\u201D to practice all four units together.') +
+        '<div class="statline"><div class="stat"><strong>' + done + ' / ' + ALL.length + '</strong><span>Questions tried</span></div><div class="stat"><strong>' + (done ? Math.round(100 * right / done) + '%' : '—') + '</strong><span>Currently right</span></div><div class="stat"><strong>' + missedCount() + '</strong><span>To revisit</span></div></div>' +
+        '<section class="section card"><h2>Start a practice round</h2><div class="toolbar"><label for="u-unit">Unit</label><select id="u-unit"><option value="final">Final mix: Units 1 to 4</option><option value="all">Units 1 to 3</option><option value="u1">Unit 1: Claims, evidence, microscope</option><option value="u2">Unit 2: DNA and protein synthesis</option><option value="u3">Unit 3: Karyotypes, cell cycle, mitosis, meiosis</option><option value="u4">Unit 4: Cells and homeostasis (from the main practice bank)</option></select><label for="u-n">Questions</label><select id="u-n"><option>10</option><option>20</option><option>30</option></select></div><div class="row"><button id="u-go" class="primary">Start practice</button><button id="u-miss"' + (missedCount() ? '' : ' disabled') + '>Practice my missed questions (' + missedCount() + ')</button></div></section>' +
         '<section class="section"><div class="section-heading"><h2>Quick review</h2><span class="muted small">Tap a topic to open it</span></div>' + lessonHtml + '</section>' +
         '<p class="footer-note">Progress stays on this device. These are practice questions for review, not the real exam. Use your teacher’s study guide for what is on the test. <button id="u-reset" class="ghost danger smallbtn">Reset Units 1 to 3 progress</button></p>');
       document.getElementById('u-unit').value = st.unit; document.getElementById('u-n').value = String(st.n);
       document.getElementById('u-go').onclick = function () { st.unit = document.getElementById('u-unit').value; st.n = +document.getElementById('u-n').value; start(shuffled(pool(st.unit)).slice(0, st.n)); };
-      document.getElementById('u-miss').onclick = function () { start(shuffled(Q.filter(function (q) { return p.m[q.id] === 0; }))); };
+      document.getElementById('u-miss').onclick = function () { start(shuffled(ALL.filter(function (q) { return p.m[q.id] === 0; }))); };
       document.getElementById('u-reset').onclick = function () { if (confirm('Reset your Units 1 to 3 progress on this device?')) { localStorage.removeItem(KEY); render(ctx); } };
     }
 
@@ -144,7 +149,7 @@
 
     function ask() {
       var r = st.round, q = r.list[r.i], opts = shuffled([q[2]].concat(q[3]));
-      setMain('<p class="subheading">' + esc(TOPICS[q[0]][1]) + '</p><div class="counter">Question ' + (r.i + 1) + ' of ' + r.list.length + ' · ' + r.score + ' right so far</div><div class="progressbar" aria-hidden="true"><i style="width:' + (100 * r.i / r.list.length) + '%"></i></div>' +
+      setMain('<p class="subheading">' + esc(topicOf(q)) + '</p><div class="counter">Question ' + (r.i + 1) + ' of ' + r.list.length + ' · ' + r.score + ' right so far</div><div class="progressbar" aria-hidden="true"><i style="width:' + (100 * r.i / r.list.length) + '%"></i></div>' +
         '<div class="card"><h2 id="u-q">' + esc(q[1]) + '</h2><div class="quiz-options" role="group" aria-labelledby="u-q">' + opts.map(function (o, k) { return '<button class="option" data-o="' + k + '"><span class="letter">' + 'ABCD'[k] + '</span>' + esc(o) + '</button>'; }).join('') + '</div><div id="u-fb" aria-live="polite"></div></div><p><a class="btn ghost smallbtn" href="#units" id="u-quit">Stop and go back</a></p>');
       document.getElementById('u-quit').onclick = function (e) { e.preventDefault(); home(); };
       var btns = Array.prototype.slice.call(document.querySelectorAll('.option'));
