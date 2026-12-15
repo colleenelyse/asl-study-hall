@@ -142,7 +142,9 @@ KBWAY.add({
       truth: 'The 1899 strike was real and won a partial victory (the papers agreed to buy back unsold copies); Jack Kelly is fictional.',
       songs: [
         { t: 'The World Will Know', yt: 'pQAgRVkI3hI', who: 'Original Broadway Cast', note: 'The newsies vote to strike and march on Pulitzer’s building.', 
-          ties: 'The newsies vote to strike and march together. It shows how a group gets results when members act together, and why free riders weaken a group.' }
+          ties: 'The newsies vote to strike and march together. It shows how a group gets results when members act together, and why free riders weaken a group.' },
+        { t: 'Once and for All', yt: 'ckuGMPTCOyE', who: 'Original Broadway Cast (Jeremy Jordan, Kara Lindsay, Ben Fankhauser, and company)', note: 'The newsies print their own paper on an old press and call on every young worker in the city to strike.', 
+          ties: 'Movements win by getting their message out. The newsboys make their own publicity to recruit other workers and win public sympathy, the same tools social movements still use.' }
       ] }],
 
   '5.8': [

@@ -37,6 +37,13 @@ KBWAY.add({
       songs: [
         { t: 'Paciencia y Fe', yt: 'CmNZ545oP8k', who: 'Original Broadway Cast', note: 'Abuela Claudia looks back on her journey and her life in New York.', 
           ties: 'Abuela Claudia remembers leaving Cuba for New York to find work. Hers is voluntary migration, chosen for jobs and a better life.' }
+      ] },
+    { show: 'Anastasia', yr: 2017, by: 'Stephen Flaherty, Lynn Ahrens, and Terrence McNally', when: 1927,
+      blurb: 'In Soviet Russia in 1927, a young woman with no memory of her past, Anya, boards a train for Paris. On the platform, an old count leads other Russians in a farewell to the homeland they are fleeing.',
+      truth: 'The count and Anya’s story are invented. After the 1917 revolution, more than a million Russians really did flee, and Paris became a center for these émigrés.',
+      songs: [
+        { t: 'Stay, I Pray You', who: 'Original Broadway Cast', note: 'A slow, prayer-like goodbye to Russia sung by people who may never return.', 
+          ties: 'These travelers are leaving because staying is dangerous under the new Soviet government. That fear of persecution is what separates forced migration and refugees from voluntary migration.' }
       ] }],
 
   '2.12': [
@@ -61,7 +68,18 @@ KBWAY.add({
       truth: 'Anatevka is fictional, but village (shtetl) life was real; the rest of the show is about those traditions changing.',
       songs: [
         { t: 'Tradition', yt: 'va0UBPt7Z1E', who: 'Original Broadway Cast', note: 'The villagers introduce the customs that hold their community together.', 
-          ties: 'Tevye explains how custom sets everyone’s role in his village. It is a great picture of folk culture: traditions passed down in a small, close community.' }
+          ties: 'Tevye explains how custom sets everyone’s role in his village. It is a great picture of folk culture: traditions passed down in a small, close community.' },
+        { t: 'Matchmaker, Matchmaker', yt: 'C8J5hNqELzI', who: 'Original Broadway Cast (Joanna Merlin, Julia Migenes, and Tanya Everett)', note: 'Tevye’s three oldest daughters tease each other about the husbands the village matchmaker might find.', 
+          ties: 'Arranged marriage is a custom passed down in their traditional village culture. The daughters’ mix of hope and worry shows how traditions start to feel different when the world is changing.' }
+      ] }],
+
+  '3.7': [
+    { show: 'My Fair Lady', yr: 1956, by: 'Alan Jay Lerner and Frederick Loewe', when: 1912,
+      blurb: 'In London, phonetics professor Henry Higgins hears flower seller Eliza Doolittle’s Cockney accent and boasts he could teach her to speak like a duchess.',
+      truth: 'Higgins and Eliza are fictional, from George Bernard Shaw’s play Pygmalion, but in Britain an accent really could reveal a person’s class and region.',
+      songs: [
+        { t: 'Why Can’t the English?', yt: 'kT722r21eK0', who: 'Original Broadway Cast (Rex Harrison)', note: 'Higgins complains that English people judge each other by how they talk.', 
+          ties: 'A dialect and an accent can tell people where you are from and even your social class. Higgins is a snob, and the joke is on him, but the song shows how people judge language variety.' }
       ] }],
 
   '5.6': [
@@ -71,6 +89,15 @@ KBWAY.add({
       songs: [
         { t: 'The Farmer and the Cowman', yt: 'tUJLVUTJSF0', who: '1955 Film Soundtrack', note: 'Aunt Eller tries to keep the peace between farmers and cowboys.', 
           ties: 'Farmers and ranchers argue over fences and land at a party. It shows two agricultural production regions, crop farming and ranching, competing for the same plains.' }
+      ] }],
+
+  '6.4': [
+    { show: 'Evita', yr: 1979, by: 'Andrew Lloyd Webber and Tim Rice', when: 1935,
+      blurb: 'Teenage Eva Duarte leaves her small Argentine town for Buenos Aires and sings about the big city that she believes will make her a star.',
+      truth: 'Eva Duarte really did move to Buenos Aires around age fifteen to become an actress; the show’s cynical narrator, Che, is a theatrical device.',
+      songs: [
+        { t: 'Buenos Aires', yt: 'jFA4PKmie4E', who: 'Original Broadway Cast (Patti LuPone)', note: 'Eva arrives in the capital, thrilled and ready to take it on.', 
+          ties: 'Buenos Aires is a classic primate city, many times bigger than any other city in Argentina. Like Eva, people from the provinces moved there because jobs, money, and fame were concentrated there.' }
       ] }],
 
   '6.10': [
@@ -94,6 +121,24 @@ KBWAY.add({
       songs: [
         { t: 'A Whole Lotta Sunlight', yt: 'D7SlKFXp7TA', who: 'Original Broadway Cast (Virginia Capers)', note: 'Mama dreams of a home with room and sunlight for her family.', 
           ties: 'Mama’s dream runs straight into housing segregation. Redlining, restrictive covenants, and neighbors who pushed Black families out kept many cities divided by race.' }
+      ] }],
+
+  '7.1': [
+    { show: 'Les Misérables', yr: 1987, by: 'Claude-Michel Schönberg, Alain Boublil, and Herbert Kretzmer', when: 1823,
+      blurb: 'In a French factory town in 1823, poor workers complain about hunger and low pay, and the women on the factory floor turn on Fantine, a single mother.',
+      truth: 'The workers and the factory are fictional, from Victor Hugo’s 1862 novel, but low wages, long hours, and no job security were real for France’s early factory workers.',
+      songs: [
+        { t: 'At the End of the Day', yt: 'XuoH6rdSmfc', who: 'Original Broadway Cast', note: 'The poor and the factory workers sing about another day of struggle.', 
+          ties: 'Industry spread from Britain to France in the early 1800s, creating a new class of wage workers. This song shows their side: no land, no safety net, and a job that could vanish in a moment.' }
+      ] }],
+
+  '7.4': [
+    { show: 'Come From Away', yr: 2017, by: 'Irene Sankoff and David Hein', when: 1986,
+      blurb: 'Stranded in Gander, Newfoundland, on 9/11, American Airlines captain Beverley Bass tells how she fell in love with flying and fought her way into the cockpit.',
+      truth: 'Beverley Bass is real: in 1986 she became American Airlines’ first female captain and flew its first all-female crew. Her stage character also blends in other pilots.',
+      songs: [
+        { t: 'Me and the Sky', yt: 'qiQ0pDudAAA', who: 'Original Broadway Cast (Jenn Colella)', note: 'Bass looks back on her career, from her first flying lessons to her captain’s wings.', 
+          ties: 'When Bass started, almost no women flew for airlines, one of the barriers this lesson describes. As more women enter jobs once closed to them, measures like the GII change too.' }
       ] }],
 
   '7.7': [

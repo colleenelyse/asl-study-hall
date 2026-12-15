@@ -36,7 +36,9 @@ KBWAY.add({
       truth: 'True: Hamilton really led a nighttime bayonet charge on a British redoubt at Yorktown in October 1781.',
       songs: [
         { t: 'Yorktown (The World Turned Upside Down)', yt: '41qJIfzaqlM', who: 'Original Broadway Cast', note: 'The Americans and French close in, and the British army surrenders.', lang: 1, 
-          ties: 'American and French troops trap Cornwallis’s army and force it to surrender. This is the battle that ended major fighting and showed how much the French alliance mattered.' }
+          ties: 'American and French troops trap Cornwallis’s army and force it to surrender. This is the battle that ended major fighting and showed how much the French alliance mattered.' },
+        { t: 'Guns and Ships', yt: 'JDL6R2KS3xg', who: 'Original Broadway Cast (Daveed Diggs, Leslie Odom Jr.)', note: 'Burr marvels at Lafayette, the French volunteer who brings back help from France and urges Washington to give Hamilton a command.', 
+          ties: 'The Americans could not beat Britain alone. Lafayette’s push for French soldiers, money, and ships is the alliance the lesson describes, and it set up the trap at Yorktown.' }
       ] },
     { show: '1776', yr: 1969, by: 'Sherman Edwards and Peter Stone', when: 1775,
       blurb: 'Not about a battle, but about its cost: a teenage courier from Washington’s army sings about two friends killed at Lexington, and a dying boy calling for his mother.',
@@ -59,6 +61,13 @@ KBWAY.add({
       songs: [
         { t: 'The Schuyler Sisters', yt: '8da1KdwgwFE', who: 'Original Broadway Cast', note: 'The sisters celebrate the excitement of 1776 New York.', 
           ties: 'Three sisters soak up the excitement of revolutionary New York, and Angelica wants the new nation’s promises to include women. It connects to how revolutionary ideals made people ask who counted as equal.' }
+      ] },
+    { show: '1776', yr: 1969, by: 'Sherman Edwards and Peter Stone', when: 1776,
+      blurb: 'Abigail Adams never comes to Philadelphia: she appears in John’s imagination as they trade letters, she running the farm and family in Massachusetts, he stuck in Congress.',
+      truth: 'John and Abigail really did write each other more than a thousand letters, but the show rearranges their words and invents the scenes.',
+      songs: [
+        { t: 'Yours, Yours, Yours', yt: 'eN1Cep7m5ZQ', who: 'Original Broadway Cast (William Daniels and Virginia Vestoff)', note: 'A tender duet as John and Abigail read their letters across the miles.', 
+          ties: 'Abigail keeps the household going while John helps build a new nation. Her real letters, including her request that he “remember the ladies,” show how revolutionary ideals made women ask about their own rights.' }
       ] }],
 
   '3.8': [
@@ -78,7 +87,9 @@ KBWAY.add({
         { t: 'Cabinet Battle #1', yt: 'TZ1drFwVT24', who: 'Original Broadway Cast', note: 'Jefferson and Hamilton debate assuming the states’ war debts, with Washington as referee.', lang: 1, 
           ties: 'Hamilton wants the national government to take over the states’ war debts, and Jefferson says it helps the North at Virginia’s expense. It is the first big fight over how strong the new federal government should be.' },
         { t: 'One Last Time', yt: 'CPgDZBADR3Y', who: 'Original Broadway Cast', note: 'Washington tells Hamilton he will not run again, and they write the Farewell Address together.', 
-          ties: 'Washington decides to step down after two terms and works on his Farewell Address. Leaving power peacefully set an example for every president after him.' }
+          ties: 'Washington decides to step down after two terms and works on his Farewell Address. Leaving power peacefully set an example for every president after him.' },
+        { t: 'The Room Where It Happens', yt: 'qrkwgEUXyTU', who: 'Original Broadway Cast (Leslie Odom Jr. and company)', note: 'Burr, left out, imagines the private dinner where Hamilton, Jefferson, and Madison strike a deal.', 
+          ties: 'Hamilton gets his debt plan, and the South gets the new capital on the Potomac. That trade is the Compromise of 1790; we know of the dinner mainly from Jefferson’s own account, and Burr was not involved.' }
       ] }],
 
   '4.2': [
@@ -96,7 +107,9 @@ KBWAY.add({
       truth: 'Camps really did boom and empty fast; the show mostly leaves out the Chinese, Mexican, and Native Californians who were there too.',
       songs: [
         { t: 'I’m On My Way', yt: '5jRq19uqZRM', who: '1969 film soundtrack (Paint Your Wagon Chorus)', note: 'The miners set out for the next gold strike.', 
-          ties: 'Miners pack up and chase the next rumor of gold. It captures the rush of people pouring west after gold was found in California.' }
+          ties: 'Miners pack up and chase the next rumor of gold. It captures the rush of people pouring west after gold was found in California.' },
+        { t: 'They Call the Wind Maria', yt: 'qxbUmX0npeY', who: 'Original Broadway Cast (Rufus Smith)', note: 'Steve, a lonely miner, sings about the wind and the rootless life of the gold camps.', 
+          ties: 'The gold rush pulled hundreds of thousands of people far from home, most of them young men. This song shows the loneliness behind the dream of striking it rich.' }
       ] }],
 
   '5.8': [
@@ -131,6 +144,13 @@ KBWAY.add({
       songs: [
         { t: 'The Farmer and the Cowman', yt: 'tUJLVUTJSF0', who: '1955 film soundtrack (Gordon MacRae and cast)', note: 'A square-dance party that keeps breaking into fistfights.', 
           ties: 'Farmers and cowboys argue over fences and water at a party. It is a cheerful version of a real fight in the West as homesteads and barbed wire closed the open range.' }
+      ] },
+    { show: 'The Unsinkable Molly Brown', yr: 1960, by: 'Meredith Willson and Richard Morris', when: 1893,
+      blurb: 'Molly Tobin, a poor, scrappy Missouri girl, vows to learn to read and marry rich, then heads to the Colorado mining town of Leadville, where she meets miner Johnny Brown.',
+      truth: 'Margaret Tobin Brown was real: her husband J.J. Brown’s mining company struck gold at Leadville’s Little Jonny mine in 1893. No one called her “Molly” in her lifetime, and the show changes many details.',
+      songs: [
+        { t: 'I Ain’t Down Yet', yt: 'h4aDCRfRDY0', who: 'Original Broadway Cast (Tammy Grimes)', note: 'Molly wrestles her brothers and announces she is going to rise in the world.', 
+          ties: 'Molly’s rags-to-riches dream leads her to a mining boomtown. Western strikes like Leadville’s really did make a few families rich almost overnight, before big mining companies took over.' }
       ] }],
 
   '6.4': [
@@ -142,6 +162,15 @@ KBWAY.add({
           ties: 'Joe, a Black dock worker, sings about endless labor while the river rolls on. It shows the hard work and injustice Black Southerners faced in the “New South” after Reconstruction.' }
       ] }],
 
+  '6.5': [
+    { show: 'The Music Man', yr: 1957, by: 'Meredith Willson', when: 1912,
+      blurb: 'In small-town River City, Iowa, everyone runs to meet the Wells Fargo express wagon, hoping it is bringing the package they ordered from far away.',
+      truth: 'The town is made up (Willson based it on his hometown, Mason City), but express companies such as Wells Fargo really did carry packages by rail to small towns.',
+      songs: [
+        { t: 'The Wells Fargo Wagon', yt: 'jQs2dbRXs3w', who: 'Original Broadway Cast (Eddie Hodges and company)', note: 'The whole town cheers the delivery wagon and lists what it has brought them.', 
+          ties: 'Railroads and delivery companies let farm towns order factory goods from far away, like the mail-order catalogs in this lesson. By 1912, when the show is set, that national market reached even small farm towns.' }
+      ] }],
+
   '6.7': [
     { show: 'Newsies', yr: 2012, by: 'Alan Menken, Jack Feldman, and Harvey Fierstein', when: 1899,
       blurb: 'When Joseph Pulitzer raises the price newsboys pay for papers, Jack Kelly leads the kids selling them on the streets of New York in a citywide strike.',
@@ -150,7 +179,9 @@ KBWAY.add({
         { t: 'The World Will Know', yt: 'pQAgRVkI3hI', who: 'Original Broadway Cast (Jeremy Jordan)', note: 'The newsies vote to strike and march on Pulitzer’s building.', 
           ties: 'The newsboys decide to strike against a price raise from powerful newspaper owners. Like adult unions of the era, they learn that workers only win if they stick together.' },
         { t: 'Carrying the Banner', yt: '5-xFSp3vKhU', who: 'Original Broadway Cast (Jeremy Jordan and company)', note: 'At dawn the newsies line up to buy papers and head out to sell them on the city streets.', 
-          ties: 'The newsies are kids working long hours for pennies. Child labor was common in the Gilded Age, and these working conditions are why the newsboys later strike.' }
+          ties: 'The newsies are kids working long hours for pennies. Child labor was common in the Gilded Age, and these working conditions are why the newsboys later strike.' },
+        { t: 'Seize the Day', yt: 'lzMx88JUe7s', who: 'Original Broadway Cast (Ben Fankhauser, Jeremy Jordan, and company)', note: 'Davey and Jack persuade the boys sent to replace them to join the strike instead.', 
+          ties: 'A strike only works if replacement workers stay away. The newsboys talk the strikebreakers into joining them, the same solidarity that unions of the era depended on.' }
       ] },
     { show: 'Ragtime', yr: 1998, by: 'Stephen Flaherty, Lynn Ahrens, and Terrence McNally', when: 1906,
       blurb: 'Around 1906, a restless young man called Mother’s Younger Brother wanders into a crowd in Union Square, where the real anarchist Emma Goldman is speaking about workers and the rich.',
@@ -261,7 +292,9 @@ KBWAY.add({
       truth: 'Real: in 1917 police arrested White House picketers, many were held at the Occoquan Workhouse in Virginia, and Alice Paul was force-fed during a hunger strike.',
       songs: [
         { t: 'Hold It Together', yt: '5IfgVrqNxGg', who: 'Original Broadway Cast', note: 'In jail, the women argue about the hunger strike as tempers and strength run out.', 
-          ties: 'The picketers were jailed for protesting against the president in wartime. It fits this lesson’s pattern of the government limiting dissent during World War I, even as the suffrage cause gained ground.' }
+          ties: 'The picketers were jailed for protesting against the president in wartime. It fits this lesson’s pattern of the government limiting dissent during World War I, even as the suffrage cause gained ground.' },
+        { t: 'Respectfully Yours, Dudley Malone', yt: 'pi8TewSteFw', who: 'Original Broadway Cast', note: 'Dudley Malone, a Wilson appointee, quits his post in protest.', 
+          ties: 'In wartime, suffragists picketing the White House were arrested and jailed. Malone, the Collector of the Port of New York, really did resign in 1917 over their treatment, a home-front clash over free speech.' }
       ] }],
 
   '7.7': [
@@ -277,7 +310,9 @@ KBWAY.add({
       truth: 'Ford’s moving assembly line really did make cars cheap, though it started in 1913, a little after the show’s story.',
       songs: [
         { t: 'Henry Ford', yt: 'lqKtD5BKP6g', who: 'Original Broadway Cast', note: 'A chugging, repetitive number that sounds like the assembly line.', 
-          ties: 'Henry Ford shows off his assembly line turning out identical Model T cars. Mass production made cars cheap enough for ordinary families, a big change in 1920s life.' }
+          ties: 'Henry Ford shows off his assembly line turning out identical Model T cars. Mass production made cars cheap enough for ordinary families, a big change in 1920s life.' },
+        { t: 'Wheels of a Dream', yt: 'X-PV1CMWPg4', who: 'Original Broadway Cast (Brian Stokes Mitchell and Audra McDonald)', note: 'Coalhouse Walker Jr. and Sarah ride in his new Model T and dream of their baby’s future.', 
+          ties: 'The Model T made car ownership a symbol of freedom and success. For a Black family, the show reminds us, that promise came with racism the car could not outrun.' }
       ] },
     { show: 'Floyd Collins', yr: 2025, by: 'Adam Guettel and Tina Landau', when: 1925,
       blurb: 'In 1925, explorer Floyd Collins is trapped deep in a Kentucky cave. As rescuers dig, reporters flood in, and the story becomes a national sensation. First staged in 1994; Broadway in 2025.',
@@ -307,7 +342,9 @@ KBWAY.add({
       truth: 'It ran 504 performances and helped launch the Harlem Renaissance and stars like Josephine Baker and Paul Robeson, though its comedy still used blackface.',
       songs: [
         { t: 'Love Will Find a Way', yt: 'c3-wStnpp1E', who: 'Ivan Harold Browning with Eubie Blake (historical recording)', note: 'A sweet, sincere love duet, sung on Broadway by Lottie Gee and Roger Matthews.', 
-          ties: 'Black writers and performers reshaped American music and theater in the 1920s. Shuffle Along brought Black audiences into orchestra seats and jazz-age Black talent to Broadway, part of the Harlem Renaissance.' }
+          ties: 'Black writers and performers reshaped American music and theater in the 1920s. Shuffle Along brought Black audiences into orchestra seats and jazz-age Black talent to Broadway, part of the Harlem Renaissance.' },
+        { t: 'I’m Just Wild About Harry', yt: '4IlwAuSEunM', who: 'Noble Sissle and Eubie Blake (historical recording)', note: 'The show’s biggest hit, a love song that swept the country in the 1920s.', 
+          ties: 'A song by two Black songwriters became a national hit in the 1920s, and Harry Truman later used it in his 1948 campaign. It shows how Harlem Renaissance music crossed into mainstream American culture.' }
       ] }],
 
   '7.9': [
@@ -316,7 +353,9 @@ KBWAY.add({
       truth: 'Hoovervilles were real across the country; Annie herself comes from the Little Orphan Annie comic strip.',
       songs: [
         { t: 'We’d Like to Thank You, Herbert Hoover', yt: 'cqvYNoiPDKw', who: 'Original Broadway Cast', note: 'Hooverville residents mock Hoover for the hard times.', 
-          ties: 'People living in a shantytown sarcastically thank the president for their hard times. Hoovervilles show how many Americans blamed Hoover for the Depression.' }
+          ties: 'People living in a shantytown sarcastically thank the president for their hard times. Hoovervilles show how many Americans blamed Hoover for the Depression.' },
+        { t: 'It’s the Hard-Knock Life', yt: 'WWvvj9_KyDY', who: 'Original Broadway Cast (Andrea McArdle and the orphans)', note: 'The orphans scrub floors and complain about life under Miss Hannigan.', 
+          ties: 'The Depression hit children hard: many families could not afford to care for them. The orphans’ chores and thin meals are exaggerated for comedy, but child poverty in the 1930s was real.' }
       ] },
     { show: 'Americana (a Broadway revue)', yr: 1932, by: 'Jay Gorney and E. Y. “Yip” Harburg', when: 1932,
       blurb: 'A real Depression song from a real 1932 musical: a man who built the railroads and fought in World War I now stands in a breadline asking for change.',
@@ -324,6 +363,13 @@ KBWAY.add({
       songs: [
         { t: 'Brother, Can You Spare a Dime?', yt: 'bsj_Y-fvBn4', who: 'Bing Crosby (1932 hit recording)', note: 'A proud, angry ballad about a veteran the country has forgotten.', 
           ties: 'A man who built railroads and fought in World War I now stands in a breadline. It shows how the Depression knocked even hardworking people out of their jobs and pride.' }
+      ] },
+    { show: 'Mame', yr: 1966, by: 'Jerry Herman, Jerome Lawrence, and Robert E. Lee', when: 1929,
+      blurb: 'Glamorous Mame Dennis loses her fortune in the 1929 crash, then loses two jobs in a row, so she decides her household needs Christmas early.',
+      truth: 'Mame is fictional (from Patrick Dennis’s novel Auntie Mame), but the crash really did wipe out many investors who had bought stocks with borrowed money.',
+      songs: [
+        { t: 'We Need a Little Christmas', yt: 'OPaVxHOsO-I', who: 'Original Broadway Cast (Angela Lansbury and company)', note: 'Broke and out of work, Mame hands out presents early to cheer everyone up.', 
+          ties: 'The stock market crash of October 1929 turned rich people poor almost overnight. This now-famous holiday song began as a brave face put on after losing everything.' }
       ] }],
 
   '7.10': [
@@ -352,7 +398,9 @@ KBWAY.add({
         { t: 'Gaman', yt: 'znflvEsh9DU', who: 'Original Broadway Cast (Lea Salonga)', note: 'In camp, Kei urges patience and endurance with dignity, which is what gaman means.', 
           ties: 'Kei urges her family to endure life in an incarceration camp with dignity. It shows the forced removal of Japanese Americans under Executive Order 9066 through one family’s eyes.' },
         { t: 'Allegiance', yt: '8ItMfXBOSMM', who: 'Original Broadway Cast', note: 'A loyalty questionnaire divides the Kimura family: Sammy wants to enlist, while his father refuses to swear allegiance.', 
-          ties: 'In 1943 the government asked incarcerated Japanese Americans if they would serve in the military and give up loyalty to Japan’s emperor. Families split over how to answer a country that had locked them up.' }
+          ties: 'In 1943 the government asked incarcerated Japanese Americans if they would serve in the military and give up loyalty to Japan’s emperor. Families split over how to answer a country that had locked them up.' },
+        { t: 'What Makes a Man', yt: 'EC7ICnPPXV4', who: 'Original Broadway Cast (Telly Leung)', note: 'At the Heart Mountain camp, Sammy argues that serving in the Army is the way to prove his loyalty.', 
+          ties: 'Even while their families were locked in camps, many young Japanese American men volunteered or were drafted. Sammy’s belief that service would prove loyalty was a real and painful debate inside the camps.' }
       ] },
     { show: 'Over Here!', yr: 1974, by: 'Richard M. Sherman and Robert B. Sherman (Mary Poppins songwriters)', when: 1942,
       blurb: 'Two of the real Andrews Sisters, Patty and Maxene, starred in this World War II musical set on a cross-country train during World War II.',
@@ -387,6 +435,22 @@ KBWAY.add({
           ties: 'A Soviet champion explains why he loves his country even while leaving its government behind. It shows how the Cold War turned even a chess match into a contest between two systems.' },
         { t: 'The Soviet Machine', yt: 'KV1qIxFk1Do', who: '2025 Broadway Cast (Bradley Dean)', note: 'Molokov, the Soviet official who watches over the champion, boasts about the powerful state system behind him.', 
           ties: 'Both superpowers wanted to prove their system was better, even at chess. Molokov shows how the Soviet state treated its champion as a weapon in the Cold War.' }
+      ] },
+    { show: 'Merrily We Roll Along', yr: 1981, by: 'Stephen Sondheim and George Furth', when: 1957,
+      blurb: 'The show runs backward in time. In its 1957 scene, young friends Frank, Charley, and Mary stand on a New York rooftop at dawn, watching for Sputnik and dreaming big.',
+      truth: 'The friends are fictional, but the Soviet satellite Sputnik really did launch in October 1957, and people looked for it in the night sky.',
+      songs: [
+        { t: 'Our Time', yt: 'lMo7szh1eLA', who: '2023 Broadway Cast (Jonathan Groff, Daniel Radcliffe, and Lindsay Mendez)', note: 'Three young friends sing about the future they will make.', 
+          ties: 'Sputnik scared many Americans and kicked off the space race. Here it stands for a new era starting, the moment that led to NASA and new federal money for science education.' }
+      ] }],
+
+  '8.3': [
+    { show: 'Chaplin', yr: 2012, by: 'Christopher Curtis and Thomas Meehan', when: 1952,
+      blurb: 'The musical follows Charlie Chaplin from a poor London childhood to Hollywood fame. In Act 2, gossip columnist Hedda Hopper attacks his politics and his private life in print.',
+      truth: 'Hopper really did attack Chaplin, but the show makes her the only villain. In 1952, as he sailed to London, the U.S. attorney general revoked his permit to return, and he settled in Switzerland.',
+      songs: [
+        { t: 'All Falls Down', yt: 'poJEgj9tn9o', who: 'Original Broadway Cast (Jenn Colella)', note: 'Hedda Hopper boasts about her campaign to bring Chaplin down.', 
+          ties: 'During the Red Scare, accusations in newspapers could wreck a Hollywood career without any trial. Chaplin was never charged with a crime, yet suspicion of communist sympathies helped push him out of the country.' }
       ] }],
 
   '8.4': [
@@ -418,7 +482,9 @@ KBWAY.add({
       truth: 'Conrad is a spoof of Elvis Presley, who really was drafted in 1958 while American teenagers spent billions of dollars a year.',
       songs: [
         { t: 'The Telephone Hour', yt: 'bBnwoQllQkQ', who: 'Original Broadway Cast', note: 'The town’s teens spread the news of who is going steady, all by telephone.', 
-          ties: 'Teenagers spread gossip by phone about who is going steady. It is a snapshot of 1950s teen culture, when teenagers became a big new consumer market.' }
+          ties: 'Teenagers spread gossip by phone about who is going steady. It is a snapshot of 1950s teen culture, when teenagers became a big new consumer market.' },
+        { t: 'One Last Kiss', yt: 'HonX93TR46Q', who: 'Original Broadway Cast (Dick Gautier)', note: 'On live TV, rock star Conrad Birdie sings a farewell song before reporting to the Army.', 
+          ties: 'Conrad is a spoof of Elvis Presley, who was drafted in 1958. The song pokes fun at teen idols, screaming fans, and the power of television in 1950s youth culture.' }
       ] }],
 
   '8.8': [
@@ -443,7 +509,9 @@ KBWAY.add({
       truth: 'Based on Baltimore’s real Buddy Deane Show, which went off the air in 1964 rather than integrate; the happy ending is invented.',
       songs: [
         { t: 'I Know Where I’ve Been', yt: 'q3jZA3PMu6Q', who: 'Original Broadway Cast (Mary Bond Davis)', note: 'Maybelle reflects on the long struggle for civil rights and the road still ahead.', 
-          ties: 'Motormouth Maybelle sings about the long struggle for civil rights and the road ahead. It connects to the marches and protests that won the Civil Rights Act and Voting Rights Act.' }
+          ties: 'Motormouth Maybelle sings about the long struggle for civil rights and the road ahead. It connects to the marches and protests that won the Civil Rights Act and Voting Rights Act.' },
+        { t: 'Run and Tell That', yt: 'iUXWcvceGeI', who: 'Original Broadway Cast (Corey Reynolds and company)', note: 'Seaweed J. Stubbs sings about Black pride and invites Tracy and her friends into his part of Baltimore.', 
+          ties: 'On the fictional TV show, Black teens may dance only on a monthly “Negro Day.” Seaweed’s song celebrates Black pride and calls out a city still divided by race, the segregation the movement fought.' }
       ] },
     { show: 'Caroline, or Change', yr: 2004, by: 'Jeanine Tesori and Tony Kushner', when: 1963,
       blurb: 'In 1963 Lake Charles, Louisiana, Caroline Thibodeaux, a Black maid for a Jewish family, waits for the bus with her friend Dotty, and the bus brings news that President Kennedy has been killed.',
@@ -460,6 +528,13 @@ KBWAY.add({
       songs: [
         { t: '9 to 5', yt: '5cONGaIF_jI', who: 'Original Broadway Cast (Allison Janney and company)', note: 'The office workers start another day of the grind.', 
           ties: 'Office workers start another day under a boss who does not respect them. In the 1970s, women workers organized for equal pay and fair treatment on the job.' }
+      ] },
+    { show: 'Fun Home', yr: 2015, by: 'Jeanine Tesori and Lisa Kron', when: 1970,
+      blurb: 'Based on cartoonist Alison Bechdel’s memoir. Out at a luncheonette with her father, young Alison sees a confident, short-haired delivery woman and feels, for the first time, that she recognizes herself.',
+      truth: 'The show is drawn from Bechdel’s real 2006 graphic memoir, which includes this moment from her childhood. It won the 2015 Tony Award for Best Musical.',
+      songs: [
+        { t: 'Ring of Keys', yt: '9u4MRCINeks', who: 'Original Broadway Cast (Sydney Lucas)', note: 'Small Alison tries to put into words what she feels when she sees the stranger.', 
+          ties: 'After Stonewall, the gay rights movement made LGBTQ people more visible. This song shows why that mattered: a child who had never seen someone like herself suddenly does.' }
       ] }],
 
   '8.12': [
