@@ -3,7 +3,7 @@
   var app = document.getElementById('app');
   US.labs = US.labs || {}; US.labOrder = US.labOrder || []; US.drill = US.drill || {}; US.drillOrder = US.drillOrder || [];
   var KEY = 'aslcool-apush-v1';
-  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {}, exam: {}, frqtxt: {} };
+  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {}, exam: {}, frqtxt: {}, acts: {}, passport: { seen: {} } };
   try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in store) if (sv[k]) store[k] = sv[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
@@ -280,6 +280,7 @@
           { href: '#final/ap', icon: '⏱️', name: 'AP practice final', sub: 'Multiple choice only: pick Test mode and the timer', best: store.best.final },
           window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) }
       ] } },
+      US.actsOn && US.actsOn() ? { key: 'explore', icon: '✨', label: 'Explore history hands-on', sub: 'Moving maps, election night, decision points, and more', title: 'Explore history', items: US.actsTiles().concat(window.ASLF && !window.ASLF.show('passport') ? [] : [{ href: '#passport', icon: '🛂', name: 'My History passport', sub: 'Stamps for each period you finish' }]) } : null,
       { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
         { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
         { key: 'solo', icon: '🎮', label: 'Just me', sub: 'At your own pace', title: 'Games to play on your own', items: solo }
@@ -287,13 +288,13 @@
       { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', next: { q: 'What do you need?', opts: [
         { key: 'class', href: '#classgames', icon: '📽️', label: 'Run a class game', sub: 'Students join on their own devices' },
         window.KPRES && open.length ? { key: 'present', icon: '🖥️', label: 'Present the flashcards', sub: 'One big card at a time', title: 'Present the flashcards', items: open.map(function (u) { return { href: '#present/' + u, icon: UNITS[u].emoji, name: 'Period ' + u, sub: UNITS[u].yrs }; }) } : null,
-        { key: 'show', icon: '🗺️', label: 'Timelines and key dates', sub: 'Show and explain', title: 'Show and explain', items: [{ href: '#graphs', icon: '🗺️', name: 'Timelines', sub: 'Tap one to enlarge it' }, { href: '#sheet', icon: '📅', name: 'Key dates sheet', sub: 'Every period on one page' }] },
+        { key: 'show', icon: '🗺️', label: 'Timelines and key dates', sub: 'Show and explain', title: 'Show and explain', items: [{ href: '#graphs', icon: '🗺️', name: 'Timelines', sub: 'Tap one to enlarge it' }, { href: '#sheet', icon: '📅', name: 'Key dates sheet', sub: 'Every period on one page' }].concat(US.actsTiles ? US.actsTiles().filter(function (t) { return /^#(maps|elect|charts|decide)$/.test(t.href); }) : []) },
         window.KPRINT ? { key: 'print', href: '#printtest', icon: '🖨️', label: 'Print a practice test', sub: 'With an answer key' } : null
       ].filter(Boolean) } }
     ].filter(Boolean) };
     page(null, KPATH.render({ base: '#go', all: '#all', key: 'apush', path: path || [], tree: tree,
       top: '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
-      '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a></p>');
+      '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a>' + (window.ASLF && !window.ASLF.show('passport') ? '' : ' · <a class="small" href="#passport" style="color:inherit">🛂 My History passport</a>') + '</p>');
   }
   function homeAll() {
     var ns = nextStep();
@@ -312,7 +313,8 @@
       '<div class="sem">Review and practice</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
       '<a class="btn primary" href="#final/sem1">🎓 Semester practice final</a><a class="btn" href="#final/ap">🏁 AP practice final</a><a class="btn" href="#exam">⏱️ Practice Section I</a><a class="btn" href="#frq">✍️ Short-answer practice</a>' + (window.ASLF && !window.ASLF.show('dbq') && !window.ASLF.show('leq') ? '' : '<a class="btn" href="#essays">📜 Essays: DBQ and LEQ</a>') + '<a class="btn" href="#graphs">🗺️ Timelines</a><a class="btn" href="#sheet">📅 Key dates sheet</a>' +
-      '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
+      '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a>' + (window.ASLF && !window.ASLF.show('passport') ? '' : '<a class="btn" href="#passport">🛂 My History passport</a>') + '</div></div>' +
+      (US.actsOn && US.actsOn() ? '<div class="sem">Explore history</div><div class="card"><div class="actions" style="margin-top:0">' + US.actsTiles().map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '</div></div>' : '') +
       '<div class="sem">The nine periods</div><div class="utiles">' + ALL.map(tile).join('') + '</div>' +
       gamesCard());
   }
@@ -408,7 +410,7 @@
         items: [].concat([{ href: '#quiz/' + u, icon: '❓', name: 'Quick quiz', sub: '10 from the whole period', best: store.best['u' + u] }],
           hard ? [{ href: '#quiz/' + u + '/hard', icon: '🔥', name: 'AP-level challenge', sub: '10 harder questions', best: store.best['u' + u + 'h'] }] : [],
           d.frq && d.frq.length ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response', sub: d.frq.length + ' AP-style questions' }] : []) },
-      { key: 'games', items: arcadeTiles('#arcade/', '/' + u) }      // 2026-12-11 shared Arcade (kit/arcade.js)
+      { key: 'games', items: (US.actsUnitLinks ? US.actsUnitLinks(u) : []).concat(arcadeTiles('#arcade/', '/' + u)) }      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
     page(sec ? ['#u/' + u, 'Period ' + u] : ['#', 'Home'],
@@ -618,7 +620,7 @@
     var frqs = Object.keys(store.frq).length;
     page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>Semester final: ' + (store.best.sem1 != null ? 'best ' + store.best.sem1 + '%' : 'not taken yet') + '. Whole AP course: ' + (store.best.final != null ? 'best ' + store.best.final + '%' : 'not taken yet') + '.</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p>' + (US.drillOrder.length ? '<h3>Drills</h3><ul>' + US.drillOrder.map(function (id) { var d = US.drill[id]; return '<li>' + d.icon + ' ' + esc(d.name) + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' : '') + '<h3>Short answer</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
-    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
+    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {}, exam: {}, frqtxt: {}, acts: {}, passport: { seen: {} } }; save(); progressPage(); } };
   }
 
   function labPage(id) {
@@ -724,6 +726,7 @@
       if (p[0] === 'drill') return drillRoute(p[1], p[2] ? +p[2] : 0);
       if (p[0] === 'daily') return dailyPage();
       if ((p[0] === 'essays' || p[0] === 'dbq' || p[0] === 'leq') && US.essayRoute) return US.essayRoute(p);      // 2026-12-12 Section II practice (essays.js)
+      if (US.actsHas && US.actsHas(p[0])) return US.actsRoute(p);      // 2026-12-13 interactive activities + History passport (acts.js)
       home();
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
   }

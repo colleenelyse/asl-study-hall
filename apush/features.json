@@ -635,6 +635,78 @@
    "match": [
     "leq"
    ]
+  },
+  {
+   "id": "maps",
+   "name": "Moving maps (animated history maps)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "maps"
+   ]
+  },
+  {
+   "id": "elect",
+   "name": "Election night (key elections, state by state)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "elect"
+   ]
+  },
+  {
+   "id": "chains",
+   "name": "Cause and effect chains",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "chains"
+   ]
+  },
+  {
+   "id": "first",
+   "name": "Which came first? (timeline streak game)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "first"
+   ]
+  },
+  {
+   "id": "detective",
+   "name": "Picture detective (real sources, clues, HIPP)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "detective"
+   ]
+  },
+  {
+   "id": "decide",
+   "name": "Decision points (real leaders’ choices)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "decide"
+   ]
+  },
+  {
+   "id": "charts",
+   "name": "Chart stories (animated data charts)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "charts"
+   ]
+  },
+  {
+   "id": "passport",
+   "name": "History passport (stamps and stickers)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "passport"
+   ]
   }
  ]
 }

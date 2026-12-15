@@ -3338,6 +3338,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3APortrait_of_Jane_Addams_-_DPLA_-_931a363b0b56d5f4e8b7829b483b128d.jpg"
 },
+"P6-48": {
+"id": "P6-48",
+"u": 6,
+"t": "6.12",
+"role": "lesson",
+"cap": "The Interstate Commerce Act of February 4, 1887, was the first federal law to regulate railroads. It required fair rates and created the Interstate Commerce Commission, though the commission was weak at first.",
+"alt": "The first handwritten page of the Interstate Commerce Act, passed by Congress in 1887.",
+"cred": "Interstate Commerce Act, page 1, February 4, 1887. Held by the National Archives.",
+"src": "img/p/P6-48.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AInterstate_Commerce_Act%2C_Page_1_%285389845199%29.jpg"
+},
 "P6-49": {
 "id": "P6-49",
 "u": 6,
@@ -3542,6 +3554,34 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ABandits_Roost%2C_59_and_a_half_Mulberry_Street_-_Original.jpg"
 },
+"P6-42": {
+"id": "P6-42",
+"u": 6,
+"t": "6.10",
+"role": "lesson",
+"cap": "Marshall Field & Company in Chicago was one of the first great American department stores. Stores like this sold mass-produced goods to a growing middle class and hired many women as clerks.",
+"alt": "A postcard view of the large, many-story Marshall Field & Company department store building on a busy Chicago street.",
+"cred": "Marshall Field & Co.'s Retail Store, Chicago, postcard, early 1900s. Held by the Newberry Library.",
+"src": "img/p/P6-42.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AMarshall_Field_%26_Co.%27s_Retail_Store%2C_Chicago_%28NBY_416811%29.jpg"
+},
+"P6-51": {
+"id": "P6-51",
+"u": 6,
+"t": "6.13",
+"role": "lesson",
+"cap": "Thomas Nast drew this cartoon for Harper's Weekly in November 1871. It shows the corrupt Tammany Hall political machine, led by Boss Tweed, as a tiger destroying American democracy; Nast's cartoons helped turn voters against Tweed.",
+"alt": "A tiger labeled Tammany attacks a woman representing the Republic in a Roman-style arena, while Boss Tweed watches as emperor.",
+"cred": "The Tammany Tiger Loose: What Are You Going to Do About It?, Thomas Nast, Harper's Weekly, November 11, 1871. Public domain, via Wikimedia Commons.",
+"warn": [
+"violence"
+],
+"wtext": "This historical cartoon shows a tiger attacking a fallen woman, a symbol of the Republic, in an arena.",
+"src": "img/p/P6-51.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ANast-Tammany.jpg"
+},
 "P6-53": {
 "id": "P6-53",
 "u": 6,
@@ -3703,8 +3743,8 @@ US.pics = {
 "u": 7,
 "t": "7.1",
 "role": "lesson",
-"cap": "Breaker boys pick slate out of coal at a Pennsylvania mine in January 1911. Lewis Hine took photos like this for the National Child Labor Committee to push for laws against child labor.",
-"alt": "Rows of young boys with dirty faces sit hunched over coal chutes inside a dark mine building.",
+"cap": "Breaker boys at a Pennsylvania coal mine in January 1911. Boys this age spent long days bent over coal chutes, picking out slate by hand. Lewis Hine took photos like this for the National Child Labor Committee to push for laws against child labor.",
+"alt": "A large group of young breaker boys in caps and coats, their faces and clothes dark with coal dust, stand together outside a Pennsylvania coal mine building.",
 "cred": "\"Breaker boys working in Ewen Breaker of Pennsylvania Coal Co.,\" Lewis W. Hine, January 1911, National Child Labor Committee. Held by the Library of Congress.",
 "src": "img/p/P7-03.jpg?v=1",
 "lic": "Public domain.",
@@ -4075,6 +4115,22 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3APortrait_of_Zora_Neale_Hurston_LCCN2004663047.jpg"
 },
+"P7-36": {
+"id": "P7-36",
+"u": 7,
+"t": "7.8",
+"role": "lesson",
+"cap": "Thousands of Ku Klux Klan members marched in Washington, D.C., on August 8, 1925. The 1920s Klan attacked Black Americans, immigrants, Catholics, and Jews, and had millions of members.",
+"alt": "Rows of people in white robes and pointed hoods march down a wide street.",
+"cred": "K.K.K. parade, National Photo Company, August 8, 1925. Held by the Library of Congress.",
+"warn": [
+"hate group"
+],
+"wtext": "This historical photograph shows members of the Ku Klux Klan marching in Washington, D.C.",
+"src": "img/p/P7-36.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AK.K.K._parade_1925_npcc_14035.jpg"
+},
 "P7-37": {
 "id": "P7-37",
 "u": 7,
@@ -4210,6 +4266,18 @@ US.pics = {
 "src": "img/p/P7-48.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AFranklin_D._Roosevelt_having_a_fireside_chat_in_Washington%2C_D.C_-_NARA_-_196760.jpg"
+},
+"P7-49": {
+"id": "P7-49",
+"u": 7,
+"t": "7.10",
+"role": "lesson",
+"cap": "A January 1937 Clifford Berryman cartoon, \"There's Nothing the Matter With You,\" shows \"Dr.\" Roosevelt with the Constitution and the Supreme Court. Weeks later, Roosevelt proposed adding justices to the Court, a plan Congress rejected.",
+"alt": "A cartoon of Roosevelt dressed as a doctor speaking to a figure representing the Constitution, with the Supreme Court nearby.",
+"cred": "\"There's Nothing the Matter With You,\" Clifford K. Berryman, Washington Evening Star, January 1937.",
+"src": "img/p/P7-49.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ATheres_nothing_the_matter.gif"
 },
 "P7-50": {
 "id": "P7-50",
@@ -4703,6 +4771,18 @@ US.pics = {
 "lic": "CC BY 4.0.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ABilly_Graham_-_L0055_860Fo30141612210040.jpg"
 },
+"P8-19": {
+"id": "P8-19",
+"u": 8,
+"t": "8.5",
+"role": "lesson",
+"cap": "Rock and roll star Elvis Presley is sworn into the U.S. Army with other draftees in March 1958. Even the biggest star of the new youth culture was drafted during the Cold War.",
+"alt": "Elvis Presley stands among a room of young men raising their right hands to take the oath for the Army.",
+"cred": "Elvis Presley sworn into the U.S. Army, Associated Press, March 1958. Public domain copy on Wikimedia Commons.",
+"src": "img/p/P8-19.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AElvis_sworn_into_army_1958.jpg"
+},
 "P8-20": {
 "id": "P8-20",
 "u": 8,
@@ -4726,6 +4806,18 @@ US.pics = {
 "src": "img/p/P8-21.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AJrobinson.jpg"
+},
+"P8-22": {
+"id": "P8-22",
+"u": 8,
+"t": "8.6",
+"role": "lesson",
+"cap": "Monroe Elementary School in Topeka, Kansas, was one of the schools for Black children at the center of Brown v. Board of Education (1954), which ruled school segregation unconstitutional. It is now a National Historical Park.",
+"alt": "A two-story tan brick school building with a front lawn under a blue sky.",
+"cred": "Monroe Elementary School, Topeka, Kansas, National Park Service, 2015. Held by the National Park Service.",
+"src": "img/p/P8-22.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AMonroe_Elementary_School%2C_Topeka%2C_Kansas_%282015%29.jpg"
 },
 "P8-23": {
 "id": "P8-23",
@@ -4786,6 +4878,18 @@ US.pics = {
 "src": "img/p/P8-27.jpg?v=1",
 "lic": "CC0.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AUSSR_Sputnik_I%2C_1957%2C_1st_Man-made_Satellite_%28Replica%29_%2810437199454%29.jpg"
+},
+"P8-28": {
+"id": "P8-28",
+"u": 8,
+"t": "8.7",
+"role": "lesson",
+"cap": "This is a page from the reading copy of President Eisenhower's farewell address of January 17, 1961. In it he warned Americans against the growing power of the \"military-industrial complex.\"",
+"alt": "A typed page of Eisenhower's farewell speech with handwritten edits.",
+"cred": "Farewell address by President Dwight D. Eisenhower, reading copy (page 15), January 17, 1961. Held by the Eisenhower Presidential Library (National Archives).",
+"src": "img/p/P8-28.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AFarewell_address_by_President_Dwight_D._Eisenhower%2C_01-17-1961_%285285428635%29.jpg"
 },
 "P8-29": {
 "id": "P8-29",
@@ -5329,9 +5433,9 @@ US.pics = {
 "u": 9,
 "t": "9.3",
 "role": "lesson",
-"cap": "On the night of November 9, 1989, East Germany opened its border, and Berliners climbed onto the wall that had divided their city since 1961. The fall of the wall became the symbol of the end of the Cold War in Europe.",
-"alt": "Crowds of people stand and sit on top of the Berlin Wall at night near the Brandenburg Gate.",
-"cred": "People atop the Berlin Wall near the Brandenburg Gate, photo by Sue Ream, November 9, 1989, CC BY 3.0.",
+"cap": "On the night of November 9, 1989, East Germany opened its border. In the days that followed, Berliners climbed onto the wall that had divided their city since 1961. The fall of the wall became the symbol of the end of the Cold War in Europe.",
+"alt": "Crowds of people stand on top of the Berlin Wall in daylight in front of the Brandenburg Gate, while more people gather below beside a warning sign about leaving West Berlin.",
+"cred": "People atop the Berlin Wall near the Brandenburg Gate, photo by Sue Ream, November 1989, the days just after the border opened, CC BY 3.0.",
 "src": "img/p/P9-10.jpg?v=1",
 "lic": "CC BY 3.0.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ABerlinWall-BrandenburgGate.jpg"
@@ -5432,6 +5536,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AKatrina_2005-08-28_2115Z_%28EVL%29.png"
 },
+"P9-25": {
+"id": "P9-25",
+"u": 9,
+"t": "9.6",
+"role": "lesson",
+"cap": "On November 25, 2002, President George W. Bush signed the Homeland Security Act, creating the Department of Homeland Security. It was the largest reorganization of the federal government since the 1940s.",
+"alt": "President George W. Bush speaks at a podium in the East Room of the White House at a bill signing.",
+"cred": "President George W. Bush addresses the media during the signing of the Homeland Security Act in the East Room, White House photo by Paul Morse, November 25, 2002. Held by the George W. Bush Presidential Library (National Archives).",
+"src": "img/p/P9-25.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3APresident_George_W._Bush_addresses_the_media_during_the_signing_of_the_Homeland_Security_Act_in_the_East_Room.jpg"
+},
 "P9-26": {
 "id": "P9-26",
 "u": 9,
@@ -5491,6 +5607,18 @@ US.pics = {
 "src": "img/p/P9-15.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ABIRD%27S_EYE_VIEW_OF_FABRICATING_SHOP_FROM_THE_HOMESTEAD_HIGH_LEVEL_BRIDGE._Jet_Lowe%2C_Photographer%2C_1989._-_U.S._Steel_Homestead_Works%2C_Auxiliary_Buildings_and_Shops%2C_Along_HAER_PA%2C2-HOME%2C2P-17.tif"
+},
+"P9-03": {
+"id": "P9-03",
+"u": 9,
+"t": "9.1",
+"role": "lesson",
+"cap": "This map uses 2010 census data to show the share of each county's people who were Hispanic or Latino. By 2010, Hispanic and Latino Americans were the nation's largest minority group, and they lived in every region.",
+"alt": "A map of the United States with counties shaded by the percentage of Hispanic or Latino residents, darkest in the Southwest.",
+"cred": "Percent Hispanic or Latino (of any race), map from 2010 U.S. Census data, U.S. government, 2013.",
+"src": "img/p/P9-03.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3APercent_Hispanic_or_Latino_%28of_any_race%29.png"
 },
 "P9-29": {
 "id": "P9-29",
