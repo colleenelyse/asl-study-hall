@@ -279,7 +279,7 @@
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
     var read = store.seen['n' + u + ':' + i];
-    var body = (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
+    var body = (window.KBWAY ? KBWAY.box(num) : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? dia(n.g, 'big') : '') +
       (terms.length ? '<div class="tgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
       teacher.map(function (x) { return '<div class="tnote">📚 ' + x + '</div>'; }).join('') +
@@ -325,6 +325,7 @@
       (sec ? '' : '<div class="ubanner" style="--uc:' + m.color + '"><img src="img/b' + u + '.jpg?v=1" alt=""' + (u === 1 ? ' style="object-position:center 8%"' : '') + '></div>') + '<div class="uhero' + (sec ? ' kh-compact' : ' hasban') + '" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
       '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>🗺️ ' + gr.length + ' diagrams</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
       (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)));
+    if (window.KBWAY) KBWAY.wire(app);      // 2026-12-14 There's a musical for that! (kit/broadway.js)
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el = document.getElementById('les-' + b.dataset.go); el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
     function checkOne(c) {

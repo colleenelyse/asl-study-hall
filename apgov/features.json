@@ -312,6 +312,12 @@
    "name": "Print a practice test",
    "kind": "section",
    "added": "2026-12-11"
+  },
+  {
+   "id": "broadway",
+   "name": "There’s a musical for that! (small notes on lessons about musicals that show the same history)",
+   "kind": "section",
+   "added": "2026-12-14"
   }
  ]
 }
