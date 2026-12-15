@@ -1398,7 +1398,87 @@
       [5.6, 'After an uninsured crash, you must prove you have insurance (often a form called an SR-22) for 3 years.']] });
   } }] };
 
+  // ---------- 2026-12-15 explainers: permit paths, windshield and mirror, the under-21 license, restricted permits ----------
+  S['permit-paths'] = { title: 'Two ways to a license', parts: [
+    { label: 'With driver ed', make: function () {
+      var ax = function (age) { return 30 + (age - 15) * 48; };
+      var g = tx(150, 36, 'Ages 15 to 17, with driver education', 13) + wline(30, 150, 270, 150, '#c9d1ea', 3);
+      for (var a = 15; a <= 20; a++) g += wline(ax(a), 144, ax(a), 156, '#c9d1ea', 2) + tx(ax(a), 172, a + '', 11, MUTE, 'middle', 400);
+      g += stp('w1', '<circle cx="' + ax(15) + '" cy="150" r="8" fill="' + GOLD + '"/>' + tx(ax(15) + 4, 92, 'Permit', 12, GOLD, 'start') + tx(ax(15) + 4, 107, 'enrolled in driver ed,', 10, INKW, 'start', 400) + tx(ax(15) + 4, 120, 'vision + written exams', 10, INKW, 'start', 400)) +
+        stp('w2', '<rect x="' + ax(15) + '" y="190" width="' + (ax(15.75) - ax(15)) + '" height="14" rx="4" fill="' + GOLD + '"/>' + tx(ax(15), 222, 'Hold it at least 9 months in a row', 10.5, INKW, 'start', 400) + tx(ax(15), 237, '+ 50 hours (10 at night) + finish driver ed', 10.5, INKW, 'start', 400)) +
+        stp('w3', '<circle cx="' + ax(16) + '" cy="150" r="8" fill="' + OKC + '"/>' + tx(ax(16) + 6, 132, 'License', 12, OKC, 'start')) +
+        stp('w4', '<rect x="' + ax(15) + '" y="252" width="' + (ax(17) - ax(15)) + '" height="8" rx="3" fill="none" stroke="' + MUTE + '" stroke-dasharray="4 3"/>' + tx(ax(17) + 6, 260, 'Permit is good for 24 months', 10, MUTE, 'start', 400));
+      return plain({ under: g, end: 8, tick: steps([['w1', 0.8], ['w2', 2.2], ['w3', 4.0], ['w4', 5.6]]), cap: [
+        [0, 'To get a permit at ages 15 to 17 you need proof that you are enrolled in driver ed.'],
+        [0.8, 'Pass the vision and written exams, and you get your instruction permit.'],
+        [2.2, 'Hold the permit at least nine months in a row, and finish your 50 practice hours and driver ed.'],
+        [4.0, 'The earliest you can get a license is 16.'],
+        [5.6, 'The permit is good for 24 months.']] });
+    } },
+    { label: 'Without driver ed', make: function () {
+      var ax = function (age) { return 30 + (age - 15) * 48; };
+      var g = tx(150, 36, 'Age 17 and 3 months or older, no driver ed', 13) + wline(30, 150, 270, 150, '#c9d1ea', 3);
+      for (var a = 15; a <= 20; a++) g += wline(ax(a), 144, ax(a), 156, '#c9d1ea', 2) + tx(ax(a), 172, a + '', 11, MUTE, 'middle', 400);
+      g += stp('v1', '<circle cx="' + ax(17.25) + '" cy="150" r="8" fill="' + GOLD + '"/>' + tx(ax(17.25), 100, 'Permit', 12, GOLD) + tx(ax(17.25), 115, 'without driver ed', 10, INKW, 'middle', 400)) +
+        stp('v2', '<rect x="' + ax(17.25) + '" y="190" width="' + (ax(18) - ax(17.25)) + '" height="14" rx="4" fill="' + BADC + '"/>' + tx(ax(17.6), 222, 'No license before 18', 10.5, BADC)) +
+        stp('v3', '<circle cx="' + ax(18) + '" cy="150" r="8" fill="' + OKC + '"/>' + tx(ax(18) + 10, 248, 'At 18: a six-hour adult', 10.5, INKW, 'start', 400) + tx(ax(18) + 10, 262, 'driver ed course first', 10.5, INKW, 'start', 400) + tx(ax(18) + 6, 132, 'License', 12, OKC, 'start'));
+      return plain({ under: g, end: 7, tick: steps([['v1', 0.8], ['v2', 2.2], ['v3', 3.8]]), cap: [
+        [0, 'At 17 and 3 months or older, you can get a permit without driver ed.'],
+        [2.2, 'But without driver ed, you cannot get a license until 18.'],
+        [3.8, 'Then you must take a six-hour adult driver ed course first.']] });
+    } }] };
+
+  S['windshield-mirror'] = { title: 'Windows and mirrors', parts: [{ label: '', make: function () {
+    var ws = '<path d="M40,70 L260,70 L285,220 L15,220 Z" fill="#7fb6e6" stroke="#c9d1ea" stroke-width="4"/>';
+    var g = '<rect x="0" y="40" width="300" height="230" fill="#2b3454"/>' + ws + '<path d="M15,220 L285,220 L300,270 L0,270 Z" fill="#3a4466"/>' +
+      '<path d="M60,200 Q150,120 240,200" fill="none" stroke="#e6edf7" stroke-width="2" opacity=".5"/>' +
+      '<rect x="128" y="76" width="44" height="18" rx="5" fill="#222" stroke="#c9d1ea"/>' + stp('mi', '<rect x="132" y="80" width="36" height="10" rx="3" fill="#9cc7ef"/>' + '<rect x="146" y="82" width="8" height="5" rx="1" fill="#e8505b"/>' + tx(150, 112, 'See 200 feet behind', 11, '#111')) +
+      stp('st', '<path d="M40,70 L260,70 L263,88 L37,88 Z" fill="#2f5d4f" opacity=".85"/>' + wline(270, 70, 270, 88, GOLD, 2) + tx(274, 84, '6 in', 11, GOLD, 'start') + mark(30, 60, true)) +
+      stp('ft', '<path d="M40,70 L260,70 L285,220 L15,220 Z" fill="#111" opacity=".7"/>' + mark(150, 150, false)) +
+      stp('sn', '<path d="M40,70 L260,70 L285,220 L15,220 Z" fill="#f4f7fb" opacity=".95"/>' + tx(150, 156, 'Snow and ice', 13, '#334') + mark(150, 180, false)) +
+      stp('cl', mark(270, 205, true));
+    return plain({ under: g, end: 11, tick: steps([['mi', 0.6], ['st', 2.4], ['ft', 4.4, 6.2], ['sn', 6.4, 8.4], ['cl', 8.4]]), cap: [
+      [0, 'Every car needs safety glass and a rearview mirror.'],
+      [0.6, 'The rearview mirror must let you see at least 200 feet behind.'],
+      [2.4, 'No tint on the windshield, except a 6-inch strip across the top.'],
+      [4.4, 'A tinted windshield is not allowed.'],
+      [6.4, 'The windshield must be clear of snow, ice, fog, and cracks that block your view.'],
+      [8.4, 'Clear it before you drive. The wipers must clear ice, snow, and moisture.']] });
+  } }] };
+
+  S['under21-license'] = { title: 'A license under 21', parts: [{ label: '', make: function () {
+    var card = function (cls, vertical, col) { var w = vertical ? 92 : 150, h = vertical ? 140 : 94, x = 150 - w / 2, y = 128 - h / 2;
+      return '<g class="' + cls + '" opacity="0"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + col + '" stroke="#fff" stroke-width="2"/>' +
+        '<rect x="' + (x + 10) + '" y="' + (y + 12) + '" width="' + (vertical ? 44 : 46) + '" height="' + (vertical ? 52 : 56) + '" rx="5" fill="#2b3454"/>' + person(x + (vertical ? 32 : 33), y + (vertical ? 38 : 40), '', '#3d8bfd') +
+        [0, 1, 2].map(function (i) { return '<rect x="' + (x + (vertical ? 10 : 66)) + '" y="' + (y + (vertical ? 76 : 16) + i * 14) + '" width="' + (vertical ? 70 : 72) + '" height="7" rx="3" fill="#fff" opacity=".7"/>'; }).join('') + '</g>'; };
+    var g = stp('pf', '<rect x="96" y="40" width="108" height="34" rx="9" fill="#2b3454"/>' + tx(150, 62, 'Permit: $20', 14, GOLD)) + card('cv', true, '#b8573e') + card('ch', false, '#3e7bb8') +
+      tx(150, 232, '', 15, INKW).replace('<text', '<text class="ag"') + stp('ex', tx(150, 260, 'Expires 3 months after your 21st birthday', 11.5, GOLD));
+    return plain({ under: g, end: 9.5, tick: both(steps([['pf', 0.4, 2.2], ['cv', 2.2, 6.6], ['ex', 4.6], ['ch', 6.6]]), function (svg, t) {
+      var age = t < 2.2 ? '' : t < 4.4 ? TX('Age') + ' ' + Math.min(20, 16 + Math.floor((t - 2.2) * 2.2)) : t < 6.6 ? TX('21st birthday + 3 months') : TX('Age 21+: horizontal');
+      svg.querySelector('.ag').textContent = age; }), cap: [
+      [0.4, 'An instruction permit costs $20. Get your license before the permit expires, and there is no extra fee for the license.'],
+      [2.2, 'Licenses for drivers under 21 are printed vertically (up and down), so they look different.'],
+      [4.6, 'A license for someone under 21 expires three months after your 21st birthday.'],
+      [6.6, 'Then your new license is printed the regular way. Fees can change: check ilsos.gov.']] });
+  } }] };
+
+  S['restricted-permit'] = { title: 'Restricted Driving Permit', parts: [{ label: '', make: function () {
+    var R = '#59607a', g = '<rect width="300" height="300" fill="#3b6b3a"/>';
+    [60, 150, 240].forEach(function (v) { g += '<rect x="' + (v - 12) + '" y="0" width="24" height="300" fill="' + R + '"/><rect x="0" y="' + (v - 12) + '" width="300" height="24" fill="' + R + '"/>'; });
+    g += '<path d="M60,285 L60,150 L240,150 L240,60" fill="none" stroke="' + OKC + '" stroke-width="6" opacity=".55" stroke-linejoin="round"/>' +
+      tx(36, 290, '🏠', 22) + tx(268, 44, '🏫', 22) + tx(268, 196, '🏥', 20) + tx(150, 28, '🛍️', 20) +
+      stp('dt', '<path d="M150,150 L150,40" fill="none" stroke="' + BADC + '" stroke-width="5" stroke-dasharray="7 5"/>' + mark(170, 92, false)) + stp('ok', mark(240, 32, true));
+    var A = new Car('A', 'blue', lanePath([[60, 300], [60, 168], [60, 150, 78, 150], [222, 150], [240, 150, 240, 132], [240, 70], 'stop']), 0.6, { w: 16, h: 27 });
+    A.go('stop', '', 60); var tA = A.t();
+    return { under: g, cars: [A], noN: true, end: tA + 6, tick: steps([['ok', tA], ['dt', tA + 1.6]]), cap: [
+      [0, 'Driving while suspended or revoked makes it last longer, and you can go to jail.'],
+      [0.6, 'Sometimes the state gives a Restricted Driving Permit: driving only at set times and on set routes.'],
+      [tA, 'It can be for work, school, child care, or medical care.'],
+      [tA + 1.6, 'Anywhere else, like the mall, is not allowed. An RDP is not for anyone under 16.'],
+      [tA + 3.6, 'An MDDP lets a first-time DUI offender drive with a breath-testing device in the car. Not for anyone under 18.']] };
+  } }] };
+
   // 2026-12-12: quiz questions whose explanation has an animation here (checked one by one). 'scene:2' opens on that part.
-  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left","a10":"passengers","a11":"passengers:1","tf-c3-1":"passengers:1","teen-7":"passengers:1","a6":"practice-hours","a7":"practice-hours","teen-1":"practice-hours","teen-2":"practice-hours","b47":"zero-tolerance","tf-c6-6":"zero-tolerance","teen-13":"zero-tolerance","dui-4":"zero-tolerance","lose-13":"zero-tolerance","a17":"teen-tickets","teen-11":"teen-tickets","lose-4":"teen-tickets","b53":"crash-report","tf-c7-1":"crash-report","crash-3":"crash-report","tf-c6-4":"summary-suspension","dui-6":"summary-suspension","dui-7":"summary-suspension","equip-3":"brake-test","crash-7":"hit-parked-car","b56":"insurance-minimums","own-1":"insurance-minimums","own-2":"insurance-minimums","b58":"horn-distance","tf-c12-3":"horn-distance","equip-4":"horn-distance","psl-14":"loud-music","crash-10":"no-insurance","crash-12":"no-insurance"};
+  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left","a10":"passengers","a11":"passengers:1","tf-c3-1":"passengers:1","teen-7":"passengers:1","a6":"practice-hours","a7":"practice-hours","teen-1":"practice-hours","teen-2":"practice-hours","b47":"zero-tolerance","tf-c6-6":"zero-tolerance","teen-13":"zero-tolerance","dui-4":"zero-tolerance","lose-13":"zero-tolerance","a17":"teen-tickets","teen-11":"teen-tickets","lose-4":"teen-tickets","b53":"crash-report","tf-c7-1":"crash-report","crash-3":"crash-report","tf-c6-4":"summary-suspension","dui-6":"summary-suspension","dui-7":"summary-suspension","equip-3":"brake-test","crash-7":"hit-parked-car","b56":"insurance-minimums","own-1":"insurance-minimums","own-2":"insurance-minimums","b58":"horn-distance","tf-c12-3":"horn-distance","equip-4":"horn-distance","psl-14":"loud-music","crash-10":"no-insurance","crash-12":"no-insurance","a2":"permit-paths","tf-c3-6":"permit-paths","a19":"permit-paths:1","license-3":"permit-paths:1","teen-15":"permit-paths:1","tf-c12-4":"windshield-mirror","equip-6":"windshield-mirror","equip-7":"windshield-mirror","license-15":"under21-license","tf-c8-4":"restricted-permit","lose-12":"restricted-permit"};
   window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART, forQ: FORQ };
 })();
