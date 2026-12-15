@@ -14,7 +14,11 @@ KBWAY.add({
   '3.5': [{ show: 'Hamilton', yr: 2015, by: 'Lin-Manuel Miranda',
     blurb: 'Hamilton finally gets his battlefield command, and with Lafayette and his friends he helps trap Cornwallis at Yorktown, ending with the British surrender.',
     truth: 'True: Hamilton really led a nighttime bayonet charge on a British redoubt at Yorktown in October 1781.',
-    songs: [{ t: 'Yorktown (The World Turned Upside Down)', yt: '41qJIfzaqlM', who: 'Original Broadway Cast', note: 'The Americans and French close in, and the British army surrenders.', lang: 1 }] }],
+    songs: [{ t: 'Yorktown (The World Turned Upside Down)', yt: '41qJIfzaqlM', who: 'Original Broadway Cast', note: 'The Americans and French close in, and the British army surrenders.', lang: 1 }] },
+    { show: '1776', yr: 1969, by: 'Sherman Edwards and Peter Stone',
+      blurb: 'Not about a battle, but about its cost: a teenage courier from Washington’s army sings about two friends killed at Lexington, and a dying boy calling for his mother.',
+      truth: 'The boys are invented, but Lexington and Concord (April 1775) really did kill young local militiamen.',
+      songs: [{ t: 'Momma Look Sharp', yt: 'dpnUpPVABBo', who: 'Original Broadway Cast (Scott Jarvis)', note: 'A quiet, haunting ballad that stops the comedy in the Continental Congress cold.' }] }],
 
   '3.8': [{ show: 'Hamilton', yr: 2015, by: 'Lin-Manuel Miranda',
     blurb: 'Hamilton speaks for hours at the Constitutional Convention, then recruits James Madison and John Jay to write the Federalist Papers defending the new Constitution.',
@@ -41,7 +45,11 @@ KBWAY.add({
   '7.8': [{ show: 'Parade', yr: 1998, by: 'Jason Robert Brown and Alfred Uhry',
     blurb: 'In 1913 Atlanta, still honoring the Confederacy, Jewish factory manager Leo Frank is wrongly convicted of murdering 13-year-old Mary Phagan. The show ends with his lynching.',
     truth: 'Real case: a mob lynched Frank in August 1915, months before the Klan was refounded at nearby Stone Mountain. Georgia pardoned him in 1986.',
-    songs: [{ t: 'Prologue: The Old Red Hills of Home', yt: 'YjSZgUgdRww', who: 'Original Broadway Cast', note: 'A young Confederate soldier marches off to war, then reappears as an old man at Atlanta’s 1913 Memorial Day parade.' }] }],
+    songs: [{ t: 'Prologue: The Old Red Hills of Home', yt: 'YjSZgUgdRww', who: 'Original Broadway Cast', note: 'A young Confederate soldier marches off to war, then reappears as an old man at Atlanta’s 1913 Memorial Day parade.' }] },
+    { show: 'Chicago', yr: 1975, by: 'John Kander, Fred Ebb, and Bob Fosse',
+      blurb: 'Not a history lesson, but pure Prohibition-era Chicago: speakeasies, bootleg gin, jazz, and murderesses who become tabloid celebrities. Adult themes (the plot is about murder trials).',
+      truth: 'Based on real 1924 Chicago murder trials that reporter Maurine Watkins covered; both real women were acquitted.',
+      songs: [{ t: 'All That Jazz', yt: 'YO8xJd3QJxk', who: 'Chicago The Musical (official channel)', note: 'Velma Kelly invites everyone out for a night of jazz and illegal liquor.' }] }],
 
   '6.7': [{ show: 'Newsies', yr: 2012, by: 'Alan Menken, Jack Feldman, and Harvey Fierstein',
     blurb: 'When Joseph Pulitzer raises the price newsboys pay for papers, Jack Kelly leads the kids selling them on the streets of New York in a citywide strike.',
@@ -76,7 +84,11 @@ KBWAY.add({
   '7.9': [{ show: 'Annie', yr: 1977, by: 'Charles Strouse, Martin Charnin, and Thomas Meehan',
     blurb: 'Orphan Annie runs away into Depression-era New York and meets people living in a Hooverville shantytown under a bridge, who sarcastically “thank” the former president.',
     truth: 'Hoovervilles were real across the country; Annie herself comes from the Little Orphan Annie comic strip.',
-    songs: [{ t: 'We’d Like to Thank You, Herbert Hoover', yt: 'cqvYNoiPDKw', who: 'Original Broadway Cast', note: 'Hooverville residents mock Hoover for the hard times.' }] }],
+    songs: [{ t: 'We’d Like to Thank You, Herbert Hoover', yt: 'cqvYNoiPDKw', who: 'Original Broadway Cast', note: 'Hooverville residents mock Hoover for the hard times.' }] },
+    { show: 'Americana (a Broadway revue)', yr: 1932, by: 'Jay Gorney and E. Y. “Yip” Harburg',
+      blurb: 'A real Depression song from a real 1932 musical: a man who built the railroads and fought in World War I now stands in a breadline asking for change.',
+      truth: 'Completely of its moment: Bing Crosby’s recording was a hit in 1932, and it became the anthem of the Depression.',
+      songs: [{ t: 'Brother, Can You Spare a Dime?', yt: 'bsj_Y-fvBn4', who: 'Bing Crosby (1932 hit recording)', note: 'A proud, angry ballad about a veteran the country has forgotten.' }] }],
 
   '7.10': [{ show: 'Annie', yr: 1977, by: 'Charles Strouse, Martin Charnin, and Thomas Meehan',
     blurb: 'Annie visits the White House and cheers up President Roosevelt and his cabinet, and by Christmas FDR is ready to announce a New Deal.',
@@ -91,7 +103,11 @@ KBWAY.add({
   '8.5': [{ show: 'Memphis', yr: 2009, by: 'David Bryan and Joe DiPietro',
     blurb: 'In 1950s Memphis, a white DJ named Huey plays Black rhythm and blues on white radio and falls for a Black singer, Felicia. The show includes a racist attack.',
     truth: 'Huey is loosely based on real DJ Dewey Phillips, who played Black artists for white listeners; the romance is fictional.',
-    songs: [{ t: 'The Music of My Soul', yt: 'Cy30v9SOUcY', who: 'Original Broadway Cast', note: 'Huey wanders into a Black club on Beale Street and explains why this music moves him.' }] }],
+    songs: [{ t: 'The Music of My Soul', yt: 'Cy30v9SOUcY', who: 'Original Broadway Cast', note: 'Huey wanders into a Black club on Beale Street and explains why this music moves him.' }] },
+    { show: 'Bye Bye Birdie', yr: 1960, by: 'Charles Strouse, Lee Adams, and Michael Stewart',
+      blurb: 'Not a history show, but a 1950s time capsule: rock star Conrad Birdie is drafted into the Army, and the teenagers of Sweet Apple, Ohio, go wild.',
+      truth: 'Conrad is a spoof of Elvis Presley, who really was drafted in 1958 while American teenagers spent billions of dollars a year.',
+      songs: [{ t: 'The Telephone Hour', yt: 'bBnwoQllQkQ', who: 'Original Broadway Cast', note: 'The town’s teens spread the news of who is going steady, all by telephone.' }] }],
 
   '8.8': [{ show: 'Hair', yr: 1968, by: 'Galt MacDermot, Gerome Ragni, and James Rado',
     blurb: 'Claude, part of a hippie “tribe” in New York, gets his draft notice and wrestles with burning his draft card. In the end he goes to Vietnam and is killed.',
@@ -111,5 +127,90 @@ KBWAY.add({
   '9.6': [{ show: 'Come From Away', yr: 2017, by: 'Irene Sankoff and David Hein',
     blurb: 'On September 11, 2001, 38 planes are forced to land in tiny Gander, Newfoundland, and the town takes in thousands of stranded passengers for days.',
     truth: 'Built from interviews with the real people; Gander and nearby towns really hosted about 7,000 passengers.',
-    songs: [{ t: '38 Planes', yt: 'hcw0uI0rT6o', who: 'Original Broadway Cast', note: 'The townspeople learn the planes are coming and rush to get ready.', lang: 1 }] }]
+    songs: [{ t: '38 Planes', yt: 'hcw0uI0rT6o', who: 'Original Broadway Cast', note: 'The townspeople learn the planes are coming and rush to get ready.', lang: 1 }] }],
+
+  '3.3': [{ show: 'Hamilton', yr: 2015, by: 'Lin-Manuel Miranda',
+    blurb: 'In 1774 New York, a loyalist preacher reads his pamphlet attacking the Continental Congress, and young Hamilton keeps interrupting to argue back.',
+    truth: 'Real: Samuel Seabury wrote as “A. W. Farmer,” and Hamilton, then a college student, answered in print with The Farmer Refuted (1775).',
+    songs: [{ t: 'Farmer Refuted', yt: 'ZftZd0HUP9I', who: 'Original Broadway Cast', note: 'Seabury sings a stately minuet; Hamilton breaks in with rapid-fire answers.' }] }],
+
+  '3.6': [{ show: 'Hamilton', yr: 2015, by: 'Lin-Manuel Miranda',
+    blurb: 'Angelica, Eliza, and Peggy Schuyler explore revolutionary New York, and Angelica says that when the founders write their next document, it had better include women.',
+    truth: 'The Schuyler sisters were real, and Angelica wrote witty letters to Jefferson, but her women’s rights speech is the show’s invention.',
+    songs: [{ t: 'The Schuyler Sisters', yt: '8da1KdwgwFE', who: 'Original Broadway Cast', note: 'The sisters celebrate the excitement of 1776 New York.' }] }],
+
+  '5.2': [{ show: 'Paint Your Wagon', yr: 1951, by: 'Alan Jay Lerner and Frederick Loewe',
+    blurb: 'Not a history show, but gold rush fever set to music: men drop everything and head for a California mining camp that booms almost overnight.',
+    truth: 'Camps really did boom and empty fast; the show mostly leaves out the Chinese, Mexican, and Native Californians who were there too.',
+    songs: [{ t: 'I’m On My Way', yt: '5jRq19uqZRM', who: '1969 film soundtrack (Paint Your Wagon Chorus)', note: 'The miners set out for the next gold strike.' }] }],
+
+  '5.8': [{ show: 'Shenandoah', yr: 1975, by: 'Gary Geld, Peter Udell, and James Lee Barrett',
+    blurb: 'A Virginia farmer tries to keep his sons out of the war until Union soldiers capture his youngest. The war costs the family dearly, including deaths.',
+    truth: 'Fiction, based on a 1965 film; by 1864 hunger and homesickness really were driving many Confederate soldiers to desert.',
+    songs: [{ t: 'The Only Home I Know', yt: 'pa_bMR1wUfE', who: 'Original Broadway Cast (Gary Harger)', note: 'A young Confederate corporal and his fellow soldiers, worn out by war, long for home.' }] }],
+
+  '6.2': [{ show: 'Oklahoma!', yr: 1943, by: 'Richard Rodgers and Oscar Hammerstein II',
+    blurb: 'Not a history show, but this song is the open range versus the homestead: farmers and cowboys squabble over fences, water, and land at a 1906 box social.',
+    truth: 'Fences really did end the open range, but the show never mentions that this was Indian Territory, land promised to Native nations.',
+    songs: [{ t: 'The Farmer and the Cowman', yt: 'tUJLVUTJSF0', who: '1955 film soundtrack (Gordon MacRae and cast)', note: 'A square-dance party that keeps breaking into fistfights.' }] }],
+
+    '6.10': [{ show: 'Meet Me in St. Louis', yr: 1944, by: 'Hugh Martin and Ralph Blane (MGM film)',
+    blurb: 'Not a history show, but a portrait of a comfortable middle-class St. Louis family in 1903, waiting for the World’s Fair. Here Esther rides an electric trolley to the fairgrounds.',
+    truth: 'True to life: the World’s Fair opened in St. Louis in 1904, and streetcars were how city families got around.',
+    songs: [{ t: 'The Trolley Song', yt: '1rrRAh7xQhk', who: 'Judy Garland (film soundtrack)', note: 'A crowded, clanging trolley ride, and Esther hopes the boy next door is on it.' }] }],
+
+  '6.11': [{ show: 'The Music Man', yr: 1957, by: 'Meredith Willson',
+    blurb: 'Not a history show, but a spoof of small-town moral crusades: in 1912 Iowa, con man Harold Hill convinces parents that a new pool table will ruin their sons.',
+    truth: 'Willson grew up in Iowa, and crusades against pool halls, saloons, and dime novels were very real in his childhood.',
+    songs: [{ t: 'Ya Got Trouble', yt: '2uJyLSsxhGE', who: 'Robert Preston', note: 'Harold whips the town into a panic so he can sell them a boys’ band.' }] }],
+
+  '7.5': [{ show: 'Yankee Doodle Dandy (film)', yr: 1942, by: 'George M. Cohan (song, 1917)',
+    blurb: 'A real World War I song: Cohan wrote it just after the U.S. entered the war in April 1917. In this film biography, James Cagney plays Cohan.',
+    truth: 'It sold millions of copies of sheet music, and Congress later gave Cohan a gold medal for his patriotic songs.',
+    songs: [{ t: 'Over There', yt: 'MIbXB0V27n0', who: 'James Cagney (film soundtrack)', note: 'A bugle-call recruiting song telling Americans the Yanks are on their way.' }] }],
+
+  '7.6': [{ show: 'Mary Poppins (film)', yr: 1964, by: 'Richard M. Sherman and Robert B. Sherman',
+    blurb: 'Not a history show, but this song is pure 1910 suffrage spirit: Mrs. Banks marches into the house fresh from a rally, urging women to fight for the vote.',
+    truth: 'She is a British suffragette, not American, but it was the same fight in the same years; American women won the vote in 1920.',
+    songs: [{ t: 'Sister Suffragette', yt: 'GBNdqCcMtKc', who: 'Glynis Johns (film soundtrack)', note: 'A peppy march calling women to join the cause.' }] }],
+
+  '7.7': [
+    { show: 'Singin’ in the Rain (film)', yr: 1952, by: 'Nacio Herb Brown and Arthur Freed',
+      blurb: 'Hollywood in 1927: when The Jazz Singer becomes a hit, a silent movie studio scrambles to make its first talkie, with hilarious problems.',
+      truth: 'The title song really is from the era: it was written for one of the first movie musicals, The Hollywood Revue of 1929.',
+      songs: [{ t: 'Singin’ in the Rain', yt: 'UPMvp49zXzc', who: 'Gene Kelly (film soundtrack)', note: 'Don Lockwood is so happy he dances through a rainstorm.' }] },
+    { show: 'Ragtime', yr: 1998, by: 'Stephen Flaherty, Lynn Ahrens, and Terrence McNally',
+      blurb: 'Henry Ford himself shows off his assembly line, where workers turn out identical Model T cars that ordinary families can afford.',
+      truth: 'Ford’s moving assembly line really did make cars cheap, though it started in 1913, a little after the show’s story.',
+      songs: [{ t: 'Henry Ford', yt: 'lqKtD5BKP6g', who: 'Original Broadway Cast', note: 'A chugging, repetitive number that sounds like the assembly line.' }] }],
+
+  '7.13': [{ show: 'On the Town', yr: 1944, by: 'Leonard Bernstein, Betty Comden, and Adolph Green',
+    blurb: 'Three sailors get just 24 hours of shore leave in New York City during World War II and try to see everything before they ship out.',
+    truth: 'It opened in December 1944, while the war was still on, with a racially mixed cast that was rare then.',
+    songs: [{ t: 'New York, New York', yt: 'jluSadMQb-Y', who: 'Leonard Bernstein (with original cast members)', note: 'The sailors race off the ship at 6 a.m., ready to see the city.' }] }],
+
+  '8.2': [{ show: 'Chess', yr: 1986, by: 'Benny Andersson, Björn Ulvaeus, and Tim Rice',
+    blurb: 'An American and a Soviet battle for the world chess championship as both governments treat the match like a Cold War battlefield, and the Soviet champion defects.',
+    truth: 'Inspired by the real 1972 Fischer vs. Spassky match and by Soviet players who defected, such as Viktor Korchnoi in 1976.',
+    songs: [{ t: 'Anthem', yt: '88TsOS89fGc', who: 'Tommy Körberg (1984 concept album)', note: 'Anatoly says he loves his country even as he leaves its government behind.' }] }],
+
+  '8.4': [
+    { show: 'The Pajama Game', yr: 1954, by: 'Richard Adler, Jerry Ross, George Abbott, and Richard Bissell',
+      blurb: 'Workers at an Iowa pajama factory demand a raise of seven and a half cents an hour, and the union leader falls for the new superintendent.',
+      truth: 'Bissell based it on his novel and his family’s real pajama factory; union membership was near its peak in the 1950s.',
+      songs: [{ t: 'Seven and a Half Cents', yt: 'Gcq2hhyKQbQ', who: 'Original Broadway Cast (Janis Paige)', note: 'The workers add up what their tiny raise will be worth over the years.' }] },
+    { show: 'How to Succeed in Business Without Really Trying', yr: 1961, by: 'Frank Loesser, Abe Burrows, and others',
+      blurb: 'A window washer climbs the ladder at a big corporation, a satire of the new white-collar world of the 1950s and 1960s.',
+      truth: 'Based on a 1952 satirical guidebook by Shepherd Mead, a real advertising executive; it won the Pulitzer Prize.',
+      songs: [{ t: 'The Company Way', yt: 'VyGsCB-5bgY', who: 'Original Broadway Cast (Sammy Smith and Robert Morse)', note: 'The mailroom head explains he has lasted decades by never having an opinion.' }] }],
+
+  '8.11': [{ show: '9 to 5: The Musical', yr: 2009, by: 'Dolly Parton and Patricia Resnick',
+    blurb: 'In 1979, three office workers fed up with their sexist boss take over the company and prove women can run it better.',
+    truth: 'The 1980 film was inspired by 9to5, a real group of women office workers fighting for fair pay and respect.',
+    songs: [{ t: '9 to 5', yt: '5cONGaIF_jI', who: 'Original Broadway Cast (Allison Janney and company)', note: 'The office workers start another day of the grind.' }] }],
+
+  '9.5': [{ show: 'In the Heights', yr: 2008, by: 'Lin-Manuel Miranda and Quiara Alegría Hudes',
+    blurb: 'In Washington Heights, New York, bodega owner Usnavi introduces his mostly Latino neighbors, immigrants and children of immigrants chasing their dreams.',
+    truth: 'Washington Heights really is a center of Dominican American life; Miranda grew up nearby, the son of Puerto Rican parents.',
+    songs: [{ t: 'In the Heights', yt: 'g0BVfBwVqFo', who: 'Original Broadway Cast (Lin-Manuel Miranda)', note: 'The opening number: a hot summer morning on Usnavi’s block.' }] }]
 });
