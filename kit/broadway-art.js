@@ -1,0 +1,158 @@
+/* Broadway art thumbnails: public-domain or free-licensed images from Wikimedia Commons.
+   Each entry: src (file in img/shows/), kind, alt, cred (attribution + license), page (Commons file page). */
+KBWAY.art({
+  'Show Boat': {
+    src: 'show-boat.jpg',
+    kind: 'Sheet music cover, 1927',
+    alt: 'Red and white sheet music cover for Ziegfeld’s Show Boat, with passengers in 1880s clothes boarding a riverboat',
+    cred: 'T. B. Harms Co., 1927. Public domain (PD-US-expired), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Show_Boat.jpg'
+  },
+  'Oklahoma!': {
+    src: 'oklahoma.jpg',
+    kind: 'Photo of the original Broadway production, 1943',
+    alt: 'Black and white stage photo of cowboys dancing and waving their hats in front of a farmhouse set in the original Oklahoma!',
+    cred: 'Office of War Information photo, Library of Congress, 1943. Public domain (PD-US FSA/OWI), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Oklahoma_8e07916v.jpg'
+  },
+  'On the Town': {
+    src: 'on-the-town.jpg',
+    kind: 'Poster for the 1949 film version',
+    alt: 'Colorful movie poster with Gene Kelly and Frank Sinatra as sailors on leave above the New York City skyline',
+    cred: 'Loew’s Inc. (MGM), 1949. Public domain (PD-US-not renewed), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:On_the_Town_(1949_poster).jpg'
+  },
+  'Yankee Doodle Dandy (film)': {
+    src: 'yankee-doodle-dandy.jpg',
+    kind: 'Movie poster, 1942',
+    alt: 'Movie poster with James Cagney saluting in a stars-and-stripes hat beside red, white, and blue flag stripes',
+    cred: 'Bill Gold for Warner Bros., 1942. Public domain (PD-US-not renewed), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Yankee_Doodle_Dandy_(1942_poster).jpg'
+  },
+  'Meet Me in St. Louis': {
+    src: 'meet-me-in-st-louis.jpg',
+    kind: 'Movie poster, 1944',
+    alt: 'Movie poster with a painted portrait of Judy Garland and smaller pictures of the cast',
+    cred: 'Metro-Goldwyn-Mayer, 1944. Public domain (PD-US-not renewed), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Meet_Me_in_St._Louis_poster.jpg'
+  },
+  'Singin’ in the Rain (film)': {
+    src: 'singin-in-the-rain.jpg',
+    kind: 'Movie poster, 1952',
+    alt: 'Movie poster with Gene Kelly, Debbie Reynolds, and Donald O’Connor in raincoats under umbrellas',
+    cred: 'Loew’s Inc. (MGM), 1952. Public domain (PD-US-not renewed), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Singin%27_in_the_Rain_(1952_poster).jpg'
+  },
+  'The Pajama Game': {
+    src: 'the-pajama-game.jpg',
+    kind: 'Newspaper ad for the 1957 film version',
+    alt: 'Black and white drive-in newspaper ad for The Pajama Game starring Doris Day, with small scenes from the film',
+    cred: 'Warner Bros. ad, Santa Cruz Sentinel, 1957. Public domain (PD-US-no notice), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Encina_Drive-in_Ad_-_9_October_1957,_Santa_Cruz,_CA.jpg'
+  },
+  'The Music Man': {
+    src: 'the-music-man.jpg',
+    kind: 'Original Broadway poster, 1957',
+    alt: 'Cartoon-style poster of a man playing a trumpet and a woman flying through the air, for The Music Man at the Majestic Theatre',
+    cred: 'David Klein, 1957. Public domain (PD-US-not renewed), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:The_Music_Man_poster,_1957.jpg'
+  },
+  'Bye Bye Birdie': {
+    src: 'bye-bye-birdie.jpg',
+    kind: 'Still from the 1963 film trailer',
+    alt: 'Movie still of a shocked family on a staircase: two women and an angry father waving a newspaper',
+    cred: 'Columbia Pictures trailer, 1963. Public domain (PD-US-no notice), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Bye_Bye_Birdie_(1963)_trailer_3.jpg'
+  },
+  'Mary Poppins (film)': {
+    src: 'mary-poppins.jpg',
+    kind: 'Title card from the 1964 film trailer',
+    alt: 'The words MARY POPPINS in large white letters over a colorful park scene',
+    cred: 'Walt Disney Productions trailer, 1964. Public domain (PD-US-no notice), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Mary_Poppins_Logo.jpg'
+  },
+  '1776': {
+    src: '1776.jpg',
+    kind: 'White House photo of the Broadway cast, 1971',
+    alt: 'President Nixon standing with the cast of 1776 in colonial costumes, including Benjamin Franklin and John Adams, in the White House East Room',
+    cred: 'White House Photo Office, 1971. Public domain (PD-USGov), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Nixon_1776_play_C3006-34_(cropped).jpg'
+  },
+  'Chicago': {
+    src: 'chicago.jpg',
+    kind: 'Original Broadway production photo, 1976',
+    alt: 'Black and white stage photo of lawyer Billy Flynn in a three-piece suit next to reporter Mary Sunshine in a big hat',
+    cred: 'Cheryl Sue Dolby (The Merlin Group), 1976. Public domain (PD-US-no notice), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Michael_O%27Haughey_and_Jerry_Orbach_in_Chicago_musical.JPG'
+  },
+  'Annie': {
+    src: 'annie.jpg',
+    kind: 'Original Broadway publicity photo, 1977',
+    alt: 'Black and white photo of Annie with curly hair, the dog Sandy, and Daddy Warbucks in a tuxedo',
+    cred: 'Martha Swope, 1977. Public domain (PD-US-no notice), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Andrea_McArdle_Reid_Shelton_Annie_1977.JPG'
+  },
+  'Hamilton': {
+    src: 'hamilton.jpg',
+    kind: 'White House photo of the Broadway cast, 2015',
+    alt: 'Christopher Jackson smiling in his George Washington costume with a white neck cloth',
+    cred: 'Pete Souza, Official White House Photo, 2015. Public domain (PD-USGov), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Christopher_Jackson_in_Hamilton_costume,_July_2015.jpg'
+  },
+  'Ragtime': {
+    src: 'ragtime.jpg',
+    kind: 'Stage production photo, 2019',
+    alt: 'Wide stage photo of a Ragtime cast in early 1900s clothes gathered around a piano player in a straw hat',
+    cred: 'Bradley Griffin, 2019. CC BY 2.0, via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Ragtime_(musical)_(49068876698).jpg'
+  },
+  'Allegiance': {
+    src: 'allegiance.jpg',
+    kind: 'Photo from the London run, 2023',
+    alt: 'George Takei smiling and signing an Allegiance program, with an Allegiance poster on the wall behind him',
+    cred: 'Cielquiparle, 2023. Public domain (CC0), via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:George_Takei_Allegiance_2023.jpg'
+  },
+  'Memphis': {
+    src: 'memphis.jpg',
+    kind: 'Theatre marquee photo, London, 2014',
+    alt: 'The Shaftesbury Theatre in London at dusk with glowing MEMPHIS signs on its front',
+    cred: 'Oxfordian Kissuth, 2014. CC BY-SA 3.0, via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Shaftesbury_Theatre_-_October_2014.jpg'
+  },
+  'Hairspray': {
+    src: 'hairspray.jpg',
+    kind: 'Broadway theatre marquee photo, 2003',
+    alt: 'The Neil Simon Theatre in New York at night with a Hairspray banner hanging over the entrance',
+    cred: 'Andreas Praefcke, 2003. CC BY 3.0, via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Neil_Simon_Theatre_NYC_2003.jpg'
+  },
+  'Come From Away': {
+    src: 'come-from-away.jpg',
+    kind: 'Broadway theatre marquee photo, 2017',
+    alt: 'The Gerald Schoenfeld Theatre in New York with blue and yellow Come From Away signs',
+    cred: 'Steam Pipe Trunk Distribution Venue (Flickr), 2017. CC BY 2.0, via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Come_From_Away_on_Broadway,_January_22,_2017_(35119537240).jpg'
+  },
+  'Chess': {
+    src: 'chess.jpg',
+    kind: 'Broadway revival curtain call photo, 2026',
+    alt: 'Aaron Tveit, Katerina Papacostas, and Nicholas Christopher holding hands on stage at the curtain call of Chess',
+    cred: 'Engrigg22, 2026. CC BY 4.0, via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Aaron_Tveit,_Katerina_Papacostas,_and_Nicholas_Christopher_at_Chess_Curtain_Call.jpg'
+  },
+  'Rent': {
+    src: 'rent.jpg',
+    kind: 'Broadway cast performing in Times Square, 2005',
+    alt: 'The Broadway cast of Rent in matching black RENT shirts singing Seasons of Love on an outdoor stage',
+    cred: 'Drenched (English Wikipedia user), 2005; cropped. CC BY-SA 3.0, via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Cast_of_Rent_performing_%22Seasons_of_Love%22_at_Broadway_on_Broadway,_2005.jpg'
+  },
+  'Billy Elliot': {
+    src: 'billy-elliot.jpg',
+    kind: 'Photo of the original Broadway Billys, 2009',
+    alt: 'Trent Kowalik, Kiril Kulish, and David Alvarez, the three boys who shared the role of Billy on Broadway, in jackets and ties',
+    cred: 'John Eisenschenk, 2009. CC BY 2.0, via Wikimedia Commons.',
+    page: 'https://commons.wikimedia.org/wiki/File:Billy_Elliot_Broadway_Boys.jpg'
+  }
+});

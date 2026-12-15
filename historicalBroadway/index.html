@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>There’s a Musical for That! · Broadway meets history · for teachers</title>
+<meta name="description" content="Every musical connection from the asl.cool AP history study sites, by era and in time order: the show, a spoiler-free plot, how each song connects, and what is true.">
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+:root{--bur:#7a1a2c;--bur2:#5c1020;--gold:#e3a92e;--cream:#fff8ea;--ink:#2b1016;--mute:#6b4b45;--line:#ecd9b8}
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe2;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5}
+a{color:var(--bur)}
+.top{background:var(--bur);background:radial-gradient(circle at 20% 0,#9b2338,#5c1020 70%);color:var(--cream);padding:18px 16px 22px;text-align:center;border-bottom:6px solid var(--gold)}
+.top img{width:min(440px,90%);height:auto;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35))}
+.top p{max-width:760px;margin:8px auto 0;font-size:1rem}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.intro{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.intro h2{margin:0 0 6px;font-size:1.15rem;color:var(--bur)}
+.intro ul{margin:6px 0 0;padding-left:20px}
+.tools{position:sticky;top:0;z-index:5;background:#f6efe2;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:2px solid var(--line)}
+.tools input{flex:1 1 220px;min-height:44px;font:inherit;padding:8px 12px;border:2px solid var(--bur);border-radius:999px;background:#fff}
+.chip{min-height:44px;font:inherit;font-weight:700;padding:6px 14px;border-radius:999px;border:2px solid var(--bur);background:#fff;color:var(--bur);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--bur);color:var(--cream)}
+.chip:focus-visible,.tools input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.eras{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.eras a{font-size:.85rem;font-weight:700;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.eras a span{color:var(--mute);font-weight:600}
+.count{color:var(--mute);font-size:.9rem;margin:6px 0}
+section.era{margin:22px 0}
+section.era>h2{font-size:1.35rem;margin:0 0 4px;color:var(--bur);border-bottom:3px dotted var(--gold);padding-bottom:4px}
+section.era>h2 small{font-size:.9rem;color:var(--mute);font-weight:600}
+.ent{background:var(--cream);border:3px solid var(--bur);border-radius:14px;box-shadow:4px 4px 0 rgba(0,0,0,.18);padding:12px 14px;margin:12px 0;display:grid;grid-template-columns:70px 1fr;gap:4px 14px}
+.ent .yr{grid-column:1/-1;font-weight:900;color:var(--bur2);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.ent .pic{grid-row:span 6}
+.ent .pic .kbw-art img,.ent .pic .kbw-card{width:66px;height:88px}
+.ent h3{margin:0;font-size:1.15rem;color:var(--bur)}
+.ent h3 small{font-weight:600;color:var(--mute);font-size:.85rem}
+.ent .by{font-size:.85rem;color:var(--mute)}
+.ent p{margin:4px 0}
+.lab{font-weight:800;color:var(--bur)}
+.pl{background:#fdeccc;border-radius:8px;padding:6px 9px;font-size:.95rem}
+.tr{font-style:italic}
+.song{border-top:2px dotted var(--gold);margin-top:6px;padding-top:6px}
+.song .t{font-weight:800}
+.song a.l{font-weight:800;text-decoration:none;border-bottom:2px solid var(--gold)}
+.badge{font-size:.72rem;font-weight:800;background:var(--bur);color:var(--cream);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.ent>*{grid-column:2}.ent .pic{grid-column:1}.ent .yr{grid-column:1/-1}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.used{font-size:.85rem;color:var(--mute);margin-top:6px}
+.used a{font-weight:700}
+.cr{font-size:.75rem;color:var(--mute)}
+.none{background:#fff;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center}
+footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media (max-width:560px){.ent{grid-template-columns:1fr}.ent>*,.ent .pic{grid-column:1;grid-row:auto}}
+@media print{.tools,.eras{display:none}.ent{break-inside:avoid;box-shadow:none}.top{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="../kit/img/musical-for-that.png?v=1" alt="There’s a musical for that! Broadway meets history" width="640" height="258">
+  <p>Every musical connection from the asl.cool AP history study sites, by era and in time order.</p>
+</header>
+<main>
+  <div class="intro">
+    <h2>For history teachers</h2>
+    <p>These little “There’s a musical for that!” notes pop up on lessons in the asl.cool AP U.S. History, AP U.S. Government, and AP Human Geography review sites. Here they all are in one place, for a hook, a bell ringer, or a fun “is this true?” discussion.</p>
+    <ul>
+      <li><b>The show</b>: a short, spoiler-free summary of the musical.</li>
+      <li><b>In the show</b>: how the musical portrays the topic.</li>
+      <li><b>True story?</b>: what really happened and what the show invents.</li>
+      <li><b>How it connects</b>: what each song is about and why it fits the topic.</li>
+    </ul>
+    <p>Listening links go to official uploads (record labels, the show, or the artist). Songs marked <span class="badge">strong language</span> have words you may not want to play in class. Always preview before playing. No lyrics are reproduced here.</p>
+  </div>
+  <div class="tools" role="search">
+    <label class="sr" for="q">Search musicals, songs, and topics</label>
+    <input id="q" type="search" placeholder="Search: Hamilton, suffrage, immigration…">
+    <button class="chip" type="button" data-c="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-c="apush" aria-pressed="false">AP U.S. History</button>
+    <button class="chip" type="button" data-c="apgov" aria-pressed="false">AP Gov</button>
+    <button class="chip" type="button" data-c="aphg" aria-pressed="false">AP Human Geography</button>
+  </div>
+  <nav class="eras" id="eras" aria-label="Jump to an era"></nav>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list"><p class="none">Loading the playbill…</p></div>
+</main>
+<footer>
+  Made by an ASL teacher and theatre director who loves musicals. Show art: public-domain images are credited on each one; the little colored window cards are our own designs, not the shows’ artwork. Musical titles and songs belong to their creators.
+</footer>
+<script src="../kit/broadway.js?v=4"></script>
+<script src="../kit/broadway-art.js?v=1"></script>
+<script src="../kit/broadway-shows.js?v=1"></script>
+<script src="titles.js?v=1"></script>
+<script>
+(function () {
+  var SITES = [['apush', 'AP U.S. History'], ['apgov', 'AP Gov'], ['aphg', 'AP Human Geography']];
+  var ERAS = [[-99999, 1491, 'Before 1492', 'Older worlds'], [1492, 1753, '1492–1753', 'Exploration, colonies, and empires'], [1754, 1799, '1754–1799', 'Revolution and a new nation'],
+    [1800, 1847, '1800–1847', 'A growing republic'], [1848, 1876, '1848–1876', 'Civil War and Reconstruction'], [1877, 1897, '1877–1897', 'The Gilded Age'],
+    [1898, 1928, '1898–1928', 'Progressive Era, World War I, and the 1920s'], [1929, 1944, '1929–1944', 'The Great Depression and World War II'],
+    [1945, 1979, '1945–1979', 'Cold War, civil rights, and change'], [1980, 99999, '1980–today', 'Recent history']];
+  var raw = [], cur = null, esc = KBWAY.esc;
+  KBWAY.add = function (o) { for (var k in o) o[k].forEach(function (sh) { raw.push({ site: cur, num: k, sh: sh }); }); };
+  function load(i) {
+    if (i >= SITES.length) return build();
+    cur = SITES[i][0];
+    var s = document.createElement('script'); s.src = '../' + cur + '/broadway.js?v=' + Date.now().toString(36).slice(0, 6);
+    s.onload = s.onerror = function () { load(i + 1); }; document.body.appendChild(s);
+  }
+  function when(sh) { return typeof sh.when === 'number' ? sh.when : null; }
+  function songKey(sh) { return (sh.songs || []).map(function (g) { return g.t; }).join('|'); }
+  var ents = [];
+  function build() {
+    var by = {};
+    raw.forEach(function (r) {
+      var k = r.sh.show + '#' + songKey(r.sh) + '#' + (when(r.sh) || '');
+      if (!by[k]) { by[k] = { sh: r.sh, used: [] }; ents.push(by[k]); }
+      by[k].used.push(r);
+    });
+    ents.sort(function (a, b) { var x = when(a.sh), y = when(b.sh); if (x === null) x = 1e6; if (y === null) y = 1e6; return x - y || a.sh.show.localeCompare(b.sh.show); });
+    KBWAY.css();
+    render();
+  }
+  function usedHtml(e) {
+    return 'On: ' + e.used.map(function (r) {
+      var t = (window.MFT_TITLES[r.site] || {})[r.num] || '', nm = SITES.filter(function (s) { return s[0] === r.site; })[0][1];
+      return '<a href="../' + r.site + '/#u/' + r.num.split('.')[0] + '/learn">' + esc(nm) + ' ' + esc(r.num) + (t ? ' ' + esc(t) : '') + '</a>';
+    }).join(' · ');
+  }
+  function songHtml(sh, g) {
+    var q = g.t + ' ' + sh.show.replace(/\s*\((film|a Broadway revue)\)$/, '') + ' ' + (g.who || '');
+    return '<div class="song"><span class="t">🎵 “' + esc(g.t) + '”</span>' + (g.who ? ' <span class="by">(' + esc(g.who) + ')</span>' : '') + (g.lang ? '<span class="badge">strong language</span>' : '') +
+      (g.note ? '<p>' + esc(g.note) + '</p>' : '') + (g.ties ? '<p><span class="lab">How it connects:</span> ' + esc(g.ties) + '</p>' : '') +
+      '<p>' + (g.yt ? '<a class="l" href="https:' + '//www.youtube.com/watch?v=' + encodeURIComponent(g.yt) + '" target="_blank" rel="noopener">▶ Listen on YouTube<span class="sr"> (opens a new tab)</span></a> · ' : '') +
+      '<a href="https:' + '//open.spotify.com/search/' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Find it on Spotify<span class="sr"> (opens a new tab)</span></a></p></div>';
+  }
+  function entHtml(e) {
+    var sh = e.sh, info = KBWAY.showInfo[sh.show], art = KBWAY.artInfo[sh.show], w = when(sh);
+    return '<article class="ent"><div class="yr">' + (w !== null ? (w < 0 ? -w + ' BCE' : esc(w)) : 'Year not set') + '</div><div class="pic">' + KBWAY.artHtml(sh) + '</div>' +
+      '<h3>' + esc(sh.show) + (sh.yr ? ' <small>(' + esc(sh.yr) + ')</small>' : '') + '</h3>' + (sh.by ? '<div class="by">' + esc(sh.by) + '</div>' : '') +
+      (info && info.plot ? '<p class="pl"><span class="lab">The show:</span> ' + esc(info.plot) + '</p>' : '') +
+      '<p><span class="lab">In the show:</span> ' + esc(sh.blurb) + '</p>' + (sh.truth ? '<p class="tr"><span class="lab">True story?</span> ' + esc(sh.truth.replace(/^(True(?: to the history)?|Real)[:.]\s*/, '')) + '</p>' : '') +
+      (sh.songs || []).map(function (g) { return songHtml(sh, g); }).join('') +
+      '<div class="used">' + usedHtml(e) + '</div>' + (art ? '<div class="cr">🖼️ ' + esc(art.kind) + '. ' + esc(art.cred) + '</div>' : '') + '</article>';
+  }
+  var course = 'all', q = '';
+  function txt(e) { var sh = e.sh, i = KBWAY.showInfo[sh.show]; return [sh.show, sh.blurb, sh.truth, sh.by, i && i.plot].concat((sh.songs || []).map(function (g) { return g.t + ' ' + (g.note || '') + ' ' + (g.ties || ''); })).concat(e.used.map(function (r) { return (window.MFT_TITLES[r.site] || {})[r.num] || ''; })).join(' ').toLowerCase(); }
+  function render() {
+    var list = ents.filter(function (e) { return (course === 'all' || e.used.some(function (r) { return r.site === course; })) && (!q || txt(e).indexOf(q) >= 0); });
+    var html = '', nav = '', n = 0;
+    ERAS.forEach(function (er, i) {
+      var inEra = list.filter(function (e) { var w = when(e.sh); return w !== null && w >= er[0] && w <= er[1]; });
+      if (!inEra.length) return;
+      n += inEra.length;
+      nav += '<a href="#era' + i + '">' + esc(er[2]) + ' <span>(' + inEra.length + ')</span></a>';
+      html += '<section class="era" id="era' + i + '"><h2>' + esc(er[3]) + ' <small>' + esc(er[2]) + '</small></h2>' + inEra.map(entHtml).join('') + '</section>';
+    });
+    var rest = list.filter(function (e) { return when(e.sh) === null; });
+    if (rest.length) { n += rest.length; nav += '<a href="#eraX">More <span>(' + rest.length + ')</span></a>'; html += '<section class="era" id="eraX"><h2>More connections</h2>' + rest.map(entHtml).join('') + '</section>'; }
+    document.getElementById('eras').innerHTML = nav;
+    document.getElementById('list').innerHTML = html || '<p class="none">No musicals match that search. Try a show, a song, or a topic.</p>';
+    document.getElementById('count').textContent = n + ' musical connection' + (n === 1 ? '' : 's');
+  }
+  document.querySelectorAll('.chip').forEach(function (b) { b.addEventListener('click', function () { course = b.getAttribute('data-c'); document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); render(); }); });
+  var tm; document.getElementById('q').addEventListener('input', function (e) { clearTimeout(tm); tm = setTimeout(function () { q = e.target.value.trim().toLowerCase(); render(); }, 150); });
+  load(0);
+})();
+</script>
+</body>
+</html>
