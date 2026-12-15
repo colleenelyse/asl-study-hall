@@ -133,7 +133,7 @@ KBWAY.add({
       ] }],
 
   '7.4': [
-    { show: 'Come From Away', yr: 2017, by: 'Irene Sankoff and David Hein', when: 1986,
+    { show: 'Come From Away', yr: 2017, by: 'Irene Sankoff and David Hein', when: 2001,
       blurb: 'Stranded in Gander, Newfoundland, on 9/11, American Airlines captain Beverley Bass tells how she fell in love with flying and fought her way into the cockpit.',
       truth: 'Beverley Bass is real: in 1986 she became American Airlines’ first female captain and flew its first all-female crew. Her stage character also blends in other pilots.',
       songs: [
