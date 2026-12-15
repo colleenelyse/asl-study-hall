@@ -216,7 +216,7 @@
         items: U(n).lessons.map(function (L) { return T('#/l/' + L.id, ui(n), 'Lesson ' + L.id + ': ' + esc(L.h), tstat(L.id).label); }) };
     });
     var games = GAMES;
-    var solo = (gameOn('games') ? games.filter(function (g) { return gameOn('games.' + g[0]); }).map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }) : []).concat(summitOn() ? [T('#/summit', '⛰️', 'Summit or Sea Floor', 'Solve to find coordinates, then climb or dive')] : []).concat(arcadeTiles('').map(function (t) { return T(t.href, '🕹️', t.name, t.sub); }));
+    var solo = (gameOn('games') ? games.filter(function (g) { return gameOn('games.' + g[0]); }).map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }) : []).concat(studioOn() ? [T('#/studio', '🎮', 'Level Up Studio', 'Build a video game with math')] : []).concat(summitOn() ? [T('#/summit', '⛰️', 'Summit or Sea Floor', 'Solve to find coordinates, then climb or dive')] : []).concat(arcadeTiles('').map(function (t) { return T(t.href, '🕹️', t.name, t.sub); }));
     var labs = Object.keys(GEO.labs || {}).length && on('labs'), steps = stepsFor().length > 0, nwp = wpOf(open).length;
     var tree = { q: 'What are you getting ready for?', opts: [
       on('final') || on('pfinal') ? { key: 'final', icon: '🎓', label: 'A semester final', sub: 'Practice finals, review with hints, and a study list', next: { q: 'Which final?', opts: [
@@ -292,6 +292,15 @@
     page(back('#/', 'All Units') + '<h2>' + I('game') + ' Summit or Sea Floor</h2><div id="smtbox"></div>', 'Summit or Sea Floor');
     window.SUMMIT.mount(document.getElementById('smtbox'), { pack: GEO.summitPack, key: 'aslcool-algebra1-summit-v1' });
   }
+  /* 🎮 Level Up Studio (2026-12-14, Colleen's student-interest games; rules in dev/level-up-studio-plan.html): studio.js loads only when opened. Teacher Portal id 'studio' */
+  function studioOn() { return gameOn('studio'); }
+  function studioPage() {
+    if (!studioOn()) return home();
+    function go() { if (window.A1STUDIO) { page('<div id="lsbox"></div>', 'Level Up Studio'); window.A1STUDIO.mount(document.getElementById('lsbox'), { save: function (o) { spot.save(o); } }); } else page('<div class="card">Level Up Studio could not load. Check the internet and try again.</div>', 'Games'); }
+    if (window.A1STUDIO) return go();
+    app.innerHTML = '<div class="card">Loading Level Up Studio…</div>';
+    var sc = document.createElement('script'); sc.src = 'studio.js?v=1'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
+  }
   function gameOn(id) { return !window.ASLF || window.ASLF.show(id) !== false; }
   function gamesBox() {
     if (!gameOn('games')) return '';
@@ -299,6 +308,7 @@
       way('#/solo', 'game', 'Play Solo', 'Seven Algebra 1 games, at your own pace') +
       way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
       way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') +
+      (studioOn() ? way('#/studio', 'game', '🎮 Level Up Studio', 'Build a video game with math: jumps, maps, loot, shop, and a Launch Day') : '') +
       (summitOn() ? way('#/summit', 'game', 'Summit or Sea Floor', 'Solve to find coordinates, then climb a mountain or dive a trench') : '') +
       arcadeTiles('').map(function (t) { return way(t.href, 'game', t.name, t.sub + ' (every open unit)'); }).join('') + '</div>';      // 2026-12-11 shared Arcade
   }
@@ -1060,6 +1070,7 @@
       case 'word': return unitOpen('word') ? wordPage() : home();
       case 'wordp': return unitOpen('word') ? wordRun(p[1]) : home();
       case 'summit': return summitPage();
+      case 'studio': return studioPage();
       default: return home([]);
     }
   }
