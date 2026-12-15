@@ -29,8 +29,8 @@
      in the class's order and with the class's names, built from this site's lessons. Lesson ids never change; a course only regroups them. */
   var COURSES = {
     prep: { name: 'Geometry Prep', units: [
-      { k: '1A', name: 'Algebra Review and Tools for Geometry (Segments)', les: ['1.1', '1.2', '1.3', '2.3'] },
-      { k: '1B', name: 'Tools for Geometry and Angles', les: ['1.5', '1.6'] },
+      { k: '1A', cov: 'segments-and-measurement', name: 'Algebra Review and Tools for Geometry (Segments)', les: ['1.1', '1.2', '1.3', '2.3'] },
+      { k: '1B', cov: 'angles-and-angle-pairs', name: 'Tools for Geometry and Angles', les: ['1.5', '1.6'] },
       { k: '2', name: 'Drawing Conclusions', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
       { k: '3', name: 'Triangles', les: ['5.1', '6.5', '5.4', '6.3'] },
       { k: '4', name: 'Congruent Triangles', les: ['5.2', '5.3', '5.5', '5.6', '5.7'] },
@@ -49,8 +49,8 @@
       { k: '1', name: 'Introduction to Geometry', les: ['1.1', '1.2', '1.3', '2.3', '1.5', '1.6'] },
       { k: '2', name: 'Basic Concepts and Proof', les: ['2.1', '2.2', '2.4', '2.5', '2.6'] },
       { k: '3', name: 'Congruent Triangles', les: ['5.1', '5.2', '5.3', '5.5', '5.6', '5.7', '5.9', '5.4', '6.5'] },
-      { k: '4', name: 'Lines in the Plane', les: ['6.4', '3.5', '3.6', '6.1', '6.2', '6.3'] },
-      { k: '5', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7', '5.8', '7.8'] }
+      { k: '4', cov: 'coordinate-geometry', name: 'Lines in the Plane', les: ['6.4', '3.5', '3.6', '6.1', '6.2', '6.3'] },
+      { k: '5', cov: 'parallel-lines-and-related-figures', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7', '5.8', '7.8'] }
     ] }
   };
   function course() { return store.course && COURSES[store.course] && (!window.ASLF || window.ASLF.show('myclass') !== false) ? COURSES[store.course] : null; }      // Teacher Portal switch 'myclass'
@@ -85,8 +85,8 @@
   function qOf(filter) { var out = []; for (var k in Q) if (uOpen(Q[k].u) && !qo(Q[k].q) && filter(Q[k])) out.push(Q[k]); return out; }
   var CSHORT = { prep: 'Prep', accel: 'Accel', honors: 'Honors' };
   /* 2026-12-14 unit covers (Colleen's geometry-unit-covers-batch-01): decorative, so alt is empty; the tile text names the unit */
-  var COVER = { 1: 'tools-of-geometry', 2: 'proofs-and-reasoning', 3: 'parallel-perpendicular-lines', 5: 'congruent-triangles', 6: 'triangle-relationships', 7: 'quadrilaterals' };
-  function ucover(n, big) { return COVER[n] ? (big ? '<div class="ubanner"><img src="img/covers/' + COVER[n] + '.webp" alt="" width="1536" height="1024"></div>' : '<img class="ucov" src="img/covers/' + COVER[n] + '.webp" alt="" loading="lazy" width="120" height="80">') : ''; }
+  var COVER = { 1: 'tools-of-geometry', 2: 'proofs-and-reasoning', 3: 'parallel-perpendicular-lines', 4: 'transformations', 5: 'congruent-triangles', 6: 'triangle-relationships', 7: 'quadrilaterals' };
+  function ucover(n, big) { var nm = typeof n === 'string' ? n : COVER[n]; return nm ? (big ? '<div class="ubanner"><img src="img/covers/' + nm + '.webp" alt="" width="1536" height="1024"></div>' : '<img class="ucov" src="img/covers/' + nm + '.webp" alt="" loading="lazy" width="120" height="80">') : ''; }
   function classesOf(id) { return Object.keys(COURSES).filter(function (k) { return COURSES[k].units.some(function (u) { return u.les.indexOf(id) >= 0; }); }); }
   function ctags(id) {      // 2026-12-14 Colleen: tags show which LTHS classes have this lesson in Semester 1
     if (!on2('myclass')) return '';
@@ -283,7 +283,7 @@
   function cunitPage(k) {
     var c = course(), cu = cunit(k); if (!c || !cu) return homeAll();
     var ids = cles(cu), n = ids.length ? LESS[ids[0]].u : 1, rd = ids.filter(function (id) { return store.read[id]; }).length, best = store.best['c' + store.course + cu.k];
-    var h = back('#/', 'Home') + ucover(n, 1) + '<div class="card" style="--uc:' + uc(n) + '"><div class="un" style="color:' + uc(n) + '">' + esc(c.name) + '</div><h2>Unit ' + esc(cu.k) + ': ' + esc(cu.name) + '</h2><p class="mute">' + rd + ' of ' + ids.length + ' lessons read</p>' +
+    var h = back('#/', 'Home') + ucover(cu.cov || n, 1) + '<div class="card" style="--uc:' + uc(n) + '"><div class="un" style="color:' + uc(n) + '">' + esc(c.name) + '</div><h2>Unit ' + esc(cu.k) + ': ' + esc(cu.name) + '</h2><p class="mute">' + rd + ' of ' + ids.length + ' lessons read</p>' +
       (ids.length ? '<ul class="list" style="--uc:' + uc(n) + '">' + ids.map(function (id) { var x = LESS[id].L; return '<li class="litem"><span class="lnum">' + id + '</span><span class="lname"><a href="#/l/' + id + '">' + esc(x.h) + '</a></span>' + badge(tstat(id)) +
         '<span class="row"><a class="k-btn k-secondary" href="#/l/' + id + '">Lesson</a><a class="k-btn k-secondary" href="#/p/' + id + '">Practice</a></span></li>'; }).join('') + '</ul>' : '<p>Your teacher hasn\'t opened these lessons yet.</p>') + '</div>' +
       (ids.length ? '<div class="k-next"><p class="k-why">Mixed Practice shows a hint and the steps after every question. The Practice Test saves your answers for the end.</p><div class="row">' + btn('#/cp/' + cu.k, 'Mixed Practice', 'primary') + btn('#/ct/' + cu.k, 'Unit ' + esc(cu.k) + ' Practice Test', 'secondary') + '</div>' + (best != null ? '<p class="mute">Practice Test best: ' + best + '%</p>' : '') + '</div>' : '');
@@ -307,7 +307,7 @@
     return '<div class="label sec">' + esc(c.name) + ' units <a class="k-btn k-tertiary" href="#/myclass" style="font-size:.85rem">Change my class</a></div><div class="units">' + c.units.map(function (cu) {
       var ids = cles(cu), n = ids.length ? LESS[ids[0]].u : 1, rd = ids.filter(function (id) { return store.read[id]; }).length;
       if (!ids.length) return '';
-      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/c/' + cu.k + '">' + (ucover(n) || '<span class="bigic">' + uicon(n, 34) + '</span>') + '<div><div class="un">Unit ' + esc(cu.k) + '</div><h3>' + esc(cu.name) + '</h3><p>' + ids.map(function (id) { return esc(LESS[id].L.h); }).join(' · ') + '</p>' +
+      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/c/' + cu.k + '">' + (ucover(cu.cov || n) || '<span class="bigic">' + uicon(n, 34) + '</span>') + '<div><div class="un">Unit ' + esc(cu.k) + '</div><h3>' + esc(cu.name) + '</h3><p>' + ids.map(function (id) { return esc(LESS[id].L.h); }).join(' · ') + '</p>' +
         '<span class="k-status ' + (rd === ids.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + ids.length + ' lessons read</span></div></a>';
     }).join('') + '</div>';
   }

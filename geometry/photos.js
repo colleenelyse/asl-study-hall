@@ -434,15 +434,50 @@ GEO.photos['7.5'] = [
     a: '130°. The top and bottom beams are parallel, so the angles along a slanted end are supplementary: 180 − 50 = 130.' }
 ];
 GEO.photos['7.8'] = [
-  { src: 'stop-sign', only: 'cartoon', alt: 'A cartoon red stop sign shaped like an octagon, on a metal post.',
+  { src: 'octagonal-blank-sign', alt: 'A blank red octagon sign with a white border on a metal post, against a blue sky.',
     cap: 'A stop sign is a <b>regular octagon</b>: 8 ≅ sides and 8 ≅ angles.',
-    q: 'What does each angle of the stop sign measure?',
-    a: '135°. The angles add to (8 − 2) · 180 = 1080°, and 1080 ÷ 8 = 135.' },
+    q: 'What does each interior angle measure? What about each exterior angle?',
+    a: 'Each interior angle is 135°: (8 − 2) · 180 = 1080, and 1080 ÷ 8 = 135. Each exterior angle is 360 ÷ 8 = 45° (and 180 − 135 = 45).' },
+  { src: 'hexagonal-wooden-tray', alt: 'A six-sided wooden tray seen from above on a white table.',
+    cap: 'Draw every diagonal from one corner of a hexagon and it splits into triangles. That is where the angle-sum rule comes from.',
+    q: 'How many triangles do you get, and what do the six angles add up to?',
+    a: '4 triangles (6 − 2), so the angles add to 4 × 180 = 720°. If the tray is a regular hexagon, each angle is 720 ÷ 6 = 120°.' },
+  { src: 'pentagonal-paver', alt: 'A gray five-sided stone paver on a tan surface, seen from above.',
+    cap: 'This paver is shaped like a <b>regular pentagon</b>.',
+    q: 'What does each angle of the paver measure?',
+    a: '108°: the angles add to (5 − 2) · 180 = 540°, and 540 ÷ 5 = 108.' },
   { src: 'honeycomb', only: 'cartoon', alt: 'A cartoon honeycomb of six-sided wax cells.',
     cap: 'Each cell is a <b>regular hexagon</b>, and three cells meet at every corner.',
     q: 'Why do three hexagons fit around one point with no gaps?',
     a: 'Each angle of a regular hexagon is (6 − 2) · 180 ÷ 6 = 120°, and 3 × 120 = 360°, a full turn.' }
 ];
+GEO.photos['7.7'] = [
+  { src: 'four-bar-linkage', alt: 'Four metal bars bolted together at the corners into a slanted four-sided frame.',
+    cap: 'Engineers use four-bar frames like this. Whether it is a parallelogram depends on what you <b>know</b>, not on how it looks.',
+    q: 'You know only that the top and bottom bars are both ∥ and ≅. Is the frame a parallelogram?',
+    a: 'Yes. If one pair of opposite sides is both ∥ and ≅, then parallelogram.' },
+  { src: 'parallelogram-diagonal-braces', alt: 'A wooden rectangular frame with two copper braces crossing in the middle.',
+    cap: 'The two braces are the diagonals of the frame.',
+    q: 'The braces cut each other exactly in half where they cross. What can you conclude about the frame?',
+    a: 'It is a parallelogram: if the diagonals bisect each other, then parallelogram. That alone does not prove it is a rectangle; you would also need the diagonals to be ≅ or a right angle.' }
+];
+GEO.photos['2.1'] = (GEO.photos['2.1'] || []).concat([
+  { src: 'logic-counterexample-shapes', alt: 'Three flat pieces on a tan surface: a blue square, a teal rectangle, and a yellow rhombus.',
+    cap: 'A square, a rectangle that is not a square, and a rhombus that is not a square. Shapes like these make good <b>counterexamples</b>.',
+    q: '"If a shape is a square, then it is a rectangle" is true. Is its converse true? Which piece proves it?',
+    a: 'No. The converse is "If a shape is a rectangle, then it is a square." The teal rectangle is a counterexample: it is a rectangle but not a square.' }
+]);
+GEO.photos['5.9'] = [
+  { src: 'overlapping-acrylic-triangles', alt: 'A blue and a yellow see-through triangle overlapping on a gray table; the overlap looks green.',
+    cap: 'Two triangles overlap, and the green part belongs to both. To prove them congruent, pull them apart in your head first.',
+    q: 'Along the bottom, points B, E, C, and F are in that order, and BE ≅ CF. Why is BC ≅ EF?',
+    a: 'Add the shared piece EC to both: BE + EC = CF + EC, so BC = EF (Segment Addition). The overlap is shared by both triangles.' },
+  { src: 'circle-radial-braces', alt: 'A round metal frame with three spokes from the center and two straight braces from the top.',
+    cap: 'All three spokes go from the center to the circle, so they are <b>radii</b>, and radii of the same circle are ≅.',
+    q: 'The two braces from the top point, AB and AC, are ≅. Which shortcut proves △AOB ≅ △AOC?',
+    a: 'SSS. OB ≅ OC (if two segments are radii of the same circle, then they are ≅), AB ≅ AC (given), and AO ≅ AO (Reflexive Property).' }
+];
+
 GEO.cartoons = { 'bicycle-wheel': 1, 'broken-tree': 1, 'cardboard-box': 1, 'diamond-kite': 1, 'ferris-wheel': 1, 'flagpole-person-shadow': 1, 'ladder-wall': 1, 'pizza-slice': 1,
   'railroad-tracks': 1, 'rectangular-garden': 1, 'running-track': 1, 'soda-can': 1, 'street-intersection': 1, 'telephone-pole-wire': 1, 'triangular-tent': 1, 'wheelchair-ramp': 1,
   'tree-person-shadow': 1, 'flying-kite': 1, 'hot-air-balloon': 1, 'pizza-single-slice': 1, 'swimming-pool-deck': 1, 'triangular-sign-brace': 1,
