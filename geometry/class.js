@@ -5,7 +5,8 @@
    Teams score by the SHARE of their members who get it right (out of the larger of answers or half the team), so no one student can sink a team.
    Content is made in code from the course's lessons (every angle, length, slope, and image is computed, so the answers are always right);
    figures are drawn with GEO.fig (geometry/fig.js), and the transversal and triangle-pair pictures follow geometry/u3.js and u5.js.
-   Games: Angle Vault, Angle Pair Tug-of-War, Shortcut Showdown, Land the Shape, Proof Doctor, Stick Gamble, Coordinate Climb. Each also plays solo (#/solo).
+   Games: Angle Vault, Angle Pair Tug-of-War, Shortcut Showdown, Land the Shape, Proof Doctor, Stick Gamble, Coordinate Climb, and (2026-12-14) Mystery Quadrilateral
+   and Reason Builder. Each also plays solo (#/solo). Optional game hooks: tick (projector clock), stamp (projector adds to an answer), step (pad update mid-round), sent (pad message).
    app.js loads this file lazily and calls window.GEOGAMES.host(app), .join(app), or .solo(app). Teacher Portal: one switch per game, "games.<id>". */
 (function () {
   'use strict';
@@ -113,7 +114,12 @@
       '.cgpfline .rs{display:block;font-size:15px;font-weight:600;color:#cfe3ff;margin-top:3px}' +
       '.cgstk{width:100%;max-height:46vh;display:block}.cgsticks{display:grid;gap:6px}.cgsticks button{position:relative;display:flex;align-items:center;gap:10px;font:inherit;min-height:44px;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;text-align:left}.cgsticks button.on{border-color:var(--yellow);background:#f5c53722}.cgsticks .stk{display:block;height:16px;border-radius:5px;background:#c9a46a;flex:none;max-width:78%}.cgsticks b{font-size:20px}' +
       '.cgladder .rt{font-size:13px;opacity:.75;width:190px;flex:none}' +
-      '@media (max-width:700px){.cgzrow{grid-template-columns:repeat(4,1fr)}.cgwork{font-size:19px}.cgch3{grid-template-columns:1fr 1fr}.cgproof{font-size:16px}.cgladder .rt{display:none}.cgtwo2{grid-template-columns:1fr}}';
+      '.mqcl{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}.mqcl li{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:9px 12px;font-size:20px;line-height:1.35}.mqcl li.on{border-color:var(--yellow);animation:cgin .5s ease both}.mqcl li.off{opacity:.55;font-size:17px}.mqnext{font-size:14px;opacity:.9}.mqx{display:block;font-size:15px;font-weight:800;color:#ffb48a;margin-top:3px}' +
+      '.mqworth{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.mqworth span{text-align:center;background:var(--card2);border:2px solid var(--line);border-radius:10px;padding:4px 2px;font-size:13px}.mqworth b{display:block;font-size:22px}.mqworth .on{border-color:#3ecf7a;background:#3ecf7a26}.mqworth .gone{opacity:.35;text-decoration:line-through}.mqworth .me{outline:3px solid var(--purple)}' +
+      '.mqhide{font-size:120px;text-align:center;line-height:1.1;border:4px dashed var(--line);border-radius:18px;padding:16px 0}.mqhide span{display:inline-block;animation:cgwob 2.4s ease-in-out infinite}.mqshapes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mqshapes span{background:var(--card2);border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-size:15px;font-weight:700;transition:opacity .6s}.mqshapes .ok{border-color:#3ecf7a;background:#3ecf7a26}.mqshapes .dim{opacity:.4}' +
+      '.mqpick{grid-template-columns:1fr 1fr}.mqpick button[disabled]{opacity:.55;cursor:default}.rbcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rbcols h4{margin:4px 0;font-size:16px;letter-spacing:2px;color:var(--yellow)}.rbt{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:17px;line-height:1.3;transition:opacity .6s}.rbt.ok{border-color:#3ecf7a;background:#3ecf7a26}.rbt.dim{opacity:.4}' +
+      '@media (min-width:901px){#sop .mqcl,#sop .mqworth{display:none}}.rbbuilt{margin-top:10px;background:var(--card2);border:2px dashed var(--purple);border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700;min-height:48px}.rbst{color:var(--yellow);font-weight:800}' +
+      '@media (max-width:700px){.mqpick{grid-template-columns:1fr}.rbcols{grid-template-columns:1fr}.mqcl li{font-size:17px}.cgzrow{grid-template-columns:repeat(4,1fr)}.cgwork{font-size:19px}.cgch3{grid-template-columns:1fr 1fr}.cgproof{font-size:16px}.cgladder .rt{display:none}.cgtwo2{grid-template-columns:1fr}}';
     document.head.appendChild(st);
   }
   function teamChip(t) { return '<span style="color:' + TEAMS[t][1] + ';font-weight:900">' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</span>'; }
@@ -743,8 +749,334 @@
       }
       draw(); } };
 
+  // =====================================================================================================
+  // 🕵️ MYSTERY QUADRILATERAL (2026-12-14): clues appear one at a time. Lock in early for more points, or wait and play it safe.
+  // Seven shapes, each named by its MOST EXACT name (a square is never the answer "rectangle"). Every clue is true for every
+  // shape with that name (u7.js definitions: a trapezoid has EXACTLY one pair of parallel sides; a kite's opposite sides are NOT ≅).
+  // MQP is the property table: one letter per shape in MQS order. A = always true, N = never true, S = sometimes.
+  // A round's clues are all A for the answer; every other shape has a clue that is N for it; the first clues leave at least
+  // two shapes, so locking in early is a real gamble. The clues open on the projector's clock (GAMES.mquad.tick), and the
+  // projector stamps each lock-in with how many clues were showing (GAMES.mquad.stamp), so the pads and the board agree.
+  // =====================================================================================================
+  var MQS = ['Parallelogram', 'Rectangle', 'Rhombus', 'Square', 'Kite', 'Trapezoid', 'Isosceles trapezoid'];
+  var MQI = ['▱', '▭', '◇', '◻', '🪁', '⏢', '⏢'];
+  //            order: parallelogram, rectangle, rhombus, square, kite, trapezoid, isosceles trapezoid
+  var MQP = [
+    ['p2', 'Both pairs of opposite sides are ∥ (parallel).', 'AAAANNN'],
+    ['p1', 'Exactly one pair of opposite sides is ∥ (parallel).', 'NNNNNAA'],
+    ['p0', 'None of its sides are ∥ (parallel).', 'NNNNANN'],
+    ['pg1', 'At least one pair of opposite sides is ∥ (parallel).', 'AAAANAA'],
+    ['o2', 'Both pairs of opposite sides are ≅.', 'AAAANNN'],
+    ['o1', 'Exactly one pair of opposite sides is ≅.', 'NNNNNNA'],
+    ['o0', 'Neither pair of opposite sides is ≅.', 'NNNNAAN'],
+    ['og1', 'At least one pair of opposite sides is ≅.', 'AAAANNA'],
+    ['s4', 'All four sides are ≅.', 'NNAANNN'],
+    ['sn4', 'Its four sides are NOT all ≅.', 'AANNAAA'],
+    ['adj', 'It has two pairs of consecutive (next-door) sides that are ≅.', 'NNAAANN'],
+    ['r4', 'It has four right angles.', 'NANANNN'],
+    ['r1', 'It has at least one right angle.', 'NANASSN'],
+    ['r0', 'It has no right angles.', 'ANANSSA'],
+    ['dp', 'Its diagonals are ⊥ (perpendicular).', 'NNAAASS'],
+    ['dnp', 'Its diagonals are NOT ⊥ (perpendicular).', 'AANNNSS'],
+    ['dc', 'Its diagonals are ≅.', 'NANASNA'],
+    ['dnc', 'Its diagonals are NOT ≅.', 'ANANSAN'],
+    ['db', 'Its diagonals bisect each other.', 'AAAANNN'],
+    ['dba', 'Each diagonal bisects the two angles at its ends.', 'NNAANNN'],
+    ['a2', 'Both pairs of opposite angles are ≅.', 'AAAANNN'],
+    ['a1', 'Exactly one pair of opposite angles is ≅.', 'NNNNANN'],
+    ['a0', 'Neither pair of opposite angles is ≅.', 'NNNNNAA'],
+    ['aadj', 'It has two pairs of consecutive (next-door) angles that are ≅.', 'NANANNA']
+  ];
+  var MQN = 4;      // clues per round
+  function mqVal(c) { return 25 * (MQN + 1 - c); }      // 1 clue showing: 100 · 2: 75 · 3: 50 · 4: 25
+  function mqLeft(cand, used) { return cand.filter(function (s) { return used.every(function (p) { return MQP[p][2].charAt(s) !== 'N'; }); }); }
+  function mqGen(ans) {
+    for (var tries = 0; tries < 500; tries++) {
+      var seq = [], cand = range(7);
+      for (var k = 0; k < MQN; k++) {
+        var last = k === MQN - 1, opts = [];
+        MQP.forEach(function (p, j) { if (p[2].charAt(ans) !== 'A' || seq.indexOf(j) >= 0) return;
+          var n = mqLeft(cand, [j]).length; if (n < cand.length && (last ? n === 1 : n >= 2)) opts.push(j); });
+        if (!opts.length) break;
+        var j = pick(opts); seq.push(j); cand = mqLeft(cand, [j]);
+      }
+      if (seq.length === MQN) return seq;
+    }
+    return null;
+  }
+  function mqOut(it) {      // for each other shape, the first clue that rules it out: [[clue index, [shapes]], ...]
+    var by = {};
+    range(7).forEach(function (s) { if (s === it.ans) return; for (var k = 0; k < it.cl.length; k++) if (MQP[it.cl[k]][2].charAt(s) === 'N') { (by[k] = by[k] || []).push(s); return; } });
+    return Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return [k, by[k]]; });
+  }
+  function lc(s) { return MQS[s].toLowerCase(); }
+  function andList(a) { return a.length < 2 ? a.join('') : a.length === 2 ? a[0] + ' and ' + a[1] : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]; }
+  var MQF = {      // the reveal drawings, with tick marks (≅ sides), arrows (∥ sides), and right-angle boxes
+    0: { P: { A: [0, 0], B: [5, 0], C: [6.6, 3], D: [1.6, 3] }, tick: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]], par: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]] },
+    1: { P: { A: [0, 0], B: [6, 0], C: [6, 3.4], D: [0, 3.4] }, tick: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]], par: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]], rt: ['DAB', 'ABC', 'BCD', 'CDA'] },
+    2: { P: { A: [0, 0], B: [4, 0], C: [6, 3.46], D: [2, 3.46] }, tick: [['AB', 1], ['BC', 1], ['CD', 1], ['DA', 1]], par: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]] },
+    3: { P: { A: [0, 0], B: [4, 0], C: [4, 4], D: [0, 4] }, tick: [['AB', 1], ['BC', 1], ['CD', 1], ['DA', 1]], par: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]], rt: ['DAB', 'ABC', 'BCD', 'CDA'] },
+    4: { P: { A: [0, 0], B: [2.2, 2.2], C: [7, 0], D: [2.2, -2.2] }, tick: [['AB', 1], ['AD', 1], ['BC', 2], ['DC', 2]], ang: [['ABC', '', 1, 'b'], ['CDA', '', 1, 'b']] },
+    5: { P: { A: [0, 0], B: [7, 0], C: [5, 3], D: [1.2, 3] }, par: [['AB', 1], ['DC', 1]] },
+    6: { P: { A: [0, 0], B: [7, 0], C: [5.4, 3], D: [1.6, 3] }, par: [['AB', 1], ['DC', 1]], tick: [['AD', 1], ['BC', 1]], ang: [['DAB', '', 1, 'b'], ['ABC', '', 1, 'b'], ['BCD', '', 2, 'a'], ['CDA', '', 2, 'a']] }
+  };
+  var MQALT = ['Parallelogram ABCD: both pairs of opposite sides have matching arrows (parallel) and matching tick marks (congruent).', 'Rectangle ABCD: four right-angle boxes, opposite sides marked parallel and congruent.',
+    'Rhombus ABCD: all four sides have one tick mark, and opposite sides are marked parallel. No right angles.', 'Square ABCD: all four sides have one tick mark, four right-angle boxes, and opposite sides marked parallel.',
+    'Kite ABCD: AB and AD have one tick mark, CB and CD have two tick marks. The angles at B and D are marked congruent. No sides are parallel.', 'Trapezoid ABCD: only AB and DC have arrows (parallel). The legs are different lengths.',
+    'Isosceles trapezoid ABCD: AB and DC have arrows (parallel), the legs AD and BC have one tick mark, and the base angles are marked congruent in pairs.'];
+  function apart(f) { if (f.par && f.tick) f.par = f.par.map(function (t) { return [t[0], t[1], 0.3]; }); return f; }      // arrows at 30% of the side so they do not sit on the tick marks
+  function mqFig(s) { var f = shallow(MQF[s]); f.s = ['ABCDA']; f.poly = [['ABCD', 'a', 0.14]]; f.alt = MQALT[s]; return apart(f); }
+  function mqShown(G, grace) {      // how many clues are showing: the projector's clock in a class game, the "show a clue" button solo
+    if (G.phase === 'show') return MQN;
+    if (G.solo) return G.mqN || 1;
+    if (!G.t0) return 1;
+    var gap = (G.secs || 60) * 1000 * 0.7 / (MQN - 1);
+    return Math.max(1, Math.min(MQN, 1 + Math.floor((now() - (grace || 0) - G.t0) / gap)));
+  }
+  function mqNextMs(G) { if (G.solo || G.phase !== 'ask' || !G.t0) return 0; var k = mqShown(G); if (k >= MQN) return 0; var gap = (G.secs || 60) * 1000 * 0.7 / (MQN - 1); return Math.max(0, G.t0 + k * gap - now()); }
+  function mqList(texts, n, total, nxt) {
+    var h = '<ol class="mqcl">';
+    for (var k = 0; k < total; k++) h += k < n ? '<li class="on"><b>Clue ' + (k + 1) + '.</b> ' + esc(texts[k]) + '</li>' : '<li class="off">🔒 Clue ' + (k + 1) + (k === n && nxt ? ' <span class="mqnext">' + nxt + '</span>' : '') + '</li>';
+    return h + '</ol>';
+  }
+  function mqWorth(n, mine) { return '<div class="mqworth" aria-label="Points for a right answer">' + range(MQN).map(function (k) { var c = k + 1; return '<span class="' + (c === n ? 'on' : c < n ? 'gone' : '') + (mine === c ? ' me' : '') + '">' + c + ' clue' + (c > 1 ? 's' : '') + '<b>' + mqVal(c) + '</b></span>'; }).join('') + '</div>'; }
+  function secsTxt(ms) { return ms > 0 ? 'opens in ' + Math.ceil(ms / 1000) + ' s' : ''; }
+  GAMES.mquad = { title: 'Mystery Quadrilateral', icon: '🕵️', rounds: 7, secs: 60, roundsOpts: [5, 7, 10, 14], group: 'big',
+    blurb: 'The board shows one clue at a time, such as “diagonals are ⊥” or “exactly one pair of parallel sides.” Lock in a guess early for more points, or wait for more clues and play it safe.',
+    how: ['A mystery quadrilateral hides behind the clues: parallelogram, rectangle, rhombus, square, kite, trapezoid, or isosceles trapezoid.', 'A new clue opens every few seconds, up to 4 clues. Every clue is true for the mystery shape.', 'Pick a shape and 🔒 lock it in. Lock in with 1 clue showing: 100 points. 2 clues: 75. 3 clues: 50. All 4 clues: 25. A wrong shape scores 0, and your first lock-in is final.', 'Use the shape’s most exact name. If it is a square, the answer is Square, not Rectangle.', 'Your team scores by how many of you are right, and how early.'],
+    init: function (G) { G.conf = false; },
+    sent: '🔒 Locked in! Keep watching the clues on the board.',      // locking in IS the game here, so no separate "how sure are you?" lock
+    deck: function (n) { var ans = [], out = []; while (ans.length < n) ans = ans.concat(shuffle(range(7)));
+      for (var k = 0; k < n; k++) { var a = ans[k], cl = mqGen(a); if (!cl) { a = 3; cl = mqGen(a); } out.push({ ans: a, cl: cl }); } return out; },
+    ask: function (it) { return { text: 'Which quadrilateral am I? ' + it.cl.map(function (j) { return MQP[j][1]; }).join(' '), n: MQN, all: it.cl.map(function (j) { return MQP[j][1]; }) }; },
+    pubx: function (q, G) { var k = mqShown(G); q.k = k; q.cl = q.all.slice(0, k); q.nx = mqNextMs(G);
+      if (G.solo) { if (G.mqI !== G.i) { G.mqI = G.i; G.mqN = 1; } q.k = G.mqN; q.cl = q.all.slice(0, G.mqN); q._G = G; } else delete q.all; },      // a class pad only ever gets the clues already open
+    tick: function (G, stage) { var k = mqShown(G), nx = stage.querySelector('.mqnext'), s = secsTxt(mqNextMs(G)); if (nx && nx.textContent !== s) nx.textContent = s;
+      if (k === G.mqN) return false; G.mqN = k; var it = G.deck[G.i], b = stage.querySelector('.mqbox');
+      if (b) { b.innerHTML = mqList(it.cl.map(function (j) { return MQP[j][1]; }), k, MQN, secsTxt(mqNextMs(G))) + mqWorth(k); FX.snd('pop'); }
+      return true; },
+    stamp: function (v, prev, G) { if (v && v._lk) v = v._v; if (!v || v.a == null) return prev || v;
+      if (prev && prev.a != null && prev.c) return prev;      // the first lock-in is final
+      return { a: +v.a, c: mqShown(G, 1500) }; },      // the projector's clue count (1.5 s grace for the network)
+    right: function (it, v) { return v && v.a != null && +v.a === it.ans ? 1 : 0; },
+    label: function (it, v) { return v && v.a != null ? MQS[v.a] : ''; },
+    score: function (it, G, st) { var self = this, sum = G.score.map(function () { return 0; }), at = [0, 0, 0, 0, 0], atOk = [0, 0, 0, 0, 0];
+      Object.keys(G.ans || {}).forEach(function (id) { var v = G.ans[id], t = G.teamOf[id]; if (!v || v.a == null || t == null || sum[t] == null) return; var c = Math.max(1, Math.min(MQN, +v.c || MQN)), ok = self.right(it, v);
+        at[c]++; if (ok) { atOk[c]++; sum[t] += mqVal(c); } });
+      if (G.solo) { var v = G.ans.me || {}, c = Math.max(1, Math.min(MQN, +v.c || MQN)), ok = self.right(it, v);
+        return { pts: [ok ? mqVal(c) : 0], note: ok ? '🔒 You locked in with ' + c + ' clue' + (c > 1 ? 's' : '') + ' showing: ' + mqVal(c) + ' points.' : 'A wrong shape scores 0. Showing more clues is the safe play.' }; }
+      return { pts: st.map(function (s, t) { return s.den ? Math.round(sum[t] / s.den) : 0; }),
+        note: '🔒 Right lock-ins: ' + range(MQN).map(function (k) { return 'clue ' + (k + 1) + ': ' + atOk[k + 1] + ' of ' + at[k + 1]; }).join(' · ') }; },
+    reveal: function (it) { var out = mqOut(it);
+      return { ans: 'It is a' + (/^[AEIOU]/.test(MQS[it.ans]) ? 'n ' : ' ') + lc(it.ans) + '.', rule: out.map(function (o) { return 'Clue ' + (o[0] + 1) + ' rules out the ' + andList(o[1].map(lc)) + '.'; }).join(' ') + ' Only the ' + lc(it.ans) + ' fits all ' + MQN + ' clues.', src: 'Unit 7 · Quadrilaterals' }; },
+    board: function (it, el, G) { var show = G.phase === 'show', k = mqShown(G), texts = it.cl.map(function (j) { return MQP[j][1]; });
+      el.innerHTML = '<div class="small mute">🕵️ Which quadrilateral am I?</div><div class="cgtwo cgtwo2"><div>' + (show ? figBox(mqFig(it.ans), 'cgsmall') + '<div class="cgbig" style="text-align:center"><b>' + MQI[it.ans] + ' ' + MQS[it.ans] + '</b></div>' : '<div class="mqhide" aria-hidden="true"><span>❓</span></div>') +
+        '<div class="mqshapes">' + MQS.map(function (s, i) { return '<span data-s="' + i + '">' + s + '</span>'; }).join('') + '</div></div><div class="mqbox">' + mqList(texts, show ? MQN : k, MQN, show ? '' : secsTxt(mqNextMs(G))) + (show ? '' : mqWorth(k)) + '</div></div>' +
+        '<p class="cgbig">📱 Lock in a shape on your device. Earlier = more points, but a wrong shape scores 0.</p>'; },
+    showBoard: function (it, el, G) { var out = mqOut(it), cnt = {}, lis = el.querySelectorAll('.mqcl li');
+      Object.keys(G.ans || {}).forEach(function (id) { var v = G.ans[id]; if (v && v.a != null) cnt[v.a] = (cnt[v.a] || 0) + 1; });
+      [].forEach.call(el.querySelectorAll('.mqshapes span'), function (x) { var s = +x.getAttribute('data-s'); x.className = s === it.ans ? 'ok' : 'dim'; if (!G.solo && cnt[s]) x.insertAdjacentHTML('beforeend', ' <small>(' + cnt[s] + ' picked)</small>'); });
+      out.forEach(function (o) { if (lis[o[0]]) lis[o[0]].insertAdjacentHTML('beforeend', '<span class="mqx">✖ rules out the ' + esc(andList(o[1].map(lc))) + '</span>'); }); },
+    pad: function (q, el, send, mine) {
+      var S = { q: q, sel: mine && mine.a != null ? +mine.a : null, lock: mine && mine.a != null ? { a: +mine.a, c: +mine.c || q.k } : null, until: now() + (q.nx || 0) }, G = q._G;
+      function k() { return G ? G.mqN : S.q.k; }
+      function draw() { var n = k(), w = S.lock ? S.lock.c : n;
+        el.innerHTML = '<p><b>Which quadrilateral am I?</b></p>' + mqList(S.q.cl || [], n, MQN, G ? '' : secsTxt(S.until - now())) + mqWorth(n, S.lock ? S.lock.c : null) +
+          (S.lock ? '<div class="fb ok" style="margin-top:8px">🔒 <b>Locked in: ' + MQS[S.lock.a] + '</b> with ' + S.lock.c + ' clue' + (S.lock.c > 1 ? 's' : '') + ' showing. Worth <b>' + mqVal(S.lock.c) + '</b> if right. 👀 Watch the board.</div>' : '') +
+          '<div class="cgpad mqpick" style="margin-top:8px">' + MQS.map(function (s, i) { return '<button data-s="' + i + '"' + (S.sel === i ? ' class="on"' : '') + (S.lock ? ' disabled' : '') + '>' + MQI[i] + ' ' + s + '</button>'; }).join('') + '</div>' +
+          (G ? (n < MQN ? '<button class="btn" id="mqmore" style="width:100%;margin-top:10px">🔎 Show clue ' + (n + 1) + ' (a right answer is then worth ' + mqVal(n + 1) + ')</button>' : '') +
+              '<p class="small" style="text-align:center">' + (S.sel == null ? 'Pick a shape, then check it. Worth ' + mqVal(n) + ' right now.' : 'Check it now for ' + mqVal(n) + ' points if right.') + '</p>'
+            : (S.lock ? '' : '<button class="cgenter" id="mqlock"' + (S.sel == null ? ' disabled style="opacity:.5"' : '') + '>' + (S.sel == null ? 'Pick a shape' : '🔒 Lock in ' + MQS[S.sel] + ' for ' + mqVal(w) + ' points') + '</button><p class="small" style="text-align:center">Your first lock-in is final.</p>'));
+        [].forEach.call(el.querySelectorAll('[data-s]'), function (b) { b.onclick = function () { if (S.lock) return; S.sel = +b.getAttribute('data-s'); if (G) send({ a: S.sel, c: G.mqN }); draw(); }; });
+        var lk = el.querySelector('#mqlock'); if (lk) lk.onclick = function () { if (S.sel == null || S.lock) return; S.lock = { a: S.sel, c: S.q.k }; send({ a: S.sel, c: S.q.k }); draw(); };
+        var mo = el.querySelector('#mqmore'); if (mo) mo.onclick = function () { if (G.mqN >= MQN) return; G.mqN++; S.q.cl = S.q.all.slice(0, G.mqN);
+          var b = document.querySelector('#sob .mqbox'); if (b) b.innerHTML = mqList(S.q.all, G.mqN, MQN, '') + mqWorth(G.mqN);
+          if (S.sel != null) send({ a: S.sel, c: G.mqN }); draw(); FX.snd('pop'); };
+      }
+      el._mq = { S: S, draw: draw }; draw();
+      if (!G) { var iv = setInterval(function () { if (!document.body.contains(el) || !el._mq) { clearInterval(iv); return; } var nx = el.querySelector('.mqnext'), s = secsTxt(S.until - now()); if (nx) nx.textContent = s; }, 500); } },
+    step: function (q, el) { if (!el._mq) return; var S = el._mq.S; S.q = q; S.until = now() + (q.nx || 0); el._mq.draw(); }      // a new clue opened while the pad is up
+  };
+
+  // =====================================================================================================
+  // 🧱 REASON BUILDER (2026-12-14): a marked figure shows a fact; build its reason from one IF tile and one THEN tile.
+  // Wording follows Prep's gold Theorem Sheet (IF-THEN reasons, geometry-materials/prep-canvas-notes.md) and the site's
+  // Formula and Theorem Sheet cards (SHEET in app.js). Half a point for each right tile. Wrong tiles are the converse and
+  // close-but-wrong reasons; every wrong tile list is picked by hand for its case, so no wrong pair is secretly right.
+  // =====================================================================================================
+  var RI = { mid: 'If midpoint', midc: 'If a point divides a segment into two ≅ segments', segbis: 'If a line, ray, or segment bisects a segment', angbis: 'If a ray bisects an angle', angbisc: 'If a ray divides an angle into two ≅ angles',
+    cong: 'If ≅', congc: 'If same measure', right: 'If right angle', rightc: 'If 90°', perp: 'If ⊥', perpc: 'If two lines intersect at a right angle', rtcong: 'If two angles are right angles', vert: 'If two angles are vertical', lin: 'If two angles form a linear pair',
+    par: 'If lines are parallel', corrc: 'If corresponding angles are congruent', altintc: 'If alternate interior angles are congruent', altextc: 'If alternate exterior angles are congruent', consecc: 'If consecutive interior angles add to 180°',
+    sss: 'If SSS (all three pairs of sides are ≅)', sas: 'If SAS (two sides and the angle BETWEEN them are ≅)', asa: 'If ASA (two angles and the side BETWEEN them are ≅)', aas: 'If AAS (two angles and a side NOT between them are ≅)', hl: 'If HL (right triangles with ≅ hypotenuses and one pair of ≅ legs)', ssa: 'If SSA (two sides and an angle NOT between them are ≅)',
+    tri: 'If two triangles are ≅', base: 'If two sides of a triangle are congruent', basec: 'If two angles of a triangle are congruent',
+    pb: 'If a point is on the perpendicular bisector of a segment', pbc: 'If a point is the same distance from both endpoints of a segment', ab: 'If a point is on the bisector of an angle', abc: 'If a point inside an angle is the same distance from both sides',
+    pgram: 'If parallelogram', rect: 'If rectangle', rhom: 'If rhombus', kite: 'If kite', trap: 'If trapezoid', isot: 'If isosceles trapezoid',
+    t_sides: 'If both pairs of opposite sides are ≅', t_angs: 'If both pairs of opposite angles are ≅', t_diag: 'If the diagonals bisect each other', t_one: 'If one pair of opposite sides is both ≅ and ∥' };
+  var RT = { segs: 'then two ≅ segments', angs: 'then two ≅ angles', mid: 'then it is the midpoint', bis: 'then it bisects the angle', same: 'then same measure', ninety: 'then 90°', right: 'then right angle', meet: 'then they intersect at a right angle', perp: 'then ⊥',
+    they: 'then they are ≅', supp: 'then they are supplementary (add to 180°)', corr: 'then corresponding angles are congruent', altint: 'then alternate interior angles are congruent', altext: 'then alternate exterior angles are congruent', consec: 'then consecutive interior angles are supplementary (add to 180°)', par: 'then the lines are parallel',
+    tri: 'then the triangles are ≅', cpctc: 'then corresponding parts are ≅ (CPCTC)', oppA: 'then the angles opposite them are congruent', oppS: 'then the sides opposite them are congruent',
+    pb: 'then it is the same distance from both endpoints', pbc: 'then it is on the perpendicular bisector', ab: 'then it is the same distance from both sides of the angle', abc: 'then it is on the angle bisector',
+    p_sides: 'then opposite sides are ≅', p_angs: 'then opposite angles are ≅', p_diag: 'then the diagonals bisect each other', p_cons: 'then consecutive angles are supplementary', d_cong: 'then the diagonals are ≅', d_perp: 'then the diagonals are ⊥', d_bisang: 'then the diagonals bisect the angles',
+    k_ang: 'then one pair of opposite angles is ≅', legs: 'then the legs are ≅', baseang: 'then base angles are ≅', trapang: 'then upper and lower base angles are supplementary', pgram: 'then parallelogram' };
+  function rot(P, deg) { var c = Math.cos(deg * RAD), s = Math.sin(deg * RAD), o = {}; for (var k in P) o[k] = [r2(P[k][0] * c - P[k][1] * s), r2(P[k][0] * s + P[k][1] * c)]; return o; }
+  function meetPt(a, b, c, d) { var den = (a[0] - b[0]) * (c[1] - d[1]) - (a[1] - b[1]) * (c[0] - d[0]), t = ((a[0] - c[0]) * (c[1] - d[1]) - (a[1] - c[1]) * (c[0] - d[0])) / den; return [r2(a[0] + t * (b[0] - a[0])), r2(a[1] + t * (b[1] - a[1]))]; }
+  function foot(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy); return [r2(a[0] + t * dx), r2(a[1] + t * dy)]; }
+  var QUAD = { par: { A: [0, 0], B: [5, 0], C: [6.6, 3], D: [1.6, 3] }, rect: { A: [0, 0], B: [6, 0], C: [6, 3.4], D: [0, 3.4] }, rhom: { A: [0, 0], B: [4, 0], C: [6, 3.46], D: [2, 3.46] },
+    kite: { A: [0, 0], B: [2.2, 2.2], C: [7, 0], D: [2.2, -2.2] }, trap: { A: [0, 0], B: [7, 0], C: [5, 3], D: [1.2, 3] }, isot: { A: [0, 0], B: [7, 0], C: [5.4, 3], D: [1.6, 3] } };
+  function quad(k, diag, extra) { var P = shallow(QUAD[k]), f = { P: P, s: ['ABCDA'], poly: [['ABCD', 'a', 0.12]] }; if (diag) { P.E = meetPt(P.A, P.C, P.B, P.D); f.s.push('AEC', 'BED'); }
+    for (var x in extra || {}) f[x] = extra[x]; return apart(f); }
+  var PARAR = [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]];
+  var RCASE = [
+    // ---------- Units 1 and 2: segments and angles ----------
+    function () { var P = rot({ A: [0, 0], M: [3, 0], B: [6, 0] }, rint(-30, 30));
+      return { L: '1.3', f: { alt: 'Segment AB with point M on it.', P: P, s: ['AMB'] }, g: 'M is the midpoint of ' + ov('AB') + '.', st: ov('AM') + ' ≅ ' + ov('MB'), i: RI.mid, t: RT.segs,
+        wi: [RI.midc, RI.angbis, RI.cong, RI.vert], wt: [RT.angs, RT.mid, RT.same, RT.supp], why: 'M is given as the midpoint, so it splits AB into two ≅ segments. Careful: “If a point divides a segment into two ≅ segments, then it is the midpoint” is the converse. It goes the other way.' }; },
+    function () { var P = rot({ A: [0, 0], M: [3, 0], B: [6, 0] }, rint(-30, 30));
+      return { L: '1.3', f: { alt: 'Segment AB with point M on it. AM and MB each have one tick mark.', P: P, s: ['AMB'], tick: [['AM', 1], ['MB', 1]] }, g: ov('AM') + ' ≅ ' + ov('MB') + ', and M is on ' + ov('AB') + '.', st: 'M is the midpoint of ' + ov('AB') + '.', i: RI.midc, t: RT.mid,
+        wi: [RI.mid, RI.cong, RI.angbisc, RI.segbis], wt: [RT.segs, RT.same, RT.bis, RT.they], why: 'You know the two pieces are ≅ and want to say M is the midpoint, so you need the converse: if a point divides a segment into two ≅ segments, then it is the midpoint. “If midpoint” is backwards here.' }; },
+    function () { var P = rot({ A: [0, 0], M: [3, 0], B: [6, 0], _p: [4.3, 2.8], _q: [1.7, -2.8] }, rint(-20, 20));
+      return { L: '1.3', f: { alt: 'Segment AB with point M on it. A slanted line ℓ crosses AB at M.', P: P, s: ['AMB'], l: ['_p_q'], txt: [[P._p[0] + 0.4, P._p[1], 'ℓ']] }, g: 'Line ℓ bisects ' + ov('AB') + ' at M.', st: ov('AM') + ' ≅ ' + ov('MB'), i: RI.segbis, t: RT.segs,
+        wi: [RI.angbis, RI.perp, RI.cong, RI.midc], wt: [RT.angs, RT.meet, RT.same, RT.mid], why: 'The given says a LINE bisects the segment, so use the bisect-a-segment reason: it divides the segment into two ≅ segments. A ray bisecting an angle is about angles, not segments.' }; },
+    function () { var a = rint(0, 20), c = a + 2 * rint(35, 55), P = { B: [0, 0], A: polar(5, a), D: polar(5, (a + c) / 2), C: polar(5, c) };
+      return { L: '1.5', f: { alt: 'Angle ABC with a ray BD between rays BA and BC.', P: P, r: ['BA', 'BD', 'BC'] }, g: 'Ray BD bisects ∠ABC.', st: '∠ABD ≅ ∠DBC', i: RI.angbis, t: RT.angs,
+        wi: [RI.angbisc, RI.mid, RI.vert, RI.segbis], wt: [RT.segs, RT.bis, RT.supp, RT.ninety], why: 'A ray that bisects an angle divides it into two ≅ angles. The converse (“If a ray divides an angle into two ≅ angles, then it bisects the angle”) goes the other way.' }; },
+    function () { var a = rint(0, 20), c = a + 2 * rint(35, 55), P = { B: [0, 0], A: polar(5, a), D: polar(5, (a + c) / 2), C: polar(5, c) };
+      return { L: '1.5', f: { alt: 'Angle ABC with a ray BD between rays BA and BC. Angles ABD and DBC have one arc each.', P: P, r: ['BA', 'BD', 'BC'], ang: [['ABD', '', 1, 'b'], ['DBC', '', 1, 'b']] }, g: '∠ABD ≅ ∠DBC.', st: 'Ray BD bisects ∠ABC.', i: RI.angbisc, t: RT.bis,
+        wi: [RI.angbis, RI.vert, RI.congc, RI.mid], wt: [RT.angs, RT.mid, RT.same, RT.supp], why: 'You start with two ≅ angles and finish with “bisects,” so it is the converse: if a ray divides an angle into two ≅ angles, then it bisects the angle.' }; },
+    function () { var a = rint(0, 40), P = { B: [0, 0], A: polar(4.5, a), C: polar(4.5, a + 90) };
+      return { L: '1.5', f: { alt: 'Angle ABC with a right-angle box at B.', P: P, r: ['BA', 'BC'], rt: ['ABC'] }, g: '∠ABC is a right angle.', st: 'm∠ABC = 90°', i: RI.right, t: RT.ninety,
+        wi: [RI.rightc, RI.lin, RI.cong, RI.rtcong], wt: [RT.right, RT.same, RT.supp, RT.perp], why: 'You know it is a right angle and want its measure: if right angle, then 90°. “If 90°, then right angle” is the converse.' }; },
+    function () { var a = rint(0, 40), P = { B: [0, 0], A: polar(4.5, a), C: polar(4.5, a + 90) };
+      return { L: '1.5', f: { alt: 'Angle ABC labeled 90 degrees.', P: P, r: ['BA', 'BC'], ang: [['ABC', '90°']] }, g: 'm∠ABC = 90°.', st: '∠ABC is a right angle.', i: RI.rightc, t: RT.right,
+        wi: [RI.right, RI.rtcong, RI.congc, RI.vert], wt: [RT.ninety, RT.they, RT.perp, RT.same], why: 'You know the measure is 90° and want to call it a right angle: if 90°, then right angle. “If right angle, then 90°” goes the other way.' }; },
+    function () { var a = rint(10, 70), A = polar(4, a), B = polar(4, a + 90), P = { E: [0, 0], A: A, C: [-A[0], -A[1]], B: B, D: [-B[0], -B[1]] };
+      return { L: '3.4', f: { alt: 'Lines AC and BD cross at E.', P: P, l: ['AC', 'BD'] }, g: 'Line AC ⊥ line BD.', st: '∠AEB is a right angle.', i: RI.perp, t: RT.meet,
+        wi: [RI.perpc, RI.vert, RI.rightc, RI.lin], wt: [RT.perp, RT.ninety, RT.angs, RT.supp], why: 'Perpendicular lines intersect at a right angle, so ∠AEB is a right angle. Its converse starts with the right angle and ends with ⊥.' }; },
+    function () { var a = rint(10, 70), A = polar(4, a), B = polar(4, a + 90), P = { E: [0, 0], A: A, C: [-A[0], -A[1]], B: B, D: [-B[0], -B[1]] };
+      return { L: '3.4', f: { alt: 'Lines AC and BD cross at E with a right-angle box at angle AEB.', P: P, l: ['AC', 'BD'], rt: ['AEB'] }, g: '∠AEB is a right angle.', st: 'Line AC ⊥ line BD.', i: RI.perpc, t: RT.perp,
+        wi: [RI.perp, RI.vert, RI.lin, RI.rtcong], wt: [RT.meet, RT.right, RT.par, RT.they], why: 'The lines meet at a right angle, and you want to say they are ⊥: if two lines intersect at a right angle, then ⊥. “If ⊥” is the other direction.' }; },
+    function () { var t = rint(5, 25), C = [0.6, 2.4], P = { A: [0, 0], B: [4, 0], C: C, D: [r2(C[0] + 4 * Math.cos(t * RAD)), r2(C[1] + 4 * Math.sin(t * RAD))] };
+      return { L: '2.5', f: { alt: 'Segments AB and CD, each with one tick mark.', P: P, s: ['AB', 'CD'], tick: [['AB', 1], ['CD', 1]] }, g: ov('AB') + ' ≅ ' + ov('CD') + '.', st: '<i>AB</i> = <i>CD</i>', i: RI.cong, t: RT.same,
+        wi: [RI.congc, RI.mid, RI.segbis, RI.vert], wt: [RT.they, RT.segs, RT.mid, RT.ninety], why: 'Congruent segments have the same length: if ≅, then same measure. That turns the ≅ sign into an = sign. The converse (“If same measure, then ≅”) goes from = back to ≅.' }; },
+    function () { var k = rint(30, 75), P = { _o: [0, 0], _a: [4, 0], _b: polar(4, k), _q: [6, 0], _c: [10, 0] }; P._d = [r2(6 + 4 * Math.cos(k * RAD)), r2(4 * Math.sin(k * RAD))];
+      return { L: '2.5', f: { alt: 'Two separate angles, angle 1 and angle 2.', P: P, s: ['_o_a', '_o_b', '_q_c', '_q_d'], ang: [['_a_o_b', '1'], ['_c_q_d', '2']] }, g: 'm∠1 = ' + k + '° and m∠2 = ' + k + '°.', st: '∠1 ≅ ∠2', i: RI.congc, t: RT.they,
+        wi: [RI.cong, RI.vert, RI.rtcong, RI.lin], wt: [RT.same, RT.supp, RT.ninety, RT.par], why: 'The angles have the same measure, and you want ≅: if same measure, then ≅. These angles are not vertical angles (they do not share a vertex).' }; },
+    function () { var P = { B: [0, 0], A: [0, 3.2], C: [3.2, 0], E: [6, 0.4] }; P.D = [r2(6 + 3.2 * Math.cos(110 * RAD)), r2(0.4 + 3.2 * Math.sin(110 * RAD))]; P.F = [r2(6 + 3.2 * Math.cos(20 * RAD)), r2(0.4 + 3.2 * Math.sin(20 * RAD))];
+      return { L: '2.6', f: { alt: 'Two separate right angles, angle ABC and angle DEF, each with a right-angle box.', P: P, s: ['AB', 'BC', 'DE', 'EF'], rt: ['ABC', 'DEF'] }, g: '∠ABC and ∠DEF are right angles.', st: '∠ABC ≅ ∠DEF', i: RI.rtcong, t: RT.they,
+        wi: [RI.rightc, RI.vert, RI.lin, RI.par], wt: [RT.supp, RT.ninety, RT.perp, RT.par], why: 'All right angles are congruent (Right Angles Congruence Theorem): if two angles are right angles, then they are ≅.' }; },
+    function () { var k = rint(115, 160), c = polar(4.2, k), P = { _a: [-4.5, 0], _b: [4.5, 0], _c: c, _d: [-c[0], -c[1]], _o: [0, 0] };
+      return { L: '2.6', f: { alt: 'Two lines cross. Angle 1 (upper left) and angle 3 (lower right) are across from each other.', P: P, l: ['_a_b', '_c_d'], ang: [['_a_o_c', '1'], ['_b_o_d', '3']] }, g: 'Two lines cross.', st: '∠1 ≅ ∠3', i: RI.vert, t: RT.they,
+        wi: [RI.lin, RI.rtcong, RI.par, RI.congc], wt: [RT.supp, RT.ninety, RT.par, RT.meet], why: '∠1 and ∠3 are across from each other where two lines cross, so they are vertical angles, and vertical angles are ≅. A linear pair would be side by side.' }; },
+    function () { var k = rint(40, 140); while (Math.abs(k - 90) < 12) k = rint(40, 140); var P = { _a: [-4, 0], _o: [0, 0], _c: [4, 0], _d: polar(4, k) };
+      return { L: '2.6', f: { alt: 'A straight line with a ray from its middle. Angle 1 is on the left and angle 2 is on the right.', P: P, l: ['_a_c'], r: ['_o_d'], ang: [['_d_o_a', '1'], ['_c_o_d', '2']] }, g: '∠1 and ∠2 form a linear pair.', st: 'm∠1 + m∠2 = 180°', i: RI.lin, t: RT.supp,
+        wi: [RI.vert, RI.par, RI.rtcong, RI.consecc], wt: [RT.they, RT.perp, RT.ninety, RT.consec], why: 'Linear Pair Postulate: if two angles form a linear pair, then they are supplementary (add to 180°).' }; },
+    // ---------- Unit 3: parallel lines ----------
+    function () { var ty = pick(['corr', 'altint', 'altext', 'consec']), pr = shuffle(pick(PAIRS[ty])), a = {}; a[pr[0]] = [String(pr[0]), 1, 'b']; a[pr[1]] = [String(pr[1]), 1, 'c'];
+      var others = ['corr', 'altint', 'altext', 'consec'].filter(function (x) { return x !== ty; });
+      return { L: '3.2', f: TV({ th: rint(50, 68), lean: pick([1, -1]), a: a }), g: 'Lines m and n are parallel (m ∥ n).', st: ty === 'consec' ? 'm∠' + pr[0] + ' + m∠' + pr[1] + ' = 180°' : '∠' + pr[0] + ' ≅ ∠' + pr[1], i: RI.par, t: RT[ty],
+        wi: [RI[ty + 'c'], RI.vert, RI.lin, RI.rtcong], wt: others.map(function (x) { return RT[x]; }).concat([RT.par]),
+        why: PNAME[ty] + ': ' + PWHY[ty].charAt(0).toLowerCase() + PWHY[ty].slice(1) + ' The lines are given as parallel, so start with “If lines are parallel.” The converse (' + RI[ty + 'c'] + ') is for PROVING lines are parallel.' }; },
+    function () { var ty = pick(['corr', 'altint', 'altext', 'consec']), pr = shuffle(pick(PAIRS[ty])), th = rint(50, 68), lean = pick([1, -1]), m1 = tvMeasure(pr[0], th, lean), m2 = tvMeasure(pr[1], th, lean), a = {};
+      a[pr[0]] = [m1 + '°', 1, 'b']; a[pr[1]] = [m2 + '°', 1, 'c'];
+      var others = ['corrc', 'altintc', 'altextc', 'consecc'].filter(function (x) { return x !== ty + 'c'; });
+      return { L: '3.3', f: TV({ th: th, lean: lean, par: false, a: a }), g: 'The two marked angles are ' + (ty === 'consec' ? m1 + '° and ' + m2 + '°' : 'both ' + m1 + '°') + '.', st: 'm ∥ n', i: RI[ty + 'c'], t: RT.par,
+        wi: [RI.par].concat(others.map(function (x) { return RI[x]; })), wt: [RT[ty], RT.they, RT.perp, RT.supp],
+        why: 'The marked angles are ' + PNAME[ty].toLowerCase().replace(/^a /, '') + ' (' + PWHY[ty].charAt(0).toLowerCase() + PWHY[ty].slice(1, -1) + '). You are PROVING m ∥ n, so use the converse: ' + RI[ty + 'c'] + ', then the lines are parallel. “If lines are parallel” would assume what you want to prove.' }; },
+    // ---------- Unit 5: congruent triangles ----------
+    function () { var k = pick(['SSS', 'SAS', 'SAS', 'ASA', 'AAS', 'HL']), ix = rint(0, SCASE[k].length - 1), c = SCASE[k][ix](), tri = c.tri || '△ABC and △DEF';
+      var skip = { ASA: ['AAS'], AAS: ['ASA'] }[k] || (k === 'SAS' && ix === 3 ? ['HL', 'SSS'] : []), wi = ['SSS', 'SAS', 'ASA', 'AAS', 'HL'].filter(function (x) { return x !== k && skip.indexOf(x) < 0; }).map(function (x) { return RI[x.toLowerCase()]; });
+      return { L: k === 'HL' || k === 'SSS' ? '5.5' : k === 'SAS' ? '5.3' : '5.6', f: c.f, g: 'The marks in the figure show what is given.', st: tri.replace(' and ', ' ≅ '), i: RI[k.toLowerCase()], t: RT.tri,
+        wi: wi.concat([RI.ssa, RI.tri]), wt: [RT.cpctc, RT.oppA, RT.par, RT.supp], why: c.why + ' The THEN part is always “then the triangles are ≅.” CPCTC comes AFTER the triangles are proven ≅.' }; },
+    function () { var parts = pick([['∠A', '∠D'], ['∠B', '∠E'], ['∠C', '∠F'], [ov('AB'), ov('DE')], [ov('BC'), ov('EF')], [ov('CA'), ov('FD')]]);
+      return { L: '5.7', f: pair('ABC', 'DEF', pick(SHAPES), { flip: pick(['', 'h', 'r']), alt: 'Two triangles, ABC and DEF.' }), g: '△ABC ≅ △DEF.', st: parts[0] + ' ≅ ' + parts[1], i: RI.tri, t: RT.cpctc,
+        wi: [RI.sas, RI.base, RI.vert, RI.sss], wt: [RT.tri, RT.oppA, RT.supp, RT.same], why: 'The triangles are already ≅, and ' + strip(parts[0]) + ' and ' + strip(parts[1]) + ' are matching parts (same place in the name △ABC ≅ △DEF). Corresponding Parts of Congruent Triangles are Congruent: CPCTC.' }; },
+    function () { var h = rint(30, 50) / 10, P = rot({ A: [3, h], B: [0, 0], C: [6, 0] }, rint(-15, 15));
+      return { L: '5.4', f: { alt: 'Triangle ABC. Sides AB and AC each have one tick mark.', P: P, s: ['ABCA'], tick: [['AB', 1], ['AC', 1]] }, g: ov('AB') + ' ≅ ' + ov('AC') + '.', st: '∠B ≅ ∠C', i: RI.base, t: RT.oppA,
+        wi: [RI.basec, RI.tri, RI.vert, RI.sas], wt: [RT.oppS, RT.cpctc, RT.supp, RT.tri], why: 'Two sides of the triangle are ≅, so the angles across from them are ≅: the Base Angles Theorem. ∠B is across from AC, and ∠C is across from AB.' }; },
+    function () { var h = rint(30, 50) / 10, P = rot({ A: [3, h], B: [0, 0], C: [6, 0] }, rint(-15, 15));
+      return { L: '5.4', f: { alt: 'Triangle ABC. Angles B and C each have one arc.', P: P, s: ['ABCA'], ang: [['ABC', '', 1, 'b'], ['ACB', '', 1, 'b']] }, g: '∠B ≅ ∠C.', st: ov('AB') + ' ≅ ' + ov('AC'), i: RI.basec, t: RT.oppS,
+        wi: [RI.base, RI.tri, RI.vert, RI.asa], wt: [RT.oppA, RT.cpctc, RT.segs, RT.tri], why: 'Two angles of the triangle are ≅, so the sides across from them are ≅: the Converse of the Base Angles Theorem.' }; },
+    // ---------- Unit 6: bisectors ----------
+    function () { var P = { A: [0, 0], M: [3, 0], B: [6, 0], P: [3, rint(30, 45) / 10], _q: [3, -1.2] };
+      return { L: '6.1', f: { alt: 'Segment AB with midpoint M. A line goes straight up through M to point P, with a right-angle box at M. Segments PA and PB are drawn.', P: P, s: ['AMB', 'PA', 'PB'], l: ['P_q'], rt: ['PMB'], tick: [['AM', 1], ['MB', 1]] }, g: 'Line PM is the perpendicular bisector of ' + ov('AB') + '.', st: '<i>PA</i> = <i>PB</i>', i: RI.pb, t: RT.pb,
+        wi: [RI.pbc, RI.mid, RI.base, RI.ab], wt: [RT.pbc, RT.segs, RT.oppA, RT.ab], why: 'P is on the perpendicular bisector, so it is the same distance from both endpoints: the Perpendicular Bisector Theorem. Its converse starts with “the same distance.”' }; },
+    function () { var P = { A: [0, 0], B: [6, 0], P: [3, rint(30, 45) / 10] };
+      return { L: '6.1', f: { alt: 'Segment AB and a point P above it. PA and PB each have one tick mark.', P: P, s: ['AB', 'PA', 'PB'], tick: [['PA', 1], ['PB', 1]] }, g: '<i>PA</i> = <i>PB</i>.', st: 'P is on the perpendicular bisector of ' + ov('AB') + '.', i: RI.pbc, t: RT.pbc,
+        wi: [RI.pb, RI.base, RI.midc, RI.abc], wt: [RT.pb, RT.mid, RT.oppA, RT.abc], why: 'P is the same distance from A and B, so P is on the perpendicular bisector: the Converse of the Perpendicular Bisector Theorem.' }; },
+    function () { var a = rint(0, 15), c = a + 2 * rint(25, 35), P = { B: [0, 0], A: polar(6, a), C: polar(6, c) }, d = (a + c) / 2; P.P = polar(4.2, d); P._d = polar(6.5, d); P.X = foot(P.P, P.B, P.A); P.Y = foot(P.P, P.B, P.C);
+      return { L: '6.1', f: { alt: 'Angle ABC with a dashed bisector from B through point P. Segments PX and PY go from P straight to the two sides, with right-angle boxes at X and Y.', P: P, r: ['BA', 'BC'], s: [['B_d', 'dash'], 'PX', 'PY'], rt: ['BXP', 'BYP'], ang: [['ABP', '', 1, 'b'], ['PBC', '', 1, 'b']] }, g: 'P is on the bisector of ∠ABC. ' + ov('PX') + ' and ' + ov('PY') + ' are ⊥ to the sides.', st: '<i>PX</i> = <i>PY</i>', i: RI.ab, t: RT.ab,
+        wi: [RI.pb, RI.abc, RI.mid, RI.base], wt: [RT.abc, RT.pb, RT.segs, RT.angs], why: 'A point on the angle bisector is the same distance from the two sides of the angle: the Angle Bisector Theorem. (The distance to a side is the ⊥ segment, like PX and PY.)' }; },
+    // ---------- Unit 7: quadrilaterals ----------
+    function () { var v = rint(0, 3), D = [
+        ['p_sides', ov('AB') + ' ≅ ' + ov('DC'), RI.t_sides, [RT.p_angs, RT.p_diag, RT.pgram, RT.d_cong], 'opposite sides AB and DC are ≅'],
+        ['p_angs', '∠DAB ≅ ∠BCD', RI.t_angs, [RT.p_sides, RT.p_diag, RT.pgram, RT.d_cong], 'opposite angles at A and C are ≅'],
+        ['p_diag', ov('AE') + ' ≅ ' + ov('EC'), RI.t_diag, [RT.p_sides, RT.p_angs, RT.pgram, RT.d_cong], 'the diagonals bisect each other, so E cuts AC in half'],
+        ['p_cons', 'm∠DAB + m∠ABC = 180°', RI.t_angs, [RT.p_sides, RT.p_diag, RT.pgram, RT.d_cong], 'consecutive angles (next to each other) add to 180°']][v];
+      return { L: '7.2', f: quad('par', v === 2, { par: PARAR, alt: 'Parallelogram ABCD with both pairs of opposite sides marked parallel' + (v === 2 ? ', and diagonals AC and BD meeting at E.' : '.') }), g: 'ABCD is a parallelogram.', st: D[1], i: RI.pgram, t: RT[D[0]],
+        wi: [D[2], RI.rect, RI.rhom, RI.kite], wt: D[3], why: 'Every parallelogram has this property: ' + D[4] + '. The tile “' + D[2] + '” is a way to PROVE a shape is a parallelogram: it goes the other way.' }; },
+    function () { return { L: '7.3', f: quad('rect', true, { rt: ['DAB', 'ABC', 'BCD', 'CDA'], alt: 'Rectangle ABCD with four right-angle boxes and diagonals AC and BD meeting at E.' }), g: 'ABCD is a rectangle.', st: ov('AC') + ' ≅ ' + ov('BD'), i: RI.rect, t: RT.d_cong,
+        wi: [RI.pgram, RI.rhom, RI.kite, RI.isot], wt: [RT.d_perp, RT.d_bisang, RT.p_diag, RT.p_sides], why: 'If rectangle, then the diagonals are ≅. A plain parallelogram does NOT have ≅ diagonals, so “If parallelogram” is not enough.' }; },
+    function () { var v = rint(0, 1);
+      return { L: '7.3', f: quad('rhom', true, { tick: [['AB', 1], ['BC', 1], ['CD', 1], ['DA', 1]], alt: 'Rhombus ABCD with all four sides marked congruent, and diagonals AC and BD meeting at E.' }), g: 'ABCD is a rhombus.', st: v ? '∠DAC ≅ ∠CAB' : ov('AC') + ' ⊥ ' + ov('BD'), i: RI.rhom, t: v ? RT.d_bisang : RT.d_perp,
+        wi: [RI.pgram, RI.rect, RI.isot, RI.t_diag], wt: v ? [RT.d_perp, RT.p_diag, RT.p_angs, RT.d_cong] : [RT.d_cong, RT.p_diag, RT.d_bisang, RT.p_angs],
+        why: v ? 'If rhombus, then the diagonals bisect the angles: diagonal AC cuts ∠DAB into two ≅ angles. A plain parallelogram’s diagonals do not do that.' : 'If rhombus, then the diagonals are ⊥. A plain parallelogram or a rectangle does not have ⊥ diagonals.' }; },
+    function () { var v = rint(0, 1);
+      return { L: '7.4', f: quad('kite', !v, { tick: [['AB', 1], ['AD', 1], ['BC', 2], ['DC', 2]], alt: 'Kite ABCD: AB and AD have one tick mark, and CB and CD have two tick marks' + (v ? '.' : '. Diagonals AC and BD meet at E.') }), g: 'ABCD is a kite.', st: v ? '∠ABC ≅ ∠ADC' : ov('AC') + ' ⊥ ' + ov('BD'), i: RI.kite, t: v ? RT.k_ang : RT.d_perp,
+        wi: [RI.rhom, RI.pgram, RI.isot, RI.rect], wt: v ? [RT.p_angs, RT.d_perp, RT.oppA, RT.baseang] : [RT.d_cong, RT.p_diag, RT.k_ang, RT.d_bisang],
+        why: v ? 'If kite, then one pair of opposite angles is ≅: the angles where a short side meets a long side (at B and D). Careful: “opposite angles are ≅” (both pairs) is a parallelogram property, and a kite is not a parallelogram.' : 'If kite, then the diagonals are ⊥. This kite is not a rhombus (its opposite sides are not ≅), so “If rhombus” does not fit.' }; },
+    function () { var v = rint(0, 2), D = [['legs', ov('AD') + ' ≅ ' + ov('BC'), [RT.baseang, RT.d_cong, RT.trapang, RT.p_angs]], ['baseang', '∠DAB ≅ ∠ABC', [RT.legs, RT.d_cong, RT.trapang, RT.p_angs]], ['d_cong', ov('AC') + ' ≅ ' + ov('BD'), [RT.legs, RT.baseang, RT.trapang, RT.p_diag]]][v];
+      return { L: '7.4', f: quad('isot', v === 2, { par: [['AB', 1], ['DC', 1]], alt: 'Isosceles trapezoid ABCD with bases AB and DC marked parallel' + (v === 2 ? ', and diagonals AC and BD meeting at E.' : '.') }), g: 'ABCD is an isosceles trapezoid with bases ' + ov('AB') + ' and ' + ov('DC') + '.', st: D[1], i: RI.isot, t: RT[D[0]],
+        wi: [RI.trap, RI.pgram, RI.rect, RI.kite], wt: D[2], why: 'If isosceles trapezoid, then ' + RT[D[0]].replace(/^then /, '') + '. A plain trapezoid does not have to have this, so “If trapezoid” is not enough.' }; },
+    function () { return { L: '7.4', f: quad('trap', false, { par: [['AB', 1], ['DC', 1]], alt: 'Trapezoid ABCD with bases AB and DC marked parallel. The legs AD and BC are different lengths.' }), g: 'ABCD is a trapezoid with bases ' + ov('AB') + ' and ' + ov('DC') + '.', st: 'm∠DAB + m∠ADC = 180°', i: RI.trap, t: RT.trapang,
+        wi: [RI.pgram, RI.isot, RI.kite, RI.rect], wt: [RT.baseang, RT.legs, RT.d_cong, RT.p_angs], why: 'If trapezoid, then the upper and lower base angles along a leg are supplementary. ∠A and ∠D sit at the two ends of leg AD. This trapezoid is not isosceles, so base angles do not have to be ≅.' }; },
+    function () { var v = rint(0, 3), ex = [
+        { tick: [['AB', 1], ['DC', 1], ['AD', 2], ['BC', 2]], alt: 'Quadrilateral ABCD: AB and DC have one tick mark, and AD and BC have two tick marks.', i: RI.t_sides, w: 'both pairs of opposite sides are marked ≅' },
+        { ang: [['DAB', '', 1, 'b'], ['BCD', '', 1, 'b'], ['ABC', '', 2, 'a'], ['CDA', '', 2, 'a']], alt: 'Quadrilateral ABCD: the angles at A and C have one arc, and the angles at B and D have two arcs.', i: RI.t_angs, w: 'both pairs of opposite angles are marked ≅' },
+        { tick: [['AE', 1], ['EC', 1], ['BE', 2], ['ED', 2]], alt: 'Quadrilateral ABCD with diagonals meeting at E. AE and EC have one tick mark, and BE and ED have two tick marks.', i: RI.t_diag, w: 'each diagonal is cut in half at E' },
+        { tick: [['AB', 1], ['DC', 1]], par: [['AB', 1], ['DC', 1]], alt: 'Quadrilateral ABCD: AB and DC have one tick mark and matching parallel arrows.', i: RI.t_one, w: 'the same pair of sides (AB and DC) is marked both ≅ and ∥' }][v];
+      var tests = [RI.t_sides, RI.t_angs, RI.t_diag, RI.t_one].filter(function (x) { return x !== ex.i; });
+      return { L: '7.2', f: quad('par', v === 2, ex), g: 'The marks in the figure show what is given.', st: 'ABCD is a parallelogram.', i: ex.i, t: RT.pgram,
+        wi: [RI.pgram].concat(tests), wt: [RT.p_sides, RT.p_angs, RT.p_diag, RT.par, RT.d_cong], why: 'The marks say ' + ex.w + ', and you want to PROVE it is a parallelogram, so the reason ends with “then parallelogram.” “If parallelogram” is backwards: it assumes what you are proving.' }; }
+  ];
+  function rbItem(c) {      // 4 IF tiles and 4 THEN tiles: the right one, the case's FIRST wrong tile (its converse or closest trap), and 2 more wrong ones
+    function tiles(right, wrong) { var rest = []; wrong.slice(1).forEach(function (x) { if (x !== right && x !== wrong[0] && rest.indexOf(x) < 0) rest.push(x); });
+      return shuffle([right, wrong[0]].concat(shuffle(rest).slice(0, 2))); }
+    var I = tiles(c.i, c.wi), T = tiles(c.t, c.wt);
+    return { L: c.L, f: c.f, g: c.g, st: c.st, I: I, T: T, ri: I.indexOf(c.i), rt: T.indexOf(c.t), why: c.why };
+  }
+  function rbReason(it) { return it.I[it.ri] + ', ' + it.T[it.rt] + '.'; }
+  GAMES.reason = { title: 'Reason Builder', icon: '🧱', rounds: 10, secs: 45, group: 'warm',
+    blurb: 'A marked figure shows a fact, and you build the reason from If and Then tiles (“If midpoint, then two ≅ segments”). Great practice for the gold Theorem Sheet on the final.',
+    how: ['The board shows a figure, what is given, and a statement.', 'Build the reason: pick one IF tile and one THEN tile.', 'Each right tile is worth half a point. Watch out for converses: the right words in the wrong order!', 'Your team scores by how many of you build it right.'],
+    deck: function (n) { var ks = []; while (ks.length < n) ks = ks.concat(shuffle(range(RCASE.length))); return ks.slice(0, n).map(function (k) { return rbItem(RCASE[k]()); }); },
+    ask: function (it) { return { text: 'Given: ' + it.g + ' Statement: ' + it.st + '. Build the reason.', g: it.g, st: it.st, I: it.I, T: it.T, f: it.f }; },
+    right: function (it, v) { if (!v) return 0; return (v.i === it.ri ? 0.5 : 0) + (v.t === it.rt ? 0.5 : 0); },
+    label: function (it, v) { if (!v) return ''; return (v.i != null ? 'IF ' + LET[v.i] : '') + (v.i != null && v.t != null ? ' + ' : '') + (v.t != null ? 'THEN ' + (v.t + 1) : ''); },
+    score: function (it, G, st) { var full = 0, half = 0, self = this; Object.keys(G.ans || {}).forEach(function (id) { var r = self.right(it, G.ans[id]); if (r >= 1) full++; else if (r > 0) half++; });
+      var r = std(it, G, st); if (!G.solo) r.note = '🧱 ' + full + ' built the whole reason · ' + half + ' got half'; return r; },
+    reveal: function (it) { return { ans: 'Reason: ' + rbReason(it), rule: strip(it.why), src: src(it.L) }; },
+    board: function (it, el, G) {
+      el.innerHTML = '<div class="small mute">🧱 Build the reason</div><div class="cgtwo cgtwo2"><div>' + figBox(it.f, 'cgsmall') + '</div><div><div class="cgpq"><b>Given:</b> ' + rich(it.g) + '<br><b>Statement:</b> <span class="rbst">' + rich(it.st) + '</span><br><b>Reason:</b> <i>If … , then … .</i></div>' +
+        '<div class="rbcols"><div><h4>IF</h4>' + it.I.map(function (x, k) { return '<div class="rbt" data-i="' + k + '"><b>' + LET[k] + '.</b> ' + esc(x) + ',</div>'; }).join('') + '</div><div><h4>THEN</h4>' + it.T.map(function (x, k) { return '<div class="rbt" data-t="' + k + '"><b>' + (k + 1) + '.</b> ' + esc(x) + '.</div>'; }).join('') + '</div></div></div></div>' +
+        '<p class="cgbig">📱 Pick one IF tile and one THEN tile on your device.</p>'; },
+    showBoard: function (it, el, G) { var ci = {}, ct = {}, n = 0;
+      Object.keys(G.ans || {}).forEach(function (id) { var v = G.ans[id]; if (!v) return; n++; if (v.i != null) ci[v.i] = (ci[v.i] || 0) + 1; if (v.t != null) ct[v.t] = (ct[v.t] || 0) + 1; });
+      function mark(sel, attr, right, cnt) { [].forEach.call(el.querySelectorAll(sel), function (d) { var k = +d.getAttribute(attr); d.className = 'rbt ' + (k === right ? 'ok' : 'dim'); if (!G.solo && cnt[k]) d.insertAdjacentHTML('beforeend', '<div class="cgtal"><i style="width:' + Math.round(100 * cnt[k] / Math.max(1, n)) + '%"></i><span>' + cnt[k] + ' picked</span></div>'); }); }
+      mark('.rbt[data-i]', 'data-i', it.ri, ci); mark('.rbt[data-t]', 'data-t', it.rt, ct);
+      el.insertAdjacentHTML('beforeend', '<div class="cgstamp ok" style="font-size:24px">🧱 ' + esc(rbReason(it)) + '</div>'); },
+    pad: function (q, el, send, mine) { var v = mine && typeof mine === 'object' ? { i: mine.i, t: mine.t } : {};
+      function draw() {
+        el.innerHTML = figBox(q.f, 'cgpfig') + '<div class="cgpq"><b>Given:</b> ' + rich(q.g) + '<br><b>Statement:</b> ' + rich(q.st) + '</div>' +
+          '<div class="small"><b>IF</b> (pick one)</div><div class="cgpad">' + q.I.map(function (x, k) { return '<button data-i="' + k + '"' + (v.i === k ? ' class="on"' : '') + '><b>' + LET[k] + '.</b> ' + esc(x) + ',</button>'; }).join('') + '</div>' +
+          '<div class="small" style="margin-top:10px"><b>THEN</b> (pick one)</div><div class="cgpad">' + q.T.map(function (x, k) { return '<button data-t="' + k + '"' + (v.t === k ? ' class="on"' : '') + '><b>' + (k + 1) + '.</b> ' + esc(x) + '.</button>'; }).join('') + '</div>' +
+          '<div class="rbbuilt" aria-live="polite">' + (v.i != null || v.t != null ? '🧱 ' + esc(v.i != null ? q.I[v.i] : 'If …') + ', ' + esc(v.t != null ? q.T[v.t] : 'then …') + '.' : '<span class="mute">Your reason shows here.</span>') + '</div>';
+        [].forEach.call(el.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { v.i = +b.getAttribute('data-i'); send({ i: v.i, t: v.t }); draw(); }; });
+        [].forEach.call(el.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { v.t = +b.getAttribute('data-t'); send({ i: v.i, t: v.t }); draw(); }; });
+      }
+      draw(); } };
+
   function gOn(id) { try { return !window.ASLF || !window.ASLF.show || window.ASLF.show('games.' + id) !== false; } catch (e) { return true; } }      // Teacher Portal: a closed game leaves the menus
-  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['vault', 'tug', 'shortcut']], ['big', '🎲 Strategy games', ['land', 'doctor', 'sticks']], ['skill', '🧗 Skill game', ['climb']]];
+  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['vault', 'tug', 'shortcut', 'reason']], ['big', '🎲 Strategy games', ['land', 'doctor', 'sticks', 'mquad']], ['skill', '🧗 Skill game', ['climb']]];
 
 
 
@@ -925,11 +1257,12 @@
     var stage = main.querySelector('#cgstage'); FX.wire(main);
     H.conn = Conn(wsUrl(G.code, 'role=host&k=' + G.k), onMsg, function (up) { var n = main.querySelector('#cgnet'); if (n) n.innerHTML = up ? '🟢 connected' : '🟠 reconnecting…'; if (up) publish(); });
     function onMsg(m) {
-      if (m.t === 'roster') { H.on = m.on || {}; (m.ids || []).forEach(assign); if (m.r != null && m.r === rkey() && m.ans) Object.keys(m.ans).forEach(function (id) { G.ans[id] = m.ans[id]; }); save(G); publish(); side(); }
+      if (m.t === 'roster') { H.on = m.on || {}; (m.ids || []).forEach(assign); if (m.r != null && m.r === rkey() && m.ans) Object.keys(m.ans).forEach(function (id) { G.ans[id] = g.stamp ? g.stamp(m.ans[id], G.ans[id], G) : m.ans[id]; }); save(G); publish(); side(); }
       if (m.t === 'join') { H.on[m.id] = 1; if (assign(m.id)) { save(G); publish(); } side(); }
       if (m.t === 'left') { delete H.on[m.id]; side(); }
       if (m.t === 'ans' && m.r === rkey() && G.phase === 'ask') { G.lk = G.lk || {}; G.cf = G.cf || {};
         if (m.v && m.v._lk) { G.lk[m.id] = 1; G.cf[m.id] = m.v._cf || 0; m.v = m.v._v; } else if (G.lk[m.id]) return;
+        if (g.stamp) m.v = g.stamp(m.v, G.ans[m.id], G);      // a game can add what only the projector knows (Mystery Quadrilateral: how many clues were open)
         G.ans[m.id] = m.v; if (G.t0) (G.atm = G.atm || {})[m.id] = now() - G.t0; save(G); side(); }
       if (m.t === 'over') { localStorage.removeItem(KEY); stage.innerHTML = '<p>This game was closed.</p><a class="btn primary" href="#/class">New game</a>'; }
     }
@@ -1026,6 +1359,7 @@
       var rg = main.querySelector('#cgring'), fg = rg && rg.querySelector('.fg');
       if (G.phase === 'ask') { var ms = Math.max(0, G.ends - now()), left = Math.ceil(ms / 1000); tm.textContent = left; tm.classList.toggle('low', left <= 5);
         if (rg) { rg.classList.remove('off'); rg.classList.toggle('low', left <= 5); fg.setAttribute('stroke-dasharray', Math.max(0, Math.min(100, 100 * ms / (G.secs * 1000))).toFixed(1) + ' 100'); }
+        if (g.tick && g.tick(G, stage)) { save(G); publish(); }      // a game that changes during the round (Mystery Quadrilateral opens clues) tells the pads
         if (left <= 5 && left > 0 && H.lastTick !== left) { H.lastTick = left; FX.snd('tick'); } if (left <= 0) reveal(); } else { tm.textContent = ''; if (rg) rg.classList.add('off'); }
     }, 250);
     H.ping = setInterval(function () { if (H && H.G === G) H.conn.send({ a: 'ping' }); }, 25000);
@@ -1057,7 +1391,7 @@
     P.conn = Conn(wsUrl(code, 'role=p&tok=' + tok), function (m) {
       if (m.t === 'me') { P.me = m.id; }
       if (m.t === 's') { render(m.s); }
-      if (m.t === 'got' && P.s && m.r === P.s.r) { P.mine = m.v; if (m.v && m.v._lk && P.s.ph === 'ask') { lockedView(P.s); return; } var g = main.querySelector('#cgsent'); if (g) g.textContent = '✓ Sent! You can change it until time is up.'; }
+      if (m.t === 'got' && P.s && m.r === P.s.r) { P.mine = m.v; if (m.v && m.v._lk && P.s.ph === 'ask') { lockedView(P.s); return; } var g = main.querySelector('#cgsent'), gm = GAMES[P.s.g]; if (g) g.textContent = gm && gm.sent ? gm.sent : '✓ Sent! You can change it until time is up.'; }
       if (m.t === 'over') { body.innerHTML = '<p>The game is over. Thanks for playing! 🏛️</p><a class="btn" href="#/">🏠 Home</a>'; main.querySelector('#cgban').textContent = '🏁 Game over'; }
     }, function (up) { var n = main.querySelector('#cgnet'); if (n) n.textContent = up ? '🟢 connected' : '🟠 reconnecting…'; });
     P.tick = setInterval(function () { var tm = main.querySelector('#cgtm'); if (!tm || !P || !P.s || P.s.ph !== 'ask') return; var left = Math.max(0, Math.ceil((P.ends - now()) / 1000)); tm.textContent = '⏱ ' + left; }, 250);
@@ -1073,7 +1407,7 @@
       if (P.r !== s.r) { P.r = s.r; P.mine = undefined; }
       var t = s.teamOf ? s.teamOf[P.me] : null, ban = main.querySelector('#cgban'), g = GAMES[s.g];
       if (t != null) { ban.style.background = TEAMS[t][1]; ban.style.color = '#111'; ban.innerHTML = '<span>' + TEAMS[t][2] + '</span><span class="grow">' + TEAMS[t][0] + ' team</span><span>' + s.score[t] + '</span>' + (s.ph === 'ask' ? '<span id="cgtm"></span>' : ''); }
-      if (!newRound && s.ph === 'ask') return;
+      if (!newRound && s.ph === 'ask') { if (g && g.step) { var pe = body.querySelector('#cgpad'); if (pe) g.step(s.q, pe); } return; }      // same round, new state (a clue opened)
       if (s.ph === 'lobby') body.innerHTML = '<div class="cgres">' + (g ? g.icon + ' ' + esc(g.title) : '') + '</div><p style="text-align:center">You’re in! 👀 Look at the board. The game starts soon.</p>' + (g ? '<ol class="small">' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '');
       else if (s.ph === 'ask' && g) { body.innerHTML = '<div class="small">Round ' + s.n + ' of ' + s.of + '</div><div id="cgpad"></div><div class="cgsent" id="cgsent" role="status"></div>';
         var mine = P.mine && P.mine._lk ? P.mine._v : P.mine;
@@ -1097,7 +1431,7 @@
   // Best scores stay on this device (SOLOK).
   // =====================================================================================================
   var SOLOK = 'aslcool-geometry-solo', SOLO_SKIP = {};
-  var SOLO_NOTE = { vault: 'Secret 💎 diamond rounds still count double.', tug: 'You pull for Red every round. Answer quickly for a small speed bonus.', shortcut: 'You start with 10 chips. Bet more when you are sure.', land: 'Test one point in each choice before you pick.', doctor: 'Find the line with the wrong reason, or say it has no mistake.', sticks: 'Your score is the perimeter of every real triangle you make.', climb: 'Bank often to keep your points safe, or keep climbing for bigger ones.' };
+  var SOLO_NOTE = { vault: 'Secret 💎 diamond rounds still count double.', tug: 'You pull for Red every round. Answer quickly for a small speed bonus.', shortcut: 'You start with 10 chips. Bet more when you are sure.', land: 'Test one point in each choice before you pick.', doctor: 'Find the line with the wrong reason, or say it has no mistake.', sticks: 'Your score is the perimeter of every real triangle you make.', climb: 'Bank often to keep your points safe, or keep climbing for bigger ones.', mquad: 'No timer: you choose when to show the next clue. Check early for more points, or show more clues to play it safe.', reason: 'Pick one IF tile and one THEN tile. Each right tile is worth half a point.' };
   function soloBest() { try { return JSON.parse(localStorage.getItem(SOLOK) || '{}'); } catch (e) { return {}; } }
   function soloIds() { var out = []; GROUPS.forEach(function (gr) { gr[2].forEach(function (id) { if (!SOLO_SKIP[id] && gOn(id)) out.push(id); }); }); return out; }
   function solo(main, gid) {

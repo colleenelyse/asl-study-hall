@@ -227,8 +227,8 @@
         items: U(n).lessons.map(function (L) { return T('#/l/' + L.id, ui(n), 'Lesson ' + L.id + ': ' + esc(L.h), tstat(L.id).label); }) };
     });
     var gOff = AF && AF.show && AF.show('games') === false;
-    var games = [['vault', '🔐', 'Angle Vault'], ['tug', '🪢', 'Angle Pair Tug-of-War'], ['shortcut', '⚖️', 'Shortcut Showdown'], ['land', '🎯', 'Land the Shape'], ['doctor', '🩺', 'Proof Doctor'], ['sticks', '🪵', 'Stick Gamble'], ['climb', '🧗', 'Coordinate Climb']];
-    var solo = (gOff ? [] : games.map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }))
+    var games = [['vault', '🔐', 'Angle Vault'], ['tug', '🪢', 'Angle Pair Tug-of-War'], ['shortcut', '⚖️', 'Shortcut Showdown'], ['reason', '🧱', 'Reason Builder'], ['land', '🎯', 'Land the Shape'], ['doctor', '🩺', 'Proof Doctor'], ['sticks', '🪵', 'Stick Gamble'], ['mquad', '🕵️', 'Mystery Quadrilateral'], ['climb', '🧗', 'Coordinate Climb']];
+    var solo = (gOff ? [] : games.map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }).concat(window.GEOCROOK && on('games.crook') ? [T('#/crook', '🚪', 'Crook Crossing', 'Puzzle: set the angles so the path reaches the door')] : []))
       .concat(summitOn() ? [T('#/summit', '⛰️', 'Summit or Sea Floor', 'Solve for coordinates to climb or dive')] : [], arcadeTiles('').map(function (t) { return T(t.href, t.icon || '🕹️', t.name, t.sub); }));
     var labs = Object.keys(GEO.labs || {}).length && on('labs'), proof = GEO.labs && GEO.labs.proof && uOpen(GEO.labs.proof.u), steps = stepsFor().length > 0;
     function clean(list) { return list.filter(Boolean); }
@@ -345,7 +345,7 @@
     app.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-fc'); save(); homeAll(); var t = app.querySelector('.label.sec'); if (window.KIT && KIT.announce) KIT.announce(store.course === 'other' ? 'Showing every unit' : 'Showing ' + COURSES[store.course].name + ' units'); }; });
   }
   /* 2026-12-14 Colleen's picture set (geometry-site-visual-web-ready-01): a picture for each lesson and for the main study tools. Decorative (alt=""). */
-  var FPIC = { '#/ready': 'progress', '#/sheet': 'formula-sheet', '#/word': 'real-world-problems', '#/daily': 'daily-practice', '#/missed': 'missed-questions', '#/cards': 'flashcards', '#/labs': 'interactive-labs', '#/steps': 'step-by-step', '#/final': 'final-review' };
+  var FPIC = { '#/ready': 'progress', '#/sheet': 'formula-sheet', '#/word': 'real-world-problems', '#/daily': 'daily-practice', '#/missed': 'missed-questions', '#/cards': 'flashcards', '#/labs': 'interactive-labs', '#/steps': 'step-by-step', '#/final': 'final-review', '#/crook': 'crook-crossing' };
   function fpic(key, cls) { return '<img class="' + (cls || 'fpic') + '" src="img/features/' + key + '.webp" alt="" loading="lazy" width="96" height="64">'; }
   function lpic(id, big) { return LESS[id] ? '<img class="' + (big ? 'lban' : 'lthumb') + '" src="img/lessons/' + String(id).replace('.', '-') + '.webp" alt="" loading="lazy" width="' + (big ? 240 : 72) + '" height="' + (big ? 160 : 48) + '">' : ''; }
   function way(href, icon, b, small) { var fk = FPIC[href] || (icon === 'game' ? 'games' : ''); return '<a class="way' + (fk ? ' wpic' : '') + '" href="' + href + '">' + (fk ? fpic(fk) : '<span class="wi">' + I(icon) + '</span>') + '<span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
@@ -1007,7 +1007,8 @@
     sm += arcadeTiles('').map(function (t) { return way(t.href, 'game', t.name, t.sub + ' (every open unit)'); }).join('');      // 2026-12-11 shared Arcade
     if (off && !sm) return '';
     return '<div class="label sec">Games</div><div class="ways">' + (off ? '' :
-      way('#/solo', 'game', 'Play Solo', 'Seven geometry games, at your own pace') +
+      way('#/solo', 'game', 'Play Solo', 'Nine geometry games, at your own pace') +
+      (window.GEOCROOK && on2('games.crook') ? way('#/crook', 'game', 'Crook Crossing', 'A 12-level puzzle: set the angles so the bent path lands on the door') : '') +
       way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
       way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector')) + sm + '</div>';
   }
@@ -1015,7 +1016,7 @@
     function go() { if (window.GEOGAMES) window.GEOGAMES[which](app); else page('<div class="card">The games could not load. Check the internet and try again.</div>', 'Games'); }
     if (window.GEOGAMES) return go();
     app.innerHTML = '<div class="card">Loading the games…</div>';
-    var sc = document.createElement('script'); sc.src = 'class.js?v=1'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'class.js?v=2'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
   }
   function picStyle(v) { var K = 'aslcool-geometry-picstyle'; try { if (v) localStorage.setItem(K, v); return localStorage.getItem(K) || 'photo'; } catch (e) { return v || 'photo'; } }
   /* ================= SUMMIT OR SEA FLOOR (2026-12-11, Colleen's idea): kit/summit-core.js + summit-pack.js ================= */
@@ -1085,6 +1086,7 @@
       case 'class': return classGames('host');
       case 'join': return classGames('join');
       case 'solo': return classGames('solo');
+      case 'crook': return window.GEOCROOK && on2('games.crook') ? GEOCROOK.run(app, wordH()) : home();      // 2026-12-14 Crook Crossing (crook.js)
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'summit': return summitPage();
       case 'word': return GEO.words && on2('word') ? (p[1] ? GEO.words.run(wordH(), p[1]) : GEO.words.list(wordH())) : home();

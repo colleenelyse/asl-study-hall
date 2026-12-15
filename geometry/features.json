@@ -1138,6 +1138,39 @@
     ]
   },
   {
+   "id": "games.mquad",
+   "name": "Game: Mystery Quadrilateral",
+   "short": "Mystery Quadrilateral",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/mquad"
+   ]
+  },
+  {
+   "id": "games.reason",
+   "name": "Game: Reason Builder",
+   "short": "Reason Builder",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/reason"
+   ]
+  },
+  {
+   "id": "games.crook",
+   "name": "Game: Crook Crossing (solo puzzle)",
+   "short": "Crook Crossing",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "crook"
+   ]
+  },
+  {
    "id": "summit",
    "name": "Summit or Sea Floor (coordinate climbing game)",
    "kind": "section",
