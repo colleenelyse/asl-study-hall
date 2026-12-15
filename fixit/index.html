@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fix It: Home Repair and Design Math · asl.cool</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<link rel="stylesheet" href="../kit/kit.css?v=1">
+<style>
+:root{color-scheme:dark;--k-accent:#ff9a3c;--k-accent-ink:#2a1300;--k-accent-soft:rgba(255,154,60,.15)}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--k-font);background:var(--k-bg);color:var(--k-ink);font-size:var(--k-t-body);line-height:var(--k-lh)}
+button{font:inherit;color:inherit}
+a{color:#ffc58f}
+:focus-visible{outline:3px solid var(--k-accent);outline-offset:2px}
+header{background:#0c0d1f;border-bottom:4px solid;border-image:linear-gradient(90deg,#f2668b 0 20%,#f5c537 20% 40%,#3ecf8e 40% 60%,#a685f2 60% 80%,#4ab0f5 80%) 1}
+.hin{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.home{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;flex:1;min-width:0}
+.home img{width:48px;height:48px}
+.home h1{font-size:24px;margin:0;line-height:1.1}
+.home .sub{display:block;font-size:14px;color:var(--k-mute)}
+@media (max-width:600px){.home img{width:38px;height:38px}.home h1{font-size:19px}.home .sub{font-size:12px}}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--k-surface);border:1px solid var(--k-line);border-radius:var(--k-radius);padding:16px;margin:0 0 16px}
+h2{font-size:var(--k-t-title);margin:0 0 8px;line-height:1.2}
+.lead{color:var(--k-mute);margin:0 0 16px;max-width:70ch}
+.label{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--k-mute);margin:24px 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hero{background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(74,176,245,.14))}
+.hero .big{font-size:22px;font-weight:800;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pj{display:flex;gap:12px;align-items:flex-start;background:var(--k-surface);border:1px solid var(--k-line);border-radius:var(--k-radius);padding:14px 16px;color:var(--k-ink);text-decoration:none}
+.pj:hover{border-color:var(--k-accent)}
+.pj .ic{font-size:30px;line-height:1}
+.pj b{display:block;font-size:18px}
+.pj small{display:block;color:var(--k-mute);font-size:14px;margin:2px 0 6px}
+.stars{color:#f5c537;letter-spacing:2px}.stars .off{color:#4a4f7d}
+.play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.play{grid-template-columns:1fr}}
+.fx-svg{width:100%;height:auto;max-height:340px;display:block;border-radius:10px}
+.tip{border-left:6px solid var(--k-accent);background:var(--k-accent-soft);border-radius:10px;padding:10px 14px;margin:0 0 12px}
+.steps{margin:8px 0 0;padding-left:22px}.steps li{margin:3px 0}
+.foot{color:var(--k-mute);font-size:14px;text-align:center;margin:32px 0 8px}
+</style>
+</head>
+<body>
+<header><div class="hin"><a class="home" href="#/"><img src="../img/logo-512.png" alt=""><span><h1>Fix It</h1><span class="sub">Home repair and design math you’ll actually use</span></span></a></div></header>
+<main id="app"><div class="card">Loading…</div></main>
+<script src="../kit/voice.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script>
+(function () {
+  var F = window.FIXIT, app = document.getElementById('app'), KEY = 'aslcool-fixit-v1', st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  st.stars = st.stars || {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function stars(k) { var h = '<span class="stars" aria-label="' + k + ' of 3 stars">'; for (var i = 0; i < 3; i++) h += i < k ? '★' : '<span class="off">★</span>'; return h + '</span>'; }
+  function proj(id) { return F.PROJECTS.filter(function (p) { return p.id === id; })[0]; }
+  function kinds(id) { return Object.keys(F.KINDS).filter(function (k) { return F.KINDS[k].proj === id; }); }
+  function say(t) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(String(t).replace(/−/g, 'minus '))); } catch (e) {} }
+  function page(h, t) { app.innerHTML = h; document.title = (t ? t + ' · ' : '') + 'Fix It · asl.cool'; window.scrollTo(0, 0); }
+  function make(k, seed) { var r = F.R(seed), t = null, i = 0; while (!t && i++ < 400) t = F.KINDS[k].gen(r); return t; }
+
+  function home() {
+    var done = F.PROJECTS.filter(function (p) { return st.stars[p.id]; }).length, cur = st.cur && proj(st.cur.p);
+    var h = '<section class="card hero"><p class="big">Someday you’ll tile a floor, paint a room, or build a ramp for Grandma.</p><p style="margin:0">Each project below is real math with real rules pros use: how much to buy, how to space it, and how to keep it safe. New numbers every time.</p></section>';
+    if (cur) h += '<div class="k-next"><p class="k-why">Continue Learning: ' + esc(cur.name) + ' · problem ' + (st.cur.i + 1) + ' of 5</p><a class="k-btn k-primary" href="#/p/' + cur.id + '/go">Continue</a></div>';
+    h += '<div class="label">Projects · ' + done + ' of ' + F.PROJECTS.length + ' done</div><div class="grid">' + F.PROJECTS.map(function (p) {
+      return '<a class="pj" href="#/p/' + p.id + '"><span class="ic" aria-hidden="true">' + p.icon + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.skill) + '</small>' + stars(st.stars[p.id] || 0) + '</span></a>';
+    }).join('') + '</div><p class="foot">Prices and tax rates in these problems are made up. Your progress is saved in this browser only.</p>';
+    page(h);
+  }
+  function intro(id) {
+    var p = proj(id); if (!p) return home();
+    page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← All Projects</a><span class="k-name">Fix It · <b>' + esc(p.name) + '</b></span></div><h2>' + p.icon + ' ' + esc(p.name) + '</h2><p class="lead">' + esc(p.why) + '</p>' +
+      '<div class="tip"><b>Pro tip:</b> ' + esc(p.tip) + '</div><p class="mute">Math you’ll use: ' + esc(p.skill) + '. Five problems, new numbers each time. Wrong answers show you why, with every step.</p>' +
+      '<div class="k-next"><p class="k-why">Ready?</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '/go">Start the Project</a><a class="k-btn k-tertiary" href="#/">All Projects</a></div></div>', p.name);
+  }
+  function run(id) {
+    var p = proj(id); if (!p) return home();
+    if (!st.cur || st.cur.p !== id) { var ks = kinds(id), plan = []; for (var i = 0; i < 5; i++) plan.push([ks[i % ks.length], Math.floor(Math.random() * 1e9)]); plan.sort(function () { return Math.random() - 0.5; }); st.cur = { p: id, i: 0, right: 0, plan: plan }; save(); }
+    show(p, null);
+  }
+  function show(p, prac) {
+    var c = st.cur, slot = c.plan[c.i], t = prac ? make(prac[0], prac[1]) : make(slot[0], slot[1]);
+    var order = t.ch.map(function (_, k) { return k; }).sort(function () { return Math.random() - 0.5; });
+    page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/p/' + p.id + '">← ' + esc(p.name) + '</a><span class="k-name">Fix It · <b>' + esc(p.name) + '</b></span><span class="k-prog">' + (prac ? 'Practice' : 'Problem ' + (c.i + 1) + ' of 5') + '</span></div><div class="k-track"><i style="width:' + Math.min(100, c.i / 5 * 100) + '%"></i></div>' +
+      '<div class="play"><div class="card">' + t.scene() + '</div><div class="card">' + (prac ? '<p class="tip" style="margin:0 0 8px">Practice: this one doesn’t change your stars.</p>' : '') + '<p class="k-q">' + esc(t.q) + '</p><button class="k-spk" id="say" type="button">🔊 <span>Read Aloud</span></button><div style="margin-top:10px">' +
+      order.map(function (k, j) { return '<button class="k-opt" data-k="' + k + '"><span class="k-l">' + 'ABCD'[j] + '</span><span>' + esc(t.ch[k].t) + '</span><span class="k-mark"></span></button>'; }).join('') + '</div><div id="fb" aria-live="polite"></div></div></div>', p.name);
+    app.querySelector('#say').onclick = function () { say(t.q); };
+    [].forEach.call(app.querySelectorAll('.k-opt'), function (b) {
+      b.onclick = function () {
+        var k = +b.dataset.k, ok = k === 0, last = prac ? c.i >= 5 : c.i === 4;
+        [].forEach.call(app.querySelectorAll('.k-opt'), function (o) { o.disabled = true; if (+o.dataset.k === 0) { o.classList.add('k-right'); o.querySelector('.k-mark').textContent = '✓ Correct'; } else if (o === b) { o.classList.add('k-wrong'); o.querySelector('.k-mark').textContent = '✗ Your pick'; } });
+        if (!prac) { if (ok) c.right++; c.i++; save(); }
+        app.querySelector('#fb').innerHTML = '<div class="k-fb ' + (ok ? 'k-ok' : 'k-no') + '"><p class="k-head">' + (ok ? '✓ Correct!' : '✗ Not quite.') + '</p>' + (ok ? '' : '<p class="k-line"><b>' + esc(t.ch[k].t) + ':</b> ' + esc(t.ch[k].why) + '</p>') +
+          '<p class="k-line"><b>The answer is ' + esc(t.ch[0].t) + '.</b> ' + esc(t.ch[0].why) + '</p><details' + (ok ? '' : ' open') + '><summary style="cursor:pointer;font-weight:700;margin-top:6px">Step by step</summary><ol class="steps">' + t.sol.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></details></div>' +
+          '<div class="k-actions">' + (ok ? '' : '<button class="k-btn k-primary" id="like">Try One Like It</button>') + '<button class="k-btn ' + (ok ? 'k-primary' : 'k-secondary') + '" id="nx">' + (last ? 'See My Results' : prac ? 'Back to the Project' : 'Next Problem') + '</button></div>';
+        var lk = app.querySelector('#like'); if (lk) lk.onclick = function () { show(p, [prac ? prac[0] : slot[0], Math.floor(Math.random() * 1e9)]); };
+        app.querySelector('#nx').onclick = function () { if (c.i >= 5) return results(p); show(p, null); };
+      };
+    });
+  }
+  function results(p) {
+    var c = st.cur, k = c.right >= 5 ? 3 : c.right === 4 ? 2 : c.right === 3 ? 1 : 0, old = st.stars[p.id] || 0;
+    if (k > old) st.stars[p.id] = k; st.cur = null; save();
+    var i = F.PROJECTS.indexOf(p), nx = F.PROJECTS[i + 1];
+    page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← All Projects</a><span class="k-name">Fix It · <b>' + esc(p.name) + '</b></span></div><div class="card k-results"><p class="k-score">' + c.right + ' of 5 right · ' + stars(k) + '</p><p class="k-sub">' +
+      (k === 3 ? 'Job done right. You’d pass inspection.' : k ? 'Solid work. Do it again for 3 stars.' : 'Every pro re-measures. Read the steps and try again.') + (k > old ? ' New best!' : '') + '</p></div>' +
+      '<div class="k-next"><p class="k-why">Recommended next: ' + (nx ? esc(nx.name) + '.' : 'pick any project for more practice.') + '</p><div class="row">' + (nx ? '<a class="k-btn k-primary" href="#/p/' + nx.id + '">Next: ' + esc(nx.name) + '</a>' : '') + '<a class="k-btn k-secondary" href="#/p/' + p.id + '/go">Do ' + esc(p.name) + ' Again</a><a class="k-btn k-tertiary" href="#/">All Projects</a></div></div>', p.name);
+  }
+  function route() {
+    var q = (location.hash || '#/').replace(/^#\/?/, '').split('/');
+    if (q[0] === 'p' && q[2] === 'go') return run(q[1]);
+    if (q[0] === 'p') return intro(q[1]);
+    home();
+  }
+  window.addEventListener('hashchange', function () { route(); var h = app.querySelector('h2,.k-q'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });
+  route();
+})();
+</script>
+<script src="../kit/contact.js?v=2" data-site="Fix It: Home Repair and Design Math" defer></script>
+</body>
+</html>
