@@ -344,6 +344,105 @@ GEO.photos = {
 };
 
 /* Cartoon versions (Colleen's cartoon batches 1 to 4, 2026-12-11): img/cartoon/NAME.jpg, same names as the photos. A photo with a cartoon gets a Photo / Cartoon switch; entries marked only: 'cartoon' have no photo yet. */
+/* 2026-12-14 Unit 7 and lesson 3.7 photos (Colleen's geometry-unit7-group-B and crook-supplemental zips) */
+GEO.photos['3.7'] = [
+  { src: 'crook-bike-path', alt: 'Seen from above: two straight gray paths across a lawn, joined by a red brick path that bends to a sharp point between them.',
+    cap: 'The red path bends between two <b>parallel</b> paths. That is a <b>crook</b>: the angle at the bend equals the two outer angles added together.',
+    q: 'The red path makes a 30° angle with the top path and a 50° angle with the bottom path. How big is the angle at the bend?',
+    a: '80°. Draw a helper line through the bend, parallel to the paths. Alternate interior angles copy the 30° and the 50° to the bend, and 30 + 50 = 80.' },
+  { src: 'bent-handrail', alt: 'A metal rail bent into a sharp point, attached between two parallel wooden shelves on a white wall.',
+    cap: 'Same idea on a wall: the shelves are parallel, so the bend angle is the top angle plus the bottom angle.',
+    q: 'The bend is 95° and the rail makes a 40° angle with the top shelf. What angle does it make with the bottom shelf?',
+    a: '55°. The bend is the sum of the two outer angles, so 95 − 40 = 55.' },
+  { src: 'crook-pipe', alt: 'Two straight black pipes run left to right; a copper pipe with one elbow connects them.',
+    cap: 'Plumbers make crooks too. The copper pipe turns once between two <b>parallel</b> pipes.',
+    q: 'Why do the two black pipes have to be parallel for the crook trick to work?',
+    a: 'The trick uses alternate interior angles, and they are ≅ only when the lines are parallel. If the pipes were not parallel, the bend would not equal the sum of the two angles.' }
+];
+GEO.photos['7.1'] = [
+  { src: 'parallelogram-panel', alt: 'A flat green panel shaped like a slanted parallelogram, lying on light wood.',
+    cap: 'Both pairs of opposite edges are <b>parallel</b>, so the panel is a <b>parallelogram</b>. Its opposite sides are also ≅.',
+    q: 'One corner of the panel measures 62°. What are the other three angles?',
+    a: '118°, 62°, and 118°. If parallelogram, then consecutive angles are supplementary (180 − 62 = 118), and opposite angles are ≅.' },
+  { src: 'slanted-parking', alt: 'Seen from above: a row of slanted parking spaces painted with white lines on dark pavement.',
+    cap: 'Slanted parking spaces are parallelograms: the painted slanted lines are parallel, and so are the front and back lines.',
+    q: 'One parking space has a 65° corner. What is the corner next to it along the same painted line?',
+    a: '115°. If parallelogram, then consecutive angles are supplementary: 180 − 65 = 115.' }
+];
+GEO.photos['7.2'] = [
+  { src: 'rectangle-picture-frame', alt: 'An empty rectangular wooden picture frame hanging on a white wall.',
+    cap: 'A rectangle is a parallelogram with four right angles. Its <b>diagonals are ≅</b>, which is how framers check that a frame is square.',
+    q: 'One diagonal of the frame measures 30 inches. How long is the other diagonal, and how far is the center from each corner?',
+    a: '30 inches and 15 inches. If rectangle, then the diagonals are ≅. If parallelogram, then the diagonals bisect each other, so each half is 30 ÷ 2 = 15.' },
+  { src: 'barn-door-brace', alt: 'A green rectangular sliding barn door on a black track, with one wooden brace running corner to corner.',
+    cap: 'The brace runs from one corner of the door to the opposite corner. It is a <b>diagonal</b> of the rectangle.',
+    q: 'The brace makes a 35° angle with the bottom of the door. What angle does it make with the side of the door at that same corner?',
+    a: '55°. If rectangle, then all four angles are right angles, so 90 − 35 = 55.' },
+  { src: 'tv-screen', alt: 'A flat black TV screen on a light wall, seen straight on.',
+    cap: 'TV sizes are measured along a <b>diagonal</b>, from one corner to the opposite corner.',
+    q: 'Why does it not matter which diagonal the store measures?',
+    a: 'If rectangle, then the diagonals are ≅, so both diagonals are the same length.' }
+];
+GEO.photos['7.3'] = [
+  { src: 'rhombus-mosaic', alt: 'One blue glazed tile shaped like a tall rhombus on a cream stone wall.',
+    cap: 'All four sides of this tile are ≅, so it is a <b>rhombus</b>. Its corners are not right angles, so it is not a square.',
+    q: 'If you drew both diagonals of the tile, what angle would they make where they cross?',
+    a: '90°. If rhombus, then the diagonals are ⊥.' },
+  { src: 'diamond-sign', alt: 'A blank yellow diamond-shaped road sign on a metal post against a blue sky.',
+    cap: 'A diamond road sign is really a <b>square</b> turned on its corner: four ≅ sides and four right angles.',
+    q: 'Is the sign a rhombus, a rectangle, or both?',
+    a: 'Both. It is a square, so it has four ≅ sides (a rhombus) and four right angles (a rectangle).' },
+  { src: 'square-floor-mat', alt: 'A dark green square mat on a light wood floor, seen from above.',
+    cap: 'A <b>square</b> has every property of a rectangle and every property of a rhombus.',
+    q: 'Each side of the mat is 3 feet. What is its perimeter, and what angle does a diagonal make with a side?',
+    a: '12 feet (4 × 3), and 45°. If square, then the diagonals bisect the 90° corners: 90 ÷ 2 = 45.' },
+  { src: 'square-garden-bed', alt: 'A square wooden raised garden bed with a few small plants, on green grass, seen from above.',
+    cap: 'Gardeners run string from corner to corner to find the exact center of a square bed.',
+    q: 'Where do the two strings cross, and at what angle?',
+    a: 'At the center of the bed, at 90°. If square, then the diagonals bisect each other and are ⊥.' }
+];
+GEO.photos['7.4'] = [
+  { src: 'toy-kite-frame', alt: 'A blue diamond kite lying on a wood floor, seen from above, with a long stick and a shorter cross stick.',
+    cap: 'The two sticks are the kite\'s <b>diagonals</b>. They cross at a right angle.',
+    q: 'Which stick gets cut into two ≅ halves where they cross?',
+    a: 'The shorter cross stick. If kite, then the diagonals are ⊥, and the long diagonal (the line of symmetry) cuts the other diagonal in half.' },
+  { src: 'kite-pendant', alt: 'A gold kite-shaped ornament with a flower design, on cream fabric.',
+    cap: 'A kite has <b>two pairs of consecutive ≅ sides</b>: two short sides on top and two long sides on the bottom.',
+    q: 'The two top edges are 13 cm each and the two bottom edges are 20 cm each. What is the perimeter?',
+    a: '66 cm: 13 + 13 + 20 + 20 = 66. If kite, then two pairs of consecutive sides are ≅.' }
+];
+GEO.photos['7.5'] = [
+  { src: 'trapezoid-classroom-table', alt: 'A wooden classroom table top shaped like a trapezoid, seen from above on a gray tile floor.',
+    cap: 'Classroom tables like this are <b>trapezoids</b>: exactly one pair of parallel sides (the bases).',
+    q: 'One angle along a slanted side is 60°. What is the other angle along that same side?',
+    a: '120°. If trapezoid, then the upper and lower base angles along a leg are supplementary: 180 − 60 = 120.' },
+  { src: 'trapezoid-flower-pot', alt: 'A terracotta flower pot with a green plant, seen from the side: wide at the top and narrower at the bottom.',
+    cap: 'From the side, the pot is an <b>isosceles trapezoid</b>: both slanted sides are ≅.',
+    q: 'Each bottom corner of the pot\'s outline is 100°. What is each top corner?',
+    a: '80°. If isosceles trapezoid, then the base angles are ≅, and the angles along a leg add to 180°: 180 − 100 = 80.' },
+  { src: 'trapezoid-fence-midsegment', alt: 'A wooden trapezoid-shaped frame against a white wall, with a middle rail halfway up.',
+    cap: 'The middle rail joins the <b>midpoints</b> of the two slanted sides. That segment is the trapezoid\'s <b>midsegment</b>.',
+    q: 'The top rail is 8 feet and the bottom rail is 14 feet. How long is the middle rail?',
+    a: '11 feet. A trapezoid\'s midsegment is the average of the two bases: (8 + 14) ÷ 2 = 11.' },
+  { src: 'stage-apron', alt: 'An empty wooden stage floor shaped like a trapezoid, with red curtains behind it.',
+    cap: 'The front of this stage is a trapezoid, wider at the audience edge.',
+    q: 'Which two edges are the bases, and which are the legs?',
+    a: 'The front edge and the back edge are the bases (they are parallel). The two slanted sides are the legs.' },
+  { src: 'bridge-truss', alt: 'A steel truss footbridge over a creek, seen from the side: a long bottom beam, a shorter top beam, and slanted ends.',
+    cap: 'The outline of the bridge is a trapezoid, with triangles inside for strength.',
+    q: 'The bottom-left corner of the outline is 50°. What is the top-left corner?',
+    a: '130°. The top and bottom beams are parallel, so the angles along a slanted end are supplementary: 180 − 50 = 130.' }
+];
+GEO.photos['7.8'] = [
+  { src: 'stop-sign', only: 'cartoon', alt: 'A cartoon red stop sign shaped like an octagon, on a metal post.',
+    cap: 'A stop sign is a <b>regular octagon</b>: 8 ≅ sides and 8 ≅ angles.',
+    q: 'What does each angle of the stop sign measure?',
+    a: '135°. The angles add to (8 − 2) · 180 = 1080°, and 1080 ÷ 8 = 135.' },
+  { src: 'honeycomb', only: 'cartoon', alt: 'A cartoon honeycomb of six-sided wax cells.',
+    cap: 'Each cell is a <b>regular hexagon</b>, and three cells meet at every corner.',
+    q: 'Why do three hexagons fit around one point with no gaps?',
+    a: 'Each angle of a regular hexagon is (6 − 2) · 180 ÷ 6 = 120°, and 3 × 120 = 360°, a full turn.' }
+];
 GEO.cartoons = { 'bicycle-wheel': 1, 'broken-tree': 1, 'cardboard-box': 1, 'diamond-kite': 1, 'ferris-wheel': 1, 'flagpole-person-shadow': 1, 'ladder-wall': 1, 'pizza-slice': 1,
   'railroad-tracks': 1, 'rectangular-garden': 1, 'running-track': 1, 'soda-can': 1, 'street-intersection': 1, 'telephone-pole-wire': 1, 'triangular-tent': 1, 'wheelchair-ramp': 1,
   'tree-person-shadow': 1, 'flying-kite': 1, 'hot-air-balloon': 1, 'pizza-single-slice': 1, 'swimming-pool-deck': 1, 'triangular-sign-brace': 1,

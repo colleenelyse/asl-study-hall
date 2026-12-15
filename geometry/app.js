@@ -84,6 +84,9 @@
   });
   function qOf(filter) { var out = []; for (var k in Q) if (uOpen(Q[k].u) && !qo(Q[k].q) && filter(Q[k])) out.push(Q[k]); return out; }
   var CSHORT = { prep: 'Prep', accel: 'Accel', honors: 'Honors' };
+  /* 2026-12-14 unit covers (Colleen's geometry-unit-covers-batch-01): decorative, so alt is empty; the tile text names the unit */
+  var COVER = { 1: 'tools-of-geometry', 2: 'proofs-and-reasoning', 3: 'parallel-perpendicular-lines', 5: 'congruent-triangles', 6: 'triangle-relationships', 7: 'quadrilaterals' };
+  function ucover(n, big) { return COVER[n] ? (big ? '<div class="ubanner"><img src="img/covers/' + COVER[n] + '.webp" alt="" width="1536" height="1024"></div>' : '<img class="ucov" src="img/covers/' + COVER[n] + '.webp" alt="" loading="lazy" width="120" height="80">') : ''; }
   function classesOf(id) { return Object.keys(COURSES).filter(function (k) { return COURSES[k].units.some(function (u) { return u.les.indexOf(id) >= 0; }); }); }
   function ctags(id) {      // 2026-12-14 Colleen: tags show which LTHS classes have this lesson in Semester 1
     if (!on2('myclass')) return '';
@@ -280,7 +283,7 @@
   function cunitPage(k) {
     var c = course(), cu = cunit(k); if (!c || !cu) return homeAll();
     var ids = cles(cu), n = ids.length ? LESS[ids[0]].u : 1, rd = ids.filter(function (id) { return store.read[id]; }).length, best = store.best['c' + store.course + cu.k];
-    var h = back('#/', 'Home') + '<div class="card" style="--uc:' + uc(n) + '"><div class="un" style="color:' + uc(n) + '">' + esc(c.name) + '</div><h2>Unit ' + esc(cu.k) + ': ' + esc(cu.name) + '</h2><p class="mute">' + rd + ' of ' + ids.length + ' lessons read</p>' +
+    var h = back('#/', 'Home') + ucover(n, 1) + '<div class="card" style="--uc:' + uc(n) + '"><div class="un" style="color:' + uc(n) + '">' + esc(c.name) + '</div><h2>Unit ' + esc(cu.k) + ': ' + esc(cu.name) + '</h2><p class="mute">' + rd + ' of ' + ids.length + ' lessons read</p>' +
       (ids.length ? '<ul class="list" style="--uc:' + uc(n) + '">' + ids.map(function (id) { var x = LESS[id].L; return '<li class="litem"><span class="lnum">' + id + '</span><span class="lname"><a href="#/l/' + id + '">' + esc(x.h) + '</a></span>' + badge(tstat(id)) +
         '<span class="row"><a class="k-btn k-secondary" href="#/l/' + id + '">Lesson</a><a class="k-btn k-secondary" href="#/p/' + id + '">Practice</a></span></li>'; }).join('') + '</ul>' : '<p>Your teacher hasn\'t opened these lessons yet.</p>') + '</div>' +
       (ids.length ? '<div class="k-next"><p class="k-why">Mixed Practice shows a hint and the steps after every question. The Practice Test saves your answers for the end.</p><div class="row">' + btn('#/cp/' + cu.k, 'Mixed Practice', 'primary') + btn('#/ct/' + cu.k, 'Unit ' + esc(cu.k) + ' Practice Test', 'secondary') + '</div>' + (best != null ? '<p class="mute">Practice Test best: ' + best + '%</p>' : '') + '</div>' : '');
@@ -304,7 +307,7 @@
     return '<div class="label sec">' + esc(c.name) + ' units <a class="k-btn k-tertiary" href="#/myclass" style="font-size:.85rem">Change my class</a></div><div class="units">' + c.units.map(function (cu) {
       var ids = cles(cu), n = ids.length ? LESS[ids[0]].u : 1, rd = ids.filter(function (id) { return store.read[id]; }).length;
       if (!ids.length) return '';
-      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/c/' + cu.k + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + esc(cu.k) + '</div><h3>' + esc(cu.name) + '</h3><p>' + ids.map(function (id) { return esc(LESS[id].L.h); }).join(' · ') + '</p>' +
+      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/c/' + cu.k + '">' + (ucover(n) || '<span class="bigic">' + uicon(n, 34) + '</span>') + '<div><div class="un">Unit ' + esc(cu.k) + '</div><h3>' + esc(cu.name) + '</h3><p>' + ids.map(function (id) { return esc(LESS[id].L.h); }).join(' · ') + '</p>' +
         '<span class="k-status ' + (rd === ids.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + ids.length + ' lessons read</span></div></a>';
     }).join('') + '</div>';
   }
@@ -322,7 +325,7 @@
     h += '<div class="label sec">' + (course() ? 'Every unit on this site' : 'Units') + '</div><div class="units">' + ALLU.map(function (n) {
       var u = UNITS[n], L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length, best = store.best['t' + n];
       if (!ready(n)) return '<div class="utile" style="--uc:' + uc(n) + ';opacity:.6"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>Coming soon.</p></div></div>';
-      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + (on2('myclass') ? ' · ' + (uClasses(n).length ? (uClasses(n).length === 3 ? 'All classes' : uClasses(n).map(function (k) { return CSHORT[k]; }).join(' · ')) : 'Not on the Semester 1 final') : '') + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
+      return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '">' + (ucover(n) || '<span class="bigic">' + uicon(n, 34) + '</span>') + '<div><div class="un">Unit ' + n + (on2('myclass') ? ' · ' + (uClasses(n).length ? (uClasses(n).length === 3 ? 'All classes' : uClasses(n).map(function (k) { return CSHORT[k]; }).join(' · ')) : 'Not on the Semester 1 final') : '') + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
         '<span class="k-status ' + (rd === L.length && L.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + L.length + ' lessons read</span>' + (best != null ? ' <span class="k-status k-done">Test best: ' + best + '%</span>' : '') + '</div></a>';
     }).join('') + '</div>';
     h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
@@ -368,7 +371,7 @@
     ] };
     if (labs.length > 6) hub.simCap = 4;
     if (sec && !KHUB.has(hub, sec)) sec = '';
-    var h = back(sec ? '#/u/' + n : '#/', sec ? 'Unit ' + n : 'All Units') + '<div class="uhead" style="--uc:' + uc(n) + '"><span class="bigic">' + uicon(n, sec ? 28 : 40) + '</span><div><div class="label" style="margin:0">Unit ' + n + '</div><h2>' + u.name + '</h2></div></div>';
+    var h = back(sec ? '#/u/' + n : '#/', sec ? 'Unit ' + n : 'All Units') + (sec ? '' : ucover(n, 1)) + '<div class="uhead" style="--uc:' + uc(n) + '"><span class="bigic">' + uicon(n, sec ? 28 : 40) + '</span><div><div class="label" style="margin:0">Unit ' + n + '</div><h2>' + u.name + '</h2></div></div>';
     if (!sec) {
       h += '<p class="lead">' + u.blurb + '</p><div class="uprog" style="margin:-8px 0 16px"><span>' + rd + ' of ' + L.length + ' lessons read</span><span>' + prac + ' of ' + L.length + ' lessons practiced</span>' + (best != null ? '<span>Unit test best: ' + best + '%</span>' : '') + '</div>';
       if (nx) h += '<div class="k-next" style="--k-accent:' + uc(n) + '"><p class="k-why">Recommended next: ' + esc(nx.why) + '</p><div class="row"><a class="k-btn k-primary" href="' + nx.href + '">' + esc(nx.label) + '</a><span>' + esc(nx.name) + '</span></div></div>';
