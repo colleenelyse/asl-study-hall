@@ -1,0 +1,432 @@
+{
+ "site": "biology",
+ "name": "Biology Study Lab",
+ "note": "Teacher Portal feature list (2026-12-15). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u4",
+   "name": "Unit 4: Homeostasis and cells (everything on this page)",
+   "kind": "unit",
+   "added": "2026-12-15",
+   "match": []
+  },
+  {
+   "id": "u4.lessons",
+   "name": "Lessons",
+   "short": "Lessons",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "lessons"
+   ]
+  },
+  {
+   "id": "u4.flashcards",
+   "name": "Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "flashcards"
+   ]
+  },
+  {
+   "id": "u4.practice",
+   "name": "Mixed practice",
+   "short": "Mixed practice",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "practice"
+   ]
+  },
+  {
+   "id": "u4.adaptive",
+   "name": "Targeted review",
+   "short": "Targeted review",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "adaptive"
+   ]
+  },
+  {
+   "id": "u4.match",
+   "name": "Vocabulary match",
+   "short": "Vocabulary match",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "match"
+   ]
+  },
+  {
+   "id": "u4.myths",
+   "name": "Misconception Check",
+   "short": "Misconception Check",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "myths"
+   ]
+  },
+  {
+   "id": "u4.workshop",
+   "name": "Practice Final Workshop",
+   "short": "Practice Final Workshop",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "workshop"
+   ]
+  },
+  {
+   "id": "u4.games",
+   "name": "Game Room",
+   "short": "Game Room",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "games"
+   ]
+  },
+  {
+   "id": "u4.reviewboard",
+   "name": "Review Board",
+   "short": "Review Board",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "reviewboard"
+   ]
+  },
+  {
+   "id": "u4.linklab",
+   "name": "Concept Link Lab",
+   "short": "Concept Link Lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "linklab"
+   ]
+  },
+  {
+   "id": "u4.vault",
+   "name": "Evidence Vault",
+   "short": "Evidence Vault",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "vault"
+   ]
+  },
+  {
+   "id": "u4.rescue",
+   "name": "Homeostasis Rescue",
+   "short": "Homeostasis Rescue",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "rescue"
+   ]
+  },
+  {
+   "id": "u4.pointtarget",
+   "name": "Graph Target",
+   "short": "Graph Target",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "pointtarget"
+   ]
+  },
+  {
+   "id": "u4.storymatch",
+   "name": "Graph Story Match",
+   "short": "Graph Story Match",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "storymatch"
+   ]
+  },
+  {
+   "id": "u4.biomatrix",
+   "name": "Biology Matrix",
+   "short": "Biology Matrix",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "biomatrix"
+   ]
+  },
+  {
+   "id": "u4.systemroute",
+   "name": "System Circuit",
+   "short": "System Circuit",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "systemroute"
+   ]
+  },
+  {
+   "id": "u4.graphrepair",
+   "name": "Graph Repair",
+   "short": "Graph Repair",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "graphrepair"
+   ]
+  },
+  {
+   "id": "u4.feedbackpilot",
+   "name": "Feedback Pilot",
+   "short": "Feedback Pilot",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "feedbackpilot"
+   ]
+  },
+  {
+   "id": "u4.reporteditor",
+   "name": "Lab Report Editor",
+   "short": "Lab Report Editor",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "reporteditor"
+   ]
+  },
+  {
+   "id": "u4.cellinvestigation",
+   "name": "Cell Investigation",
+   "short": "Cell Investigation",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "cellinvestigation"
+   ]
+  },
+  {
+   "id": "u4.cascade",
+   "name": "Cause & Effect Cascade",
+   "short": "Cause & Effect Cascade",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "cascade"
+   ]
+  },
+  {
+   "id": "u4.graphjury",
+   "name": "Graph Jury",
+   "short": "Graph Jury",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "graphjury"
+   ]
+  },
+  {
+   "id": "u4.plotbuilder",
+   "name": "Plot Builder",
+   "short": "Plot Builder",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "plotbuilder"
+   ]
+  },
+  {
+   "id": "u4.graph",
+   "name": "Graph Detective",
+   "short": "Graph Detective",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "graph"
+   ]
+  },
+  {
+   "id": "u4.evidence",
+   "name": "Evidence Sorter",
+   "short": "Evidence Sorter",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "evidence"
+   ]
+  },
+  {
+   "id": "u4.cer",
+   "name": "CER Builder",
+   "short": "CER Builder",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "cer"
+   ]
+  },
+  {
+   "id": "u4.casefiles",
+   "name": "Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "casefiles"
+   ]
+  },
+  {
+   "id": "u4.visualevidence",
+   "name": "Visual Evidence Lab",
+   "short": "Visual Evidence Lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "visualevidence"
+   ]
+  },
+  {
+   "id": "u4.glucose",
+   "name": "Glucose Patrol",
+   "short": "Glucose Patrol",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "glucose"
+   ]
+  },
+  {
+   "id": "u4.feedback",
+   "name": "Feedback Builder",
+   "short": "Feedback Builder",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "feedback"
+   ]
+  },
+  {
+   "id": "u4.control",
+   "name": "Homeostasis Lab",
+   "short": "Homeostasis Lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "control"
+   ]
+  },
+  {
+   "id": "u4.repair",
+   "name": "Feedback Troubleshooter",
+   "short": "Feedback Troubleshooter",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "repair"
+   ]
+  },
+  {
+   "id": "u4.cells",
+   "name": "Cell Explorer",
+   "short": "Cell Explorer",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "cells"
+   ]
+  },
+  {
+   "id": "u4.sequence",
+   "name": "Sequence Builder",
+   "short": "Sequence Builder",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "sequence"
+   ]
+  },
+  {
+   "id": "u4.team",
+   "name": "Systems Teamwork",
+   "short": "Systems Teamwork",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "team"
+   ]
+  },
+  {
+   "id": "u4.systemsgallery",
+   "name": "Systems Visual Explorer",
+   "short": "Systems Visual Explorer",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "systemsgallery"
+   ]
+  },
+  {
+   "id": "u4.cellchallenge",
+   "name": "Cell Function Challenge",
+   "short": "Cell Function Challenge",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "cellchallenge"
+   ]
+  },
+  {
+   "id": "u4.classify",
+   "name": "Levels Classification",
+   "short": "Levels Classification",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "classify"
+   ]
+  }
+ ]
+}
