@@ -59,6 +59,8 @@ KBWAY.add({
       blurb: 'When an Indiana high school cancels its prom rather than let Emma bring her girlfriend, four self-centered Broadway stars show up to “help,” and the fight goes statewide.',
       truth: 'Inspired by a real 2010 Mississippi case: a federal judge ruled the school violated student Constance McMillen’s First Amendment rights.',
       songs: [
+        { t: 'Just Breathe', yt: 'VhRe9pn4klc', who: 'Original Broadway Cast (Caitlin Kinnunen)', note: 'Emma, alone after the school cancels prom, tells herself to stay calm while the whole town blames her.',
+          ties: 'This is the moment the case begins: a school shuts down an event rather than let one student express who she is. It is a good way into the question at the center of Tinker v. Des Moines: how far can a school limit students’ expression?' },
         { t: 'It’s Time to Dance', yt: '2B-hkgymxOo', who: 'Original Broadway Cast', note: 'The finale: the students hold a prom where everyone is welcome.', 
           ties: 'The real student in this story won in court on free expression. Like Tinker v. Des Moines, it shows students keep First Amendment rights at school.' }
       ] }],
