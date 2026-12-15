@@ -1255,6 +1255,133 @@
       '✗ ' + (mul ? 'Multiply' : 'Divide') + ' outside by outside and inside by inside, then simplify: ' + show(res, true) + '.');
     return stepCard(mul ? '✖️ Multiply the Roots' : '➗ Divide the Roots', 'Outside numbers go together, inside numbers go together, then simplify.', steps, notes);
   }
+  /* 2026-12-15: average rate of change (1.7) and synthetic division / remainder theorem (4.3) */
+  function rqLead(t) { var u = rqPlain(t).replace(/^[a-z]\s*=\s*/i, ''), m = u.match(/^(-?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?(?=\s|$)/); return m ? (m[2] ? +m[1] / +m[2] : +m[1]) : NaN; }
+  function rqPar(n) { return n < 0 ? '(' + rqNice(n) + ')' : rqNice(n); }
+  function rqClose(a, b) { return isFinite(a) && isFinite(b) && Math.abs(a - b) < 1e-6; }
+  function arcReplay(it, pick, right) {
+    var dec = /\d\.\d/.test(rqPlain(right)), q = rqPlain(it.q), m, x1, y1, x2, y2, how = [], R = rqLead(right), P = rqLead(pick), unit = rqPlain(right).replace(/^-?[\d.\/]+\s*/, '');
+    if (!/average rate of change/i.test(q) || !isFinite(R) || !isFinite(P)) return '';
+    var fx = function (s) { return rqPlain(s).replace(/[()]/g, ''); };
+    if ((m = q.match(/between \((-?[\d.]+), (-?[\d.]+)\) and \((-?[\d.]+), (-?[\d.]+)\)/))) { x1 = +m[1]; y1 = +m[2]; x2 = +m[3]; y2 = +m[4]; how.push(['Label the points', '(x₁, y₁) = (' + rqNice(x1) + ', ' + rqNice(y1) + '), (x₂, y₂) = (' + rqNice(x2) + ', ' + rqNice(y2) + ')', null]); }
+    else if ((m = q.match(/(?:million|thousand) [a-z ]+? in (\d{4}) and (\d+(?:\.\d+)?) (million|thousand) [a-z ]+? in (\d{4})/)) && (m = q.match(/(\d+(?:\.\d+)?) (million|thousand) ([a-z ]+?) in (\d{4}) and (\d+(?:\.\d+)?) (?:million|thousand) [a-z ]+? in (\d{4})/))) { x1 = +m[4]; y1 = +m[1]; x2 = +m[6]; y2 = +m[5]; how.push(['Make two points', '(year, ' + m[2] + 's) = (' + x1 + ', ' + rqNice(y1) + ') and (' + x2 + ', ' + rqNice(y2) + ')', null]); }
+    else {
+      var xs = (m = q.match(/x = (-?[\d.]+)\D+?x = (-?[\d.]+)/)) || (m = q.match(/over (-?[\d.]+) ≤ x ≤ (-?[\d.]+)/)) || (m = q.match(/over (-?[\d.]+) <= x <= (-?[\d.]+)/)) || (m = q.match(/from (-?[\d.]+) to (-?[\d.]+)/));
+      if (!xs) return ''; x1 = +m[1]; x2 = +m[2];
+      var fm = q.match(/^f\(x\) = (.+?)\. Find/), tb = /<table class="dt">/.test(it.q) ? it.q.match(/<tr>(.*?)<\/tr><tr>(.*?)<\/tr>/) : null;
+      if (fm) {
+        var p = polyJs(fm[1]); if (!p) return ''; y1 = p.f(x1); y2 = p.f(x2);
+        var shw = function (x, y) { return 'f(' + rqNice(x) + ') = ' + rqPlain(fm[1]).replace(/x/g, '(' + rqNice(x) + ')').replace(/\^2/g, '²').replace(/\^\(2\)/g, '²').replace(/-/g, '−').replace(/\*/g, '') + ' = ' + rqNice(y); };
+        how.push(['Find the two y-values', shw(x1, y1), null]); how.push(['', shw(x2, y2), null]);
+      } else if (tb) {
+        var cell = function (row) { return (row.match(/<t[dh]>(.*?)<\/t[dh]>/g) || []).map(function (c) { return rqNum(c.replace(/<[^>]+>/g, '')); }); }, X = cell(tb[1]).slice(1), Y = cell(tb[2]).slice(1), i1 = X.indexOf(x1), i2 = X.indexOf(x2);
+        if (i1 < 0 || i2 < 0) return ''; y1 = Y[i1]; y2 = Y[i2]; how.push(['Read the table', 'x = ' + rqNice(x1) + ' → y = ' + rqNice(y1) + ';  x = ' + rqNice(x2) + ' → y = ' + rqNice(y2), null]);
+      } else if (it.f && it.f.fn) {
+        var fns = [].concat(it.f.fn), at = function (x) {
+          var pp = (it.f.pt || []).filter(function (z) { return Math.abs(z[0] - x) < 1e-9 && z[2] !== 'open'; })[0]; if (pp) return pp[1];
+          for (var i = 0; i < fns.length; i++) { var d = fns[i].d; if (!d || (x >= d[0] - 1e-9 && x <= d[1] + 1e-9)) return Math.round(GEO.fnOf(fns[i].e)(x) * 1000) / 1000; } return NaN; };
+        y1 = at(x1); y2 = at(x2); if (!isFinite(y1) || !isFinite(y2)) return '';
+        how.push(['Read the graph', 'at x = ' + rqNice(x1) + ', y = ' + rqNice(y1) + ';  at x = ' + rqNice(x2) + ', y = ' + rqNice(y2) + '  →  (' + rqNice(x1) + ', ' + rqNice(y1) + ') and (' + rqNice(x2) + ', ' + rqNice(y2) + ')', null]);
+      } else return '';
+    }
+    var rqDv = function (v) { return dec ? rqN(v) : rqNice(v); }, dy = y2 - y1, dx = x2 - x1; if (!dx || !rqClose(dy / dx, R)) return '';
+    var steps = how.concat([['Slope formula', 'm = (y₂ − y₁) / (x₂ − x₁) = (' + rqNice(y2) + ' − ' + rqPar(y1) + ') / (' + rqNice(x2) + ' − ' + rqPar(x1) + ')', null],
+      ['Simplify', rqNice(dy) + ' / ' + rqNice(dx) + ' = ' + rqDv(R) + (unit ? ' ' + unit : ''), null],
+      ['Check the direction', R > 0 ? 'Going up from left to right: positive, increasing.' : R < 0 ? 'Going down from left to right: negative, decreasing.' : 'Flat: zero change.', null]]);
+    var notes = [], u = unit ? ' ' + unit : '';
+    if (dy && rqClose(P, dx / dy)) notes.push('✗ That is change in x over change in y. Rate of change is change in y ÷ change in x: y goes on top. ' + rqNice(dy) + ' / ' + rqNice(dx) + ' = ' + rqDv(R) + '.');
+    else if (rqClose(P, -R)) notes.push('✗ The sign is wrong. Subtract in the same order on top and bottom (point 2 minus point 1 both times). ' + (R > 0 ? 'It goes up, so the rate is positive.' : 'It goes down, so the rate is negative.'));
+    else if (rqClose(P, dy)) notes.push('✗ That is only the change in y. Divide it by the change in x, ' + rqNice(dx) + ': ' + rqNice(dy) + ' / ' + rqNice(dx) + ' = ' + rqDv(R) + '.');
+    else if (rqClose(P, dx)) notes.push('✗ That is the change in x. Rate of change = change in y ÷ change in x = ' + rqNice(dy) + ' / ' + rqNice(dx) + '.');
+    else if (rqClose(P, (y2 + y1) / dx)) notes.push('✗ Subtract the y-values, don\'t add them: ' + rqNice(y2) + ' − ' + rqPar(y1) + ' = ' + rqNice(dy) + '.');
+    else if (y2 && rqClose(P, y2 / x2)) notes.push('✗ Don\'t divide one point\'s y by its x. Use the CHANGE between the two points.');
+    else notes.push('✗ ' + rqNice(P) + u + ' is not it. The change in y is ' + rqNice(dy) + ' and the change in x is ' + rqNice(dx) + ': ' + rqNice(dy) + ' / ' + rqNice(dx) + ' = ' + rqDv(R) + u + '.');
+    return stepCard('📈 Rate of Change = Slope', 'Change in y over change in x: m = Δy / Δx.', steps, notes);
+  }
+
+  function synDiv(c, r) { var mid = [''], bot = [c[0]]; for (var i = 1; i < c.length; i++) { var t = bot[i - 1] * r; mid.push(t); bot.push(c[i] + t); } return { mid: mid, bot: bot, q: bot.slice(0, -1), rem: bot[bot.length - 1] }; }
+  function synHi(lo) { var d = pDeg(lo), o = []; for (var i = d; i >= 0; i--) o.push(lo[i]); return o; }
+  function synStr(hi) { var lo = [0, 0, 0, 0, 0, 0, 0, 0, 0]; hi.forEach(function (v, i) { lo[hi.length - 1 - i] = v; }); return pStr(lo); }
+  function synTable(r, c, S) {
+    var td = function (v, x) { return '<td style="padding:2px 9px;text-align:center;' + (x || '') + '">' + (v === '' ? '' : rqNice(v)) + '</td>'; };
+    return '<table style="border-collapse:collapse;margin:4px 0;font-variant-numeric:tabular-nums" aria-label="Synthetic division by ' + rqNice(r) + '"><tr><td style="padding:2px 9px;border:2px solid currentColor;font-weight:800">' + rqNice(r) + '</td>' + c.map(function (v) { return td(v); }).join('') + '</tr>' +
+      '<tr><td></td>' + S.mid.map(function (v) { return td(v, 'opacity:.8'); }).join('') + '</tr><tr><td></td>' + S.bot.map(function (v, i) { return td(v, 'border-top:2px solid currentColor;font-weight:800;' + (i === S.bot.length - 1 ? 'outline:2px solid #ffd166;outline-offset:-2px' : '')); }).join('') + '</tr></table>';
+  }
+  function synSub(c, r) { var n = c.length - 1, parts = [], vals = []; c.forEach(function (v, i) { if (!v) return; var k = n - i, term = (k ? (Math.abs(v) === 1 ? (v < 0 ? '−' : '') : rqNice(v)) + '(' + rqNice(r) + ')' + (k > 1 ? (k === 2 ? '²' : k === 3 ? '³' : '<sup>' + k + '</sup>') : '') : rqNice(v)); parts.push(term); vals.push(v * Math.pow(r, k)); });
+    return parts.join(' + ').replace(/\+ −/g, '− ') + ' = ' + vals.map(rqNice).join(' + ').replace(/\+ −/g, '− ') + ' = ' + rqNice(vals.reduce(function (a, b) { return a + b; }, 0)); }
+  function synReplay(it, pick, right) {
+    var q = rqPlain(it.q).replace(/\^\((\d)\)/g, '^$1'), m, r, E, kind, steps = [], notes = [], div = function (s, n) { return s === '-' ? +n : -n; }, dname = function (rr) { return '(x ' + (rr < 0 ? '+ ' + (-rr) : '− ' + rr) + ')'; };
+    var pk = rqPlain(pick).replace(/\^\((\d)\)/g, '^$1'), rt = rqPlain(right).replace(/\^\((\d)\)/g, '^$1');
+    if ((m = q.match(/divide by \(x ([+-]) (\d+)\)\. What number goes in the box\?/))) {
+      r = div(m[1], m[2]); var P0 = rqNum(pick);
+      steps.push(['Set the divisor = 0', 'x ' + m[1].replace('-', '−') + ' ' + m[2] + ' = 0', null]); steps.push(['Solve', 'x = ' + rqNice(r), null]); steps.push(['Box', rqNice(r) + ' goes in the box', null]);
+      notes.push(rqClose(P0, -r) ? '✗ The box is the OPPOSITE of the number in ' + dname(r) + ': x ' + m[1].replace('-', '−') + ' ' + m[2] + ' = 0 means x = ' + rqNice(r) + '.' : '✗ The box holds the zero of the divisor, x = ' + rqNice(r) + '.');
+      return stepCard('📦 The Number in the Box', 'Set the divisor equal to 0 and solve.', steps, notes);
+    }
+    if ((m = q.match(/^You divide (.+?) by \(x ([+-]) (\d+)\)\. What goes across the top row\?$/))) {
+      var lo = pOf(m[1]); if (!lo) return ''; var hi = synHi(lo), d = hi.length - 1, nm = function (k) { return k === 0 ? 'number' : k === 1 ? 'x' : 'x' + (k === 2 ? '²' : k === 3 ? '³' : '<sup>' + k + '</sup>'); };
+      if (hi.map(rqNice).join(', ') !== rt.replace(/-/g, '−')) return '';
+      steps.push(['Every power, highest to lowest', hi.map(function (v, i) { return nm(d - i) + ': ' + rqNice(v) + (v === 0 ? ' (missing → 0)' : ''); }).join(',  '), null]);
+      steps.push(['Top row', hi.map(rqNice).join(', '), null]);
+      var pc = pk.split(/,\s*/).map(rqNum), noz = hi.filter(function (v) { return v; });
+      notes.push(pc.length === noz.length && pc.every(function (v, i) { return v === noz[i]; }) ? '✗ A power is missing, so it needs a 0 placeholder in its spot.' : pc.length === hi.length && pc[pc.length - 1] === 0 ? '✗ The 0 goes in the spot of the missing power, not at the end.' : pc.length === noz.length && pc.some(function (v, i) { return v === -noz[i]; }) ? '✗ Keep every sign: ' + noz.filter(function (v) { return v < 0; }).map(rqNice).join(', ') + ' stays negative. Also add the 0 placeholder.' : '✗ Write every coefficient in order, with 0 for any missing power.');
+      return stepCard('🧮 Set Up the Top Row', 'List every coefficient from the highest power down. A missing power gets a 0.', steps, notes);
+    }
+    if ((m = q.match(/^Divide: \((.+)\) ÷ \(x ([+-]) (\d+)\)\.$/))) { E = m[1]; r = div(m[2], m[3]); kind = 'div'; }
+    else if ((m = q.match(/^Is \(x ([+-]) (\d+)\) a factor of (?:f\(x\) = )?(.+?)\?( If so, factor completely\.)?$/))) { E = m[3]; r = div(m[1], m[2]); kind = m[4] ? 'isfac' : 'is'; }
+    else if ((m = q.match(/^\(x ([+-]) (\d+)\) is a factor of (?:f\(x\) = )?(.+?)\. Factor completely\.$/))) { E = m[3]; r = div(m[1], m[2]); kind = 'fac'; }
+    else if ((m = q.match(/f\(x\) = (.+?)\. Without dividing, find the remainder when f\(x\) is divided by \(x ([+-]) (\d+)\)\./)) || (m = q.match(/The graph of f\(x\) = (.+?) passes through the point shown\. What is the remainder when f\(x\) is divided by \(x ([+-]) (\d+)\)\?/))) { E = m[1]; r = div(m[2], m[3]); kind = 'rem'; }
+    else return '';
+    var L = pOf(E); if (!L) return ''; var c = synHi(L), S = synDiv(c, r), W = synDiv(c, -r), pd = function (s) { return s.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/-/g, '−'); };
+    if (kind === 'rem') {
+      if (!rqClose(S.rem, rqNum(right))) return ''; var P1 = rqNum(pick);
+      steps.push(['Set the divisor = 0', dname(r).replace(/[()]/g, '') + ' = 0 → x = ' + rqNice(r), null]);
+      steps.push(it.f ? ['Read the point', 'The graph passes through (' + rqNice(r) + ', ' + rqNice(S.rem) + '), so f(' + rqNice(r) + ') = ' + rqNice(S.rem), null] : ['Plug it in', 'f(' + rqNice(r) + ') = ' + synSub(c, r), null]);
+      steps.push(['Remainder', 'The remainder is f(' + rqNice(r) + ') = ' + rqNice(S.rem), null]);
+      notes.push(rqClose(P1, W.rem) ? '✗ That is f(' + rqNice(-r) + '). For ' + dname(r) + ', plug in x = ' + rqNice(r) + ' (the opposite sign).' : rqClose(P1, -S.rem) ? '✗ The sign is off. f(' + rqNice(r) + ') = ' + rqNice(S.rem) + '.' : it.f && rqClose(P1, r) ? '✗ ' + rqNice(r) + ' is the x of the point. The remainder is its y: ' + rqNice(S.rem) + '.' : it.f && P1 === 0 ? '✗ The point is not on the x-axis, so the remainder is not 0. It is the y-value, ' + rqNice(S.rem) + '.' : '✗ Plug x = ' + rqNice(r) + ' into every term carefully. The remainder is ' + rqNice(S.rem) + '.');
+      return stepCard('🎯 Remainder Theorem', 'The remainder when you divide by (x − a) is f(a).', steps, notes);
+    }
+    steps.push(['Box and top row', 'box = ' + rqNice(r) + ' (from ' + dname(r) + ' = 0),  top row = ' + c.map(rqNice).join(', '), null]);
+    steps.push(['Bring down, multiply, add', synTable(r, c, S), null]);
+    var Qs = synStr(S.q);
+    if (kind === 'div') {
+      var Rp = rt.match(/^(.*?)\s*([+-])\s*(\d+)\/\(x [+-] \d+\)$/), Rq = pOf(Rp ? Rp[1] : rt), Rr = Rp ? (Rp[2] === '-' ? -Rp[3] : +Rp[3]) : 0;
+      if (!Rq || !pSame(Rq, pOf(Qs)) || Rr !== S.rem) return '';
+      steps.push(['Read the bottom row', S.q.map(rqNice).join(', ') + ' → ' + Qs + (S.rem ? ',  remainder ' + rqNice(S.rem) : ',  remainder 0'), null]);
+      steps.push(['Answer', Qs + (S.rem ? ' ' + (S.rem < 0 ? '− ' : '+ ') + Math.abs(S.rem) + '/' + dname(r) : ''), null]);
+      var Pp = pk.match(/^(.*?)\s*([+-])\s*(\d+)\/\(x [+-] \d+\)$/), Pq = pOf(Pp ? Pp[1] : pk), Pr = Pp ? (Pp[2] === '-' ? -Pp[3] : +Pp[3]) : 0, pq = Pq ? synHi(Pq) : null;
+      var Wq = pOf(synStr(W.q)), zless = S.bot.filter(function (v, i) { return i < S.bot.length - 1; }), noZ = c.filter(function (v) { return v; });
+      if (Pq && pSame(Pq, Wq)) notes.push('✗ Wrong number in the box. For ' + dname(r) + ', the box is ' + rqNice(r) + ', not ' + rqNice(-r) + '.');
+      else if (pq && pq.length === c.length) notes.push('✗ The answer starts one power LOWER than what you divided: x³ ÷ x = x². The bottom row ' + S.q.map(rqNice).join(', ') + ' means ' + Qs + '.');
+      else if (Pq && pSame(Pq, pOf(Qs)) && S.rem && !Pr) notes.push('✗ Don\'t drop the remainder. The last number, ' + rqNice(S.rem) + ', goes over the divisor: ' + (S.rem < 0 ? '− ' : '+ ') + Math.abs(S.rem) + '/' + dname(r) + '.');
+      else if (pq && S.rem && zless.indexOf(0) >= 0 && pq.join() === S.bot.filter(function (v) { return v; }).join()) notes.push('✗ The 0 in the bottom row is a real term, and the last number is the remainder. ' + S.q.map(rqNice).join(', ') + ' | ' + rqNice(S.rem) + ' means ' + Qs + ' with remainder ' + rqNice(S.rem) + '.');
+      else if (pq && zless.indexOf(0) >= 0 && pq.join() === zless.filter(function (v) { return v; }).join()) notes.push('✗ A 0 in the bottom row is a real term. ' + S.q.map(rqNice).join(', ') + ' means ' + Qs + ', so the numbers shift to lower powers.');
+      else if (noZ.length < c.length && Pq && pSame(Pq, pOf(synStr(synDiv(noZ, r).q)))) notes.push('✗ A power is missing, so put a 0 in its place in the top row before you divide.');
+      else notes.push('✗ Bring down the first number, multiply by the box, add down the column, and repeat. The bottom row ' + S.q.map(rqNice).join(', ') + ' | ' + rqNice(S.rem) + ' gives the answer.');
+      return stepCard('🧮 Synthetic Division', 'Box, top row, bring down, multiply, add. The bottom row is the answer, one power lower.', steps, notes);
+    }
+    var fac = function (hi) { var out = [], cur = hi.slice(), lead = 1; for (var guard = 0; guard < 6 && cur.length > 1; guard++) { var found = false; for (var z = -12; z <= 12 && !found; z++) { var T = synDiv(cur, z); if (T.rem === 0) { out.push(z); cur = T.q; found = true; } } if (!found) break; } if (cur.length === 1) lead = cur[0]; else return null; return { roots: out, lead: lead }; };
+    var fs = function (z) { return '(x ' + (z < 0 ? '+ ' + (-z) : '− ' + z) + ')'; }, prodStr = function (roots) { var cnt = {}, ord = []; roots.forEach(function (z) { if (!cnt[z]) ord.push(z); cnt[z] = (cnt[z] || 0) + 1; }); return ord.map(function (z) { return fs(z) + (cnt[z] > 1 ? '²' : ''); }).join(''); };
+    var rootsOf = function (s) { var o = [], re = /\(x ([+-]) (\d+)\)(²|\^2)?/g, mm; while ((mm = re.exec(s))) { var z = mm[1] === '-' ? +mm[2] : -mm[2]; o.push(z); if (mm[3]) o.push(z); } return o.sort(function (a, b) { return a - b; }); };
+    var isF = S.rem === 0, saysYes = /^Yes/i.test(pk), pn = (pk.match(/remainder is (-?\d+)/) || [])[1];
+    steps.push(['Look at the last number', 'remainder = ' + rqNice(S.rem) + (isF ? ' → ' + dname(r) + ' IS a factor' : ' → not 0, so ' + dname(r) + ' is NOT a factor'), null]);
+    if (kind === 'is') {
+      if (!(isF ? /^Yes/i.test(rt) : /^No/i.test(rt))) return '';
+      notes.push(saysYes && !isF && pn != null && +pn === 0 ? '✗ The remainder is the LAST number in the bottom row: ' + rqNice(S.rem) + ', not 0. Not 0 means NOT a factor.' : saysYes && !isF ? '✗ Only a remainder of 0 makes it a factor. The remainder is ' + rqNice(S.rem) + ', so the answer is No.' : !saysYes && isF ? '✗ The remainder is 0, so ' + dname(r) + ' IS a factor.' : pn != null && +pn === W.rem ? '✗ ' + rqNice(+pn) + ' comes from using ' + rqNice(-r) + ' in the box. For ' + dname(r) + ', the box is ' + rqNice(r) + '.' : pn != null && +pn === r ? '✗ ' + rqNice(+pn) + ' is the number in the box, not the remainder. The remainder is the LAST number in the bottom row.' : '✗ Check the arithmetic down each column. The remainder is ' + rqNice(S.rem) + '.');
+      return stepCard('🧮 Is It a Factor?', 'Divide with synthetic division. A remainder of 0 means yes.', steps, notes);
+    }
+    if (!isF) return ''; var F2 = fac(S.q); if (!F2 || F2.lead !== 1) return ''; var all = [r].concat(F2.roots);
+    var rr = rootsOf(rt), ra = all.slice().sort(function (a, b) { return a - b; }); if (rr.join() !== ra.join()) return '';
+    steps.push(['Bottom row = what is left', S.q.map(rqNice).join(', ') + ' → ' + Qs, null]);
+    steps.push(['Factor what is left', Qs + ' = ' + prodStr(F2.roots) + (F2.roots.length === 2 ? '  (two numbers that multiply to ' + rqNice(F2.roots[0] * F2.roots[1]) + ' and add to ' + rqNice(-(F2.roots[0] + F2.roots[1])) + ')' : ''), null]);
+    steps.push(['All the factors', dname(r) + ' · ' + prodStr(F2.roots) + ' = ' + rqPlain(right).replace(/^Yes;\s*/, '').replace(/-/g, '−').replace(/\^2/g, '²'), null]);
+    var pr = rootsOf(pk);
+    if (/^No/i.test(pk)) notes.push('✗ The remainder is 0, so ' + dname(r) + ' IS a factor. Then factor the bottom row.');
+    else if (pr.length && pr.length === ra.length && pr.map(function (z) { return -z; }).sort(function (a, b) { return a - b; }).join() === ra.join()) notes.push('✗ Every sign is flipped. A zero at x = ' + rqNice(r) + ' gives the factor ' + dname(r) + ', with the opposite sign.');
+    else if (pr.length && pr.length < ra.length) notes.push('✗ A factor is missing. You divided out ' + dname(r) + ' and then factored ' + Qs + ': that is ' + ra.length + ' factors in all (they multiply back to x³).');
+    else { var bad = pr.filter(function (z) { return ra.indexOf(z) < 0; })[0]; notes.push(bad != null ? '✗ ' + fs(bad) + ' is not a factor: f(' + rqNice(bad) + ') = ' + rqNice(synDiv(c, bad).rem) + ', not 0. Factor ' + Qs + ' carefully.' : '✗ Factor the bottom row ' + Qs + ' carefully, then list every factor.'); }
+    return stepCard('🧮 Divide, Then Factor', 'Synthetic division takes out one factor. Factor the quadratic that is left.', steps, notes);
+  }
   function mistake(it, pick, right) {
     var h = '', qp = String(it.q).replace(/<[^>]+>/g, '');
     if (window.KMIST && /^\s*Solve/i.test(qp)) h += KMIST.solve(it.q, right, pick);
@@ -1270,6 +1397,8 @@
     if (!h) h += expandReplay(it, pick, right);
     if (!h) h += radReplay(it, pick, right);
     if (!h) h += polyReplay(it, pick, right);
+    if (!h) h += synReplay(it, pick, right);
+    if (!h) h += arcReplay(it, pick, right);
     if (!h) h += traceReplay(it, pick, right);
     if (!h) h += tableReplay(it, pick, right);
     if (!h) h += ptReplay(it, pick, right);

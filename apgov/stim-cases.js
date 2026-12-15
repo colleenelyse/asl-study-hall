@@ -1,5 +1,5 @@
 /* asl.cool/apgov: Supreme Court opinion excerpts for the required cases (2026-12-13). Loaded after stim-more.js, before exam.js.
-   Tinker, Brown, and Gideon are in stim-more.js. Opinions of the Supreme Court are public domain. Ids are permanent. */
+   Tinker, Brown, and Gideon are in stim-more.js. All 15 required cases have a reading. Opinions of the Supreme Court are public domain. Ids are permanent. */
 (function () {
   function op(id, u, name, year, who, html, note, qs) {
     return { id: id, u: u, kind: 'text', title: name + ' (' + year + '): ' + who, html: html + (note ? '<p style="font-size:14px">' + note + '</p>' : ''), qs: qs };
@@ -87,6 +87,23 @@
      ['What was one result of the majority’s ruling?', ['Super PACs that may raise and spend unlimited amounts, as long as they do not coordinate with candidates', 'A ban on corporations donating directly to candidates being lifted', 'Public funding for all campaigns', 'A limit on how much individuals may spend on their own ads'],
       ['Right. After Citizens United and a lower-court case that followed it, Super PACs grew quickly.', 'No. Direct corporate contributions to candidates are still banned.', 'No. There is no such program.', 'No. The ruling removed limits on independent spending.']],
      ['Supporters of Stevens’s view would most likely favor which action?', ['A constitutional amendment allowing limits on campaign spending', 'Removing all disclosure rules for donors', 'Ending the Federal Election Commission’s ability to enforce limits on direct contributions to candidates', 'Letting candidates coordinate with Super PACs'],
-      ['Right. Because the ruling rests on the First Amendment, only an amendment (or a later Court) could fully undo it.', 'No. That would make the concern worse.', 'No. That would weaken limits.', 'No. That would add to the problem Stevens describes.']]])
+      ['Right. Because the ruling rests on the First Amendment, only an amendment (or a later Court) could fully undo it.', 'No. That would make the concern worse.', 'No. That would weaken limits.', 'No. That would add to the problem Stevens describes.']]]),
+  op('bakop', 2, 'Baker v. Carr', 1962, 'from the majority opinion by Justice William Brennan',
+    '<p>“We conclude that the complaint’s allegations of a denial of equal protection present a justiciable constitutional cause of action upon which appellants are entitled to a trial and a decision.”</p>',
+    'Tennessee had not redrawn its state legislative districts since 1901, even though many people had moved to cities. A rural district could have far fewer people than a city district but the same number of seats.',
+    [['What did the excerpt decide?', ['Federal courts may hear cases claiming that unequal legislative districts violate equal protection', 'States must draw districts exactly by race', 'Congress must draw all state legislative districts', 'Redistricting is a political question courts can never decide'],
+      ['Right. “Justiciable” means a court can decide it. Baker opened redistricting cases to the courts.', 'No. Race-based districts came up later, in Shaw v. Reno (1993).', 'No. States draw their own districts.', 'No. That was the argument the Court rejected in Baker.']],
+     ['Baker v. Carr led to which principle in later cases?', ['“One person, one vote”: districts must have roughly equal populations', 'Judicial review of acts of Congress', 'The exclusionary rule', 'Separate but equal'],
+      ['Right. Cases after Baker required districts of nearly equal population so each vote counts about the same.', 'No. That came from Marbury v. Madison (1803).', 'No. That is about illegally gathered evidence.', 'No. That came from Plessy v. Ferguson (1896) and was overturned in 1954.']]]),
+
+  op('ruchop', 2, 'Rucho v. Common Cause', 2019, 'majority and dissent',
+    '<p>Chief Justice John Roberts, for the majority: “We conclude that partisan gerrymandering claims present political questions beyond the reach of the federal courts.”</p><p>Justice Elena Kagan, dissenting: “For the first time ever, this Court refuses to remedy a constitutional violation because it thinks the task beyond judicial capabilities.”</p>',
+    'Voters challenged congressional maps drawn to favor one party in North Carolina and the other party in Maryland.',
+    [['Which statement best describes the disagreement in the excerpts?', ['Roberts says federal courts cannot decide partisan gerrymandering cases; Kagan says courts are refusing to fix a real constitutional violation', 'Both justices say partisan gerrymandering is required by the Constitution', 'Roberts wants Congress to stop drawing districts; Kagan wants the president to draw them', 'They disagree about whether districts must be equal in population'],
+      ['Right. The majority called it a political question; the dissent argued courts could and should act.', 'No. Neither justice says that.', 'No. States draw congressional districts, and neither excerpt mentions the president.', 'No. Equal population was settled after Baker v. Carr.']],
+     ['After Rucho, which is the most likely way to limit partisan gerrymandering?', ['State laws, state courts, or independent redistricting commissions', 'Lawsuits in federal court under the equal protection clause', 'A presidential executive order', 'The Supreme Court drawing new maps'],
+      ['Right. Rucho closed federal courts to these claims, so reform moved to the states, such as commissions created by voters.', 'No. Rucho said federal courts cannot decide these claims.', 'No. The president has no power over state redistricting.', 'No. Rucho said federal courts will not get involved.']],
+     ['How is Rucho different from Baker v. Carr (1962)?', ['Baker let federal courts hear claims about unequal districts; Rucho said partisan gerrymandering claims are political questions courts cannot decide', 'Both cases said courts can never review redistricting', 'Baker was about speech and Rucho was about religion', 'Rucho overturned Baker'],
+      ['Right. Baker opened the door for population-equality claims; Rucho kept it closed for claims about partisan advantage.', 'No. Baker said courts could hear redistricting claims.', 'No. Both were about redistricting.', 'No. Baker and “one person, one vote” still stand.']]])
   ]);
 })();
