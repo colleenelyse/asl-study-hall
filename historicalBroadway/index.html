@@ -7,11 +7,11 @@
 <meta name="description" content="Musicals that tell history’s stories, era by era: the show, a spoiler-free plot, how each song connects, and what is true.">
 <link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
 <style>
-:root{--bur:#7a1a2c;--bur2:#5c1020;--gold:#e3a92e;--cream:#fff8ea;--ink:#2b1016;--mute:#6b4b45;--line:#ecd9b8}
+:root{--bur:#5a1020;--bur2:#3d0a14;--gold:#e3a92e;--cream:#fff8ea;--ink:#2b1016;--mute:#6b4b45;--line:#ecd9b8}
 *{box-sizing:border-box}
 body{margin:0;background:#f6efe2;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5}
 a{color:var(--bur)}
-.top{background:var(--bur);background:radial-gradient(circle at 20% 0,#9b2338,#5c1020 70%);color:var(--cream);padding:18px 16px 22px;text-align:center;border-bottom:6px solid var(--gold)}
+.top{background:var(--bur);background:radial-gradient(circle at 20% 0,#6e1526,#3d0a14 70%);color:var(--cream);padding:18px 16px 22px;text-align:center;border-bottom:6px solid var(--gold)}
 .top img{width:min(440px,90%);height:auto;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35))}
 .top p{max-width:760px;margin:8px auto 0;font-size:1rem}
 main{max-width:1000px;margin:0 auto;padding:16px}
@@ -46,6 +46,7 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .scard h3 small{font-weight:600;color:var(--mute);font-size:.8rem}
 .scard .yrs{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--bur2)}
 .scard p{margin:0;font-size:.92rem}
+.fm{display:inline-block;font-size:.72rem;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 0;background:#f3dfb4;color:#3d0a14}.fm.f1{background:var(--gold)}.fm.f3{background:#eee3d3;color:#6b4b45}
 .scard .hl{background:#fdeccc;border-radius:8px;padding:6px 8px}
 .scard .sg{font-size:.82rem;color:var(--mute)}
 .scard .go{margin-top:auto;font-weight:800;color:var(--bur);font-size:.9rem}
@@ -96,6 +97,7 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
   <div class="intro">
     <h2>For history teachers</h2>
     <p>History has a soundtrack. Pick an era to see the musicals set in it, in time order: a spoiler-free summary of each show, how it portrays the history, what is true and what is invented, and a listening link for each song. Use one as a hook, a bell ringer, or a fun “is this true?” discussion.</p>
+    <p><b>How well-known?</b> Each show is marked <span class="fm f1">★★★ Famous</span> (most people have heard of it), <span class="fm">★★ Theatre fans know it</span>, or <span class="fm f3">★ Deep cut</span>.</p>
     <p>Listening links go to official uploads (record labels, the show, or the artist). Songs marked <span class="badge">strong language</span> have words you may not want to play in class. Always preview before playing. No lyrics are reproduced here.</p>
   </div>
   <div class="tools" role="search">
@@ -109,7 +111,7 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
   Made by an ASL teacher and theatre director who loves musicals. Show art: public-domain images are credited on each one; the little colored window cards are our own designs, not the shows’ artwork. Musical titles and songs belong to their creators.
 </footer>
 <script src="../kit/broadway.js?v=4"></script>
-<script src="../kit/broadway-art.js?v=1"></script>
+<script src="../kit/broadway-art.js?v=2"></script>
 <script src="../kit/broadway-shows.js?v=2"></script>
 <script>
 (function () {
@@ -121,6 +123,10 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
     [1861, 1877, 'civilwar', 'Civil War and Reconstruction', '1861–1877', '🕯️', '#3a3a52'], [1878, 1913, 'industry', 'Industry, Immigration, and Empire', '1878–1913', '🏭', '#5f3a1e'],
     [1914, 1928, 'twenties', 'World War I and the Roaring Twenties', '1914–1928', '🎺', '#6a040f'], [1929, 1945, 'depression', 'Depression and World War II', '1929–1945', '📻', '#2b2d42'],
     [1946, 1979, 'coldwar', 'Cold War and Civil Rights', '1946–1979', '✊', '#023e8a'], [1980, 99999, 'recent', 'Recent History', '1980–today', '🌐', '#5f0f40']];
+  /* how well-known each show is (2026-12-14): 1 = famous (most people have heard of it), 2 = theatre fans know it (the default), 3 = a deep cut */
+  var FAME = {"Hamilton": 1, "Les Misérables": 1, "Mary Poppins (film)": 1, "Annie": 1, "Chicago": 1, "Fiddler on the Roof": 1, "Hairspray": 1, "Rent": 1, "Singin’ in the Rain (film)": 1, "My Fair Lady": 1, "Oklahoma!": 1, "Evita": 1, "Newsies": 1, "The Music Man": 1, "In the Heights": 1, "Americana (a Broadway revue)": 3, "Ben Franklin in Paris": 3, "Caroline, or Change": 3, "Chaplin": 3, "Dogfight": 3, "Fiorello!": 3, "Floyd Collins": 3, "Of Thee I Sing": 3, "Over Here!": 3, "Paradise Square": 3, "Rags": 3, "Raisin": 3, "Shenandoah": 3, "Shuffle Along": 3, "The Civil War": 3, "The Cradle Will Rock": 3, "The Hello Girls": 3, "The Last Ship": 3, "The Secret Life of Bees": 3, "The Unsinkable Molly Brown": 3};
+  var FAMEL = { 1: ['★★★', 'Famous'], 2: ['★★', 'Theatre fans know it'], 3: ['★', 'Deep cut'] };
+  function fame(show) { return FAME[show] || 2; }
   var raw = [], cur = null, esc = KBWAY.esc;
   KBWAY.add = function (o) { for (var k in o) o[k].forEach(function (sh) { raw.push({ site: cur, num: k, sh: sh }); }); };
   function load(i) {
@@ -178,7 +184,7 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
     g.ents.forEach(function (e) { (e.sh.songs || []).forEach(function (s) { songs.push(s.t); if (!ties && s.ties) ties = s.ties; }); });
     var topics = g.ents.length > 1 ? g.ents.length + ' moments in this era' : clip(sh.blurb, 150);
     return '<a class="scard" href="#' + er[2] + '/' + slug(sh.show) + '"><div class="hd">' + KBWAY.artHtml(sh).replace(/<a /, '<span ').replace(/<\/a>/, '</span>').replace(/ href="[^"]*"| target="_blank"| rel="noopener"/g, '') +
-      '<div><div class="yrs">' + esc(yrsLabel(g.ents)) + '</div><h3>' + esc(sh.show) + (sh.yr ? ' <small>(' + esc(sh.yr) + ')</small>' : '') + '</h3></div></div>' +
+      '<div><div class="yrs">' + esc(yrsLabel(g.ents)) + '</div><div class="fm f' + fame(sh.show) + '" title="How well-known the show is">' + FAMEL[fame(sh.show)][0] + ' ' + FAMEL[fame(sh.show)][1] + '</div><h3>' + esc(sh.show) + (sh.yr ? ' <small>(' + esc(sh.yr) + ')</small>' : '') + '</h3></div></div>' +
       (info && info.plot ? '<p>' + esc(clip(info.plot, 170)) + '</p>' : '') +
       '<p class="hl"><span class="lab">How it connects:</span> ' + esc(clip(ties || sh.blurb, 190)) + '</p>' +
       (songs.length ? '<p class="sg">🎵 ' + songs.length + ' song' + (songs.length === 1 ? '' : 's') + ': ' + esc(clip(songs.map(function (t) { return '“' + t + '”'; }).join(', '), 120)) + '</p>' : '') +

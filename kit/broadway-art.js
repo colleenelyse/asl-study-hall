@@ -92,13 +92,6 @@ KBWAY.art({
     cred: 'Martha Swope, 1977. Public domain (PD-US-no notice), via Wikimedia Commons.',
     page: 'https://commons.wikimedia.org/wiki/File:Andrea_McArdle_Reid_Shelton_Annie_1977.JPG'
   },
-  'Hamilton': {
-    src: 'hamilton.jpg',
-    kind: 'White House photo of the Broadway cast, 2015',
-    alt: 'Christopher Jackson smiling in his George Washington costume with a white neck cloth',
-    cred: 'Pete Souza, Official White House Photo, 2015. Public domain (PD-USGov), via Wikimedia Commons.',
-    page: 'https://commons.wikimedia.org/wiki/File:Christopher_Jackson_in_Hamilton_costume,_July_2015.jpg'
-  },
   'Ragtime': {
     src: 'ragtime.jpg',
     kind: 'Stage production photo, 2019',
