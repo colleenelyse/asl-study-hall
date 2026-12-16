@@ -160,6 +160,17 @@
    ]
   },
   {
+   "id": "u2.lab-twoshift",
+   "name": "Unit 2 Two shifts at once",
+   "short": "Two shifts at once",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-16",
+   "match": [
+    "lab/twoshift"
+   ]
+  },
+  {
    "id": "u2.lab-controls",
    "name": "Unit 2 Price ceilings, floors, and taxes",
    "short": "Price ceilings, floors, and taxes",
