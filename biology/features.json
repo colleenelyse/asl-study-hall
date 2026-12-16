@@ -613,6 +613,17 @@
    "match": [
     "obs5"
    ]
+  },
+  {
+   "id": "u23.micro6",
+   "name": "Microscope Challenge",
+   "short": "Microscope",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-16",
+   "match": [
+    "micro6"
+   ]
   }
  ]
 }
