@@ -580,6 +580,17 @@
    "match": [
     "levels3"
    ]
+  },
+  {
+   "id": "u23.animate",
+   "name": "Animated Processes",
+   "short": "Animations",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "animate"
+   ]
   }
  ]
 }
