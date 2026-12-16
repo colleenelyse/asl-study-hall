@@ -591,6 +591,17 @@
    "match": [
     "animate"
    ]
+  },
+  {
+   "id": "u23.div4",
+   "name": "Cell Division in Pictures",
+   "short": "Division pictures",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-16",
+   "match": [
+    "div4"
+   ]
   }
  ]
 }
