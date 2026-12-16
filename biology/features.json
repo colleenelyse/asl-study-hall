@@ -602,6 +602,17 @@
    "match": [
     "div4"
    ]
+  },
+  {
+   "id": "u4.obs5",
+   "name": "Observation Lab",
+   "short": "Observation lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-16",
+   "match": [
+    "obs5"
+   ]
   }
  ]
 }
