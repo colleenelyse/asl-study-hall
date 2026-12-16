@@ -558,6 +558,17 @@
    "match": [
     "controlledcomparison"
    ]
+  },
+  {
+   "id": "u4.homeo2",
+   "name": "Homeostasis Pictures and Models",
+   "short": "Homeostasis pictures",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "homeo2"
+   ]
   }
  ]
 }

@@ -100,3 +100,8 @@ a{color:#8fe6dd}
 .lstages{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}
 .lstages figure{margin:0;text-align:center}.lstages figcaption{font-size:14px;font-weight:700;margin-top:4px}
 .lcheck{margin:0 0 14px}
+/* graphics batch 02: Glucose Patrol pool pictures and hexagon glucose tokens */
+.pool-name{display:inline-flex;align-items:center;gap:8px}
+.pool-pic{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.particle{clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:#f5c537!important;box-shadow:none!important;width:14px!important;height:14px!important;border-radius:0!important}
+.sig-token{width:30px;height:20px;object-fit:contain;vertical-align:middle;margin-right:6px}
