@@ -690,6 +690,17 @@
    "match": [
     "cls12"
    ]
+  },
+  {
+   "id": "u4.cas13",
+   "name": "Cause and Effect Cascade",
+   "short": "Cause and effect",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-16",
+   "match": [
+    "cas13"
+   ]
   }
  ]
 }
