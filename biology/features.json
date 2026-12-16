@@ -525,6 +525,39 @@
    "match": [
     "cards123"
    ]
+  },
+  {
+   "id": "u4.zoomladder",
+   "name": "Zoom Ladder",
+   "short": "Zoom Ladder",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "zoomladder"
+   ]
+  },
+  {
+   "id": "u4.membranebalance",
+   "name": "Membrane Balance",
+   "short": "Membrane Balance",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "membranebalance"
+   ]
+  },
+  {
+   "id": "u4.controlledcomparison",
+   "name": "Controlled Comparison",
+   "short": "Controlled Comparison",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "controlledcomparison"
+   ]
   }
  ]
 }
