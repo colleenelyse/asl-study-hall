@@ -609,6 +609,15 @@
    ]
   },
   {
+   "id": "words",
+   "name": "Word list",
+   "kind": "section",
+   "added": "2026-12-16",
+   "match": [
+    "words"
+   ]
+  },
+  {
    "id": "guides",
    "name": "Study guides",
    "kind": "section",

@@ -324,6 +324,12 @@
    "name": "Hands-on labs (Gerrymandering, Get Your Bill Passed, Checks and Balances, Electoral College)",
    "kind": "section",
    "added": "2026-12-15"
+  },
+  {
+   "id": "night",
+   "name": "Night before the exam (an hour-long plan for the evening before a test)",
+   "kind": "section",
+   "added": "2026-12-16"
   }
  ]
 }

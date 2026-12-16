@@ -309,7 +309,7 @@
     var tree = { q: 'What are you getting ready for?', opts: [
       { key: 'final', icon: '🎓', label: 'The final exam', sub: 'All 6 units', next: { q: 'How do you want to study for the final?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheet, study guides, graphs', title: 'Go over what you need to know', items: [
-          { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }, { href: '#guide', icon: '📘', name: 'Study guides', sub: 'Printable, one per unit' },
+          { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }, { href: '#words', icon: '🔎', name: 'Word list', sub: 'Every key word in plain English' }, { href: '#guide', icon: '📘', name: 'Study guides', sub: 'Printable, one per unit' },
           { href: '#graphs', icon: '📊', name: 'The must-know graphs', sub: 'Every graph, with Try it' }, { href: '#cards/all', icon: '🃏', name: 'All flashcards', sub: 'Every unit together' },
           pods ? { href: '#pod', icon: '🎧', name: 'Everyday Econ podcast', sub: pods + ' episodes' } : null,
           { href: '#plan', icon: '🗓️', name: 'My study plan', sub: 'A day-by-day plan to your test date' }].filter(Boolean) },
@@ -334,7 +334,7 @@
         { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Draw on paper, then check' },
         { href: '#ready', icon: '🎯', name: 'Am I ready?', sub: 'Which units you have mastered' },
         { href: '#plan', icon: '🗓️', name: 'My study plan', sub: 'A day-by-day plan to exam day' },
-        { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' },
+        { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }, { href: '#words', icon: '🔎', name: 'Word list', sub: 'Every key word in plain English' },
         { href: '#drill/verbs', icon: '🔤', name: 'Task words', sub: 'What each free-response task word asks for' },
         { href: '#grade', icon: '🧑‍🏫', name: 'Grade this answer', sub: 'Score student answers like an AP reader' },
         { href: '#reel', icon: '🌙', name: 'Night-before review', sub: 'Each unit’s walkthroughs back to back' },
@@ -420,7 +420,7 @@
       '<div class="checkme" data-u="' + u + '" data-t="' + num + '"><button class="btn">🧠 Check yourself: one quick question on ' + num + '</button></div>' +
       '<div class="actions"><button class="btn ghost markread" data-k="n' + u + ':' + i + '">' + (read ? '✅ Read' : '☐ Mark as read') + '</button><a class="btn ghost" href="#quiz/' + u + '/t/' + num + '">❓ 10 questions on ' + num + '</a></div>';
     return '<details class="lesson" id="les-' + i + '" style="--uc:' + color + '"' + (i === 0 ? ' open' : '') + '><summary>' + (pic ? '<img class="lthumb" src="img/t' + num + '.jpg?v=1" alt="" loading="lazy">' : '') + '<span class="lnum">' + num + '</span><span class="ltitle">' + esc(title) +
-      '<span class="lmeta">' + (terms.length ? terms.length + ' key terms' : n.b.length + ' ideas') + (n.g ? ' · 🗺️ ' + esc(MI.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
+      '<span class="lmeta">' + (terms.length ? terms.length + (terms.length === 1 ? ' key term' : ' key terms') : n.b.length + ' ideas') + (n.g ? ' · 🗺️ ' + esc(MI.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
       '<div class="lbody">' + (pic ? '<img class="lpic" src="img/t' + num + '.jpg?v=1" alt="" loading="lazy">' : '') + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
   }
   function unitPage(u, sec) {
@@ -1156,6 +1156,7 @@
       if (p[0] === 'graph') return graphPage(p[1]);
       if (p[0] === 'gchal') return graphChallenge(+p[1] || 0);
       if (p[0] === 'sheet') return sheetPage();
+      if (p[0] === 'words') { page(['#', 'Home'], MI.gloss.page()); MI.gloss.wire(app); return; }   /* 2026-12-16 word list + tap-a-word (glossary.js) */
       if (p[0] === 'guide') return p[1] ? guidePage(+p[1]) : guidesPage();
       if (p[0] === 'progress') return progressPage();
       if (p[0] === 'report') return reportPage();
@@ -1194,6 +1195,7 @@
     });
     add('learn', 0, '#guide', 'Study guides', 'One for every unit.');
     add('learn', 0, '#sheet', 'Cheat sheet', 'The key facts on one page.');
+    add('learn', 0, '#words', 'Word list', 'Every key word in plain English, with an example.');
     add('learn', 0, '#reel', 'Night-before review', 'A calm last look at everything.');
     add('learn', 0, '#examday', 'Exam day tips', 'What to do the morning of.');
     if (podEps().length) add('learn', 0, '#pod', 'Podcast', 'Everyday Econ episodes.');
@@ -1221,7 +1223,7 @@
     var p = (hash || '#').replace(/^#\/?/, '').split('/'), k = p[0].replace(/\?.*/, '');
     if (k === 'g') return p[1];
     if (k === 'u') return { sim: 'labs', practice: 'practice', quiz: 'tests', games: 'games' }[p[2]] || 'learn';
-    return { guide: 'learn', sheet: 'learn', reel: 'learn', examday: 'learn', pod: 'learn', lab: 'labs', graphs: 'labs', graph: 'labs',
+    return { guide: 'learn', sheet: 'learn', words: 'learn', reel: 'learn', examday: 'learn', pod: 'learn', lab: 'labs', graphs: 'labs', graph: 'labs',
       daily: 'practice', drill: 'practice', frq: 'practice', grade: 'practice', gchal: 'practice', cards: 'practice', present: 'practice', review: 'practice', ready: 'practice', plan: 'practice', progress: 'practice', report: 'practice',
       solo: 'games', join: 'games', classgames: 'games', arcade: 'games', quiz: 'tests', final: 'tests', mock: 'tests', printtest: 'tests' }[k] || null;
   }
