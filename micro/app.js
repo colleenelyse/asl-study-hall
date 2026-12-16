@@ -95,11 +95,13 @@
     el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.thumbs ? it.q : it.q + '. ' + ch.map(function (c, i) { return 'ABCDEF'[i] + '. ' + c.t; }).join('. ')) + '</div>' + (it.key ? qb(it.q, 'Unit ' + it.u) : '') +
       '<div class="choices' + (it.thumbs ? ' thumbs' : '') + '">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCDEF'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
+    it.hinted = 0; if (!opts.test && MI.hints) MI.hints.mount(el, it, ch);   /* 2026-12-16 step-by-step hints (hints.js) */
     btns.forEach(function (b) {
       b.onclick = function () {
         var c = ch[+b.dataset.i], right = ch.filter(function (x) { return x.ok; })[0];
         btns.forEach(function (x) { x.disabled = true; });
-        var trap = it.key && MI.traps ? MI.traps.note(it.key, it.ch.indexOf(c)) : null;   /* 2026-12-16 My common traps (traps.js) */
+        if (MI.hints) MI.hints.done(el);
+        var tkey = it.key || (it.ws && MI.traps ? MI.traps.genKey(it.ws) : ''), trap = tkey && MI.traps && !(c.ok && it.hinted) ? MI.traps.note(tkey, it.ch.indexOf(c)) : null;   /* 2026-12-16 My common traps (traps.js) */
         if (opts.test) { b.classList.add('picked'); done(c.ok, c); return; }
         btns.forEach(function (x, i) { if (ch[i].ok) x.classList.add('right'); else if (x !== b) x.classList.add('dim'); });
         var fb, rw = function (w) { return String(w || '').replace(/^Right[.!]\s*/, ''); };
@@ -110,6 +112,7 @@
             '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCDEF'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
         }
         if (trap) fb += MI.traps.flag(trap);
+        if (c.ok && it.hinted && it.key) fb += '<p class="small hnote">💡 You used ' + (it.hinted === 1 ? 'a hint' : it.hinted + ' hints') + '. This question will come back in the Daily 10 in 2 days, so you can try it on your own.</p>';
         if (!c.ok && MI.replay) fb += '<div class="rplslot">' + MI.replay(it, it.ch.indexOf(c) - 1) + '</div>';   /* 2026-12-12 mistake replay: your pick vs the right one */
         if (!c.ok && it.g && MI.tryit && MI.tryit.has(it.g)) fb += '<div class="rtryslot"><button class="btn rtry" type="button" data-g="' + it.g + '">🎛️ Test it on the graph</button><span class="small"> Move this graph yourself and watch what changes.</span></div>';   /* 2026-12-13 */
         /* 2026-12-12 animated walkthrough: plays after a mistake; a button after a right answer. The static graph stays for questions without one. */
@@ -125,7 +128,8 @@
   /* 2026-12-12 mistakes come back on their own: a miss is saved (store.bank, as before) AND scheduled to come back in the Daily 10 in 2 days (store.due).
      The first right answer clears it from Review my mistakes and schedules one more check 4 days later; the second right answer retires it. */
   function dayPlus(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function markQ(key, ok) {
+  function markQ(key, ok, hinted) {
+    if (ok && hinted) { (store.due || (store.due = {}))[key] = { n: 0, d: dayPlus(2) }; store.seen[key] = 1; return; }   /* right with a hint: not cleared, comes back to try alone */
     var due = store.due || (store.due = {}), d = due[key];
     if (!ok) { store.bank[key] = (store.bank[key] || 0) + 1; due[key] = { n: 0, d: dayPlus(2) }; }
     else { delete store.bank[key]; if (d) { if (d.n >= 1) delete due[key]; else { d.n = 1; d.d = dayPlus(4); } } }
@@ -187,9 +191,9 @@
       if (o.minutes) tick();
       (it.render || mc)(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
-        log.push({ it: it, ok: ok, picked: c });
-        if (it.dk) tally('k-' + it.dk, ok);
-        if (it.key) { markQ(it.key, ok); if (it.t) tally('t' + it.u + '|' + it.t, ok); else save(); }
+        log.push({ it: it, ok: ok, picked: c, hinted: it.hinted });
+        if (it.dk && !(ok && it.hinted)) tally('k-' + it.dk, ok);
+        if (it.key) { markQ(it.key, ok, it.hinted); if (it.t && !(ok && it.hinted)) tally('t' + it.u + '|' + it.t, ok); else save(); }
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
         if (it.render && !it.noX && MI.explain) {   /* hands-on drills: the matching walkthrough under their own feedback (2026-12-12) */
@@ -205,7 +209,7 @@
           this.remove();
           var box = document.getElementById('simq');
           box.innerHTML = '<div class="card inner"><div class="small">Bonus question on the same idea (it doesn’t change your score)</div><div id="simin"></div></div>';
-          mc(document.getElementById('simin'), sim, function (ok2) { markQ(sim.key, ok2); save(); });
+          mc(document.getElementById('simin'), sim, function (ok2) { markQ(sim.key, ok2, sim.hinted); save(); });
           box.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
         document.getElementById('go').onclick = function () { stopTalk(); if (last) finish(); else { i++; show(); } };
@@ -214,13 +218,14 @@
     function finish(timeUp) {
       clearInterval(timerId);
       var done = log.length, score = Math.round(right / items.length * 100);
-      if (o.key) { if (store.best[o.key] == null || score > store.best[o.key]) store.best[o.key] = score; save(); }
+      var hh = log.filter(function (l) { return l.ok && l.hinted; }).length, solo = Math.round((right - hh) / items.length * 100);   /* the saved score counts only answers without hints */
+      if (o.key) { if (store.best[o.key] == null || solo > store.best[o.key]) store.best[o.key] = solo; save(); }
       var byU = {};
       log.forEach(function (l) { if (l.it.basic) return; var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
       var misses = log.filter(function (l) { return !l.ok; });
       var units = Object.keys(byU);
-      page(o.back, '<div class="card score"><div class="small">' + esc(o.title) + (timeUp ? ' · ⏱ time’s up' : '') + '</div><div class="big">' + score + '%</div><div>' + right + ' of ' + items.length + ' right' + (done < items.length ? ' (' + (items.length - done) + ' not answered)' : '') + '</div>' +
-        '<p>' + (score >= 90 ? '🌟 Excellent! You are ready for this.' : score >= 70 ? '👍 Solid. Fix the misses below and you’ve got it.' : '💪 Keep going. Read the explanations below, then try again.') + '</p>' +
+      page(o.back, '<div class="card score"><div class="small">' + esc(o.title) + (timeUp ? ' · ⏱ time’s up' : '') + '</div><div class="big">' + score + '%</div><div>' + right + ' of ' + items.length + ' right' + (hh ? ', ' + hh + ' with a hint' : '') + (done < items.length ? ' (' + (items.length - done) + ' not answered)' : '') + '</div>' +
+        '<p>' + (hh && score >= 70 ? '💡 Nice work. ' + (o.key ? 'Your saved score is ' + solo + '%, because it counts only the answers you got without hints. ' : '') + 'Try again with fewer hints to see what you know on your own.' : score >= 90 ? '🌟 Excellent! You are ready for this.' : score >= 70 ? '👍 Solid. Fix the misses below and you’ve got it.' : '💪 Keep going. Read the explanations below, then try again.') + '</p>' +
         (units.length > 1 ? '<div style="text-align:left;max-width:520px;margin:10px auto">' + units.map(function (u) { var b = byU[u], p = b[0] / b[1] * 100; return '<div class="prow"><span>' + UNITS[u].emoji + ' Unit ' + u + '</span><span>' + b[0] + '/' + b[1] + '</span></div><div class="pbar" style="--uc:' + UNITS[u].color + '"><i style="width:' + p + '%"></i></div>'; }).join('') + '</div>' : '') +
         '<div class="actions" style="justify-content:center">' + (misses.length ? '<button class="btn primary" id="redo">🎯 Practice the ' + misses.length + ' I missed</button>' : '') + '<button class="btn' + (misses.length ? '' : ' primary') + '" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
@@ -228,7 +233,7 @@
           if (l.it.sc) return '<div class="mrow"><div class="mq">' + l.it.q + '</div><div class="mw">You tapped: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
           return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? dia(l.it.g) + '<a class="small glink" href="#graph/' + l.it.g + '">🎛️ Play with this graph</a>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
-      if (score >= 90) confetti();
+      if (solo >= 90) confetti();
       if (o.onFinish) o.onFinish(score, timeUp);
       var rd = document.getElementById('redo');
       if (rd) rd.onclick = function () { var m = misses.map(function (l) { return l.it; }); runQuiz({ title: 'The ones I missed', back: o.back, items: shuffle(m), remake: function () { return shuffle(m); } }); };
@@ -476,7 +481,7 @@
       var it = pool[Math.floor(Math.random() * pool.length)];
       c.innerHTML = '<div class="card inner"></div>';
       mc(c.firstChild, it, function (ok) {
-        if (it.key) { markQ(it.key, ok); save(); }
+        if (it.key) { markQ(it.key, ok, it.hinted); save(); }
         var nb = document.createElement('div'); nb.className = 'actions'; nb.innerHTML = '<button class="btn">🧠 Another one</button>'; c.firstChild.appendChild(nb);
         nb.firstChild.onclick = function () { stopTalk(); checkOne(c); };
       });
@@ -651,6 +656,7 @@
     } });
   }
   /* 2026-12-16 My common traps: traps.js finds the mix-up behind a wrong pick; practice uses the questions that set that trap, then more from its lesson */
+  if (MI.hints) MI.hints.shut = function () { return planShut('#hints'); };   /* Teacher Portal switch 'hints' */
   if (MI.traps) { MI.traps.bind(function () { return store.traps || (store.traps = {}); }, save); MI.traps.shut = labShut; }
   function trapItems(t) {
     var s = (store.traps || {})[t.id] || {}, done = s.r || {};

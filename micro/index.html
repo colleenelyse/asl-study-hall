@@ -312,6 +312,10 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 .trvs{display:grid;grid-template-columns:1fr auto 1.4fr;gap:10px;align-items:stretch;margin:10px 0}.trbad,.trfix{border-radius:12px;padding:10px 14px;line-height:1.5}.trbad{background:var(--badbg);border:2px solid var(--bad);color:var(--badink)}.trfix{background:var(--goodbg);border:2px solid var(--good);color:var(--goodink)}.trvs b{display:block;margin-bottom:4px}.trarr{align-self:center;font-size:24px}@media (max-width:640px){.trvs{grid-template-columns:1fr}.trarr{justify-self:center;transform:rotate(90deg)}}
 .trdots{display:flex;align-items:center;gap:8px;margin:8px 0}.trdots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--good)}.trdots i.on{background:var(--good)}
 .trall summary{cursor:pointer;font-weight:800;padding:6px 0}.trrow{display:block;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}.trrow b{display:block;color:#8fd0ff}.trrow span{color:var(--mute)}
+@media (max-width:480px){.qtxt .dt{display:block;max-width:100%;overflow-x:auto;width:max-content}.qtxt .dt th,.qtxt .dt td{padding-left:7px;padding-right:7px;font-size:14px}}
+/* step-by-step hints (hints.js, 2026-12-16) */
+.hints{margin:12px 0}.hint{border-left:5px solid #c9a6ff;background:rgba(166,133,242,.14);border-radius:10px;padding:10px 14px;margin:0 0 10px;line-height:1.55}.hint .gwrap{margin:8px 0}.hset{margin-top:6px;overflow-x:auto}.hset ol{margin:6px 0 0;padding-left:22px}.hset .big{font-size:18px;margin:6px 0;overflow-x:auto}.hset .bl{display:inline-block;min-width:44px;height:26px;border:2px dashed #c9a6ff;border-radius:6px;vertical-align:middle;margin:0 3px}.hset .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}.hset .fr>span:first-child{border-bottom:2px solid currentColor;padding:0 6px 3px}.hset .fr>span:last-child{padding:3px 6px 0}
+.choice.hout{opacity:.5}.choice.hout span{text-decoration:line-through}.hnote{margin:10px 0 0}
 /* tap-a-word (glossary.js, 2026-12-16) */
 .gw{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted #8fd0ff;padding:0;margin:0;cursor:pointer;display:inline;text-align:inherit;line-height:inherit}.gw:hover,.gw.on{background:rgba(74,176,245,.25);border-bottom-style:solid}.gw:focus-visible{outline:3px solid #ffe49a;outline-offset:2px;border-radius:3px}
 .gpop{position:fixed;z-index:150;width:360px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box;background:#262b55;color:var(--ink);border:2px solid var(--blue);border-radius:14px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.55);font-size:16px;line-height:1.5}.gpop:focus{outline:none}
@@ -369,9 +373,10 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/printtest.js?v=3"></script>
 <script src="glossary.js?v=2"></script>
-<script src="traps.js?v=1"></script>
+<script src="traps.js?v=2"></script>
+<script src="hints.js?v=1"></script>
 <script src="start.js?v=1"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 <script src="../kit/scratch.js?v=7"></script>
 <script src="../kit/contact.js?v=2" data-site="AP Microeconomics" defer></script>
 </body>

@@ -90,18 +90,57 @@
     ['Takes place in the reproductive organs to make gametes', 'meiosis', 'Only certain reproductive cells go through meiosis.']
   ];
 
-  var st = { mode: 'walk', i: 0, o: 0, answered: {}, cq: null, sq: null };
+  var W = { u: 0, play: false, speed: 1, raf: 0, last: 0, done: false };
+  var st = { mode: 'watch', i: 0, o: 0, answered: {}, cq: null, sq: null };
 
   function render(ctx) {
     var esc = ctx.esc, setMain = ctx.setMain, head = ctx.pageHead;
     function shell(inner) {
       var tab = function (m, l) { return '<button role="tab" aria-selected="' + (st.mode === m) + '" class="' + (st.mode === m ? 'active' : '') + '" data-m="' + m + '">' + l + '</button>'; };
       setMain(head('Earlier units', 'Meiosis Lab', 'See how one cell becomes four different gametes, practice the chromosome counts, and compare meiosis with mitosis. Untimed, with an explanation every time. The cell here has just 4 chromosomes to keep it clear.') +
-        '<div class="tabs" role="tablist">' + tab('walk', 'Walk through meiosis') + tab('count', 'Count the chromosomes') + tab('sort', 'Mitosis or meiosis?') + '</div>' + inner);
+        '<div class="tabs" role="tablist">' + tab('watch', 'Watch it move') + tab('walk', 'Walk through meiosis') + tab('count', 'Count the chromosomes') + tab('sort', 'Mitosis or meiosis?') + '</div>' + inner);
       Array.prototype.slice.call(document.querySelectorAll('.tabs [data-m]')).forEach(function (b) { b.onclick = function () { st.mode = b.getAttribute('data-m'); go(); }; });
     }
-    function go() { if (st.mode === 'walk') walk(); else if (st.mode === 'count') count(); else sort(); }
+    function go() { cancelAnimationFrame(W.raf); W.play = false; if (st.mode === 'watch') watch(); else if (st.mode === 'walk') walk(); else if (st.mode === 'count') count(); else sort(); }
 
+    /* ---- watch it move: the animation engine from Animated Processes, with its meiosis stages ---- */
+    function watch() {
+      var T = window.Animate && window.Animate._t;
+      if (!T) { shell('<section class="card"><h2>Watch it move</h2><p>The animation did not load. Try reloading the page, or open Animated Processes under Learn.</p></section>'); return; }
+      var P = T.procs()[1], reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, last = -1;
+      shell('<section class="card"><h2>Watch meiosis move</h2><p class="small muted">Press Play to watch one cell become four different cells. Or step one stage at a time. The cell here has just 4 chromosomes to keep it clear. Pink chromosomes came from the mother and blue from the father. Pictures are not to scale.</p>' +
+        '<svg id="mw-svg" viewBox="0 0 400 260" role="img" aria-labelledby="mw-alt" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;background:#12142a;border-radius:12px"></svg><p id="mw-alt" class="sr-only"></p>' +
+        '<div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap;justify-content:center"><button id="mw-restart">⏮ Start</button><button id="mw-prev">◀ Back</button><button id="mw-play" class="primary" style="min-width:110px">▶ Play</button><button id="mw-next">Next ▶</button><label class="small muted">Speed <select id="mw-speed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label></div>' +
+        '<label class="small muted" for="mw-range">Position in the process</label><input id="mw-range" type="range" min="0" max="' + (P.K - 1) + '" step="0.01" value="' + W.u + '" style="width:100%">' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">' + P.stages.map(function (s2, i) { return '<button class="chip" data-s="' + i + '">' + (i + 1) + '. ' + esc(s2.name) + '</button>'; }).join('') + '</div><div id="mw-info" aria-live="polite"></div>' +
+        '<p class="small muted">Want to practice what you see? Try Walk through meiosis next.</p></section>');
+      var svg = document.getElementById('mw-svg'), range = document.getElementById('mw-range');
+      function idx() { return Math.min(P.K - 1, Math.round(W.u)); }
+      function draw() {
+        if (!document.getElementById('mw-svg')) { W.play = false; return; }
+        svg.innerHTML = T.frame(P, W.u); range.value = W.u; var k = idx(), s2 = P.stages[k];
+        Array.prototype.forEach.call(document.querySelectorAll('.chip[data-s]'), function (b, i) { b.classList.toggle('active', i === k); b.setAttribute('aria-pressed', i === k); });
+        if (k !== last) { last = k; document.getElementById('mw-alt').textContent = s2.alt; document.getElementById('mw-info').innerHTML = '<h3 style="margin:6px 0">Stage ' + (k + 1) + ' of ' + P.K + ': ' + esc(s2.name) + '</h3><p>' + esc(s2.desc) + '</p>'; ctx.announce.textContent = 'Stage ' + (k + 1) + ': ' + s2.name; }
+        if (W.u >= P.K - 1 && !W.done) { W.done = true; if (ctx.complete) ctx.complete('meiosiswatch'); }
+      }
+      function setPlay(on) {
+        W.play = on; document.getElementById('mw-play').textContent = on ? '⏸ Pause' : '▶ Play'; cancelAnimationFrame(W.raf); if (!on) return;
+        if (W.u >= P.K - 1) W.u = 0; W.last = performance.now(); var snap = 0;
+        (function tick(now) { if (!W.play) return; var dt = (now - W.last) / 1000; W.last = now;
+          if (reduced) { snap += dt * W.speed; if (snap > 2.5) { snap = 0; W.u = Math.min(P.K - 1, Math.round(W.u) + 1); } } else W.u = Math.min(P.K - 1, W.u + dt * W.speed * 0.5);
+          draw(); if (W.u >= P.K - 1) { setPlay(false); return; } W.raf = requestAnimationFrame(tick); })(performance.now());
+      }
+      function goStage(k) { setPlay(false); W.u = Math.max(0, Math.min(P.K - 1, k)); draw(); }
+      document.getElementById('mw-play').onclick = function () { setPlay(!W.play); };
+      document.getElementById('mw-next').onclick = function () { goStage(Math.floor(W.u + 0.001) + 1); };
+      document.getElementById('mw-prev').onclick = function () { goStage(Math.ceil(W.u - 0.001) - 1); };
+      document.getElementById('mw-restart').onclick = function () { goStage(0); };
+      document.getElementById('mw-speed').onchange = function (e) { W.speed = +e.target.value; };
+      range.oninput = function () { setPlay(false); W.u = +range.value; draw(); };
+      Array.prototype.forEach.call(document.querySelectorAll('.chip[data-s]'), function (b) { b.onclick = function () { goStage(+b.getAttribute('data-s')); }; });
+      if (reduced) document.getElementById('mw-info').insertAdjacentHTML('beforebegin', '<p class="small muted">Reduced motion is on: Play moves one stage at a time.</p>');
+      draw();
+    }
     function walk() {
       var i = st.i, S = STEPS[i], q = S.q;
       var opts = shuffled([q[1]].concat(q[2]));

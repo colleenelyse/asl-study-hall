@@ -75,3 +75,11 @@
 .cascade-track small{display:block;color:#b7cad6;margin-top:.25rem}
 .plot-snap{cursor:pointer;stroke:transparent}
 .plot-snap:hover{stroke:#ffc579;stroke-width:2;fill:rgba(255,197,121,.16)}
+
+.cell-stage.leaders{position:relative;width:min(100%,640px);aspect-ratio:auto;padding:0 50px;background:#12142a}
+.cell-stage.leaders .cell-pic{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,#273e48,#152433 66%)}
+.cell-stage.leaders.illustrated-cell .cell-pic{aspect-ratio:3/2;background:#12142a}
+.cell-stage.leaders .cell-pic img,.cell-stage.leaders .cell-pic canvas{width:100%;height:100%;display:block;object-fit:contain}
+.cell-stage.leaders .cell-leaders{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.cell-stage.leaders .hotspot{z-index:2}
+@media(max-width:520px){.cell-stage.leaders{padding:0 42px}.cell-stage.leaders .hotspot{width:30px;height:30px;font-size:14px}}

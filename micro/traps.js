@@ -36,6 +36,10 @@
     ['rate', '6.5', 'Judging a tax by dollars, not percent', 'The rich pay more dollars, so it’s progressive.', 'Compare the PERCENT of income. Percent rises with income = progressive. Percent falls = regressive.', 'lab:pie', '6:49:3 6:50:1 6:56:1 6:56:2 6:57:1']
   ].map(function (r) { var tags = r[6].split(' '), qs = []; tags.forEach(function (t) { var k = t.replace(/:\d+$/, ''); if (qs.indexOf(k) < 0) qs.push(k); }); return { id: r[0], l: r[1], u: +r[1].charAt(0), n: r[2], bad: r[3], fix: r[4], tool: r[5], tags: tags, qs: qs, need: Math.min(3, qs.length) }; });
   var byTag = {}, byId = {}; T.forEach(function (t) { byId[t.id] = t; t.tags.forEach(function (g) { byTag[g] = t; }); });
+  /* Number crunch questions (new numbers each time): which wrong choice of each kind is which trap. Right answers there count once per kind. */
+  var GEN = { ppc: { 1: 'flip' }, perdollar: { 2: 'perdol' }, elas: { 1: 'upside', 2: 'mid' }, surplus: { 1: 'half' }, tax: { 1: 'half' }, extdwl: { 1: 'half' }, shortage: { 2: 'bind' }, incel: { 1: 'goods', 2: 'upside', 3: 'goods' }, profit: { 3: 'timesq' }, mc: { 1: 'mcavg', 3: 'mcavg' }, fc: { 1: 'timesq' }, econ: { 1: 'acct' }, mrp: { 2: 'mrp' }, taxtype: { 1: 'rate', 2: 'rate' } };
+  Object.keys(GEN).forEach(function (k) { Object.keys(GEN[k]).forEach(function (j) { var t = byId[GEN[k][j]]; byTag['x:' + k + ':' + j] = t; (t.gen || (t.gen = [])).push('x:' + k); }); });
+  function genKey(w) { return GEN[w.k] && !(w.k === 'tax' && w.rev) ? 'x:' + w.k : ''; }
   var box = function () { return {}; }, save = function () {};
 
   function today() { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate(); }
@@ -43,7 +47,7 @@
   function note(key, j) {
     var S = box(), t = j > 0 ? byTag[key + ':' + j] : null, won = null;
     if (t) { var s = S[t.id] || (S[t.id] = { n: 0 }); s.n++; s.r = {}; s.b = 0; s.d = today(); }
-    if (j === 0) T.forEach(function (x) { var s = S[x.id]; if (!s || s.b || x.qs.indexOf(key) < 0) return; s.r = s.r || {}; s.r[key] = 1; if (Object.keys(s.r).length >= x.need) { s.b = today(); won = x; } });
+    if (j === 0) T.forEach(function (x) { var s = S[x.id]; if (!s || s.b || (x.qs.indexOf(key) < 0 && (x.gen || []).indexOf(key) < 0)) return; s.r = s.r || {}; s.r[key] = 1; if (Object.keys(s.r).length >= x.need) { s.b = today(); won = x; } });
     if (t || j === 0) save();
     return t ? { t: t, n: S[t.id].n } : won ? { won: won } : null;
   }
@@ -79,5 +83,5 @@
       (beat.length ? '<h3 class="ch">🏆 Beaten</h3>' + beat.map(function (t) { return card(t); }).join('') : '') +
       (rest.length ? '<details class="card trall"><summary>👀 Other traps to watch for (' + rest.length + ')</summary>' + rest.map(function (t) { return '<a class="trrow" href="#traps/' + t.id + '"><b>' + t.n + '</b><span>' + t.fix + '</span></a>'; }).join('') + '</details>' : '');
   }
-  MI.traps = { list: T, byId: byId, bind: function (g, s) { box = g; save = s; }, note: note, flag: flag, mine: mine, top: top, page: page, shut: function () { return false; } };
+  MI.traps = { list: T, byId: byId, bind: function (g, s) { box = g; save = s; }, note: note, genKey: genKey, tagOf: function (key, j) { return byTag[key + ':' + j] || null; }, flag: flag, mine: mine, top: top, page: page, shut: function () { return false; } };
 })();

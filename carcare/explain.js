@@ -141,7 +141,7 @@ window.CC = window.CC || {};
         lab(98, 204, 2, 'Booster', 0.7) +
         lab(150, 86, 3, 'Master cylinder', 1.0) +
         lab(262, 182, 4, 'Steel line', 1.6) +
-        lab(350, 214, 5, 'Rubber hose', 2.2) +
+        lab(326, 224, 5, 'Rubber hose', 2.2) +
         lab(360, 52, 6, 'Caliper squeezes the pads', 3.1, { ln: [470, 64, 486, 92] }) +
         g(A('exFade', 0.6, 3.7), tx(20, 300, 'Fluid can’t be squeezed, so your push reaches the wheel.', { s: 15, f: MUTE }));
     } });
@@ -345,11 +345,11 @@ window.CC = window.CC || {};
     } });
 
   /* 9. Jump-start clamp order (data2.js order "jump", data1.js "Jump-starting") */
-  X.push({ id: 'jump', title: 'Jump-start: the clamp order', units: ['road'], dur: 5.2, w: 620, h: 392,
+  X.push({ id: 'jump', title: 'Jump-start: the clamp order', units: ['road'], dur: 7.4, w: 620, h: 516,
     match: /jump|jumper|clamp.{0,40}(first|last|goes?)|chassis ground|last (black )?clamp/i,
     skip: /wiggles|emergency kit/i,
     lesson: /Jump/i,
-    cap: 'Red on the dead battery’s +, red on the good battery’s +, black on the good battery’s −, then black on bare metal of the dead car, away from the battery. The last clamp can spark, so it goes far from the battery’s gas.',
+    cap: 'Red on the dead battery’s +, red on the good battery’s +, black on the good battery’s −, then black on bare metal of the dead car, away from the battery. The last clamp can spark, so it goes far from the battery’s gas. Before the clamps: both cars off, cables untangled. After them: start the good car and let it run a few minutes, then start the dead car, and remove the clamps in reverse order.',
     art: function () {
       var s = tx(150, 30, 'DEAD car', { a: 'middle', s: 18, w: 800, f: '#ff8fab' }) + tx(470, 30, 'GOOD car', { a: 'middle', s: 18, w: 800, f: '#5fe0a0' });
       s += '<line x1="316" y1="14" x2="316" y2="300" stroke="#353a62" stroke-width="2" stroke-dasharray="6 6"/>';
@@ -372,6 +372,9 @@ window.CC = window.CC || {};
       s += '<g opacity="1"' + A('exFlash', 0.9, 4.15).slice(0) + '>' + spark + '</g>';
       var L = [[24, 356, 1, 'Red → DEAD +', 0.4], [330, 356, 2, 'Red → GOOD +', 2.1], [24, 378, 3, 'Black → GOOD −', 2.7], [330, 378, 4, 'Black → bare metal, DEAD car', 4.0]];
       L.forEach(function (l) { s += g(A('exIn', 0.4, l[4]), bd(l[0] + 10, l[1] - 6, l[2]) + tx(l[0] + 28, l[1], l[3], { s: 15 })); });
+      s += g(A('exFade', 0.4, 0.2), tx(24, 410, 'Before step 1: both cars off, cables untangled.', { s: 14, f: MUTE }));
+      s += g(A('exIn', 0.4, 5.0), tx(24, 438, 'After step 4: start the good car, let it run a few minutes,', { s: 14, f: YEL, w: 800 }) + tx(24, 458, 'then start the dead car.', { s: 14, f: YEL, w: 800 }));
+      s += g(A('exIn', 0.4, 6.0), tx(24, 486, 'Then remove the clamps in REVERSE order: black off the metal first,', { s: 14, f: '#7cc8ff', w: 800 }) + tx(24, 506, 'red off the dead battery last.', { s: 14, f: '#7cc8ff', w: 800 }));
       return s;
     } });
 
@@ -2167,11 +2170,11 @@ window.CC = window.CC || {};
   /* ---------- fifth set (2026-12-14): the last questions left without an animation ---------- */
 
   /* 57. Changing a flat: the order (data1.js "Flat tire and lifting", data2.js order "flat") */
-  X.push({ id: 'flat', title: 'Changing a flat: loosen, jack, then remove', units: ['road'], dur: 5.2, w: 640, h: 350,
+  X.push({ id: 'flat', title: 'Changing a flat: loosen, jack, then remove', units: ['road'], dur: 5.2, w: 640, h: 396,
     match: /loosen.{0,40}lug|lug nuts?.{0,40}loosen/i,
     skip: /torque (wrench|stick)|breaker|impact/i,
     lesson: /Flat tire/i,
-    cap: 'First get far off the road on flat ground, hazards on, parking brake on, and block a wheel. 1. Loosen the lug nuts a little while the tire is still on the ground: on the ground, the wheel can’t spin while you push. 2. Jack the car at its lift point. 3. Remove the lug nuts and the flat. Then put on the spare, start the nuts by hand, lower the car, and tighten them in a star pattern.',
+    cap: 'First get far off the road on flat ground, hazards on, parking brake on, and block a wheel. 1. Loosen the lug nuts a little while the tire is still on the ground: on the ground, the wheel can’t spin while you push. 2. Jack the car at its lift point. 3. Remove the lug nuts and the flat. Then put on the spare, start the nuts by hand, lower the car, and tighten them in a star pattern. While the car is up, a jack stand (or the spare slid under the frame) is a backup if the jack slips; never put any part of your body under a car held up only by a jack.',
     art: function () {
       var s = '', X0 = [10, 220, 430], T = ['Loosen a little', 'Jack it up', 'Remove the nuts'];
       function body(x0) {
@@ -2214,9 +2217,11 @@ window.CC = window.CC || {};
         s += g(A('exMove', 0.6, 3.5 + i * 0.12, { e: 'ease-in-out', v: '--dx:' + (o[0] - f[0]) + 'px;--dy:' + (o[1] - f[1]) + 'px' }), '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="4.5" fill="#e9ecf8" stroke="#5a6080" stroke-width="1.5"/>');
       }
       s += g(A('exFade', 0.4, 4.0), tx(x3 + 100, 244, 'Take the nuts off,', { a: 'middle', s: 14, w: 800 }) + tx(x3 + 100, 262, 'then the flat.', { a: 'middle', s: 14, w: 800 }));
-      s += g(A('exFade', 0.5, 4.6), tx(320, 296, 'First: far off the road, hazards on, parking brake on, block a wheel.', { a: 'middle', s: 13, f: MUTE }) +
-        tx(320, 318, 'Then: spare on, start the nuts by hand, lower it, and tighten in a star pattern.', { a: 'middle', s: 13, f: MUTE }) +
-        tx(320, 340, 'Loosen BEFORE you jack: on the ground, the wheel can’t spin.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      s += g(A('exFade', 0.5, 4.6), tx(320, 296, 'First: far off the road on flat ground, hazards on, parking brake on, block a wheel.', { a: 'middle', s: 13, f: MUTE }) +
+        tx(320, 316, 'While it is up: a jack stand, or the spare slid under the frame, is a backup if the jack slips.', { a: 'middle', s: 13, f: MUTE }) +
+        tx(320, 336, 'Never put any part of your body under a car held up only by a jack.', { a: 'middle', s: 13, f: '#ff8fab', w: 800 }) +
+        tx(320, 358, 'Then: spare on, start the nuts by hand, lower it, and tighten in a star pattern.', { a: 'middle', s: 13, f: MUTE }) +
+        tx(320, 382, 'Loosen BEFORE you jack: on the ground, the wheel can’t spin.', { a: 'middle', s: 14, f: YEL, w: 800 }));
       return s;
     } });
 
@@ -2259,9 +2264,9 @@ window.CC = window.CC || {};
       s += g(A('exFade', 0.4, 4.0), tx(420, 196, 'The goo coats the sensor.', { a: 'middle', s: 13, w: 800 }));
       var FY = ['your teacher says don’t use “fix-a-flat”', 'spray in tires with TPMS sensors;', 'it can ruin them.'],
         RC = ['many new cars come with a tire sealant kit', 'instead of a spare, and the owner’s manual', 'says when to use it. It is a temporary fix.', 'Tell the tire shop, because the tire and', 'sensor must be cleaned.'];
-      var t1 = tx(344, 222, 'For your class:', { s: 13, w: 900, f: YEL }), t2 = tx(344, 300, 'On a real car:', { s: 13, w: 900, f: '#7cc8ff' });
+      var t1 = tx(344, 222, 'For your class:', { s: 13, w: 900, f: YEL }), t2 = tx(344, 293, 'On a real car:', { s: 13, w: 900, f: '#7cc8ff' });
       FY.forEach(function (l, j) { t1 += tx(344, 240 + 16 * j, l, { s: 12 }); });
-      RC.forEach(function (l, j) { t2 += tx(344, 318 + 16 * j, l, { s: 12 }); });
+      RC.forEach(function (l, j) { t2 += tx(344, 309 + 16 * j, l, { s: 12 }); });
       s += g(A('exFade', 0.5, 4.4), t1) + g(A('exFade', 0.5, 4.6), t2);
       return s;
     } });

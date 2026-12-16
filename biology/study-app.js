@@ -600,6 +600,34 @@ function paintCell(){
 function cellState(){
  if(!transient.cells)transient.cells={mode:'explore',art:'illustration',selected:'nucleus',queue:shuffled(cellTargets.map(x=>x.id)),i:0,answer:null,score:0,done:false,choiceOrder:shuffled(cellTargets.map(x=>x.id))};return transient.cells;
 }
+let leaderObs=null;
+function layoutLeaders(){
+ const stage=document.querySelector('.cell-stage.leaders');if(!stage)return;
+ const pic=stage.querySelector('.cell-pic'),svg=stage.querySelector('.cell-leaders'),btns=[...stage.querySelectorAll('.hotspot')];
+ if(!pic||!svg||!btns.length)return;
+ const draw=()=>{
+  const sr=stage.getBoundingClientRect(),pr=pic.getBoundingClientRect();if(!sr.width||!pr.width)return;
+  const bw=btns[0].offsetWidth||34,gap=4,items=btns.map(b=>{const px=+b.dataset.px,py=+b.dataset.py;return{b,tx:pr.left-sr.left+px/100*pr.width,ty:pr.top-sr.top+py/100*pr.height,side:px<50?'L':'R'}});
+  ['L','R'].forEach(side=>{
+   const col=items.filter(i=>i.side===side).sort((a,b)=>a.ty-b.ty);let prev=-1e9;
+   col.forEach(i=>{i.y=Math.max(i.ty,prev+bw+gap);prev=i.y});
+   const over=col.length?col[col.length-1].y+bw/2-sr.height:0;if(over>0)col.forEach(i=>i.y-=over);
+   col.forEach(i=>{i.y=Math.max(bw/2,i.y)});
+  });
+  let lines='<defs><marker id="cl-arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#dcf9eb"/></marker></defs>';
+  items.forEach(i=>{
+   const bx=i.side==='L'?bw/2+2:sr.width-bw/2-2,by=i.y;
+   i.b.style.left=bx+'px';i.b.style.top=by+'px';
+   const x1=i.side==='L'?bx+bw/2:bx-bw/2,dx=i.tx-x1,dy=i.ty-by,d=Math.hypot(dx,dy)||1,x2=i.tx-dx/d*5,y2=i.ty-dy/d*5;
+   lines+='<line x1="'+x1+'" y1="'+by+'" x2="'+x2+'" y2="'+y2+'" stroke="#0b1620" stroke-width="5" stroke-linecap="round"/><line x1="'+x1+'" y1="'+by+'" x2="'+x2+'" y2="'+y2+'" stroke="#dcf9eb" stroke-width="2" marker-end="url(#cl-arrow)"/>';
+  });
+  svg.setAttribute('viewBox','0 0 '+sr.width+' '+sr.height);svg.innerHTML=lines;
+ };
+ draw();requestAnimationFrame(draw);
+ stage.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',draw,{once:true})});
+ if(leaderObs)leaderObs.disconnect();
+ if(window.ResizeObserver){leaderObs=new ResizeObserver(draw);leaderObs.observe(stage)}
+}
 function renderCell(){
  const s=cellState(),t=byId(cellTargets,s.mode==='explore'?s.selected:s.queue[s.i])??cellTargets[0];
  const hotspotMode=s.mode==='find',matchMode=s.mode==='function',illustrated=s.art==='illustration';
@@ -613,8 +641,9 @@ function renderCell(){
  else content='<div class="row between"><h2>Match the function</h2><span class="counter">'+(s.i+1)+' / '+s.queue.length+'</span></div><p>Which structure has this function?</p><div class="statement">'+esc(t.func)+'</div><div class="quiz-options">'+s.choiceOrder.map(id=>{const x=byId(cellTargets,id);return '<button data-cell-choice="'+id+'" class="option '+(s.answer?(id===t.id?'correct':s.answer===id?'wrong':''):'')+'" '+(s.answer?'disabled':'')+'>'+x.name+'</button>'}).join('')+'</div>'+(s.answer?boxFeedback(s.answer===t.id?'good':'bad',s.answer===t.id?'Correct!':'Correct answer: '+t.name,t.disrupt)+'<button id="cell-next" class="primary">Next</button>':'');
  setMain(pageHead('From cell to system','Cell Explorer','Learn the six structures in the Prep study guide and connect them to their functions.')+
  '<div class="tabs">'+[['explore','Explore'],['find','Picture identification'],['function','Function matching']].map(([id,label])=>'<button data-cell-mode="'+id+'" class="'+(s.mode===id?'active':'')+'">'+label+'</button>').join('')+'</div>'+
- '<div class="workspace"><div class="card"><h2>Animal cell cross-section</h2><div class="cell-art-toolbar">'+[['illustration','Illustration'],['schematic','Simplified diagram']].map(([id,label])=>'<button data-cell-art="'+id+'" class="'+(s.art===id?'selected':'')+'" aria-pressed="'+(s.art===id)+'">'+label+'</button>').join('')+'</div><div class="cell-stage '+(illustrated?'illustrated-cell':'')+'">'+(illustrated?assetImage(V.cell.file,V.cell.alt):'<canvas id="cell-canvas" width="680" height="510" role="img" aria-label="Conceptual animal cell illustration with six numbered structures. Outer cell boundary, large internal circle, folded bean-shaped structure, clusters of dots, interior background, and small storage compartment."></canvas>')+cellTargets.map((x,i)=>'<button class="hotspot '+(s.mode==='explore'&&s.selected===x.id?'selected':s.answer?(x.id===t.id?'right':s.answer===x.id?'wrong':''):'')+'" style="left:'+pos(x)[0]+'%;top:'+pos(x)[1]+'%" data-cell-choice="'+x.id+'" aria-label="'+(s.mode==='explore'?'Explore '+x.name:'Marker '+(i+1)+': '+markerHints[x.id])+'" '+(matchMode||s.done||s.answer?'disabled':'')+'>'+(i+1)+'</button>').join('')+'</div><p class="small muted" style="margin-top:14px">Original conceptual teaching illustration, not to scale. Animal cells may contain small vacuoles. Only six structures are assessed here; other illustrated structures are contextual.</p></div><section class="card">'+content+'</section></div>');
+ '<div class="workspace"><div class="card"><h2>Animal cell cross-section</h2><div class="cell-art-toolbar">'+[['illustration','Illustration'],['schematic','Simplified diagram']].map(([id,label])=>'<button data-cell-art="'+id+'" class="'+(s.art===id?'selected':'')+'" aria-pressed="'+(s.art===id)+'">'+label+'</button>').join('')+'</div><div class="cell-stage leaders '+(illustrated?'illustrated-cell':'')+'"><div class="cell-pic">'+(illustrated?assetImage(V.cell.file,V.cell.alt):'<canvas id="cell-canvas" width="680" height="510" role="img" aria-label="Conceptual animal cell illustration with six numbered structures. Outer cell boundary, large internal circle, folded bean-shaped structure, clusters of dots, interior background, and small storage compartment."></canvas>')+'</div><svg class="cell-leaders" aria-hidden="true"></svg>'+cellTargets.map((x,i)=>'<button class="hotspot '+(s.mode==='explore'&&s.selected===x.id?'selected':s.answer?(x.id===t.id?'right':s.answer===x.id?'wrong':''):'')+'" data-px="'+pos(x)[0]+'" data-py="'+pos(x)[1]+'" data-cell-choice="'+x.id+'" aria-label="'+(s.mode==='explore'?'Explore '+x.name:'Marker '+(i+1)+': '+markerHints[x.id])+'" '+(matchMode||s.done||s.answer?'disabled':'')+'>'+(i+1)+'</button>').join('')+'</div><p class="small muted" style="margin-top:14px">Original conceptual teaching illustration, not to scale. Animal cells may contain small vacuoles. Only six structures are assessed here; other illustrated structures are contextual.</p></div><section class="card">'+content+'</section></div>');
  if(!illustrated)paintCell();
+ layoutLeaders();
  bind('[data-cell-art]',e=>{s.art=e.dataset.cellArt;renderCell()});
  function reset(mode){transient.cells={mode,art:s.art,selected:'nucleus',queue:shuffled(cellTargets.map(x=>x.id)),i:0,answer:null,score:0,done:false,choiceOrder:shuffled(cellTargets.map(x=>x.id))};renderCell()}
  bind('[data-cell-mode]',e=>reset(e.dataset.cellMode));handler('cell-restart','click',()=>reset(s.mode));

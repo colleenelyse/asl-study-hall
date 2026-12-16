@@ -667,6 +667,15 @@
    ]
   },
   {
+   "id": "hints",
+   "name": "Hints on quiz questions",
+   "kind": "section",
+   "added": "2026-12-16",
+   "match": [
+    "hints"
+   ]
+  },
+  {
    "id": "traps",
    "name": "My common traps",
    "kind": "section",
