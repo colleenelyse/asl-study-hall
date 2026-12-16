@@ -160,6 +160,10 @@
   }
   MI.ui = { esc: esc, shuffle: shuffle, sayBtn: sayBtn, mcFull: mc, mc: function (el, x, done) { mc(el, { q: x.q, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }, done); }, tally: tally };
 
+  /* 2026-12-16 Scratch Paper "Show Me How to Start": the blank setup for the question on screen (start.js) */
+  var curQ = null;
+  window.KSCRATCH_START = function () { return curQ && document.getElementById('q') && MI.start ? MI.start(curQ) : null; };
+
   /* ---------- quiz runner ---------- */
   var timerId = null;
   function runQuiz(o) {
@@ -176,7 +180,7 @@
       el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
     }
     function show() {
-      var it = items[i];
+      var it = items[i]; curQ = it;
       page(o.back, '<div class="card">' + head() + '<div>' + (it.u && !it.basic ? '<span class="tag">Unit ' + it.u + (it.t ? ' · ' + esc(it.t) : '') + '</span>' : '') + (it.back ? '<span class="tag" style="background:#f2b84b;color:#231a00">🔁 Back for another try</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
       if (o.minutes) tick();
       (it.render || mc)(document.getElementById('q'), it, function (ok, c) {

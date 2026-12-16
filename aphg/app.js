@@ -172,9 +172,11 @@
   /* Semester 1 final (her class, Dec 16-18, 2026): 60 MC over Units 1-4, Unit 4 only what was taught (study guide terms). */
   var SEM1 = { units: [1, 2, 3, 4], wt: { 1: 22, 2: 28, 3: 30, 4: 20 }, u4topics: ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7'], dates: 'December 16–18' };
   HG.SEM1 = SEM1;
+  var SEM2 = { units: [5, 6, 7], wt: { 5: 1, 6: 1, 7: 1 } };      // 2026-12-16 Semester 2 practice test, split evenly
+  function semOf(scope) { return scope === 'sem1' ? SEM1 : scope === 'sem2' ? SEM2 : null; }
   function inScope(u, x, scope) { return scope !== 'sem1' || u !== 4 || SEM1.u4topics.indexOf(x.t) >= 0; }
   function weighted(n, scope) {
-    var avail = (scope === 'sem1' ? SEM1.units : ALL).filter(ready), W = function (u) { return scope === 'sem1' ? SEM1.wt[u] : UNITS[u].wt; }, tot = 0;
+    var sm = semOf(scope), avail = (sm ? sm.units : ALL).filter(ready), W = function (u) { return sm ? sm.wt[u] : UNITS[u].wt; }, tot = 0;
     avail.forEach(function (u) { tot += W(u); });
     if (!avail.length) return [];
     var counts = {}, sum = 0;
@@ -209,6 +211,7 @@
     if (bank >= 5) return ['#review', '🔁', 'Review your ' + bank + ' saved mistakes', 'Get them right once and they leave the list.'];
     var low = null; for (var v = from; v <= to; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
     if (low) return ['#u/' + low, UNITS[low].emoji, 'Bring Unit ' + low + ' up to 80%', 'Your best so far: ' + unitBest(low) + '%. Try the quiz again.'];
+    if (ph === 'spring' && store.best.sem2 == null) return ['#final/sem2', '📝', 'Take the Semester 2 practice test', 'Units 5 to 7 mixed together. Short on time? Pick 20 questions.'];
     if (ph === 'spring') return ['#exam', '🏁', 'Try the practice AP exam', 'All 7 units: multiple choice and free response.'];
     if (store.best.sem1 == null) return ['#final/sem1', '🎓', 'Take the Semester 1 practice final', 'Units 1 to 4, built like your class final.'];
     if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Type your answer, then score it with the checklist.'];
@@ -444,17 +447,17 @@
   }
 
   function finalPage(scope) {
-    scope = scope === 'ap' ? 'ap' : 'sem1';
-    var sem = scope === 'sem1';
-    var lead = sem ? 'Built like your class final (' + SEM1.dates + '): multiple choice only, over Units 1–4. Unit 4 includes only what your class has covered (the Unit 4 terms on your study guide). The real test is 60 questions in 60 minutes.'
+    scope = scope === 'ap' || scope === 'sem2' ? scope : 'sem1';
+    var sem = scope === 'sem1', s2 = scope === 'sem2', bkey = scope === 'ap' ? 'final' : scope;
+    var lead = s2 ? 'Units 5 to 7 mixed together, with about the same number of questions from each unit. It is for practice: your teacher’s Semester 2 test may be set up differently.' : sem ? 'Built like your class final (' + SEM1.dates + '): multiple choice only, over Units 1–4. Unit 4 includes only what your class has covered (the Unit 4 terms on your study guide). The real test is 60 questions in 60 minutes.'
       : 'All 7 units, weighted the way the AP exam weights them (Unit 1 counts a little less; Units 2–7 count the same). Use this in the spring and for the AP exam in May.';
-    page(['#', 'Home'], '<div class="card setup"><h2>🎓 Practice final</h2>' +
-      '<div class="modebar" style="margin-top:10px"><a class="mode' + (sem ? ' on' : '') + '" href="#final/sem1" style="text-decoration:none">📝 Semester 1 final (Units 1–4)</a><a class="mode' + (sem ? '' : ' on') + '" href="#final/ap" style="text-decoration:none">🏁 Whole AP course (Units 1–7)</a></div>' +
+    page(['#', 'Home'], '<div class="card setup"><h2>' + (s2 ? '🌱 Semester 2 practice test' : '🎓 Practice final') + '</h2>' +
+      '<div class="modebar" style="margin-top:10px"><a class="mode' + (sem ? ' on' : '') + '" href="#final/sem1" style="text-decoration:none">📝 Semester 1 final (Units 1–4)</a><a class="mode' + (s2 ? ' on' : '') + '" href="#final/sem2" style="text-decoration:none">🌱 Semester 2 test (Units 5–7)</a><a class="mode' + (scope === 'ap' ? ' on' : '') + '" href="#final/ap" style="text-decoration:none">🏁 Whole AP course (Units 1–7)</a></div>' +
       '<p class="lead">' + lead + ' ' + sayBtn(lead) + '</p>' +
-      '<h3>How long?</h3><div class="modebar" id="len"><button class="mode" data-v="20">20 questions</button><button class="mode" data-v="40">40 questions</button><button class="mode on" data-v="60">60 questions (real length)</button></div>' +
+      '<h3>How long?</h3><div class="modebar" id="len"><button class="mode" data-v="20">20 questions</button><button class="mode" data-v="40">40 questions</button><button class="mode on" data-v="60">60 questions' + (s2 ? '' : ' (real length)') + '</button></div>' +
       '<h3>How?</h3><div class="modebar" id="how"><button class="mode on" data-v="learn">Learn mode: see why after each question</button><button class="mode" data-v="test">Test mode: score at the end</button></div>' +
-      '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tmr"> Use a timer (real pace: 1 minute per question)</label>' +
-      '<div class="actions"><button class="btn primary" id="start">Start →</button></div>' + (store.best[sem ? 'sem1' : 'final'] != null ? '<p class="small">Your best: ' + store.best[sem ? 'sem1' : 'final'] + '%</p>' : '') + '</div>');
+      '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tmr"> Use a timer (' + (s2 ? '' : 'real pace: ') + '1 minute per question)</label>' +
+      '<div class="actions"><button class="btn primary" id="start">Start →</button></div>' + (store.best[bkey] != null ? '<p class="small">Your best: ' + store.best[bkey] + '%</p>' : '') + '</div>');
     var st = { len: 60, how: 'learn' };
     [['len', 'len'], ['how', 'how']].forEach(function (p) {
       document.querySelectorAll('#' + p[0] + ' .mode').forEach(function (b) { b.onclick = function () { document.querySelectorAll('#' + p[0] + ' .mode').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); st[p[1]] = p[0] === 'len' ? +b.dataset.v : b.dataset.v; }; });
@@ -462,7 +465,7 @@
     document.getElementById('start').onclick = function () {
       var timed = document.getElementById('tmr').checked;
       if (!weighted(1, scope).length) { page(['#final/' + scope, 'Practice final'], '<div class="card">' + CLOSED_MSG + '</div>'); return; }
-      runQuiz({ title: (sem ? 'Semester 1 final' : 'AP practice final') + ' (' + st.len + ')', key: sem ? 'sem1' : 'final', back: ['#final/' + scope, 'Practice final'], test: st.how === 'test', minutes: timed ? st.len : 0, items: weighted(st.len, scope), remake: function () { return weighted(st.len, scope); } });
+      runQuiz({ title: (s2 ? 'Semester 2 practice test' : sem ? 'Semester 1 final' : 'AP practice final') + ' (' + st.len + ')', key: bkey, back: ['#final/' + scope, s2 ? 'Semester 2 practice test' : 'Practice final'], test: st.how === 'test', minutes: timed ? st.len : 0, items: weighted(st.len, scope), remake: function () { return weighted(st.len, scope); } });
     };
   }
 
@@ -597,7 +600,7 @@
     }).join('');
     var labs = HG.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + HG.labs[id].icon + ' ' + HG.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
-    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>Semester 1 (Units 1–4): ' + (store.best.sem1 != null ? 'best ' + store.best.sem1 + '%' : 'not taken yet') + '. Whole AP course: ' + (store.best.final != null ? 'best ' + store.best.final + '%' : 'not taken yet') + '.</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p>' + (HG.drillOrder.length ? '<h3>Drills</h3><ul>' + HG.drillOrder.map(function (id) { var d = HG.drill[id]; return '<li>' + d.icon + ' ' + esc(d.name) + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' : '') + '<h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
+    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>Semester 1 (Units 1–4): ' + (store.best.sem1 != null ? 'best ' + store.best.sem1 + '%' : 'not taken yet') + '. Semester 2 (Units 5–7): ' + (store.best.sem2 != null ? 'best ' + store.best.sem2 + '%' : 'not taken yet') + '. Whole AP course: ' + (store.best.final != null ? 'best ' + store.best.final + '%' : 'not taken yet') + '.</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p>' + (HG.drillOrder.length ? '<h3>Drills</h3><ul>' + HG.drillOrder.map(function (id) { var d = HG.drill[id]; return '<li>' + d.icon + ' ' + esc(d.name) + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' : '') + '<h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }
@@ -627,23 +630,28 @@
   function today() { return dstr(new Date()); }
   function yesterday() { return dstr(new Date(Date.now() - 864e5)); }
   function streak() { var dl = store.daily || {}; return dl.d === today() || dl.d === yesterday() ? dl.streak || 0 : 0; }
+  /* Units 1-4 until the final; from Dec 19 on, also each of Units 5-7 once the student has tried something in it (2026-12-16) */
+  function dailyUnits() {
+    return SEM1.units.concat(phase() === 'spring' ? SEM2.units.filter(function (u) { var re = new RegExp('^u' + u), b = new RegExp('^' + u + ':'); return Object.keys(store.best).some(function (k) { return re.test(k); }) || Object.keys(store.bank).some(function (k) { return b.test(k); }); }) : []).filter(ready);
+  }
   function dailyItems() {
     // saved mistakes first, then weak units, then a little of everything; plus 2 drill items
     var out = [], bank = shuffle(Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); })).slice(0, 4).map(function (k) { var p = k.split(':'); return item(+p[0], +p[1]); }).filter(Boolean);
     out = out.concat(bank);
-    var weak = SEM1.units.filter(ready).sort(function (a, b) { return (unitBest(a) == null ? -1 : unitBest(a)) - (unitBest(b) == null ? -1 : unitBest(b)); }).slice(0, 3);
+    var dus = dailyUnits(), weak = dus.slice().sort(function (a, b) { return (unitBest(a) == null ? -1 : unitBest(a)) - (unitBest(b) == null ? -1 : unitBest(b)); }).slice(0, 3), cur = dus[dus.length - 1];
+    if (cur > 4) weak = [cur].concat(weak.filter(function (u) { return u !== cur; }).slice(0, 2));      // spring: always include the newest unit they have started
     var have = {}; out.forEach(function (x) { have[x.key] = 1; });
-    var pool = shuffle([].concat.apply([], weak.map(function (u) { return unitItems(u); })).concat(shuffle([].concat.apply([], SEM1.units.filter(ready).map(function (u) { return unitItems(u, function (x) { return inScope(u, x, 'sem1'); }); }))).slice(0, 20)));
+    var pool = shuffle([].concat.apply([], weak.map(function (u) { return unitItems(u); })).concat(shuffle([].concat.apply([], dus.map(function (u) { return unitItems(u, function (x) { return inScope(u, x, 'sem1'); }); }))).slice(0, 20)));
     shuffle(pool.filter(function (x) { return x.s; })).slice(0, 2).forEach(function (x) { if (out.length < 8 && !have[x.key]) { have[x.key] = 1; out.push(x); } });      // 2 picture questions (2026-12-12)
     pool.forEach(function (x) { if (out.length < 8 && !have[x.key]) { have[x.key] = 1; out.push(x); } });
     var ds = HG.drillOrder.filter(function (id) { return !HG.drill[id].noDaily; });
-    shuffle(ds).slice(0, 2).forEach(function (id) { var us = SEM1.units.filter(function (k) { return unitOpen('u' + k) && HG.drill[id].count(k); }); if (!us.length) return; var m = HG.drill[id].make(us[Math.floor(Math.random() * us.length)], 1); if (m && m[0]) out.push(m[0]); });
-    var wg = HG.wrDaily ? HG.wrDaily(SEM1.units.filter(ready)) : null;      // one Grade It item (2026-12-12)
+    shuffle(ds).slice(0, 2).forEach(function (id) { var us = dus.filter(function (k) { return HG.drill[id].count(k); }); if (!us.length) return; var m = HG.drill[id].make(us[Math.floor(Math.random() * us.length)], 1); if (m && m[0]) out.push(m[0]); });
+    var wg = HG.wrDaily ? HG.wrDaily(dus) : null;      // one Grade It item (2026-12-12)
     out = shuffle(out); if (wg) { out = out.slice(0, 9); out.push(wg); }
     return shuffle(out).slice(0, 10);
   }
   function dailyPage() {
-    if (window.ASLF && !SEM1.units.some(ready)) return page(['#', 'Home'], '<div class="card">' + CLOSED_MSG + '</div>');
+    if (window.ASLF && !dailyUnits().length) return page(['#', 'Home'], '<div class="card">' + CLOSED_MSG + '</div>');
     runQuiz({ title: 'Daily 10', key: 'daily', back: ['#', 'Home'], items: dailyItems(), remake: dailyItems, onFinish: function () {
       var dl = store.daily || {}, t = today();
       if (dl.d !== t) { dl.streak = dl.d === yesterday() ? (dl.streak || 0) + 1 : 1; dl.d = t; dl.best = Math.max(dl.best || 0, dl.streak); store.daily = dl; save(); }
@@ -752,6 +760,7 @@
     add('practice', 0, '#review', 'Review my mistakes', 'Questions you missed wait here.');
     add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
     add('tests', 0, '#final/sem1', 'Practice final', 'Semester 1 practice final.');
+    if (SEM2.units.some(ready)) add('tests', 0, '#final/sem2', 'Semester 2 practice test', 'Units 5 to 7 mixed together.');
     add('tests', 0, '#exam', 'Practice AP exam', 'A full-length practice exam.');
     if (window.KPRINT) add('tests', 0, '#printtest', 'Print a practice test', 'With an answer key.');
     if (HG.labOrder.length) add('labs', 0, '#labs', 'All labs', 'Every hands-on lab.');
