@@ -158,9 +158,9 @@
   scene('computer-chip', 'real/computer-chip.jpg', 'A tiny computer chip resting on a fingertip.', { card: ['p', 72, 82, 44, 3.4] });
   scene('sun-earth', 'real/sun-earth.jpg', 'The Sun on the left and a small Earth on the right, in space.', { card: ['p', 72, 85, 44, 3.4] }, null, 'Not to scale.');
   scene('red-blood-cells', 'real/red-blood-cells.jpg', 'Many round red blood cells seen under a microscope, with one larger purple-stained white blood cell.', { card: ['p', 50, 90, 46, 3.4] });
-  scene('triangle-garden', 'real/triangle-garden.jpg', 'A triangle-shaped flower bed with sides labeled x + 3, x + 3, and 2x − 1.', { card: ['p', 82, 12, 26, 3.6] });
-  scene('cardboard-window', 'real/cardboard-window.jpg', 'A cardboard rectangle (x + 6 by x + 4) with a window (x + 2 by x) cut out, leaving a 2-unit border.', { card: ['p', 45, 45, 22, 3.4] });
-  scene('photo-frame', 'real/photo-frame.jpg', 'A wooden frame, x + 6 by x + 4, with a 3-unit border around a lake photo that is x by x − 2.', { card: ['p', 50, 92, 30, 3.4] });
+  scene('triangle-garden', 'real/triangle-garden.jpg', 'A triangle garden with sides labeled x + 3, x + 3, and 2x − 1.', { card: ['p', 82, 12, 26, 3.6] });
+  scene('cardboard-window', 'real/cardboard-window.jpg', 'A cardboard rectangle (x + 6 by x + 4) with a window (x + 2 by x) cut out, leaving a 2-unit border.', { card: ['p', 50, 93, 40, 3.4] });
+  scene('photo-frame', 'real/photo-frame.jpg', 'A wooden frame, x + 6 by x + 4, with a 3-unit border around a lake photo that is x by x − 2.', { card: ['p', 50, 93, 40, 3.4] });
   scene('poster-wall', 'real/poster-wall.jpg', 'A blank blue poster, x + 4 wide and x + 2 tall.', { card: ['p', 55, 50, 34, 4] });
   scene('garden-path-around', 'real/garden-path-around.jpg', 'A square garden of side x with a gravel path of width w on all sides; the whole square is x + 2w.', { card: ['p', 90, 60, 17, 3] });
   scene('patio-bigger', 'real/patio-bigger.jpg', 'A square dark-gray patio seen from above, with a strip of light pavers added along the right side and the bottom.', { top: ['p', 42.6, 8, 10, 3.6], left: ['p', 24, 40, 10, 3.6], addR: ['p', 73.3, 40, 12, 2.8], addB: ['p', 50, 86, 14, 3], side: ['p', 90, 50, 18, 3] });
@@ -267,14 +267,14 @@
   /* ---- thermometer (the dial is NOT read: the reading comes from a weather app label) ---- */
   var TH = ['outdoor-thermometer', 'outdoor-thermometer-c'];
   T('outdoor-thermometer-017', TH, '1.6', 1, function (r) {
-    var c = 5 * r.i(-4, 7), a = 9 * c / 5 + 32;
+    var c = 5 * r.i(-6, -1), a = 9 * c / 5 + 32; // the photo is a snowy day
     return { v: { c: c }, q: 'The weather app says it is ' + N(c) + '°C outside. Use F = 9C/5 + 32 to find the temperature in °F.',
       ov: { read: 'Weather app: ' + N(c) + '°C' }, a: N(a) + '°F', why: 'F = 9(' + N(c) + ')/5 + 32 = ' + N(9 * c / 5) + ' + 32 = ' + N(a) + '.',
       w: [[N(9 * c / 5) + '°F', 'You forgot to add 32.'], [N(rnd(5 * c / 9 + 32, 1)) + '°F', 'You flipped the fraction. It is 9/5, not 5/9.'], [N(rnd(9 * (c + 32) / 5, 1)) + '°F', 'You added 32 first. Multiply by 9/5 first, then add 32.'], [N(c + 32) + '°F', 'You skipped the 9/5.']],
       h: 'Plug C = ' + N(c) + ' into the formula. Multiply and divide before adding 32.', sol: ['Plug in: F = 9(' + N(c) + ')/5 + 32.', 'Multiply: 9(' + N(c) + ') = ' + N(9 * c) + '. Divide by 5: ' + N(9 * c / 5) + '.', 'Add 32: ' + N(9 * c / 5) + ' + 32 = ' + N(a) + '. It is ' + N(a) + '°F.'] };
   });
   T('outdoor-thermometer-018', TH, '1.6', 2, function (r) {
-    var k = r.i(-4, 8), f = 9 * k + 32, a = 5 * k;
+    var k = r.i(-6, -1), f = 9 * k + 32, a = 5 * k; // the photo is a snowy day
     return { v: { f: f }, q: 'The weather app says ' + N(f) + '°F. Use C = 5(F − 32)/9 to find the temperature in °C.',
       ov: { read: 'Weather app: ' + N(f) + '°F' }, a: N(a) + '°C', why: 'C = 5(' + N(f) + ' − 32)/9 = 5(' + N(f - 32) + ')/9 = ' + N(a) + '.',
       w: [[N(rnd(5 * f / 9 - 32, 1)) + '°C', 'You subtracted 32 at the end. Subtract 32 FIRST (it is in parentheses).'], [N(rnd(9 * (f - 32) / 5, 1)) + '°C', 'You used 9/5. To go from °F to °C, use 5/9.'], [N(rnd(5 * f / 9, 1)) + '°C', 'You forgot to subtract 32.'], [N(f - 32) + '°C', 'You stopped after subtracting 32. Now multiply by 5/9.']],
@@ -2036,7 +2036,7 @@
   });
   T('b19-r03', ['wheelchair-ramp'], '4.1', 1, function (r) {
     var m = r.p([0.05, 0.06, 0.075, 0.08]), d = r.p([12, 16, 20, 24, 30, 40]), R = rnd(m * d, 2);
-    return { v: { m: m, d: d }, q: 'A planned ramp has slope ' + m + ' and a horizontal run of ' + d + ' ft. How high does it rise?', ov: { tri: ['up', 'run ' + d + ' ft', 'rise ?'] },
+    return { v: { m: m, d: d }, q: 'A planned ramp has slope ' + m + ' and a horizontal run of ' + d + ' ft. How high does it rise?', slope: m, ov: { tri: ['up', 'run ' + d + ' ft', 'rise ?'] },
       a: R + ' ft', why: 'rise = slope × run = ' + m + ' × ' + d + ' = ' + R + ' ft.',
       w: [[rnd(d / m, 1) + ' ft', 'Multiply; do not divide.'], [rnd(m + d, 3) + ' ft', 'Multiply.'], [rnd(m * d * 10, 2) + ' ft', 'Check the decimal: ' + m + ' × ' + d + '.']],
       h: 'slope = rise ÷ run, so rise = slope × run.', sol: ['rise = ' + m + ' × ' + d + '.', '= ' + R + ' ft.'] };
@@ -2135,7 +2135,7 @@
   T('b19-k05', ['ski-slopes-four'], '4.1', 1, function (r) {
     var a = r.p([20, 25, 30, 35]), b = r.p([40, 45, 50, 60]), d = r.p([100, 150, 200]), sw = r.i(0, 1), A = sw ? b : a, B = sw ? a : b;
     var Ans = 'Trail ' + (A > B ? 'A' : 'B') + ': its slope is ' + fr(-Math.max(A, B), d);
-    return { v: { a: A, b: B, d: d }, q: 'Trail A drops ' + A + ' m and trail B drops ' + B + ' m, both over ' + d + ' horizontal m. Which trail is steeper?', ov: { tri: ['down', 'run ' + d + ' m', 'drop'], card: ['A drops ' + A + ' m', 'B drops ' + B + ' m'] },
+    return { v: { a: A, b: B, d: d }, q: 'Trail A drops ' + A + ' m and trail B drops ' + B + ' m, both over ' + d + ' horizontal m. Which trail is steeper?', slope: (A + B) / 2 / d, ov: { tri: ['down', 'run ' + d + ' m', 'drop'], card: ['A drops ' + A + ' m', 'B drops ' + B + ' m'] },
       a: Ans, why: 'A: ' + fr(-A, d) + '. B: ' + fr(-B, d) + '. Steeper = bigger size (absolute value) of the slope.',
       w: [['Trail ' + (A > B ? 'B' : 'A') + ': its slope is ' + fr(-Math.min(A, B), d), fr(-Math.min(A, B), d) + ' is closer to 0: less steep.'], ['They are equally steep', 'They have the same run but different drops.'], ['Neither: both slopes are negative', 'Compare the sizes: |' + fr(-A, d) + '| and |' + fr(-B, d) + '|.']],
       h: 'Same run: the bigger drop is steeper.', sol: ['A: ' + fr(-A, d) + '.', 'B: ' + fr(-B, d) + '.', Ans + '.'] };
@@ -4249,25 +4249,29 @@
     var H = rnd(100 * g[4] * 2 / (g[3] * 3), 1), X0 = md === 'curve' ? 21 : 17, X1 = md === 'curve' ? 91 : 96, Y0 = 9, Y1 = H - 13, sv = '', pts, ym = 0;
     if (md === 'curve') {
       pts = ls.slice(3).map(function (l) { var a = l.split(':'); return { x: +a[0], y: a[1] === '?' ? null : parseFloat(a[1].replace(/[$,]/g, '')), lab: a[1] }; });
-      var xm = 0, xn = 1e9; pts.forEach(function (q) { xm = Math.max(xm, q.x); xn = Math.min(xn, q.x); if (q.y != null) ym = Math.max(ym, q.y); }); ym *= 1.18;
+      var xm = 0, xn = 1e9; pts.forEach(function (q) { xm = Math.max(xm, q.x); xn = Math.min(xn, q.x); if (q.y != null) ym = Math.max(ym, q.y); });
+      pts.forEach(function (q, i) { if (q.y != null || i < 2 || i > pts.length - 3) return; q.gap = (4 * (pts[i - 1].y + pts[i + 1].y) - pts[i - 2].y - pts[i + 2].y) / 6; ym = Math.max(ym, q.gap); }); // the hidden point sits on the same parabola, so the axis must reach it
+      ym *= 1.18;
       var PX = function (x) { return rnd(X0 + (X1 - X0) * (x - xn) / ((xm - xn) || 1), 2); }, PY = function (y) { return rnd(Y1 - (Y1 - Y0) * y / ym, 2); };
       for (var k = 1; k <= 3; k++) sv += '<line class="gr" x1="' + X0 + '" x2="' + X1 + '" y1="' + PY(ym * k / 4) + '" y2="' + PY(ym * k / 4) + '"/>';
       sv += '<line class="ax" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/><line class="ax" x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '"/>';
-      var kn = pts.filter(function (q) { return q.y != null; }), d = '';
+      var kn = pts.filter(function (q) { return q.y != null || q.gap; }).map(function (q) { return { x: q.x, y: q.gap || q.y, gap: !!q.gap }; }), d = '';
       kn.forEach(function (q, i) { var x = PX(q.x), y = PY(q.y); if (!i) { d = 'M' + x + ' ' + y; return; } var a = kn[i - 2] || kn[i - 1], b = kn[i - 1], c = kn[i + 1] || q;
+        if (q.gap) return; if (b.gap) { d += ' M' + x + ' ' + y; return; } // the top is hidden: leave a gap instead of drawing a flat top
         d += ' C' + rnd(PX(b.x) + (PX(q.x) - PX(a.x)) / 6, 2) + ' ' + rnd(PY(b.y) + (PY(q.y) - PY(a.y)) / 6, 2) + ' ' + rnd(x - (PX(c.x) - PX(b.x)) / 6, 2) + ' ' + rnd(y - (PY(c.y) - PY(b.y)) / 6, 2) + ' ' + x + ' ' + y; });
       sv += '<path class="ln" d="' + d + '"/>';
+      var hid = pts.some(function (q) { return q.gap; }); // symmetric path: put the numbers outside the curve
       pts.forEach(function (q) { var x = PX(q.x); sv += '<text x="' + x + '" y="' + rnd(Y1 + 7, 1) + '" text-anchor="middle">' + q.x + '</text>';
         if (q.y == null) sv += '<line class="q" x1="' + x + '" y1="' + Y1 + '" x2="' + x + '" y2="' + (Y0 + 4) + '"/><text class="qt" x="' + x + '" y="' + (Y0 + 2) + '" text-anchor="middle">?</text>';
-        else sv += '<circle cx="' + x + '" cy="' + PY(q.y) + '" r="1.5"/><text x="' + Math.max(X0 + 9, Math.min(X1 - 6, x)) + '" y="' + rnd(PY(q.y) - 3.2, 2) + '" text-anchor="middle" class="vl">' + escH(q.lab) + '</text>'; });
+        else sv += '<circle cx="' + x + '" cy="' + PY(q.y) + '" r="1.5"/><text x="' + (hid ? x + (q.x < (xn + xm) / 2 ? -1 : 1) * (q.y ? 5.5 : -5) : Math.max(X0 + 9, Math.min(X1 - 6, x))) + '" y="' + rnd(PY(q.y) - (hid ? 1.5 : 3.2), 2) + '" text-anchor="middle" class="vl">' + escH(q.lab) + '</text>'; });
       sv += '<text x="' + rnd((X0 + X1) / 2, 1) + '" y="' + rnd(H - 1, 1) + '" text-anchor="middle" class="tt">' + escH(ls[2]) + '</text><text transform="translate(6 ' + rnd((Y0 + Y1) / 2, 1) + ') rotate(-90)" text-anchor="middle" class="tt">' + escH(ls[1]) + '</text>';
     } else {
       pts = ls.slice(2).map(function (l) { var a = l.split(':'); return { c: a[0], y: a[1] === '?' ? null : parseFloat(a[1]), lab: a[1] }; });
-      pts.forEach(function (q) { if (q.y != null) ym = Math.max(ym, q.y); }); ym *= 1.2;
+      pts.forEach(function (q, i) { if (q.y != null) ym = Math.max(ym, q.y); else if (i > 1 && pts[i - 2].y) q.e = pts[i - 1].y * pts[i - 1].y / pts[i - 2].y; }); ym *= 1.2; // the next bounce keeps the same ratio, so the ? bar is drawn at its true height
       var n = pts.length, sl = (X1 - X0) / n, bw = sl * 0.62;
       sv += '<line class="ax" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
       pts.forEach(function (q, i) { var cx = X0 + sl * (i + 0.5), x = rnd(cx - bw / 2, 2);
-        if (q.y == null) { var hh = rnd((Y1 - Y0) * 0.22, 2); sv += '<rect class="q" x="' + x + '" y="' + rnd(Y1 - hh, 2) + '" width="' + rnd(bw, 2) + '" height="' + hh + '"/><text class="qt" x="' + rnd(cx, 2) + '" y="' + rnd(Y1 - hh - 2.5, 2) + '" text-anchor="middle">?</text>'; }
+        if (q.y == null) { var hh = rnd((Y1 - Y0) * (q.e ? q.e / ym : 0.22), 2); sv += '<rect class="q" x="' + x + '" y="' + rnd(Y1 - hh, 2) + '" width="' + rnd(bw, 2) + '" height="' + hh + '"/><text class="qt" x="' + rnd(cx, 2) + '" y="' + rnd(Y1 - hh - 2.5, 2) + '" text-anchor="middle">?</text>'; }
         else { var bh = rnd((Y1 - Y0) * q.y / ym, 2); sv += '<rect class="bar" x="' + x + '" y="' + rnd(Y1 - bh, 2) + '" width="' + rnd(bw, 2) + '" height="' + bh + '"/><text x="' + rnd(cx, 2) + '" y="' + rnd(Y1 - bh - 2, 2) + '" text-anchor="middle" class="vl">' + escH(q.lab) + '</text>'; }
         sv += '<text x="' + rnd(cx, 2) + '" y="' + rnd(Y1 + 7, 1) + '" text-anchor="middle">' + escH(q.c) + '</text>'; });
       sv += '<text transform="translate(6 ' + rnd((Y0 + Y1) / 2, 1) + ') rotate(-90)" text-anchor="middle" class="tt">' + escH(ls[1]) + '</text>';
@@ -4279,9 +4283,56 @@
     if (ls[0] === 'curve') return 'Graph of ' + ls[1] + ' against ' + ls[2] + ': ' + ls.slice(3).map(function (l) { var a = l.split(':'); return '(' + a[0] + ', ' + a[1] + ')'; }).join(', ');
     return 'Bar chart of ' + ls[1] + ': ' + ls.slice(2).map(function (l) { return l.replace(':', ' ') ; }).join(', ');
   }
+  // 2026-12-15 Colleen: diagrams true to their numbers. These four are drawn from THIS problem's x, on top of the old fixed picture (x = a middle value when the problem gives none).
+  var TRUE_ART = {
+    'poster-wall': function (x) { return artRect(x || 8, x ? x + 4 : 12, (x || 8) + 2, 0, 0, 0, 'x + 4', 'x + 2'); },
+    'cardboard-window': function (x) { x = x || 8; return artRect(x, x + 6, x + 4, 2, x + 2, x, 'x + 6', 'x + 4', 'x + 2', 'x', '#d2a56d', '#fff'); },
+    'photo-frame': function (x) { x = x || 10; return artRect(x, x + 6, x + 4, 3, x, x - 2, 'x + 6', 'x + 4', 'x', 'x − 2', '#9a5a2a', '#bfe3f7'); },
+    'triangle-garden': function (x) { x = x || 8; var b = 2 * x - 1, a = x + 3, ht = Math.sqrt(a * a - b * b / 4), k = Math.min(200 / b, 118 / ht), L = 150 - b * k / 2, Rr = 150 + b * k / 2, B = 165, T0 = B - ht * k;
+      return '<polygon points="' + [L, B, Rr, B, 150, T0].map(function (v) { return rnd(v, 1); }).join(' ') + '" fill="#a9d98b" stroke="#7a4a21" stroke-width="4" stroke-linejoin="round"/>' + artT(150, B + 18, '2x − 1') + artT((L + 150) / 2 - 8, (B + T0) / 2 - 4, 'x + 3', 'end') + artT((Rr + 150) / 2 + 8, (B + T0) / 2 - 4, 'x + 3', 'start'); }
+  };
+  function artT(x, y, t, an, fs) { return '<text x="' + rnd(x, 1) + '" y="' + rnd(y, 1) + '" text-anchor="' + (an || 'middle') + '" font-family="Times New Roman,Times,serif" font-style="italic" font-weight="700" font-size="' + (fs || 14) + '" fill="#111a33" stroke="#fff" stroke-width="3" paint-order="stroke">' + t + '</text>'; }
+  function artD(x1, y1, x2, y2) { var v = x1 === x2, c = function (x, y) { return v ? 'M' + rnd(x - 3, 1) + ' ' + rnd(y, 1) + 'h6' : 'M' + rnd(x, 1) + ' ' + rnd(y - 3, 1) + 'v6'; };
+    return '<path d="M' + rnd(x1, 1) + ' ' + rnd(y1, 1) + 'L' + rnd(x2, 1) + ' ' + rnd(y2, 1) + c(x1, y1) + c(x2, y2) + '" stroke="#111a33" stroke-width="1.2" fill="none"/>'; }
+  function artRect(x, W, H, b, w, h, tW, tH, tw, th, col, inner) {
+    var k = Math.min(215 / W, 132 / H), L = 168 - W * k / 2, T0 = 36, Rr = L + W * k, B = T0 + H * k, out = '<rect x="' + rnd(L, 1) + '" y="' + T0 + '" width="' + rnd(W * k, 1) + '" height="' + rnd(H * k, 1) + '" fill="' + (col || '#bfe1fb') + '" stroke="#12306b" stroke-width="2"/>';
+    out += artD(L, T0 - 9, Rr, T0 - 9) + artT((L + Rr) / 2, T0 - 14, tW) + artD(L - 9, T0, L - 9, B) + artT(L - 15, (T0 + B) / 2 + 5, tH, 'end');
+    if (b) { var l = L + b * k, t = T0 + b * k, r = l + w * k, m = t + h * k, fs = Math.min(11, b * k * 0.85), cx = (l + r) / 2, cy = (t + m) / 2;
+      out += '<rect x="' + rnd(l, 1) + '" y="' + rnd(t, 1) + '" width="' + rnd(w * k, 1) + '" height="' + rnd(h * k, 1) + '" fill="' + inner + '" stroke="#12306b" stroke-width="1.5"/>';
+      out += artD(l, m - 5, r, m - 5) + artT(cx, m - 9, tw, 'middle', 12) + artD(l + 5, t, l + 5, m) + artT(l + 10, Math.min(cy + 3, m - 21), th, 'start', 12);
+      out += artT(cx, t - b * k / 2 + fs * 0.35, b, 'middle', fs) + artT(cx, m + b * k / 2 + fs * 0.35, b, 'middle', fs) + artT(l - b * k / 2, cy + fs * 0.35, b, 'middle', fs) + artT(r + b * k / 2, cy + fs * 0.35, b, 'middle', fs); }
+    return out;
+  }
+  // 2026-12-15: photos of rectangles cannot match every set of numbers, so the numbers go on a diagram drawn from THIS problem, with the photo kept small beside it.
+  function artVal(t, x) { var m = String(t).replace(/−/g, '-').match(/^\s*(?:(\d*)x)?\s*([+-]?\s*\d+)?/); return (m[1] != null ? (m[1] === '' ? 1 : +m[1]) * x : 0) + (m[2] ? +m[2].replace(/\s/g, '') : 0); }
+  function artX(v, f, dflt) { if (v.x) return v.x; if (v.A) for (var i = 1; i < 80; i++) if (f && f(i) === v.A) return i; return dflt || 8; }
+  var TRUE_DIM = {
+    'table-measurement': function (v, ov) { if (!ov.len) return null; var x = 24; return { W: v.l || artVal(ov.len, x), H: v.w || artVal(ov.wid, x), top: [[1, ov.len]], left: [[1, ov.wid]], fill: '#d2a56d' }; },
+    'rectangular-lawn': function (v, ov) { if (!ov.top) return null; return { W: v.l || 8 + v.a, H: v.w || 8 + v.b, top: [[1, ov.top]], left: [[1, ov.left]], card: ov.mid, fill: '#a9d98b' }; },
+    'rectangular-garden': function (v, ov) { if (!ov.top) return null; var x = artX(v, function (n) { return (n + v.p) * (n + v.q); }); return { W: artVal(ov.top, x), H: artVal(ov.left, x), top: [[1, ov.top]], left: [[1, ov.left]], card: ov.card, fill: '#a9d98b' }; },
+    'basketball-court-sketch': function (v, ov) { if (!ov.len) return null; var x = artX(v, function (n) { return (2 * n + v.a) * (n + v.b); }); return { W: artVal(ov.len, x), H: artVal(ov.wid, x), top: [[1, ov.len]], left: [[1, ov.wid]], card: ov.card, fill: '#e7b77a' }; },
+    'patio-bigger': function (v, ov) { var x = artX(v, null, 16), T1 = x + v.w; return { W: T1, H: T1, top: [[x / T1, 'x'], [v.w / T1, v.w]], left: [[x / T1, 'x'], [v.w / T1, v.w]], right: /^x \+/.test(ov.side) ? ov.side : '', card: /^x \+/.test(ov.side) ? '' : ov.side, fill: '#e6dfd2', box: [0, 0, x, x, '#7b828c'] }; },
+    'lawn-extension': function (v, ov) { var x = artX(v, null, 14), a = x + v.p, W = a + v.a, H = x + v.b; return { W: W, H: H, top: [[a / W, ov.W], [v.a / W, v.a]], left: [[x / H, 'x'], [v.b / H, v.b]], card: v.x ? 'x = ' + v.x : '', fill: '#dff0d2', box: [0, 0, a, x, '#a9d98b'] }; },
+    'garden-shed-corner': function (v, ov) { var x = artX(v, function (n) { return n * n - v.s * v.s; }, 18); return { W: x, H: x, top: [[(x - v.s) / x, ''], [v.s / x, v.s]], left: [[1, 'x']], bottom: 'x', card: ov.card, fill: '#a9d98b', box: [x - v.s, 0, v.s, v.s, '#b98552'] }; },
+    'square-picture': function (v, ov) { var x = artX(v, function (n) { return (n + 2 * v.w) * (n + 2 * v.w); }), W = x + 2 * v.w; return { W: W, H: W, top: ov.outer ? [[1, ov.outer]] : [], left: [], card: ov.card, fill: '#9a5a2a', box: [v.w, v.w, x, x, '#bfe3f7', 'x'] }; },
+    'garden-path-around': function (v, ov) { var x = artX(v, null, 14), W = x + 2 * v.w; return { W: W, H: W, top: [[v.w / W, 'w'], [x / W, 'x'], [v.w / W, 'w']], left: [[1, 'x + 2w']], card: ov.card, fill: '#d9d3c6', box: [v.w, v.w, x, x, '#a9d98b'] }; }
+  };
+  function artDim(d, src) {
+    var wide = d.W / d.H > 1.5, k = Math.min((wide ? 225 : 130) / d.W, (wide ? 92 : 135) / d.H), L = wide ? 168 - d.W * k / 2 : 58 + (130 - d.W * k) / 2, T0 = 36, W = d.W * k, H = d.H * k, at, px = wide ? 208 : 210, py = wide ? 142 : 100, cx = wide ? 110 : 251, cy = wide ? 172 : 60;
+    var out = '<rect x="' + rnd(L, 1) + '" y="' + T0 + '" width="' + rnd(W, 1) + '" height="' + rnd(H, 1) + '" fill="' + d.fill + '" stroke="#12306b" stroke-width="2"/>';
+    if (d.box) { out += '<rect x="' + rnd(L + d.box[0] * k, 1) + '" y="' + rnd(T0 + d.box[1] * k, 1) + '" width="' + rnd(d.box[2] * k, 1) + '" height="' + rnd(d.box[3] * k, 1) + '" fill="' + d.box[4] + '" stroke="#12306b" stroke-width="1.5"/>';
+      if (d.box[5]) { var by = T0 + (d.box[1] + d.box[3]) * k - 7; out += artD(L + d.box[0] * k, by, L + (d.box[0] + d.box[2]) * k, by) + artT(L + (d.box[0] + d.box[2] / 2) * k, by - 5, d.box[5]); } }
+    at = L; d.top.forEach(function (g) { var n = at + g[0] * W; if (g[1]) out += artD(at, T0 - 9, n, T0 - 9) + artT((at + n) / 2, T0 - 14, g[1]); at = n; });
+    at = T0; d.left.forEach(function (g) { var n = at + g[0] * H; if (g[1]) out += artD(L - 9, at, L - 9, n) + artT(L - 14, (at + n) / 2 + 5, g[1], 'end'); at = n; });
+    if (d.bottom) out += artD(L, T0 + H + 9, L + W, T0 + H + 9) + artT(L + W / 2, T0 + H + 22, d.bottom);
+    if (d.right) out += artD(L + W + 9, T0, L + W + 9, T0 + H) + artT(L + W + 14, T0 + 16, d.right, 'start');
+    lines(d.card).forEach(function (t, i) { out += '<text x="' + cx + '" y="' + (cy + i * 16) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="' + Math.min(13, (wide ? 180 : 86) / (String(t).length * 0.58)).toFixed(1) + '" fill="#111a33">' + escH(t) + '</text>'; });
+    return out + '<image href="img/' + src + '" x="' + px + '" y="' + py + '" width="81" height="54"/><rect x="' + px + '" y="' + py + '" width="81" height="54" fill="none" stroke="#9aa5bd"/>';
+  }
   function sceneHTML(o, opt) {
     opt = opt || {};
     var s = SC[o.scene], R = s.R, by = {}, h = '', alt = s.alt, labels = [];
+    if (TRUE_ART[o.scene]) h += '<svg viewBox="0 0 300 200" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#fff" aria-hidden="true">' + TRUE_ART[o.scene](o.v && o.v.x) + '</svg>';
     Object.keys(o.ov || {}).forEach(function (k) { var reg = s.map[k] || k; if (!R[reg]) return; by[reg] = (by[reg] || []).concat(lines(o.ov[k])); });
     Object.keys(by).forEach(function (reg) {
       var g = R[reg], ls = by[reg]; if (!ls.length) return; labels.push(g[0] === 'ch' ? chartAlt(ls) : ls.map(norm).join(', '));
@@ -4290,8 +4341,13 @@
         h += '<div class="pgb' + ({ w: ' pgw', c: ' pgc', k: ' pgk', l: ' pgl', o: ' pgo' }[g[5]] || '') + '" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + cap + 'cqw">' + ls.map(function (l) { return '<span style="font-size:' + Math.min(fit([l], g[3], 99, cap), lo * 1.35) + 'cqw">' + escH(l) + '</span>'; }).join('') + '</div>'; }
       else if (g[0] === 'bx') { var fb = Math.min(fit(ls, g[3], g[4], 9), 9); h += '<div class="pgb pgw pgbx" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%;font-size:' + fb + 'cqw;background:' + g[5] + ';box-shadow:0 0 1.2cqw .6cqw ' + g[5] + '">' + ls.map(function (l) { return '<span>' + escH(l) + '</span>'; }).join('') + '</div>'; }
       else if (g[0] === 'tri') { var md = ls[0], sv = '';
-        if (md === 'up') sv = '<polygon points="6,46 58,46 58,10"/><line x1="6" y1="46" x2="58" y2="10" class="hy"/><text x="62" y="31">' + escH(ls[2] || '') + '</text><text x="32" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
-        else if (md === 'down') sv = '<polygon points="54,10 54,46 96,46"/><line x1="54" y1="10" x2="96" y2="46" class="hy"/><text x="50" y="31" text-anchor="end">' + escH(ls[2] || '') + '</text><text x="75" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
+        /* 2026-12-14 Colleen: diagrams true to their numbers. The triangle is built from the real rise ÷ run (a 5% ramp looks nearly flat, a steep ski run looks steep);
+           o.slope gives the slope when the rise is the unknown (kept out of ov so it never shows or gets read aloud). Labels sit outside the triangle so they are never cut off. */
+        if (md === 'up' || md === 'down') { var nR = parseFloat(String(ls[2] || '').replace(/[^\d.]+/, '')), nD = parseFloat(String(ls[1] || '').replace(/[^\d.]+/, '')), m3 = parseFloat(o.slope);
+          var sl = !isNaN(m3) ? Math.abs(m3) : (!isNaN(nR) && !isNaN(nD) && nD > 0 ? nR / nD : 0.7), rw = 84, rh = rw * sl; if (rh > 34) { rh = 34; rw = rh / sl; } rw = Math.max(rw, 8); rh = Math.max(rh, 1.2);
+          var x0 = 50 - rw / 2, x1 = x0 + rw, yb = 46, yt = yb - rh, r2 = function (v) { return Math.round(v * 10) / 10; };
+          if (md === 'up') sv = '<polygon points="' + r2(x0) + ',' + yb + ' ' + r2(x1) + ',' + yb + ' ' + r2(x1) + ',' + r2(yt) + '"/><line x1="' + r2(x0) + '" y1="' + yb + '" x2="' + r2(x1) + '" y2="' + r2(yt) + '" class="hy"/><text x="' + r2(x1) + '" y="' + r2(yt - 3) + '" text-anchor="end">' + escH(ls[2] || '') + '</text><text x="' + r2((x0 + x1) / 2) + '" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
+          else sv = '<polygon points="' + r2(x0) + ',' + r2(yt) + ' ' + r2(x0) + ',' + yb + ' ' + r2(x1) + ',' + yb + '"/><line x1="' + r2(x0) + '" y1="' + r2(yt) + '" x2="' + r2(x1) + '" y2="' + yb + '" class="hy"/><text x="' + r2(x0) + '" y="' + r2(yt - 3) + '">' + escH(ls[2] || '') + '</text><text x="' + r2((x0 + x1) / 2) + '" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>'; }
         else if (md === 'flat') sv = '<line x1="8" y1="38" x2="92" y2="38" class="hy"/><text x="50" y="28" text-anchor="middle">' + escH(ls[2] || '') + '</text><text x="50" y="54" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
         else sv = '<line x1="34" y1="6" x2="34" y2="46" class="hy"/><text x="40" y="29">' + escH(ls[2] || '') + '</text><text x="34" y="58" text-anchor="middle">' + escH(ls[1] || '') + '</text>';
         h += '<div class="pgtri" style="left:' + g[1] + '%;top:' + g[2] + '%;width:' + g[3] + '%;height:' + g[4] + '%"><svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet">' + sv + '</svg></div>'; }
@@ -4303,8 +4359,10 @@
     });
     var svg = (o.g || []).length ? '<svg class="pgg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + o.g.map(function (l) { return '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[1] + '" vector-effect="non-scaling-stroke"/><circle cx="' + l[0] + '" cy="' + l[1] + '" r="0.9" />'; }).join('') + '</svg>' : '';
     alt += labels.length ? ' Labels on the picture: ' + labels.join('; ') + '.' : '';
+    var td = TRUE_DIM[o.scene] && TRUE_DIM[o.scene](o.v || {}, o.ov || {});
+    if (td) h = '<svg viewBox="0 0 300 200" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#fff">' + artDim(td, s.src) + '</svg>';
     return '<figure class="pgs"><div class="pgi"><img src="img/' + s.src + '" alt="' + escH(alt).replace(/"/g, '&quot;') + '" width="1200" height="800" loading="lazy" onerror="var f=this.closest(\'.pgs\');if(f)f.style.display=\'none\'">' + svg + '<div aria-hidden="true">' + h + '</div></div>' +
-      (o.note ? '<figcaption class="pgn">' + o.note + '</figcaption>' : '') + '</figure>';
+      (o.note && !(td && /not to scale/i.test(o.note)) ? '<figcaption class="pgn">' + o.note + '</figcaption>' : '') + '</figure>';
   }
   G.scenes = SC;
   G.pgen = { list: TP, scenes: SC, active: active, inst: inst, html: sceneHTML, byLesson: function (t) { return TP.filter(function (tp) { return tp.t === t && active(tp); }); }, get: function (id) { return TP.filter(function (tp) { return tp.id === id; })[0]; }, _f: { M: M, N: N, lin: lin, poly: poly, rnd: rnd, rng: rng } };

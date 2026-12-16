@@ -349,8 +349,8 @@ GEO.photos = {
       q: 'What is the population after 1 year?', a: '20,000 · 0.95 = <b>19,000 people</b>.' }],
   '7.1': [
     { src: 'triangle-garden', alt: 'A triangle-shaped flower garden edged with stones.',
-      cap: 'The garden\'s sides are x + 3, 2x − 1, and 3x + 4 feet. The fence around it is the <b>sum</b> of the sides: add like terms.',
-      q: 'How much fence goes around it?', a: '(x + 2x + 3x) + (3 − 1 + 4) = <b>6x + 6 feet</b>.' },
+      cap: 'The garden\'s sides are x + 3, 2x + 1, and 3x + 2 feet. The fence around it is the <b>sum</b> of the sides: add like terms.',
+      q: 'How much fence goes around it?', a: '(x + 2x + 3x) + (3 + 1 + 2) = <b>6x + 6 feet</b>.' },
     { src: 'cardboard-window', alt: 'A piece of cardboard with a rectangular window cut out of the middle.',
       cap: 'The cardboard has an area of 3x² + 10x + 8. Wei cuts out a window of area x² + 2x. The area left is a <b>difference</b>: subtract EVERY term of the window.',
       q: 'What area is left?', a: '(3x² + 10x + 8) − (x² + 2x) = <b>2x² + 8x + 8</b>.' }],

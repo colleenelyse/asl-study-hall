@@ -74,7 +74,7 @@
   var fPGdiag = diag(PG('ABCD', 60, 6, 3.5, 'Parallelogram ABCD with diagonals AC and BD meeting at E. AE and EC have one tick each. BE and ED have two ticks each.', { tick: [['AE', 1], ['EC', 1], ['BE', 2], ['ED', 2]] }, true), 'ABCD', 'E');
   var f71ex1 = PG('ABCD', 70, 6, 3.5, 'Parallelogram ABCD. Angle A is 4x minus 10 degrees. Angle C is 2x plus 30 degrees.', { ang: [['DAB', '(4x − 10)°', 1, null, 44], ['BCD', '(2x + 30)°']] });
   var f71ex2 = PG('ABCD', 65, 6, 3.5, 'Parallelogram ABCD. Angle A is 3x plus 5 degrees. Angle B is 5x plus 15 degrees.', { ang: [['DAB', '(3x + 5)°', 1, null, 44], ['ABC', '(5x + 15)°']] });
-  var f71ex3 = diag(PG('ABCD', 60, 7, 4, 'Parallelogram ABCD with diagonals meeting at E. AE is x plus 6. EC is 3x minus 4. BE is 2y plus 1. ED is 9.', { sl: [['AE', 'x + 6', -1], ['EC', '3x − 4', -1], ['BE', '2y + 1', 1], ['ED', '9', 1]] }, true), 'ABCD', 'E');
+  var f71ex3 = diag(PG('ABCD', 77, 4.3, 2.6, 'Parallelogram ABCD with diagonals meeting at E. AE is x plus 6. EC is 3x minus 4. BE is 2y plus 1. ED is 9.', { sl: [['AE', 'x + 6', -1], ['EC', '3x − 4', -1], ['BE', '2y + 1', 1], ['ED', '9', 1]] }, true), 'ABCD', 'E');
   f71ex3.at = { E: 'n' };
   var f71q1 = PG('ABCD', 60, 6, 3.5, 'Parallelogram ABCD. AB is labeled 3x plus 2. DC is labeled 17.', { sl: [['AB', '3x + 2'], ['DC', '17']] });
   var f71q2 = PG('ABCD', 60, 6, 3.5, 'Parallelogram ABCD. Angle B is 6x plus 12 degrees. Angle D is 4x plus 48 degrees.', { ang: [['ABC', '(6x + 12)°'], ['CDA', '(4x + 48)°']] });

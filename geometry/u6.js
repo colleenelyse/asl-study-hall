@@ -433,7 +433,7 @@ GEO.U[6] = {
     { t: '6.2', lvl: 1,
       q: 'I is the incenter of △ABC. Find m∠BAC.',
       f: { alt: 'Triangle ABC with incenter I. Segment AI is drawn and angle IAB is labeled 25 degrees.',
-           P: { A: [0, 0], B: [7, 0], C: [2.5, 6], I: [3, 2] }, s: ['ABCA', ['AI', 'a'], ['BI', 'dash'], ['CI', 'dash']], ang: [['BAI', '25°']] },
+           P: { A: [0, 0], B: [7, 0], C: [3.34, 3.98], I: [3.4, 1.58] }, s: ['ABCA', ['AI', 'a'], ['BI', 'dash'], ['CI', 'dash']], ang: [['BAI', '25°']] },      // 2026-12-14 true incenter of a 50° corner
       c: ['50°', '25°', '12.5°', '65°'],
       w: ['AI bisects ∠BAC, so ∠BAC = 25° + 25° = 50°.',
           '25° is only half of ∠BAC.',
