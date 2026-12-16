@@ -298,10 +298,10 @@
     });
     var reader = (typeof window.KFORM.read === 'function' || (window.KEXPL && typeof window.KEXPL.read === 'function')) && window.speechSynthesis;
     var chips = BEATS.filter(function (b) { return b !== 'why' || scenes.length; }).map(function (b, i) {
-      return '<button type="button" data-kfb="' + b + '">' + (i + 1) + ' ' + BNAME[b] + '</button>';
+      return '<button type="button" data-kform="' + b + '">' + (i + 1) + ' ' + BNAME[b] + '</button>';
     }).join('');
     var title = opts.title || def.title || 'Watch the Formula';
-    return '<div class="kf" data-kf="' + id + '" role="region" aria-label="' + esc(plain(title)) + '" tabindex="-1">' +
+    return '<div class="kf" data-kform="' + id + '" role="region" aria-label="' + esc(plain(title)) + '" tabindex="-1">' +
       '<div class="kf-top"><h4><span aria-hidden="true">🎬</span> ' + title + '</h4><div class="kf-btns">' +
       '<button type="button" class="kf-main" data-kfa="next">Next Step</button>' +
       '<button type="button" data-kfa="back" aria-label="Back one step">‹ Back</button>' +
@@ -330,9 +330,9 @@
   }
 
   function wire(root) {
-    each((root || document).querySelectorAll('.kf[data-kf]:not([data-on])'), function (box) {
+    each((root || document).querySelectorAll('.kf[data-kform]:not([data-on])'), function (box) {
       box.setAttribute('data-on', '1');
-      var P = S[+box.getAttribute('data-kf')]; if (!P) return;
+      var P = S[+box.getAttribute('data-kform')]; if (!P) return;
       var steps = P.steps, N = steps.length, at = 0, timers = [], playing = false, talk = false, flies = [];
       var q = function (s) { return box.querySelector(s); }, qa = function (s) { return box.querySelectorAll(s); };
       var bNext = q('[data-kfa="next"]'), bBack = q('[data-kfa="back"]'), bPlay = q('[data-kfa="play"]'), bTalk = q('[data-kfa="talk"]');
@@ -366,7 +366,7 @@
       function state(k) {
         var s = steps[k], b = bi(k);
         box.setAttribute('data-beat', s.b);
-        each(qa('.kf-beats button'), function (c) { var cb = BEATS.indexOf(c.getAttribute('data-kfb')); if (cb === b) c.setAttribute('aria-current', 'step'); else c.removeAttribute('aria-current'); c.classList.toggle('done', cb < b); });
+        each(qa('.kf-beats button'), function (c) { var cb = BEATS.indexOf(c.getAttribute('data-kform')); if (cb === b) c.setAttribute('aria-current', 'step'); else c.removeAttribute('aria-current'); c.classList.toggle('done', cb < b); });
         say.innerHTML = '<span class="kf-bn">' + (b + 1) + ' · ' + BNAME[s.b] + '</span>' + s.say;
         cnt.textContent = 'Step ' + (k + 1) + ' of ' + N;
         lightVars(null, b >= 1, false);
@@ -483,7 +483,7 @@
       q('[data-kfa="again"]').onclick = function () { stopPlay(); go(at, true); };
       if (bTalk) bTalk.onclick = function () { talk = !talk; bTalk.classList.toggle('on', talk); bTalk.setAttribute('aria-pressed', talk ? 'true' : 'false'); if (talk) speak(at); else try { window.speechSynthesis.cancel(); } catch (e) {} };
       each(qa('.kf-beats button'), function (c) {
-        c.onclick = function () { stopPlay(); var b = c.getAttribute('data-kfb'); for (var i = 0; i < N; i++) if (steps[i].b === b) { go(i, true); return; } };
+        c.onclick = function () { stopPlay(); var b = c.getAttribute('data-kform'); for (var i = 0; i < N; i++) if (steps[i].b === b) { go(i, true); return; } };
       });
       box.addEventListener('keydown', function (e) {
         if (e.altKey || e.ctrlKey || e.metaKey) return;

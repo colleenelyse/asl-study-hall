@@ -26,15 +26,16 @@
   function all() { return (typeof cfg.acts === 'function' ? cfg.acts() : cfg.acts).filter(function (a) { return !shut(a); }); }
   function acts(g) { return all().filter(function (a) { return a.g === g && inF(a, mem.f); }); }
   function unitName(n) { var u = cfg.units.filter(function (x) { return x.n === n; })[0]; return u ? u.name : ''; }
+  function UW() { return (cfg && cfg.unitWord) || 'Unit'; }
   function chips() {
     var h = '<div class="kg-chips" role="group" aria-label="Show activities for">' +
       ['all'].concat(cfg.units.map(function (u) { return String(u.n); })).map(function (f) {
-        return '<button type="button" class="kg-chip" data-kf="' + f + '" aria-pressed="' + (mem.f === f) + '">' + (f === 'all' ? 'All units' : 'Unit ' + f) + '</button>';
+        return '<button type="button" class="kg-chip" data-kf="' + f + '" aria-pressed="' + (mem.f === f) + '">' + (f === 'all' ? 'All ' + UW().toLowerCase() + 's' : UW() + ' ' + f) + '</button>';
       }).join('') + '</div>';
     return h;
   }
   function tile(a) {
-    var un = a.us ? 'Units ' + a.us.join(', ') : a.u ? 'Unit ' + a.u : 'All units';
+    var un = a.us ? UW() + 's ' + a.us.join(', ') : a.u ? UW() + ' ' + a.u : 'All ' + UW().toLowerCase() + 's';
     return '<a class="kg-act" href="' + a.href + '"><span class="kg-ub">' + esc(un) + '</span><b>' + esc(a.t) + '</b><small>' + esc(a.d || '') + '</small></a>';
   }
   function home() {
@@ -47,12 +48,12 @@
   function hub(gid) {
     var g = GROUPS.filter(function (x) { return x.id === gid; })[0]; if (!g) return home();
     var list = acts(gid), h = '<div class="label" style="color:' + g.color + '">' + g.name + '</div><h2>' + g.name + ': ' + g.blurb + '</h2>' + chips();
-    if (!list.length) return h + '<div class="card"><p>Nothing here for ' + (mem.f === 'all' ? 'this course' : 'Unit ' + mem.f) + ' yet. Choose another unit above.</p></div>';
+    if (!list.length) return h + '<div class="card"><p>Nothing here for ' + (mem.f === 'all' ? 'this course' : UW() + ' ' + mem.f) + ' yet. Choose another unit above.</p></div>';
     if (mem.f !== 'all') return h + '<div class="kg-acts">' + list.map(tile).join('') + '</div>';
     var order = [0].concat(cfg.units.map(function (u) { return u.n; }));
     order.forEach(function (n) {
       var l = list.filter(function (a) { return a.us ? a.us[0] === n : a.u === n; }); if (!l.length) return;
-      h += '<h3 class="kg-uh">' + (n ? 'Unit ' + n + ': ' + esc(unitName(n)) : 'Across all units') + '</h3><div class="kg-acts">' + l.map(tile).join('') + '</div>';
+      h += '<h3 class="kg-uh">' + (n ? UW() + ' ' + n + ': ' + esc(unitName(n)) : 'Across all units') + '</h3><div class="kg-acts">' + l.map(tile).join('') + '</div>';
     });
     return h;
   }

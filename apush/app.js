@@ -310,13 +310,9 @@
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
-      '<div class="sem">Review and practice</div>' +
-      '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final/sem1">🎓 Semester practice final</a><a class="btn" href="#final/ap">🏁 AP practice final</a><a class="btn" href="#exam">⏱️ Practice Section I</a><a class="btn" href="#frq">✍️ Short-answer practice</a>' + (window.ASLF && !window.ASLF.show('dbq') && !window.ASLF.show('leq') ? '' : '<a class="btn" href="#essays">📜 Essays: DBQ and LEQ</a>') + '<a class="btn" href="#graphs">🗺️ Timelines</a><a class="btn" href="#sheet">📅 Key dates sheet</a>' +
-      '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a>' + (window.ASLF && !window.ASLF.show('passport') ? '' : '<a class="btn" href="#passport">🛂 My History passport</a>') + '</div></div>' +
-      (US.actsOn && US.actsOn() ? '<div class="sem">Explore history</div><div class="card"><div class="actions" style="margin-top:0">' + US.actsTiles().map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '</div></div>' : '') +
+      KG.home() +
       '<div class="sem">The nine periods</div><div class="utiles">' + ALL.map(tile).join('') + '</div>' +
-      gamesCard() + (window.KBWAY && KBWAY.homeLink ? KBWAY.homeLink() : ''));
+      (window.KBWAY && KBWAY.homeLink ? KBWAY.homeLink() : ''));
   }
 
   /* ---------- visual notes (2026-12-10: lesson cards, key-term cards, tap-to-enlarge diagrams) ---------- */
@@ -703,6 +699,7 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'g') return groupPage(p[1]);
       if (p[0] === 'go') return home(p.slice(1));
       if (p[0] === 'all') return homeAll();
       if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
@@ -732,6 +729,64 @@
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
   }
   US.core = { page: page, dia: dia, esc: esc, sayBtn: sayBtn, stopTalk: stopTalk, shuffle: shuffle, store: function () { return store; }, save: save, U: U, UNITS: UNITS, ready: ready, unitOpen: unitOpen, weighted: weighted, runQuiz: runQuiz, item: item, confetti: confetti, CLOSED_MSG: CLOSED_MSG };   // for exam.js
+  /* ---------- groups (kit/groups.js, 2026-12-15): the course home asks "What do you want to do?" with Learn / Practice / Simulators / Games / Quiz ---------- */
+  function kgActs() {
+    var L = [], seen = {};
+    function add(g, u, href, t, d) { var k = g + '|' + u + '|' + href; if (seen[k]) return; seen[k] = 1; L.push({ g: g, u: u, href: href, t: t, d: d || '' }); }
+    function txt(x) { return String(x || '').replace(/<[^>]*>/g, ''); }
+    var offP = window.ASLF && !window.ASLF.show('passport');
+    ALL.filter(ready).forEach(function (n) {
+      var m = UNITS[n], d = U(n), labs = US.labOrder.filter(function (id) { return US.labs[id].unit === n; }), gr = Object.keys(US.graphUnit).filter(function (g) { return US.graphUnit[g] === n; });
+      add('learn', n, '#u/' + n, 'Period ' + n + ' overview: ' + m.short, 'Every part of the period in one place.');
+      add('learn', n, '#u/' + n + '/learn', 'Period ' + n + ' lessons', d.notes.length + ' lessons with key terms and timelines.');
+      if ((US.SG || []).some(function (x) { return x.u === n; })) add('learn', n, '#sg/' + n, 'Study guide terms: Period ' + n, 'Your final’s term list.');
+      add('practice', n, '#cards/' + n, 'Flashcards: Period ' + n, d.cards.length + ' cards.');
+      if (window.KPRES) add('practice', n, '#present/' + n, 'Present the cards: Period ' + n, 'For class: one big card at a time.');
+      US.drillOrder.filter(function (id) { return US.drill[id].count(n); }).forEach(function (id) { add('practice', n, '#drill/' + id + '/' + n, txt(US.drill[id].name), US.drill[id].blurb); });
+      if (d.frq && d.frq.length) add('practice', n, '#frq/' + n, 'Free response: Period ' + n, d.frq.length + ' AP-style questions.');
+      add('tests', n, '#quiz/' + n, 'Quick quiz: Period ' + n, '10 from the whole period.');
+      if (d.q.some(function (x) { return x.lvl === 2; })) add('tests', n, '#quiz/' + n + '/hard', 'AP-level challenge: Period ' + n, '10 harder questions.');
+      labs.forEach(function (id) { add('labs', n, '#lab/' + id, txt(US.labs[id].name), 'Hands-on lab.'); });
+      gr.forEach(function (g) { add('labs', n, '#graph/' + g, txt(US.graphNames[g] || g), 'Timeline to show and explain.'); });
+      (US.actsUnitLinks ? US.actsUnitLinks(n) : []).forEach(function (x) { add('labs', n, x.href, txt(x.name), txt(x.sub)); });
+      arcadeTiles('#arcade/', '/' + n).forEach(function (t) { add('games', n, t.href, txt(t.name), t.sub); });
+    });
+    add('learn', 0, '#sheet', 'Key dates sheet', 'The key dates on one page.');
+    if ((US.SG || []).length) add('learn', 0, '#sg', 'Study guide terms', 'Your final’s term list.');
+    add('practice', 0, '#daily', 'Daily 10', '10 quick questions aimed at your weak spots.');
+    if (US.drillOrder.length) add('practice', 0, '#drills', 'Drills', 'Quick rounds that train one skill at a time.');
+    add('practice', 0, '#frq', 'Short-answer practice', 'AP-style short answers.');
+    if (!(window.ASLF && !window.ASLF.show('dbq') && !window.ASLF.show('leq'))) add('practice', 0, '#essays', 'Essays: DBQ and LEQ', 'Build your essay step by step.');
+    add('practice', 0, '#cards/all', 'All flashcards', 'Every deck.');
+    add('practice', 0, '#review', 'Review my mistakes', 'Questions you missed wait here.');
+    add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
+    if (!offP) add('practice', 0, '#passport', 'My History passport', 'Earn a stamp for each period.');
+    add('tests', 0, '#final/sem1', 'Semester practice final', 'A practice final for the semester.');
+    add('tests', 0, '#final/ap', 'AP practice final', 'A practice final in the AP style.');
+    add('tests', 0, '#exam', 'Practice Section I', 'AP-style multiple choice.');
+    if (window.KPRINT) add('tests', 0, '#printtest', 'Print a practice test', 'With an answer key.');
+    add('labs', 0, '#graphs', 'Timelines', 'Every timeline, ready to show and explain.');
+    if (US.labOrder.length) add('labs', 0, '#labs', 'All labs', 'Every hands-on lab.');
+    if (US.actsOn && US.actsOn()) { add('labs', 0, '#acts', 'Explore history', 'Hands-on ways to learn U.S. history.'); US.actsTiles().forEach(function (x) { add('labs', 0, x.href, txt(x.name), txt(x.sub)); }); }
+    add('games', 0, '#join', 'Join a class game', 'Type the code on the board.');
+    add('games', 0, '#solo', 'Play solo', 'Play on your own, at your own pace.');
+    add('games', 0, '#classgames', 'Run a class game', 'For teachers: put a game on the board.');
+    arcadeTiles('#arcade/', '').forEach(function (t) { add('games', 0, t.href, txt(t.name), t.sub + ' (every open unit)'); });
+    return L;
+  }
+  function groupOf(hash) {
+    var p = (hash || '#').replace(/^#\/?/, '').split('/'), k = p[0].replace(/\?.*/, '');
+    if (k === 'g') return p[1];
+    if (k === 'u') return { sim: 'labs', practice: 'practice', quiz: 'tests', games: 'games' }[p[2]] || 'learn';
+    if (k === 'passport') return 'practice';
+    if (US.actsHas && US.actsHas(k)) return 'labs';
+    return { sg: 'learn', sheet: 'learn', lab: 'labs', labs: 'labs', graphs: 'labs', graph: 'labs',
+      daily: 'practice', drills: 'practice', drill: 'practice', frq: 'practice', essays: 'practice', dbq: 'practice', leq: 'practice', sgquiz: 'practice', sgcards: 'practice', cards: 'practice', present: 'practice', review: 'practice', progress: 'practice',
+      solo: 'games', join: 'games', classgames: 'games', arcade: 'games', quiz: 'tests', final: 'tests', exam: 'tests', printtest: 'tests' }[k] || null;
+  }
+  function groupPage(g) { page(null, KG.hub(g)); document.title = (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name + ' · ' + document.title.replace(/^.* · /, ''); }
+  KG.init({ app: app, site: 'apush', unitWord: 'Period', units: ALL.filter(ready).map(function (n) { return { n: n, name: UNITS[n].short }; }), acts: kgActs, groupOf: groupOf, rerender: function () { route(); } });
+
   window.addEventListener('hashchange', route);
-  route();
+  route(); KG.sync();
 })();
