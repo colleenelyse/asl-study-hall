@@ -157,4 +157,94 @@
       }
     };
   });
+
+  /* ---------- Find It Fast (2026-12-15, from the Dec 13 audit list): a streak of "tap the part we name", no clock ----------
+     One lab per unit (so it sits on a page in that unit), mixing that unit's course pictures. Pictures still waiting for a ChatGPT
+     replacement (burns, cavities-side, planes, skeleton-back, thorax, spine-side, vertebrae, conditions, mole-check, baby-skull) are left out. */
+  var FF = {
+    'find-u1': ['regions', 'Body and its parts', ['levels', 'organs', 'sections', 'bodyfront', 'bodyback', 'head', 'limbs', 'cavfront', 'quads', 'nine']],
+    'find-u2': ['skinfunc', 'Skin and its parts', ['skinblock', 'epidermis', 'hairfollicle', 'nail', 'sweatgland', 'cancerblock', 'cancersurface']],
+    'find-u3': ['skelmap', 'Bones', ['skeleton', 'skullfront', 'skullside', 'skulltop', 'skullbottom', 'skullfloor', 'vertebra', 'atlasaxis', 'scapula', 'humerus', 'radiusulna', 'hand', 'pelvis', 'femur', 'tibia', 'foot', 'hipside']],
+    'find-u32': ['bonestruct', 'Bone structure', ['boneshapes', 'longbone', 'osteonblock', 'growthplate', 'fracturetypes', 'repair']]
+  };
+  function ffPic(key) {
+    var us = AN.units || [];
+    for (var i = 0; i < us.length; i++) for (var j = 0; j < us[i].sections.length; j++) { var s = us[i].sections[j]; if (s.pics && s.pics[key]) return s.pics[key]; }
+    return null;
+  }
+  function ffArea(d) {
+    var n = (d.match(/-?\d+(\.\d+)?/g) || []).map(Number), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (var i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
+    return (x1 - x0) * (y1 - y0);
+  }
+  Object.keys(FF).forEach(function (id) {
+    var cfg = FF[id];
+    L[id] = {
+      name: 'Find It Fast', emoji: '⚡', sec: cfg[0], sub: 'Tap the part we name. How long can your streak get? (No clock.)',
+      lead: 'We name a part, and you tap it on the picture. Every right answer adds to your <b>streak</b>. A wrong answer shows you the right spot and starts the streak over, but there is <b>no clock</b>, so take your time. Hard to tap? Switch to <b>Name the glowing part</b>.',
+      run: function (host, k) {
+        var pics = cfg[2].map(function (key) { var p = ffPic(key); if (p) p.__k = key; return p; }).filter(function (p) { return p && p.spots && p.spots.length >= 3; });
+        if (!pics.length) { host.innerHTML = '<p>This activity could not find its pictures. Please reload the page.</p>'; return; }
+        var store = 'an-ff-best-' + id, best = 0;
+        try { best = parseInt(localStorage.getItem(store) || '0', 10) || 0; } catch (e) { }
+        var mode = 'tap', streak = 0, right = 0, asked = 0, recent = [], lastPic = null, cur = null;
+        host.innerHTML = '<div class="labrow"><div class="labmain" id="ffp"></div><div class="actside"><div class="actchips"><button type="button" class="chipbtn on" data-m="tap">👆 Tap the part</button><button type="button" class="chipbtn" data-m="name">🔦 Name the glowing part</button></div>' +
+          '<p class="small" id="ffs" aria-live="polite"></p><p class="dtq" id="ffq"></p><div class="choices one" id="ffc"></div><div class="labstep" id="ffm" aria-live="polite"></div><div id="ffx"></div></div></div>';
+        function score() {
+          $(host, '#ffs').innerHTML = '🔥 <b>Streak: ' + streak + '</b> · Best: ' + best + ' · ' + right + ' right of ' + asked;
+        }
+        function pick() {
+          var p, g = 0;
+          do { p = pics[Math.floor(Math.random() * pics.length)]; } while (p === lastPic && pics.length > 1 && g++ < 20);
+          var keys = shuffle(Object.keys(p.parts).filter(function (x) { return spotOf(p, x); })), key = keys[0];
+          for (var i = 0; i < keys.length; i++) if (recent.indexOf(p.__k + ':' + keys[i]) < 0) { key = keys[i]; break; }
+          recent.push(p.__k + ':' + key); if (recent.length > 8) recent.shift();
+          lastPic = p; return { p: p, key: key };
+        }
+        function spotOf(p, key) { for (var i = 0; i < p.spots.length; i++) if (p.spots[i][0] === key) return p.spots[i][1]; return ''; }
+        function nm(p, key) { return p.parts[key][0]; }
+        function svg(c) {
+          var p = c.p, order = p.spots.map(function (s) { return s[0]; }).filter(function (x) { return p.parts[x]; }).sort(function (a, b) { return ffArea(spotOf(p, b)) - ffArea(spotOf(p, a)); });
+          var s = '<svg class="dia labsvg ffs" viewBox="0 0 ' + p.w + ' ' + p.h + '" role="group" aria-label="' + k.esc(p.name || 'Picture') + '"><image href="' + p.img + '" width="' + p.w + '" height="' + p.h + '"/>';
+          if (mode === 'tap') order.forEach(function (x, i) { s += '<path class="ffz" tabindex="0" role="button" aria-label="Spot ' + (i + 1) + '" data-k="' + x + '" d="' + spotOf(p, x) + '"/>'; });
+          else s += '<path class="ffz glow" d="' + spotOf(p, c.key) + '"/>';
+          return s + '</svg>';
+        }
+        function next() {
+          cur = pick(); score();
+          $(host, '#ffp').innerHTML = '<div class="small" style="text-align:center;margin-bottom:4px">' + k.esc(cur.p.name || '') + '</div>' + svg(cur);
+          $(host, '#ffm').innerHTML = ''; $(host, '#ffx').innerHTML = '';
+          var q = $(host, '#ffq'), cs = $(host, '#ffc');
+          if (mode === 'tap') {
+            q.innerHTML = 'Tap the <b style="color:#f5c537">' + k.esc(nm(cur.p, cur.key)) + '</b>.'; cs.innerHTML = '';
+            host.querySelectorAll('.ffz').forEach(function (z) { z.onclick = function () { answer(z.getAttribute('data-k'), z); }; z.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); z.onclick(); } }; });
+          } else {
+            q.innerHTML = 'What is the <b style="color:#f5c537">glowing</b> part?';
+            var others = shuffle(Object.keys(cur.p.parts).filter(function (x) { return x !== cur.key && spotOf(cur.p, x) && nm(cur.p, x) !== nm(cur.p, cur.key); })).slice(0, 3);
+            cs.innerHTML = shuffle([cur.key].concat(others)).map(function (x) { return '<button type="button" class="choice" data-k="' + x + '">' + k.esc(cap(nm(cur.p, x))) + '</button>'; }).join('');
+            cs.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answer(b.getAttribute('data-k'), b); }; });
+          }
+        }
+        function answer(got, el) {
+          if (!cur || cur.done) return; cur.done = true; asked++;
+          var ok = got === cur.key, p = cur.p, what = p.parts[cur.key][1] || '', msg;
+          if (ok) { right++; streak++; if (streak > best) { best = streak; try { localStorage.setItem(store, String(best)); } catch (e) { } } msg = '✅ Yes: the <b>' + k.esc(nm(p, cur.key)) + '</b>' + (what ? ' (' + what + ').' : '.'); }
+          else { msg = '❌ ' + (mode === 'tap' ? 'You tapped the <b>' + k.esc(nm(p, got)) + '</b>. ' : 'That is not the <b>' + k.esc(nm(p, got)) + '</b>. ') + 'The <b>' + k.esc(nm(p, cur.key)) + '</b> is the gold part' + (what ? ' (' + what + ').' : '.'); streak = 0; }
+          host.querySelectorAll('.ffz').forEach(function (z) {
+            var kk = z.getAttribute('data-k'); z.style.pointerEvents = 'none';
+            if (kk === cur.key || z.classList.contains('glow')) z.classList.add('right'); else if (kk === got && !ok) z.classList.add('wrong');
+          });
+          if (mode === 'name') $(host, '#ffc').querySelectorAll('.choice').forEach(function (b) { b.disabled = true; var kk = b.getAttribute('data-k'); b.classList.add(kk === cur.key ? 'right' : (kk === got ? 'wrong' : 'dim')); });
+          score();
+          $(host, '#ffm').innerHTML = msg + ' ' + k.say(plain(msg));
+          $(host, '#ffx').innerHTML = '<button type="button" class="btn primary" id="ffn">Next ▶</button>';
+          var nb = $(host, '#ffn'); nb.onclick = next; nb.focus();
+        }
+        host.querySelectorAll('[data-m]').forEach(function (b) {
+          b.onclick = function () { mode = b.getAttribute('data-m'); host.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('on', x === b); }); next(); };
+        });
+        next();
+      }
+    };
+  });
 })();

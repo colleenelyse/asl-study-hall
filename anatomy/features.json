@@ -4108,6 +4108,50 @@
    "match": [
     "lab/cases-bonebreak"
    ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.regions.lab-find-u1",
+   "name": "Unit 1 · Body regions (landmarks): Find It Fast",
+   "short": "Find It Fast",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "lab/find-u1"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.skinfunc.lab-find-u2",
+   "name": "Unit 2 · Skin layers and functions: Find It Fast",
+   "short": "Find It Fast",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "lab/find-u2"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.skelmap.lab-find-u3",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Find It Fast",
+   "short": "Find It Fast",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "lab/find-u3"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.bonestruct.lab-find-u32",
+   "name": "Unit 3.2 · Parts of a long bone: Find It Fast",
+   "short": "Find It Fast",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "lab/find-u32"
+   ]
   }
  ]
 }
