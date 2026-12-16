@@ -442,8 +442,8 @@
     var P = [[138, 29], [331, 52], [331, 194], [262, 229], [66, 94], [66, 29], [138, 29]], cum = [0], tot = 0;
     for (i = 1; i < P.length; i++) { tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); cum.push(tot); }
     function pos(k) { return cum[k] / tot; }
-    var act = [['stim'], ['sens'], ['ctrl'], ['ctrl', 'eff'], ['eff'], ['resp'], ['stim']], ppos = [0, pos(1), pos(2), pos(3), pos(3), pos(4), 1];
-    var lvl = [78, 78, 78, 78, 98, 128, 130];
+    var act = sp.act || [['stim'], ['sens'], ['ctrl'], ['ctrl', 'eff'], ['eff'], ['resp'], ['stim']], ppos = sp.pp ? sp.pp(pos) : [0, pos(1), pos(2), pos(3), pos(3), pos(4), 1];
+    var lvl = sp.lvl || [78, 78, 78, 78, 98, 128, 130];
     for (i = 0; i < P.length - 1; i++) ents.push({ id: 'g' + i, type: 'link', a: 'ga' + i, b: 'ga' + (i + 1), sw: 7, col: '#3a3f63', init: { op: 0.7 } });
     for (i = 0; i < P.length; i++) ents.push({ id: 'ga' + i, type: 'dot', r: 0.1, init: { x: P[i][0], y: P[i][1], op: 0 } });
     B.forEach(function (b) {
@@ -461,6 +461,7 @@
       ents.push({ id: 'sg' + i, type: 'pdot', pts: P, cum: cum, total: tot, lag: i * 0.012, c0: [255, 209, 102], c1: [255, 209, 102], init: { pos: 0, mix: 0 } });
       for (var k3 = 0; k3 < 7; k3++) S(k3, 'sg' + i, { pos: ppos[k3], mix: 0 });
     }
+    if (sp.xmark) { ents.push({ id: 'xmk', type: 'text', txt: '\u2715', size: 26, col: '#ff6b81', init: { x: sp.xmark[0], y: sp.xmark[1], op: 0 } }); sp.xmark[2].forEach(function (k) { S(k, 'xmk', { op: 1 }); }); }
     var stages = sp.stages.map(function (t, k) { return { name: t[0], desc: t[1], alt: t[2], chr: t[3], cells: 'Loop step ' + (k + 1) + ' of 7' }; });
     finish(stages, st);
     return { id: sp.id, title: sp.title, blurb: sp.blurb, ents: ents, stages: stages, note: 'A simple model of a negative feedback loop. The yellow dots show the signal moving around the loop, and the yellow ball in the middle shows the level being regulated.' };
@@ -478,6 +479,24 @@
         ['The loop turns itself down', 'Now that the change has been reduced, the beta cells release less insulin. A response that cancels out the original change is called negative feedback. It keeps the level near a set range, which is homeostasis.', 'The dots have returned to the Stimulus box at the top. The ball rests in the green range.', 'Negative feedback: homeostasis']
       ] });
   }
+
+  function brokenLoop() {
+    return loopProc({ id: 'glucose-broken', title: 'Glucose loop: when it breaks', level: 'blood glucose', blurb: 'The same blood glucose loop, but one link does not work. Watch what happens when the control center cannot release enough insulin. This is a simplified model for practice, not medical information.',
+      detail: { stim: 'Blood glucose rises', sens: 'Beta cells detect it', ctrl: 'Too little insulin', eff: 'Cells barely respond', resp: 'Glucose stays high' },
+      act: [['stim'], ['sens'], ['ctrl'], ['ctrl'], [], [], ['stim', 'sens']],
+      pp: function (pos) { return [0, pos(1), pos(2), pos(2) + 0.45 * (pos(3) - pos(2)), pos(2) + 0.45 * (pos(3) - pos(2)), pos(2) + 0.45 * (pos(3) - pos(2)), pos(1)]; },
+      lvl: [78, 78, 78, 77, 76, 75, 75],
+      xmark: [297, 218, [3, 4, 5, 6]],
+      stages: [
+        ['Something changes', 'The loop starts the same way. After a meal, blood glucose rises above its usual range.', 'The yellow ball is above the green set range and the Stimulus box is lit up.', 'Blood glucose: high'],
+        ['The sensor detects it', 'The beta cells still sense that blood glucose is high. So far this step works.', 'The signal dots are at the Sensor box, which is lit up.', 'Sensor: working'],
+        ['The control center responds weakly', 'Here is the problem. The control center cannot release enough insulin. In your Cell and Homeostasis study guide, this is a break between the control center and the effector.', 'The Control center box is lit up and says too little insulin.', 'Control center: not enough insulin'],
+        ['The signal fades', 'With too little insulin, the message barely reaches the effector. The dots stop part of the way, and a red cross marks the broken link.', 'The dots have stopped partway between the Control center and the Effector. A red cross marks the gap.', 'Link broken: control center to effector'],
+        ['The effector barely acts', 'The cells that should take up glucose get a weak signal, so they take up very little. The Effector box stays dim and the glucose level does not drop.', 'The Effector box is not lit up. The yellow ball is still above the green range.', 'Glucose is not taken up'],
+        ['No response', 'Because the effector does not do its job, there is no response that lowers the blood glucose. The level stays high.', 'The Response box is not lit up and the ball is still high above the green set range.', 'Blood glucose: stays high'],
+        ['The loop cannot finish', 'The sensor keeps detecting high glucose, but the loop cannot bring the level down. Negative feedback only works when every step works. A problem at one link can keep the level out of its range, so homeostasis is not kept.', 'The dots go back to the Sensor and the Stimulus. The ball is still high. The red cross is still on the broken link.', 'Homeostasis is not kept']
+      ] });
+  }
   function tempLoop() {
     return loopProc({ id: 'temp', title: 'Body temperature loop', level: 'body temperature', blurb: 'How the body cools itself when it gets too warm. This one goes with the Accel course, but it shows the same loop idea.',
       detail: { stim: 'Core temp rises', sens: 'Thermoreceptors', ctrl: 'Hypothalamus', eff: 'Sweat, wider vessels', resp: 'Heat loss rises' },
@@ -493,7 +512,7 @@
   }
 
   var PROCS = null;
-  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication()), build(protein()), build(cellcycle()), build(diffusion()), build(osmosis()), build(heart()), build(glucoseLoop()), build(tempLoop())]; return PROCS; }
+  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication()), build(protein()), build(cellcycle()), build(diffusion()), build(osmosis()), build(heart()), build(glucoseLoop()), build(brokenLoop()), build(tempLoop())]; return PROCS; }
 
   /* ---------- page ---------- */
   var cur = { p: 0, u: 0, play: false, speed: 1, raf: 0, last: 0, snapT: 0, done: {} };
