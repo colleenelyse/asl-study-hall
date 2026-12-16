@@ -80,6 +80,8 @@
       '.cgseg{display:flex;gap:6px;flex-wrap:wrap}.cgseg button{flex:1;text-align:center;font:inherit;font-size:16px;font-weight:800;padding:10px 6px;border-radius:14px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;min-height:44px}.cgseg button.on{border-color:var(--purple);background:#a685f233}.cgrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}.cgrow h4{margin:0 0 6px}' +
       '.cgsent{text-align:center;font-weight:800;color:#3ecf7a;min-height:24px}.cgres{text-align:center;font-size:24px;font-weight:900;margin:8px 0}' +
       /* class results */
+      '.cgsk{background:var(--card2);border:1px solid var(--line);border-left:10px solid #8a8fb5;border-radius:12px;padding:10px 14px;margin:8px 0}.cgsk.lo{border-left-color:#ff6b6b}.cgsk.mid{border-left-color:#f5c537}.cgsk.hi{border-left-color:#3ecf7a}.cgskw{font-weight:900}.cgskb{height:10px;border-radius:999px;background:var(--card);margin:6px 0;overflow:hidden}.cgskb i{display:block;height:100%;background:#8a8fb5}.cgsk.lo i{background:#ff6b6b}.cgsk.mid i{background:#f5c537}.cgsk.hi i{background:#3ecf7a}.cgskx{margin-top:6px}' +
+      '@media print{body *{visibility:hidden}#cgstage,#cgstage *{visibility:visible}#cgstage{position:absolute;left:0;top:0;width:100%;background:#fff!important;color:#000!important}#cgstage *{color:#000!important;background:transparent!important;border-color:#888!important}#cgstage .cgskx,#cgstage #cgprint,#cgstage .cgbars,#cgstage .cgbl{display:none!important}#cgstage .cgskb{border:1px solid #888}#cgstage .cgskb i{background:#555!important}}' +
       '.cgst{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.cgst div{background:var(--card2);border-radius:14px;padding:12px;text-align:center}.cgst b{display:block;font-size:34px;font-weight:900}.cgst span{font-size:14px;opacity:.85}' +
       '.cgbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:8px 0 4px;padding:0 4px;border-bottom:2px solid var(--line)}.cgbars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px}.cgbars i{display:block;width:100%;border-radius:6px 6px 0 0;background:#4ab0f5;min-height:3px}.cgbars i.lo{background:#ff8a5b}' +
       '.cgbl{display:flex;gap:6px;padding:0 4px;font-size:12px;opacity:.8}.cgbl span{flex:1;text-align:center}.cghard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}.cghard:hover{border-color:var(--yellow)}' +
@@ -692,6 +694,7 @@
     how: ['Every team runs its own theatre and starts with $2,000. Each round is a decision for the show: ticket price, set, costumes, advertising, or crew.', 'Solve it on your device. Your team earns box office money for each right answer, and pays a fine for each mistake. Everyone counts: it is the share of your team who got it right.',
       'After every show, a surprise lands on each team: a sick lead, rain, or a great review. It is luck, so it can help or hurt.', '💡 On the last decision of a show you can put money into a big idea: right wins it, wrong loses it. Only the bettors’ own answers count, and a team can never lose more than $300 that way.', 'The team with the most cash at the end of the season wins.'],
     init: function (G) { G.score = G.score.map(function () { return SEASON_START; }); },
+    skill: function (it) { var S = window.A1SEASON.STEPS[it.step]; return [S.id, S.icon + ' ' + S.name, S.skill]; },
     deck: seasonDeck,
     ask: function (it) { var t = sTask(it), o = sOrder(it); return { text: t.q, ch: o.map(function (k) { return t.ch[k].t; }), last: it.last ? 1 : 0, hd: window.A1SEASON.SLOTS[it.slot].icon + ' ' + it.title, st: window.A1SEASON.STEPS[it.step].name }; },
     right: function (it, v) { if (!v || v.a == null) return 0; var t = sTask(it); return t.ch[sOrder(it)[v.a]].ok ? 1 : 0; },
@@ -729,6 +732,7 @@
     blurb: 'Each team is a game studio. Every round is a job: coordinates, jumps, XP, loot odds, the shop, stats, speed. Then all the games launch together.',
     how: ['Every team is a game studio building one platformer. Each round is one job on the game.', 'Solve the task on your device. Your team’s job score is the share of its members who get it right, so everybody answer.',
       'One round is a surprise “crunch time” round that counts double.', 'After the last job, all the games launch at once. Your stars on each job decide the game’s rating, and the launch events can go well or badly.', 'The studio with the most points wins.'],
+    skill: function (it) { var J = stJob(it.job); return [J.id, J.icon + ' ' + J.name, J.skill + ' (Algebra 1 ' + J.lesson + ')']; },
     init: function (G) { G.gn = G.score.map(function () { return pick(STUDIO_ADJ) + ' ' + pick(STUDIO_NOUN); }); G.sj = G.score.map(function () { return {}; }); },
     deck: function (n) { var S = window.A1STUDIO, out = [], dbl = n > 2 ? 1 + Math.floor(Math.random() * (n - 2)) : 0;
       for (var i = 0; i < n; i++) { var J = S.JOBS[i % S.JOBS.length], kinds = Object.keys(S.KINDS).filter(function (k) { return S.KINDS[k].job === J.id; }), it = null, t = null, tries = 0;
@@ -862,6 +866,21 @@
   function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); var k = a.length >> 1; return !a.length ? null : a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2; }
   function spread(r) { var P = r.pick || {}, ks = Object.keys(P).sort(function (a, b) { return P[b] - P[a]; }); if (!ks.length) return '';
     return '<div class="small" style="margin-top:4px">How the class answered: ' + ks.map(function (k) { return esc(k) + ' <b>' + P[k] + '</b>' + ((r.good || {})[k] ? ' <span style="color:var(--green)">(right)</span>' : ''); }).join(' · ') + (r.on > r.n ? ' · ⏰ no answer <b>' + (r.on - r.n) + '</b>' : '') + '</div>'; }
+  function recapOn() { try { return !window.ASLF || !window.ASLF.show || window.ASLF.show('recap') !== false; } catch (e) { return true; } }
+  function skillsHtml(G, S) {      // 2026-12-16 skills recap (rules in dev/class-recap-plan.html): rounds grouped by skill, weakest first. Class totals only.
+    var g = GAMES[G.gid], by = {}, order = [];
+    S.forEach(function (r) { var k = null; try { k = g.skill(G.deck[r.i]); } catch (e) {} if (!k) return; if (!by[k[0]]) { by[k[0]] = { name: k[1], what: k[2], n: 0, sum: 0, rs: [] }; order.push(k[0]); } var b = by[k[0]]; b.n += r.n; b.sum += r.sum; b.rs.push(r); });
+    if (!order.length) return '';
+    var rows = order.map(function (k) { var b = by[k]; b.p = b.n >= 5 ? Math.round(100 * b.sum / b.n) : null; b.hard = b.rs.slice().sort(function (x, y) { return x.sum / x.n - y.sum / y.n; })[0]; return b; })
+      .sort(function (x, y) { return (x.p == null ? 101 : x.p) - (y.p == null ? 101 : y.p); });
+    return '<div class="cgskills" id="cgskills"><div class="row"><h3 style="margin:16px 0 0" class="grow">🧭 Skills recap: what to reteach</h3><button class="btn" id="cgprint">🖨 Print or save</button></div>' +
+      '<p class="small mute" style="margin:4px 0">Every round grouped by its skill, weakest first. Class totals only: no names. A skill needs at least 5 answers to get a percent.</p>' +
+      rows.map(function (b) { var w = b.p == null ? null : b.p < 60 ? ['Reteach', 'lo'] : b.p < 80 ? ['Close', 'mid'] : ['Solid', 'hi'], wr = topWrong(b.hard);
+        return '<div class="cgsk ' + (w ? w[1] : '') + '"><div class="row"><b class="grow">' + esc(b.name) + '</b><span class="cgskw">' + (w ? w[0] + ' · ' + b.p + '%' : 'not enough answers yet') + '</span></div>' +
+          '<div class="cgskb"><i style="width:' + (b.p == null ? 0 : b.p) + '%"></i></div><div class="small mute">' + esc(b.what) + ' · ' + Math.round(b.sum) + ' of ' + b.n + ' answers right in ' + b.rs.length + ' round' + (b.rs.length > 1 ? 's' : '') + '</div>' +
+          (w && w[1] !== 'hi' ? '<div style="margin-top:4px"><b>Reteach:</b> ' + esc(b.hard.res.rule || b.hard.res.ans) + (wr ? ' Most common wrong answer: <b>' + esc(wr.a) + '</b> (' + wr.p + '%).' : '') + '</div>' : '') +
+          '<button class="btn cgskx" data-st="' + b.hard.i + '">👀 Show me an example</button></div>'; }).join('') + '</div>';
+  }
   function statsHtml(G) {
     var ALL = (G.stats || []).slice().sort(function (a, b) { return a.i - b.i; }), S = ALL.filter(function (r) { return r.n; });
     if (!S.length) return '<div class="cgq">📊 Class results</div><p class="cgbig">No answers came in during this game.</p>';
@@ -877,6 +896,7 @@
       tile(pAvg == null ? '–' : pAvg + '%', 'answered each round, on average') + tile(ON ? pc(MISS, ON) + '%' : '–', 'ran out of time (' + MISS + ' of ' + ON + ' chances)') + tile(med != null ? (med / 1000).toFixed(1) + ' s' : '–', 'typical (median) time to answer') + tile(trend, 'first half → second half') + '</div>';
     out += '<h3 style="margin:16px 0 0">Round by round</h3><div class="cgbars">' + ALL.map(function (r) { var p = pc(r.sum, r.n); return '<div title="' + esc(roundName(G, r.i)) + '"><span>' + (p == null ? '–' : p + '%') + '</span>' + (p == null ? '' : '<i class="' + (p < 60 ? 'lo' : '') + '" style="height:' + Math.max(2, p) + '%"></i>') + '</div>'; }).join('') + '</div>' +
       '<div class="cgbl">' + ALL.map(function (r) { return '<span>' + (r.i + 1) + '</span>'; }).join('') + '</div>';
+    if (GAMES[G.gid].skill && recapOn()) out += skillsHtml(G, S);
     var ranked = S.slice().sort(function (a, b) { return a.sum / a.n - b.sum / b.n; }), hard = ranked.slice(0, Math.min(3, ranked.length)), easy = ranked.length > 3 ? ranked[ranked.length - 1] : null;
     var row = function (r, em) { var w = topWrong(r); return '<button class="cghard" data-st="' + r.i + '"><div class="small mute">' + esc(roundName(G, r.i)) + ' · tap to show it on the board</div><div style="font-size:19px;font-weight:800;margin:4px 0">' + em + ' ' + pc(r.sum, r.n) + '% right: ' + esc(qText(G.gid, G.deck[r.i])) + '</div>' +
       (w && em === '🔁' ? '<div>❌ Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '% picked it)</div>' : '') + '<div>✅ ' + esc(r.res.ans) + ' <span class="small mute">(' + Math.round(r.sum) + ' of ' + r.n + ' right)</span></div>' + spread(r) + '</button>'; };
@@ -1016,7 +1036,7 @@
         var order = G.score.map(function (s, t) { return t; }).sort(function (a, b) { return G.score[b] - G.score[a]; });
         stage.innerHTML = '<div style="text-align:center"><div class="cgq">🏆 Final scores</div>' + FX.podium(G, '') + '</div>';
         if (!G.cheered && G.view !== 'stats') { G.cheered = 1; save(G); FX.snd('fanfare'); setTimeout(function () { FX.confetti(); }, 1300); }
-        if (G.view === 'stats') { stage.innerHTML = statsHtml(G); [].forEach.call(stage.querySelectorAll('[data-st]'), function (b) { b.onclick = function () { statsShow(G, +b.getAttribute('data-st')); }; }); }
+        if (G.view === 'stats') { stage.innerHTML = statsHtml(G); var pb = stage.querySelector('#cgprint'); if (pb) pb.onclick = function () { window.print(); }; [].forEach.call(stage.querySelectorAll('[data-st]'), function (b) { b.onclick = function () { statsShow(G, +b.getAttribute('data-st')); }; }); }
         ctl((G.view === 'stats' ? '<button class="btn primary" id="cgview">🏆 Final scores</button>' : '<button class="btn primary" id="cgview">📊 Class results</button>') + '<a class="btn" href="#/class">🎮 Play another game</a><button class="btn" id="cgend">✖ Close the game</button>');
         main.querySelector('#cgview').onclick = function () { G.view = G.view === 'stats' ? '' : 'stats'; save(G); draw(); };
       }
