@@ -874,3 +874,134 @@ CC.more.road = [
     ['A can of gasoline in the back seat', 0, 'Gas fumes in the cabin are a fire and health danger. Call for help or walk to a station.']],
     why: 'Cables, flashlight, triangles, first aid, gloves, tire gauge, water, blanket, charger, scraper, litter, and basic tools.' }
 ];
+
+/* ---------- More practice questions for thin topics, Units 1, 3, 4, 5 (2026-12-15). Our own wording; every fact is in the notes above. ---------- */
+(function () {
+  function unit(id) { return CC.units.filter(function (u) { return u.id === id; })[0]; }
+  function add(id, rows) { rows.forEach(function (r) { unit(id).quiz.push(r); }); }
+  function more(id, rows) { CC.more[id] = (CC.more[id] || []).concat(rows); }
+
+  add('safety', [
+    ['A coworker’s sleeve catches fire. What is a fire blanket for?', 'Smothering a fire on a person',
+      'A fire blanket smothers a fire on a person. Yell to warn others and pull the alarm too.',
+      [['Soaking up spilled oil', 'Spills are cleaned up another way. A fire blanket smothers a fire on a person.'],
+       ['Covering a car’s hood while you work', 'It is not a hood cover. Its job is to smother a fire on a person.'],
+       ['Blocking sparks while you grind', 'Safety glasses and a face shield handle sparks. The blanket is for a fire on a person.']]],
+    ['What kind of acid is in a car battery?', 'Sulfuric acid',
+      'Battery acid is sulfuric acid. Batteries also give off hydrogen gas, so keep sparks away.',
+      [['Citric acid', 'Citric acid is the sour part of lemons. Battery acid is sulfuric acid.'],
+       ['Brake fluid', 'Brake fluid is a different fluid in a different part of the car.'],
+       ['Antifreeze', 'Antifreeze is a poison, but it is coolant, not battery acid.']]],
+    ['Antifreeze tastes sweet. What should you know about it?', 'It is poisonous to people and pets',
+      'Sweet does not mean safe. Antifreeze is poisonous to people and pets, so wipe up spills and keep it capped.',
+      [['It is safe to taste a tiny bit', 'No taste test, ever. It is poisonous.'],
+       ['It is only dangerous for pets', 'It is poisonous to people too.'],
+       ['It is only dangerous when it is hot', 'Hot or cold, it is poisonous.']]],
+    ['You are about to drive a car out of the shop bay. Which is the right way?', 'Tell the teacher, honk, and pump the brake pedal before you move',
+      'Tell the teacher first, honk going in or out, and pump the brake pedal before you move a car.',
+      [['Just start it and go, because the bay looks empty', 'Always tell the teacher and honk. Someone might be walking by where you cannot see.'],
+       ['Ask a friend to ride along to help you watch', 'One person in a car at a time.'],
+       ['Honk only if you see someone in the way', 'Honk going in or out every time.']]],
+    ['An electrical cord is stretched across a walkway in the shop. What is the safe fix?', 'Tape the cord down (or move it out of the walkway)',
+      'Cords in walkways get taped down so nobody trips. Cords should also have grounded three-prong plugs, and a cut cord gets replaced.',
+      [['Leave it, because people can step over it', 'People trip on cords. Tape it down.'],
+       ['Cover it with a shop rag', 'A rag hides the cord, so it is easier to trip on. Tape it down.'],
+       ['Wrap tape around the cut and keep using it', 'A cut cord gets replaced, not taped.']]]
+  ]);
+  more('safety', [
+    { tf: 'A fire blanket is used to smother a fire on a person.', a: true, why: 'Also yell to warn others and pull the alarm. A small fire in a trash can is fought with an extinguisher and PASS.' },
+    { multi: 'Which are dangers around a car battery? Mark all that apply.', opts: [
+      ['Hydrogen gas that can explode from a spark', 1, 'Batteries give off hydrogen gas. Keep sparks away.'],
+      ['The acid inside is sulfuric acid', 1, 'Battery acid is sulfuric acid, so protect your eyes and skin.'],
+      ['Metal jewelry that carries electricity', 1, 'Take off jewelry. Metal carries electricity and can catch on parts.'],
+      ['The only danger is that the battery might be dead', 0, 'A dead battery is just an annoyance. The gas and the acid are the real dangers.']],
+      why: 'Hydrogen gas, sulfuric acid, and metal jewelry are all real dangers around a battery.' },
+    { tf: 'It is fine to have two people sit in a car that is being moved in the shop, as long as one of them is watching for people.', a: false, fix: 'Wrong: one person in a car at a time.', why: 'Tell the teacher, honk, and pump the brake pedal before you move a car, with just one person inside.' }
+  ]);
+
+  add('vin', [
+    ['Which dipstick usually has a red or orange handle?', 'The transmission fluid (ATF) dipstick',
+      'The transmission dipstick is often red or orange. The oil dipstick is often yellow.',
+      [['The engine oil dipstick', 'The oil dipstick is often yellow.'],
+       ['The brake fluid dipstick', 'Brake fluid has no dipstick. You check the level through the see-through reservoir on the master cylinder.'],
+       ['The coolant dipstick', 'Coolant is checked at the radiator and the see-through overflow tank, not with a dipstick.']]],
+    ['Which paperwork has the car’s VIN on it?', 'The title and registration',
+      'The VIN is on the title and registration, and also on the dash at the windshield and the driver’s door jamb sticker.',
+      [['The oil change reminder sticker', 'That sticker only says when the next oil change is due.'],
+       ['The tire’s DOT code', 'The DOT code is the week and year the tire was made.'],
+       ['The washer fluid cap', 'A fluid cap is not paperwork, and it does not have the VIN.']]],
+    ['A mechanic says, “Check the left front tire.” Which tire is that?', 'The front tire on the driver’s side',
+      'Left and right always mean as if you are sitting in the driver’s seat. Left is the driver’s side.',
+      [['The front tire on the passenger side', 'That is the right front tire. Left is the driver’s side.'],
+       ['Whichever front tire is on your left when you stand facing the car', 'Left and right are from the driver’s seat, not from where you stand.'],
+       ['It depends on which way the car is parked', 'Parking does not change it. Left is always the driver’s side.']]]
+  ]);
+  more('vin', [
+    { tf: 'The VIN is printed in only one place on a car, the driver’s door jamb.', a: false, fix: 'Wrong: it is in several places, like the dash at the bottom of the windshield, the title and registration, and often stamped into the frame or engine.', why: 'The door jamb sticker is one place to find it, not the only one.' }
+  ]);
+
+  add('oil', [
+    ['What can sludge do inside an engine?', 'Clog the oil passages and kill the engine',
+      'Sludge is a thick tar from oil that was never changed. It clogs passages and can ruin the engine.',
+      [['Make the oil thinner so it flows faster', 'Sludge is a thick tar, not thinner oil.'],
+       ['Clean the engine as it flows past', 'Cleaning is the job of detergents and fresh oil. Sludge clogs.'],
+       ['Help the piston rings seal better', 'Sludge clogs the passages. It does not help anything.']]],
+    ['What is synthetic oil?', 'Oil made in a lab that lasts longer and handles heat and cold better',
+      'Synthetic oil is made in a lab. Most new cars come with it.',
+      [['Oil made by filtering old oil and putting it back', 'Synthetic oil is made in a lab, not recycled from old oil.'],
+       ['A bottled additive you pour into regular oil', 'Additives are separate. Synthetic oil is the oil itself.'],
+       ['Oil only for very old carbureted cars', 'It is the opposite: most new cars come with synthetic oil.']]],
+    ['You pull the oil dipstick the first time. What do you do next?', 'Wipe it, push it all the way back in, then pull it out and read it',
+      'Wipe it clean, push it all the way in, and pull it out again so you read the real level. Park on level ground with the engine off first.',
+      [['Read it right away', 'The first pull has oil smeared on it. Wipe it and put it back in first.'],
+       ['Pour in a quart before you check anything', 'Check first. The space between the add and full marks is about 1 quart.'],
+       ['Push it back in only halfway before reading', 'Push it all the way in so the reading is right.']]],
+    ['The dipstick shows oil right at the “add” mark. About how much oil should you add?', 'About 1 quart',
+      'The space between the add and full marks is about 1 quart. Add it through the fill cap, then check again.',
+      [['About 1 gallon', 'That would flood the engine. The add-to-full space is about 1 quart.'],
+       ['A few drops', 'A few drops would not move the level. It takes about 1 quart.'],
+       ['Nothing, because add means the oil is fine', 'At the add mark the oil is low. Add about 1 quart.']]],
+    ['What goes on the drain plug when you put it back in?', 'A new washer',
+      'Put the plug back with a new washer. Snug it, but not as tight as you can, or you can strip the oil pan threads.',
+      [['Nothing: reuse the old washer every time', 'The oil change steps call for a new washer.'],
+       ['A thick coat of grease', 'Use a new washer, not grease.'],
+       ['A second drain plug on top of the first', 'There is just one plug. It goes back with a new washer.']]],
+    ['You added new oil and lowered the car. What do you do next?', 'Start the engine, check for leaks, shut it off, then check the dipstick',
+      'Start it, look for leaks, shut it off, and then check the dipstick. After that, reset the oil light or put on the reminder sticker, and recycle the old oil.',
+      [['Drive away, because leaks show up later', 'Check for leaks right away while the car is still in the shop.'],
+       ['Check the dipstick first while the engine is running, then look for leaks', 'Shut it off first, then check the dipstick.'],
+       ['Skip the leak check and just reset the reminder light', 'Always check for leaks before you reset the light or put on the sticker.']]]
+  ]);
+  more('oil', [
+    { multi: 'Which are true about synthetic oil? Mark all that apply.', opts: [
+      ['It is made in a lab', 1, 'That is what synthetic means.'],
+      ['It lasts longer than regular oil', 1, 'It lasts longer and handles heat and cold better.'],
+      ['Most new cars come with it', 1, 'Many carmakers fill new cars with synthetic oil.'],
+      ['You never need to change it', 0, 'Oil still gets dirty and the additives still wear out, so it still gets changed.']],
+      why: 'Synthetic oil is made in a lab, lasts longer, and comes in most new cars, but it still needs changing.' },
+    { tf: 'Sludge is an additive that keeps dirt suspended in the oil.', a: false, fix: 'Wrong item: detergents and dispersants keep dirt suspended. Sludge is the thick tar from old oil.', why: 'Additives wear out and oil gets dirty, which is why you change it. If you don’t, sludge can form.' }
+  ]);
+
+  add('road', [
+    ['Which emergency kit item helps when your tires are stuck in snow?', 'Kitty litter or sand',
+      'Kitty litter or sand under the drive wheels gives them traction.',
+      [['Reflective triangles', 'Triangles warn other drivers that you are stopped.'],
+       ['A tire gauge', 'A gauge checks tire pressure. It does not help you get unstuck.'],
+       ['Jumper cables', 'Jumper cables are for a dead battery.']]],
+    ['What happens to windshield wipers as they get old?', 'They dry out and get stiff, so you replace them',
+      'Old wipers dry out and get stiff and streaky. They are cheap to replace.',
+      [['They get softer and clean even better', 'They do the opposite: they dry out and get stiff.'],
+       ['They never wear out, because they are rubber', 'Rubber dries out. Replace wipers when they get stiff.'],
+       ['They only wear out in the winter', 'They dry out over time, in any season.']]],
+    ['Why does the last jumper cable clamp go on bare metal away from the battery?', 'It sparks, and the battery gives off hydrogen gas that can explode',
+      'The last clamp sparks. Keeping it away from the battery keeps the spark away from the hydrogen gas.',
+      [['So the metal cools the battery down', 'The spot is picked to keep a spark away from the gas, not to cool anything.'],
+       ['So the cables do not tangle', 'Tangling is not the reason. The reason is the spark.'],
+       ['So the good car gives more power to the dead car', 'The spot is about safety from sparks, not power.']]]
+  ]);
+  more('road', [
+    { tf: 'It is okay to jump-start a battery that is cracked, leaking, or frozen, as long as you are careful with the clamps.', a: false, fix: 'Wrong: never jump a battery that is cracked, leaking, or frozen.', why: 'Call for help instead. A damaged battery near a spark is dangerous.' },
+    { tf: 'A good emergency kit has a first-aid kit, water, a blanket, and a phone charger, along with the jumper cables and a flashlight.', a: true, why: 'The kit also has reflective triangles, gloves, a tire gauge, an ice scraper, kitty litter or sand, and a few basic tools.' },
+    { tf: 'On a hybrid or electric car, you can clamp the jumper cables to the orange cables if you are careful.', a: false, fix: 'Wrong: never touch orange high-voltage cables, and jump only where the owner’s manual shows.', why: 'Check the owner’s manual first. Many cars have special jump-start posts under the hood.' }
+  ]);
+})();

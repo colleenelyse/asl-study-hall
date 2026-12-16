@@ -870,3 +870,121 @@ CC.more.detail = [
     ['Sealant', 0, 'Sealant adds a protective layer.']],
     why: 'Clay, compound, and polish take things off. Wax and sealant add protection.' }
 ];
+
+/* ---------- More practice questions for thin topics, Units 6-9 (2026-12-15). Our own wording; every fact is in the notes above. ---------- */
+(function () {
+  function unit(id) { return CC.units.filter(function (u) { return u.id === id; })[0]; }
+  function add(id, rows) { rows.forEach(function (r) { unit(id).quiz.push(r); }); }
+  function more(id, rows) { CC.more[id] = (CC.more[id] || []).concat(rows); }
+
+  add('brakes', [
+    ['What does the square-cut O-ring in a caliper do?', 'It seals the piston and pulls it back a little when you let off the pedal',
+      'The square-cut O-ring seals around the caliper piston, and it pulls the piston back a little when you let off the pedal.',
+      [['It holds the brake pad in place', 'The pad is held by the caliper hardware. The O-ring seals the piston.'],
+       ['It tells you when the pads are worn out', 'Wear indicators, like the squealer tab, do that.'],
+       ['It stores extra brake fluid', 'The master cylinder reservoir stores the fluid.']]],
+    ['Why do brake pads have slots?', 'To let gas and dust out, which prevents gas fade',
+      'Slots give gas and dust a way out so it does not build up between the pad and the rotor.',
+      [['To make a squealing sound when they wear out', 'The squeal comes from a small metal squealer tab, not from the slots.'],
+       ['To hold extra brake fluid', 'Pads are dry friction material. They do not hold fluid.'],
+       ['To make the pad lighter', 'The slots are there to let gas and dust out.']]],
+    ['After hard braking the pedal stays firm, but the car will not slow down well. What is going on?', 'Pad fade: the pads are too hot to grip',
+      'With pad fade the pedal stays firm, but the hot pads cannot grip well. Fluid boil is different: the pedal goes soft and sinks.',
+      [['Fluid boil', 'Fluid boil makes the pedal go soft and sink. Here the pedal is firm.'],
+       ['Air in the lines', 'Air in the lines also makes the pedal soft.'],
+       ['Low fluid in the reservoir', 'Low fluid also makes the pedal soft or sink.']]],
+    ['What does the proportioning valve do?', 'Sends less pressure to the rear so the back wheels do not lock first',
+      'The front brakes do most of the stopping, so the proportioning valve limits the pressure to the rear.',
+      [['Sends more pressure to the rear brakes', 'It is the other way around: the rear gets less.'],
+       ['Stores the brake fluid', 'The master cylinder reservoir stores the fluid.'],
+       ['Makes the pedal easier to push', 'The brake booster does that, using engine vacuum.']]],
+    ['Why is heat the enemy of brakes?', 'Brakes turn motion into heat, and too much heat makes the pads grip worse and can boil the fluid',
+      'Brakes change kinetic energy into heat. Too much heat causes pad fade, and old fluid with water in it can boil, so the pedal goes soft.',
+      [['It is not: the hotter the brakes get, the better they stop', 'Some heat comes with braking, but too much causes pad fade and fluid boil.'],
+       ['Heat only matters for drum brakes', 'Both kinds get hot. Drums just get rid of heat poorly.'],
+       ['Heat makes the pads grow thicker', 'Heat does not thicken pads. It makes them grip worse.']]],
+    ['Which rotor has cooling fins inside?', 'A vented rotor',
+      'Vented rotors have cooling fins inside. Solid rotors are one piece and are often used in the rear.',
+      [['A solid rotor', 'A solid rotor is one piece with no fins inside.'],
+       ['A drum', 'A drum is part of a drum brake, not a rotor.'],
+       ['A caliper', 'A caliper is the clamp that squeezes the pads against the rotor.']]]
+  ]);
+  more('brakes', [
+    { multi: 'Which are true about rotors and drums? Mark all that apply.', opts: [
+      ['Vented rotors have cooling fins inside', 1, 'The fins help get rid of heat.'],
+      ['Solid rotors are often used in the rear', 1, 'The rear does only about 20% of the stopping.'],
+      ['Performance rotors can be slotted or cross-drilled', 1, 'That is a performance feature.'],
+      ['Drums are very good at getting rid of heat', 0, 'Drums do not get rid of heat well, and they work poorly when wet.']],
+      why: 'Vented rotors have fins, solid rotors are often in the rear, performance rotors can be slotted or drilled, and drums shed heat poorly.' }
+  ]);
+
+  add('tires', [
+    ['What does the UTQG temperature grade tell you?', 'How well the tire handles heat (A is best)',
+      'The temperature grade is A, B, or C. A is best at handling heat.',
+      [['How long the tread lasts', 'That is the treadwear grade.'],
+       ['How well it stops on wet pavement', 'That is the traction grade (AA, A, B, C).'],
+       ['How cold it can get before it cracks', 'The temperature grade is about heat, A to C.']]],
+    ['What does M+S on a tire mean?', 'Mud and snow rated',
+      'M+S = mud and snow rated. It is a different mark from the UTQG traction grade, which is only about wet pavement.',
+      [['Maximum speed', 'Speed is the letter after the load index, like the H in 95H.'],
+       ['Made in the USA', 'M+S says nothing about where it was made.'],
+       ['Medium size', 'Size is in the P-metric code, like P215/65R15.']]],
+    ['A nail is in the tread, and the hole is under 1/4 inch. What is true?', 'It can be repaired, because it is in the tread and is no bigger than 1/4 inch',
+      'A hole up to 1/4 inch (6 mm) in the tread can be repaired. Never repair the sidewall.',
+      [['It cannot be repaired, because every nail hole means a new tire', 'A small hole in the tread can be repaired.'],
+       ['It can be repaired only if it is in the sidewall', 'Never repair the sidewall.'],
+       ['The right fix is fix-a-flat spray', 'Your class says not to use fix-a-flat on tires with TPMS sensors. It can ruin them.']]],
+    ['What is the very first step when you take a tire off a rim on the tire machine?', 'Take the valve core out to let the air out',
+      'Valve core out, then the bead breaker, then lube the bead, then clamp the wheel, then the mount head and bar lift the bead over.',
+      [['Lube the bead', 'Lubing comes after the bead breaker loosens the bead.'],
+       ['Clamp the wheel to the machine', 'You clamp after the air is out and the bead is loose.'],
+       ['Use the bead breaker', 'Let the air out first, then use the bead breaker.']]]
+  ]);
+  more('tires', [
+    { tf: 'For your class, you plug a nail hole from the outside. On a real car, the Tire Industry Association says a permanent repair means taking the tire off the rim and using a plug-patch from the inside.', a: true, why: 'Both repairs are for the tread only, with a hole up to 1/4 inch. Never the sidewall.' },
+    { tf: 'On the tire machine, you clamp the wheel first, and then the bead breaker loosens the bead.', a: false, fix: 'Wrong order: the bead breaker loosens the bead before you lube it and clamp the wheel.', why: 'The order is valve core out, bead breaker, lube the bead, clamp the wheel, then the mount head and bar lift the bead over.' }
+  ]);
+
+  add('usedcar', [
+    ['What is a rebate or incentive on a new car?', 'Money off from the maker that can lower the price more',
+      'Incentives and rebates come off the price. Taxes and fees are added.',
+      [['A fee the dealer adds on top of the price', 'Taxes and fees are added. A rebate takes money off.'],
+       ['What the dealer paid the maker for the car', 'That is closer to the invoice price.'],
+       ['A tax you pay at the end', 'A rebate is money off, not a tax.']]],
+    ['Which is a good reason to buy from a dealer?', 'More paperwork and protection, and sometimes a warranty',
+      'Dealers give more paperwork and protection, and sometimes a warranty or certified pre-owned. They usually cost more.',
+      [['Dealers always charge less than private sellers', 'Dealers usually cost more.'],
+       ['Dealers know the car’s history better than a private seller', 'Private sellers often know the car’s history better.'],
+       ['You never need paperwork', 'A dealer sale has more paperwork, not less.']]],
+    ['On a test drive, what should you check?', 'Brakes, steering pull, noises, warning lights, and smoke',
+      'Test-drive for brakes, steering pull, noises, warning lights, and smoke. A history report and a mechanic’s inspection help too.',
+      [['Only how the stereo sounds', 'The stereo will not tell you if the car is safe to buy.'],
+       ['Nothing, because the history report covers everything', 'A history report is only part of it. Drive the car and listen.'],
+       ['Only the paint color', 'Color says nothing about how it runs. Check brakes, steering, noises, lights, and smoke.']]],
+    ['What do inflation and higher interest rates do to cars?', 'Raise what cars and car loans cost',
+      'Inflation and interest rates raise what cars and car loans cost.',
+      [['Lower what cars cost', 'They push costs up, not down.'],
+       ['Only change the price of new cars, never loans', 'They raise what car loans cost too.'],
+       ['Nothing, because car prices never change', 'Prices change with the economy, inflation, and interest rates.']]]
+  ]);
+  more('usedcar', [
+    { tf: 'An incentive or rebate is a fee that gets added to a car’s price, just like sales tax.', a: false, fix: 'Backward: a rebate is money OFF from the maker. Sales tax, title, and registration are what get added.', why: 'Incentives and rebates can lower the price more.' },
+    { tf: 'Buying from an online seller or an auction is easy to inspect, because the car is right in front of you.', a: false, fix: 'Wrong: it is convenient, but harder to inspect.', why: 'A history report on the VIN and a mechanic’s inspection are still a good idea.' }
+  ]);
+
+  add('detail', [
+    ['Why do headlights turn cloudy and yellow?', 'The plastic gets oxidized',
+      'Cloudy yellow headlights are oxidized plastic. Restoring them takes sanding, polishing, and a UV sealant.',
+      [['Dirt builds up inside the bulb', 'The cloudiness is in the plastic lens, which is oxidized.'],
+       ['Wax builds up on the lens', 'It is oxidized plastic, not wax.'],
+       ['The bulb is too bright', 'Bulb brightness does not cloud the lens.']]],
+    ['Why tape off the paint around a headlight before you sand it?', 'The sandpaper could scratch the paint',
+      'Tape off the paint around the light first. Then wet-sand from coarse to fine, polish until clear, and finish with a UV sealant.',
+      [['Tape makes the sandpaper last longer', 'The tape protects the paint, not the sandpaper.'],
+       ['Tape keeps the headlight from yellowing', 'Only a UV sealant on the finished lens helps with that.'],
+       ['Tape is only for looks', 'It protects the paint from the sandpaper.']]]
+  ]);
+  more('detail', [
+    { tf: 'Once a headlight is polished clear, you are done. The UV sealant is optional.', a: false, fix: 'Wrong: finish with a UV sealant or clear coat, or it will yellow again quickly.', why: 'The steps are tape off the paint, wet-sand coarse to fine, polish until clear, and seal with UV protection.' }
+  ]);
+})();
