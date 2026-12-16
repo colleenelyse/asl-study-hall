@@ -372,84 +372,6 @@
     return null;
   }
 
-
-  /* ---------- Algebra 1 unit 7: the box, the T-chart, subtracting in columns (2026-12-16) ---------- */
-  var SUPN = { 2: '²', 3: '³', 4: '⁴' };
-  function mono(t) { var m = String(t).replace(/[\s()]/g, '').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3').match(/^([+-]?)(\d*)(x?)(?:\^(\d))?$/); if (!m || (!m[2] && !m[3])) return null; return { c: (m[1] === '-' ? -1 : 1) * (m[2] ? +m[2] : 1), p: m[3] ? (m[4] ? +m[4] : 1) : 0 }; }
-  function mfmt(z, lead) { var a = Math.abs(z.c), b = (a === 1 && z.p ? '' : N(a)) + (z.p ? 'x' + (SUPN[z.p] || (z.p > 1 ? '^' + z.p : '')) : ''); return (z.c < 0 ? (lead ? '−' : '− ') : (lead ? '' : '+ ')) + b; }
-  function mcell(z) { return (z.c < 0 ? '−' : z.p === 0 || true ? '' : '') + (Math.abs(z.c) === 1 && z.p ? '' : N(Math.abs(z.c))) + (z.p ? 'x' + (SUPN[z.p] || '') : ''); }
-  function pparse(t) { var s = String(t).replace(/[\s]/g, '').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3'), ts = s.match(/[+-]?[^+-]+/g) || [], o = {}, i, z; for (i = 0; i < ts.length; i++) { z = mono(ts[i]); if (!z) return null; o[z.p] = (o[z.p] || 0) + z.c; } return o; }
-  function pstr(o) { var ps = Object.keys(o).map(Number).filter(function (p) { return o[p]; }).sort(function (a, b) { return b - a; }), s = ''; ps.forEach(function (p, i) { s += (i ? ' ' : '') + mfmt({ c: o[p], p: p }, i === 0); }); return s || '0'; }
-  function pnorm(t) { return String(t).replace(/[\s]/g, '').replace(/[−–]/g, '-').replace(/\^2/g, '²').replace(/\^3/g, '³'); }
-  function mmul(a, b) { return { c: a.c * b.c, p: a.p + b.p }; }
-  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
-  function expandProduct(str) { var fs = String(str).replace(/[−–]/g, '-').match(/\([^()]+\)/g); if (!fs || fs.length < 2) return null; var acc = pparse(fs[0].slice(1, -1)), i, k, j; if (!acc) return null; for (i = 1; i < fs.length; i++) { var nx = pparse(fs[i].slice(1, -1)), o = {}; if (!nx) return null; for (k in acc) for (j in nx) o[+k + +j] = (o[+k + +j] || 0) + acc[k] * nx[j]; acc = o; } return acc; }
-  function a1Box(it, q, right, r) {
-    var R = rows(it.q), m, i, j, s = [], T; if (!R || !R.length) return null; T = show(R);
-    var mk = function (title, st, tb) { return { title: title, s: st, table: tb || T, head: 1, headRow: 1 }; };
-    var rr = pnorm(r);
-    /* multiply with the box */
-    if (R[0][0] === '×' && (/multiply|find \(|product/i.test(q)) && R.length >= 3 && /^Use the box|Multiply|The box is filled|Use the box to/.test(q)) {
-      var top = R[0].slice(1).map(mono), side = R.slice(1).map(function (z) { return mono(z[0]); }); if (top.some(function (z) { return !z; }) || side.some(function (z) { return !z; })) return null;
-      var filled = R[1].slice(1).every(function (c) { return c !== '?'; }), prod = side.map(function (a) { return top.map(function (b) { return mmul(a, b); }); }), pw = {}; prod.forEach(function (row) { row.forEach(function (z) { pw[z.p] = (pw[z.p] || 0) + z.c; }); });
-      var ex = pstr(pw); if (pnorm(ex) !== rr) return null;
-      var tb = T.map(function (z) { return z.slice(); });
-      if (!filled) { side.forEach(function (a, ri) { s.push({ h: 'Row <b>' + T[ri + 1][0] + '</b>: multiply it by each term on top: ' + top.map(function (b, ci) { return '<b>' + mfmt(a, true) + '</b> · ' + par2(b) + ' = <b>' + mcell(prod[ri][ci]) + '</b>'; }).join(', ') + '.', m: [['look', ri + 1, 0]].concat(top.map(function (b, ci) { return ['put', ri + 1, ci + 1, mcell(prod[ri][ci]), 'p']; })) }); }); }
-      else s.push({ h: 'The box is already filled in. Each cell is its row term times its column term.', m: prod.reduce(function (acc, row, ri) { return acc.concat(row.map(function (z, ci) { return ['cell', ri + 1, ci + 1, 'b']; })); }, []) });
-      var pws = Object.keys(pw).map(Number).sort(function (a, b) { return b - a; }), combined = false;
-      pws.forEach(function (p) { var cs = []; prod.forEach(function (row, ri) { row.forEach(function (z, ci) { if (z.p === p) cs.push([ri + 1, ci + 1, z]); }); }); if (cs.length > 1) { combined = true; s.push({ h: 'Cells with the <b>same power of x</b> are like terms: <b>' + cs.map(function (c) { return par2(c[2]); }).join(' + ') + '</b> = <b>' + mcell({ c: pw[p], p: p }) + '</b>.', m: cs.map(function (c) { return ['cell', c[0], c[1], 'good']; }) }); } });
-      if (!combined) s.push({ h: 'No two cells have the same power of x, so there is nothing to combine.', m: [] });
-      s.push({ h: 'Write the terms from the <b>highest power to the lowest</b>: <b>' + right + '</b>', m: [], end: 1 }); return mk('Multiply with the Box', s, tb);
-    }
-    /* factor out the GCF */
-    if (/^Factor/.test(q) && (m = q.match(/^Factor (.+?)\.(?: Use the box.*)?$/)) && !/T-chart/.test(q) && !/^Factor x\^?2? ?[+-]/.test(q)) {
-      var po = pparse(m[1]); if (!po) return null; var ps = Object.keys(po).map(Number).sort(function (a, b) { return b - a; }); if (ps.length < 2) return null;
-      var g = ps.reduce(function (a, p) { return gcd(a, po[p]); }, 0), mp = Math.min.apply(null, ps); if (g < 2 && mp < 1) return null;
-      var inner = {}; ps.forEach(function (p) { inner[p - mp] = po[p] / g; }); var gs = (g > 1 ? N(g) : '') + (mp ? 'x' + (SUPN[mp] || '') : ''), ans = gs + '(' + pstr(inner) + ')'; if (pnorm(ans) !== rr) return null;
-      var tb2 = [['×'].concat(ps.map(function () { return '?'; })), ['GCF'].concat(ps.map(function (p) { return mfmt({ c: po[p], p: p }, false).replace(/^\+ /, '+').replace(/^− /, '−'); }))];
-      s.push({ h: 'Look at the <b>numbers</b>: ' + ps.map(function (p) { return Math.abs(po[p]); }).join(', ') + '. The biggest number that goes into all of them is <b>' + N(g) + '</b>.', m: ps.map(function (p, k) { return ['cell', 1, k + 1, 'b']; }) });
-      s.push({ h: mp ? 'Every term has <b>x</b>. The lowest power is <b>x' + (SUPN[mp] || '') + '</b>, so x' + (SUPN[mp] || '') + ' is part of the GCF.' : 'Not every term has an x, so the GCF is <b>just the number</b>.', m: [['look', 1, 0]] });
-      s.push({ h: 'The <b>GCF</b> is <b>' + gs + '</b>. Write it on the side.', m: [['put', 1, 0, gs, 'good']] });
-      s.push({ h: '<b>Divide each term by the GCF</b> to fill the top: ' + ps.map(function (p) { return mfmt({ c: po[p], p: p }, true) + ' ÷ ' + gs + ' = <b>' + mcell({ c: inner[p - mp], p: p - mp }) + '</b>'; }).join(', ') + '.', m: ps.map(function (p, k) { return ['put', 0, k + 1, mcell({ c: inner[p - mp], p: p - mp }), 'p']; }) });
-      s.push({ h: 'Write the GCF, then the top row in parentheses: <b>' + right + '</b>', m: [], end: 1 }); return mk('Factor Out the GCF', s, tb2);
-    }
-
-    /* factor x² + bx + c with the T-chart (or fill the empty cells) */
-    if ((/Factor/.test(q) && /T-chart/.test(q)) || (/^Factor x\^?2? ?[+-]/.test(q)) || /The box shows x\^2 [+-] \d+x [+-] \d+\. What goes in the two empty cells/.test(q)) {
-      var pt = (q.match(/(x\^2 ?[+-] ?\d*x ?[+-] ?\d+)/) || [])[1]; if (!pt) return null; var pq = pparse(pt); if (!pq || pq[2] !== 1) return null; var bb = pq[1] || 0, cc = pq[0] || 0, pairs2 = [], a1, d1;
-      for (a1 = 1; a1 <= Math.abs(cc); a1++) if (cc % a1 === 0) { d1 = cc / a1; if (cc > 0) { if (a1 <= Math.abs(d1) || true) { var sg = bb < 0 ? -1 : 1; if (a1 <= Math.abs(d1)) pairs2.push([sg * a1, sg * d1]); } } else { var dd = Math.abs(cc) / a1; if (a1 <= dd) { pairs2.push([-a1, dd]); if (a1 !== dd) pairs2.push([a1, -dd]); } } }
-      var hit = pairs2.filter(function (z) { return z[0] + z[1] === bb; })[0]; if (!hit) return null; var h0 = Math.min(hit[0], hit[1]), h1 = Math.max(hit[0], hit[1]), ok = false;
-      if (/empty cells/.test(q)) ok = new RegExp(N(Math.abs(hit[0])) + 'x').test(r) && new RegExp(N(Math.abs(hit[1])) + 'x').test(r); else { var fa = expandProduct(right); ok = fa && pnorm(pstr(fa)) === pnorm(pstr(pq)); }
-      if (!ok) return null; var tb3 = [['multiply to ' + N(cc), 'add']].concat(pairs2.map(function (z) { return [N(z[0]) + ' and ' + N(z[1]), '?']; })).map(function (z) { return z.map(function (c) { return String(c).replace(/-/g, '−'); }); });
-      s.push({ h: 'You need two numbers that <b>multiply to ' + N(cc) + '</b> (the last number) and <b>add to ' + N(bb) + '</b> (the number in front of x).', m: [['look', 0, 0], ['look', 0, 1]] });
-      var shown = 0; for (i = 0; i < pairs2.length; i++) { var sm = pairs2[i][0] + pairs2[i][1], hitI = sm === bb; s.push({ h: N(pairs2[i][0]) + ' · ' + par(pairs2[i][1]) + ' = ' + N(cc) + ' ✓, and ' + N(pairs2[i][0]) + ' + ' + par(pairs2[i][1]) + ' = <b>' + N(sm) + '</b>' + (hitI ? ' <b>That is ' + N(bb) + '!</b>' : ', not ' + N(bb) + '.'), m: [['put', i + 1, 1, N(sm), hitI ? 'good' : 'bad'], ['cell', i + 1, 0, hitI ? 'good' : 'b']] }); if (hitI) break; }
-      s.push(/empty cells/.test(q) ? { h: 'The two numbers are <b>' + N(hit[0]) + '</b> and <b>' + N(hit[1]) + '</b>, so the two cells are <b>' + N(hit[0]) + 'x</b> and <b>' + N(hit[1]) + 'x</b>. <b>' + right + '</b>', m: [], end: 1 } : { h: 'Put each number after an x, keeping its sign: <b>' + right + '</b>', m: [], end: 1 });
-      return mk('Find the Two Numbers (T-Chart)', s, tb3);
-    }
-    /* split the middle: find each side with the box */
-    if (/split into/.test(q) && R[0][0] === '×' && R.length === 3 && R[1].length === 3) {
-      var c11 = mono(R[1][1]), c12 = mono(R[1][2]), c21 = mono(R[2][1]), c22 = mono(R[2][2]); if (!c11 || !c12 || !c21 || !c22) return null;
-      var gp = Math.min(c11.p, c12.p), g1 = { c: gcd(c11.c, c12.c), p: gp }, cA = { c: c11.c / g1.c, p: c11.p - gp }, cB = { c: c12.c / g1.c, p: c12.p - gp }, g2 = { c: c21.c / cA.c, p: c21.p - cA.p };
-      if (g2.p < 0 || !near(g2.c * cB.c, c22.c) || g2.p + cB.p !== c22.p || !Number.isInteger(g2.c)) return null; var fx = '(' + pstr(pparse(mfmt(g1, true) + mfmt(g2, false).replace(/^([+-]) /, '$1'))) + ')(' + pstr(pparse(mfmt(cA, true) + mfmt(cB, false).replace(/^([+-]) /, '$1'))) + ')';
-      var ee = expandProduct(right), e2 = expandProduct(fx); if (!ee || !e2 || pnorm(pstr(ee)) !== pnorm(pstr(e2))) return null; var tb4 = T.map(function (z) { return z.slice(); });
-      s.push({ h: 'Top row: what is the <b>GCF</b> of ' + T[1][1] + ' and ' + T[1][2] + '? It is <b>' + mcell(g1) + '</b>. Write it on the side.', m: [['cell', 1, 1, 'b'], ['cell', 1, 2, 'b'], ['put', 1, 0, mcell(g1), 'good']] });
-      s.push({ h: 'Bottom row: what is the GCF of ' + T[2][1] + ' and ' + T[2][2] + '? It is <b>' + mcell(g2) + '</b>. Write it on the side.', m: [['cell', 2, 1, 'b'], ['cell', 2, 2, 'b'], ['put', 2, 0, mcell(g2), 'good']] });
-      s.push({ h: 'Now the columns: <b>' + T[1][1] + ' ÷ ' + mcell(g1) + ' = ' + mcell(cA) + '</b> and <b>' + T[1][2] + ' ÷ ' + mcell(g1) + ' = ' + mcell(cB) + '</b>. Write them on top.', m: [['put', 0, 1, mcell(cA), 'p'], ['put', 0, 2, (cB.c < 0 ? '' : '+') + mcell(cB), 'p']] });
-      s.push({ h: 'Check the bottom row: ' + mcell(g2) + ' · ' + mcell(cA) + ' = ' + T[2][1] + ' ✓ and ' + mcell(g2) + ' · ' + mcell(cB) + ' = ' + T[2][2] + ' ✓.', m: [['cell', 2, 1, 'good'], ['cell', 2, 2, 'good']] });
-      s.push({ h: 'The sides make one factor and the top makes the other: <b>' + right + '</b>', m: [], end: 1 }); return mk('Split the Middle, Then Factor', s, tb4);
-    }
-    /* subtract in columns */
-    if (/^Subtract/.test(q) && R.length === 3 && R[0].length >= 3) {
-      var cols = R[0].length - 1, A = [], Bb = [], k; for (k = 1; k <= cols; k++) { A.push(mono(R[1][k])); Bb.push(mono(R[2][k])); } if (A.some(function (z) { return !z; }) || Bb.some(function (z) { return !z; })) return null; var res = A.map(function (z, k2) { return { c: z.c - Bb[k2].c, p: z.p }; }), o3 = {}; res.forEach(function (z) { o3[z.p] = (o3[z.p] || 0) + z.c; }); if (pnorm(pstr(o3)) !== rr) return null;
-      var tb5 = T.map(function (z) { return z.slice(); }); tb5.push(['answer'].concat(A.map(function () { return ''; })));
-      s.push({ h: 'Subtracting a whole group <b>flips every sign</b> inside it. Change the signs in the bottom row.', m: Bb.map(function (z, k2) { return ['put', 2, k2 + 1, (z.c > 0 ? '−' : '+') + mcell({ c: Math.abs(z.c), p: z.p }), 'p']; }) });
-      res.forEach(function (z, k2) { s.push({ h: 'Column <b>' + T[0][k2 + 1] + '</b>: ' + par2(A[k2]) + ' + ' + par2({ c: -Bb[k2].c, p: Bb[k2].p }) + ' = <b>' + mcell(z) + '</b>.', m: [['look', 0, k2 + 1], ['put', 3, k2 + 1, mcell(z), 'good']] }); });
-      s.push({ h: 'Read the answer across the bottom row: <b>' + right + '</b>', m: [], end: 1 }); return mk('Subtract in Columns', s, tb5);
-    }
-    return null;
-  }
-  function par2(z) { return z.c < 0 ? '(' + mcell(z) + ')' : mcell(z); }
-
   /* ---------- graph questions ---------- */
   function graphWalk(it, q, right, r) {
     var f = it.f, K = curve(f), g = K && K.g, m, a, R = num(right), s = [], T = '', out, V, rs, two = [].concat(f.fn || []).length === 2 && /both sides|graph shows y = .* and y = |^Solve x = √/.test(q); if (!K) return null;
@@ -670,7 +592,7 @@
   }
   GEO.walk = function (it, pick, right) {
     var q = pl(String(it.q).replace(/<table.*?<\/table>/g, '')), r = pl(right), w = null;
-    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = a1Table(it, q, right, r) || tableWalk(it, q, right, r) || rateWalk(q, right, r) || a1Box(it, q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || a1Walk2(it, q, right, r) || a1Walk3(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
+    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = a1Table(it, q, right, r) || tableWalk(it, q, right, r) || rateWalk(q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || a1Walk2(it, q, right, r) || a1Walk3(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
     if (!w) return null;
     var L0 = (q.match(/\b([gh])\(x\)/) || [])[1], fx = !/f\(x\)/.test(q) && L0 ? function (t) { return t.replace(/\bf\(x\)/g, L0 + '(x)'); } : function (t) { return t; };
     var steps = w.s.map(function (s) { return { h: fx(s.h), m: (s.m || []).filter(Boolean), end: !!s.end, bad: false }; });
