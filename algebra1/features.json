@@ -1192,6 +1192,16 @@
    ]
   },
   {
+   "id": "carlot",
+   "name": "Game: Car Lot (run a used-car lot with math)",
+   "short": "Car Lot",
+   "kind": "activity",
+   "added": "2026-12-16",
+   "match": [
+    "carlot"
+   ]
+  },
+  {
    "id": "balance",
    "name": "⚖️ Watch It Balance (a balance scale plays after a missed equation, and in Unit 1 worked examples)",
    "kind": "section",
