@@ -213,7 +213,7 @@ function bind(selector,fn,event='click'){ $$(selector,main).forEach(e=>e.addEven
 function pageHead(label,title,desc){return '<p class="subheading">'+esc(label)+'</p><h1>'+esc(title)+'</h1><p class="lead">'+esc(desc)+'</p>';}
 function boxFeedback(kind,title,text){return '<div role="status" class="callout '+(kind==='bad'?'err':kind==='info'?'info':'')+'"><strong>'+esc(title)+'</strong>'+esc(text)+'</div>';}
 function noItems(){setMain(pageHead('Review','No questions in this filter','Try another topic or course level.')+'<a class="btn" href="#home">Back to overview</a>');}
-const nav=[
+const legacyNav=[
  {section:'Study',items:[['home','⌂','Overview'],['lessons','▤','Lessons'],['flashcards','▱','Flashcards'],['practice','✓','Mixed practice'],['adaptive','↗','Targeted review'],['match','≍','Vocabulary match'],['myths','?','Misconception Check'],['workshop','▤','Practice Final Workshop']]},
  {section:'Earlier units',items:[['units','⧉','Units 1 to 3 review'],['decoder','⌬','Protein Decoder'],['karyotype','⌗','Karyotype Reader'],['mitosis','◍','Mitosis Sorter'],['meiosis','◌','Meiosis Lab'],['unit1lab','◎','Unit 1 Lab']]},
  {section:'Games',items:[['games','✦','Game Room'],['reviewboard','▦','Review Board'],['linklab','◇','Concept Link Lab'],['vault','▣','Evidence Vault'],['rescue','⟳','Homeostasis Rescue'],['pointtarget','◎','Graph Target'],['storymatch','∿','Graph Story Match'],['biomatrix','▦','Biology Matrix'],['systemroute','⇢','System Circuit'],['graphrepair','▤','Graph Repair'],['feedbackpilot','↕','Feedback Pilot'],['reporteditor','✎','Lab Report Editor'],['cellinvestigation','◉','Cell Investigation'],['cascade','↪','Cause & Effect Cascade'],['graphjury','⚖','Graph Jury'],['plotbuilder','✣','Plot Builder']]},
@@ -221,30 +221,112 @@ const nav=[
  {section:'Maintain the balance',items:[['glucose','◉','Glucose Patrol'],['feedback','⟳','Feedback Builder'],['control','≋','Homeostasis Lab'],['repair','⚙','Feedback Troubleshooter']]},
  {section:'From cell to system',items:[['cells','✳','Cell Explorer'],['sequence','≡','Sequence Builder'],['team','⇄','Systems Teamwork'],['systemsgallery','▦','Systems Visual Explorer'],['cellchallenge','✳','Cell Function Challenge'],['classify','▦','Levels Classification']]}
 ];
-const routes=nav.flatMap(g=>g.items.map(i=>i[0])).concat('progress');
+const routes=legacyNav.flatMap(g=>g.items.map(i=>i[0])).concat(['progress','hub-learn','hub-practice','hub-labs','hub-games','hub-tests']);
 let route='home';
 let transient={};
-const routeLabel=Object.fromEntries(nav.flatMap(g=>g.items.map(i=>[i[0],i[2]])));
+const routeLabel=Object.fromEntries(legacyNav.flatMap(g=>g.items.map(i=>[i[0],i[2]])));
 const objectiveNames={cells:'Cell structures',organization:'Levels of organization',systems:'Body systems',respiration:'Cellular respiration',homeostasis:'Homeostasis',feedback:'Feedback loops',glucose:'Blood glucose regulation',data:'Data analysis',cer:'Scientific explanations',cases:'Disrupted homeostasis'};
+const GROUPS=[
+ {id:'learn',name:'Learn',blurb:'Understand it first.',desc:'Lessons, flashcards and explorers that teach the ideas.'},
+ {id:'practice',name:'Practice',blurb:'Check what you know.',desc:'Questions and activities. Every answer is explained.'},
+ {id:'labs',name:'Labs',blurb:'Explore it hands-on.',desc:'Simulations and interactive labs. Change things and see what happens.'},
+ {id:'games',name:'Games',blurb:'Review for fun.',desc:'The same facts as a game. Untimed and replayable.'},
+ {id:'tests',name:'Tests',blurb:'Quiz yourself like the real thing.',desc:'Mixed questions across units, with a score at the end.'}];
+const UNIT_INFO={1:'Science skills',2:'DNA and proteins',3:'Cell division and chromosomes',4:'Cells and homeostasis'};
+function acts(){
+ const A=(g,u,r,t,d,preset)=>({g,u,r,t,d,preset});
+ return [
+ A('learn',4,'lessons','Lessons','Short lessons with goals and key ideas for each Unit 4 concept.'),
+ A('learn',4,'flashcards','Flashcards','Review key vocabulary with topic filters and known-card tracking.'),
+ A('learn',4,'systemsgallery','Systems Visual Explorer','Recognize system pictures and connect major structures to functions.'),
+ A('learn',4,'graph','Graph Detective','Read axes, compare values, measure change and interpret trends.'),
+ A('learn',4,'myths','Misconception Check','Correct common misunderstandings and select scientific reasons.'),
+ A('practice',1,'units','Unit 1 question rounds','Rounds of 10, 20 or 30 questions: claims, variables, the microscope and graphs.','u1'),
+ A('practice',2,'units','Unit 2 question rounds','Rounds on DNA, replication, RNA, protein synthesis and mutations.','u2'),
+ A('practice',3,'units','Unit 3 question rounds','Rounds on karyotypes, genes, the cell cycle, mitosis and meiosis.','u3'),
+ A('practice',3,'mitosis','Mitosis Sorter','Put the stages in order and name each picture or description.'),
+ A('practice',4,'practice','Mixed practice','Mixed Unit 4 questions with an explanation after every answer.'),
+ A('practice',4,'adaptive','Targeted review','Questions chosen from the topics you miss most.'),
+ A('practice',4,'match','Vocabulary Match','Connect key terms and definitions in a click-to-match game.'),
+ A('practice',4,'evidence','Evidence Sorter','Separate qualitative and quantitative observations from reasoning and prediction.'),
+ A('practice',4,'cer','CER Builder','Analyze paired data and construct claim, evidence and reasoning.'),
+ A('practice',4,'casefiles','Case Files','Apply evidence, calculation and reasoning to unfamiliar investigations.'),
+ A('practice',4,'feedback','Feedback Builder','Assemble sensors, control centers, effectors and responses.'),
+ A('practice',4,'sequence','Sequence Builder','Order organization levels and trace materials through systems.'),
+ A('practice',4,'classify','Levels Classification','Distinguish organelles, cells, tissues, organs, systems and organisms.'),
+ A('practice',4,'team','Systems Teamwork','Trace material and signals through cooperating body systems.'),
+ A('practice',4,'cellchallenge','Cell Function Challenge','Use observations to predict consequences of disrupted cell structures.'),
+ A('labs',1,'unit1lab','Unit 1 Lab','Microscope parts, magnification math, claims with evidence, and variables.'),
+ A('labs',2,'decoder','Protein Decoder','Decode DNA into mRNA and protein, then spot mutations.'),
+ A('labs',3,'karyotype','Karyotype Reader','Read a chromosome picture, count, and name the condition.'),
+ A('labs',3,'meiosis','Meiosis Lab','Walk through meiosis step by step, then count chromosomes.'),
+ A('labs',4,'cells','Cell Explorer','Identify six cell structures and practice their functions.'),
+ A('labs',4,'glucose','Glucose Patrol','Compare two after-meal particle models and investigate insufficient insulin signaling.'),
+ A('labs',4,'control','Homeostasis Lab','Predict what happens when regulation responds to a disturbance.'),
+ A('labs',4,'repair','Feedback Troubleshooter','Identify and repair a faulty model step, then predict the outcome.'),
+ A('labs',4,'visualevidence','Visual Evidence Lab','Count and describe marked model examples, then compare what the visual evidence can support.'),
+ A('games',4,'games','Game Room: all games','See every game and filter by topic.'),
+ ...gameList.map(g=>A('games',4,g.id,g.title,g.desc)),
+ A('tests',0,'units','Final mix: Units 1 to 4','A mixed practice final across all four units, with a score at the end.','final'),
+ A('tests',0,'units','Units 1 to 3 mix','Mixed questions from Units 1 to 3 only.','all'),
+ A('tests',4,'workshop','Practice Final Workshop','A practice final for Unit 4, one step at a time.')
+ ];
+}
+const ufilter=()=>memory.unitFilter??'all';
+function inFilter(a,f=ufilter()){return f==='all'||a.u===0||String(a.u)===String(f)}
+function groupOf(r){
+ if(r.startsWith('hub-'))return r.slice(4);
+ const c=acts().filter(a=>a.r===r);if(!c.length)return null;
+ return (c.find(a=>a.g===memory.group)||c[0]).g;
+}
 function refreshNav(){
- $('#nav').innerHTML=nav.map(g=>'<div class="nav-section">'+esc(g.section)+'</div>'+g.items.map(([id,symbol,label])=>'<a class="nav-link" href="#'+id+'" '+(route===id?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+symbol+'</span>'+esc(label)+'</a>').join('')).join('');
+ const g=groupOf(route),f=ufilter(),link=(href,label,cur,cls='')=>'<a class="nav-link '+cls+'" href="#'+href+'" '+(cur?'aria-current="page"':'')+'>'+esc(label)+'</a>';
+ let h=link('home','Home',route==='home');
+ GROUPS.forEach(G=>{
+  h+=link('hub-'+G.id,G.name,route==='hub-'+G.id,'nav-group');
+  if(g===G.id){h+='<div class="nav-sub">'+acts().filter(a=>a.g===G.id&&inFilter(a,f)&&!(a.r==='games')).map(a=>'<a class="nav-link nav-leaf" href="#'+a.r+'"'+(a.preset?' data-preset="'+a.preset+'"':'')+(route===a.r&&(!a.preset||true)?(route===a.r?' aria-current="page"':''):'')+'>'+esc(a.t)+'</a>').join('')+'</div>';}
+ });
+ h+=link('progress','My progress',route==='progress');
+ $('#nav').innerHTML=h;
  $('#progress-button').setAttribute('aria-pressed',String(route==='progress'));
+ const cn=$('#crsname');if(cn)cn.textContent=course==='prep'?'Biology Prep':'Biology Accel';
+ const cr=$('#crumbs');
+ if(cr){
+  const a=memory.last&&memory.last.r===route?memory.last:acts().find(x=>x.r===route&&x.g===g);
+  if(route==='home'||route==='progress'||!g||route.startsWith('hub-'))cr.innerHTML='';
+  else{const G=GROUPS.find(x=>x.id===g);cr.innerHTML='<a href="#hub-'+g+'">← '+esc(G.name)+'</a><span class="crumb-now">'+esc(a?a.t:routeLabel[route]??'')+(a&&a.u&&!/Unit/.test(a.t)?' · Unit '+a.u:'')+'</span>';}
+ }
 }
 function navigate(){
  const r=location.hash.slice(1);
- route=routes.includes(r)?r:'home';refreshNav();render();main.focus({preventScroll:true});window.scrollTo(0,0);
+ route=routes.includes(r)?r:'home';if(route.startsWith('hub-'))memory.group=route.slice(4);const _g=groupOf(route);if(_g&&!route.startsWith('hub-')){const pp=memory.pendingPreset||null,_m=acts().filter(x=>x.r===route&&x.g===_g),_a=_m.find(x=>(x.preset||null)===pp)||(_m.length>1?{t:routeLabel[route],u:0,preset:null}:_m[0])||{};memory.last={r:route,g:_g,t:_a.t||routeLabel[route]||route,u:_a.u,p:_a.preset||null};memory.pendingPreset=null;save();}refreshNav();render();main.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function tile(id,symbol,title,desc,color=''){
  return '<a class="card tile" href="#'+id+'"><span class="tile-symbol '+color+'" aria-hidden="true">'+symbol+'</span><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p><span class="go">Open activity</span></a>';
 }
+function unitChips(){
+ const f=ufilter();
+ return '<div class="chips" role="group" aria-label="Show activities for"><span class="chips-label">Show me</span>'+[['all','All units'],[1,'Unit 1'],[2,'Unit 2'],[3,'Unit 3'],[4,'Unit 4']].map(([v,l])=>'<button type="button" class="chip" data-uf="'+v+'" aria-pressed="'+(String(f)===String(v))+'">'+l+'</button>').join('')+'</div>';
+}
+function bindChips(){bind('[data-uf]',e=>{memory.unitFilter=e.dataset.uf==='all'?'all':+e.dataset.uf;save();refreshNav();render();$('[data-uf="'+e.dataset.uf+'"]',main)?.focus();});}
 function renderHome(){
- const p=progress(), accuracy=p.attempts?Math.round(p.correct/p.attempts*100)+'%':'—';
- setMain('<section class="hero"><div><p class="subheading">UNIT 4 · '+(course==='prep'?'BIOLOGY PREP':'BIOLOGY ACCEL')+'</p><h1>Life in balance.</h1><p class="lead">Explore how cells, organs and systems work together. Practice feedback loops, analyze data, and explain what happens when balance is disrupted.</p><div class="row"><a href="#adaptive" class="btn primary">Start targeted review</a><a href="#workshop" class="btn">Practice final</a><a href="#games" class="btn">Play review games</a></div></div><div class="hero-symbol" aria-hidden="true"><div class="ring"><strong>↔</strong><small>HOMEOSTASIS</small></div></div></section>'+
- '<div class="statline"><div class="stat"><strong>'+p.attempts+'</strong><span>Practice answers</span></div><div class="stat"><strong>'+accuracy+'</strong><span>Practice accuracy</span></div><div class="stat"><strong>'+Object.keys(p.completed).length+'</strong><span>Activities completed</span></div></div>'+
-'<section class="section"><div class="card"><h2>Where this fits in the course</h2><p class="muted small">From the Biology Prep course map. The final exam is the last week of the semester, and this page does not claim to cover all of it.</p><div class="grid"><div><h3>Unit 4 · Cells &amp; Homeostasis</h3><p class="small"><strong style="color:var(--mint)">Ready to practice.</strong> Feedback loops, levels of organization, cell structures, body systems working together, and CER practice.</p></div><div><h3>Units 1 to 3</h3><p class="small"><strong style="color:var(--mint)">Review questions ready.</strong> <a href="#units">Units 1 to 3 review</a>: claims and evidence, the microscope, DNA, protein synthesis, mutations, karyotypes, the cell cycle, mitosis and meiosis. Unit 1 questions are general skills, so check them against your study guide.</p></div><div><h3>Check your study guide</h3><p class="small">Use your teacher\u2019s study guide for what is on the exam. Everything here is original practice, not the real exam.</p></div></div></div></section>'+
- '<section class="section"><div class="section-heading"><h2>Think like a scientist</h2><span class="muted small">Graph and evidence skills</span></div><div class="grid">'+tile('graph','▥','Graph Detective','Read axes, compare values, measure change and interpret trends.','sky')+tile('evidence','◇','Evidence Sorter','Separate qualitative and quantitative observations from reasoning and prediction.','sky')+tile('cer','✎','CER Builder','Analyze paired data and construct claim, evidence and reasoning.','sky')+tile('casefiles','▧','Case Files','Apply evidence, calculation and reasoning to unfamiliar investigations.','sky')+tile('visualevidence','◉','Visual Evidence','Count and describe marked model examples, then compare what the visual evidence can support.','sky')+'</div></section>'+
- '<section class="section"><div class="section-heading"><h2>Maintain the balance</h2></div><div class="grid">'+tile('glucose','◉','Glucose Patrol','Compare two after-meal particle models and investigate insufficient insulin signaling.')+tile('feedback','⟳','Feedback Builder','Assemble sensors, control centers, effectors and responses.')+tile('control','≋','Homeostasis Lab','Predict what happens when regulation responds to a disturbance.')+tile('repair','⚙','Feedback Troubleshooter','Identify and repair a faulty model step, then predict the outcome.')+'</div></section>'+
- '<section class="section"><div class="section-heading"><h2>From cell to system</h2></div><div class="grid">'+tile('cells','✳','Cell Explorer','Identify six cell structures and practice their functions.','violet')+tile('sequence','≡','Sequence Builder','Order organization levels and trace materials through systems.','violet')+tile('classify','▦','Levels Classification','Distinguish organelles, cells, tissues, organs, systems and organisms.','violet')+tile('team','⇄','Systems Teamwork','Trace material and signals through cooperating body systems.','violet')+tile('systemsgallery','▦','Systems Visual Explorer','Recognize system pictures and connect major structures to functions.','violet')+tile('cellchallenge','✳','Cell Function Challenge','Use observations to predict consequences of disrupted cell structures.','violet')+tile('match','≍','Vocabulary Match','Connect key terms and definitions in a click-to-match game.','violet')+tile('flashcards','▱','Flashcards','Review key vocabulary, with topic filters and known-card tracking.','violet')+tile('myths','?','Misconception Check','Correct common misunderstandings and select scientific reasons.','violet')+'</div></section><p class="footer-note">Original practice aligned to the provided Unit 4 review guides. This is not a claim of complete exam coverage. All simulated data are teaching models.</p>');
+ const f=ufilter(),last=memory.last,L=last&&acts().find(a=>a.r===last.r&&a.g===last.g);
+ const cont=L?'<section class="card next" aria-labelledby="cont-h"><div class="ntxt"><p class="label">Continue learning</p><h2 id="cont-h">'+esc(last.t)+'</h2><p class="mute">'+esc(GROUPS.find(g=>g.id===last.g).name)+(last.u?' · Unit '+last.u+' · '+esc(UNIT_INFO[last.u]):'')+'</p></div><a class="btn primary" href="#'+last.r+'"'+(last.p?' data-preset="'+last.p+'"':'')+'>Continue</a></section>':'';
+ const tiles=GROUPS.map(G=>{const n=acts().filter(a=>a.g===G.id&&a.r!=='games'&&inFilter(a,f)).length;return '<a class="card gtile g-'+G.id+'" href="#hub-'+G.id+'"><h2>'+esc(G.name)+'</h2><p class="gblurb">'+esc(G.blurb)+'</p><p class="small muted">'+esc(G.desc)+'</p><span class="gcount">'+n+' activit'+(n===1?'y':'ies')+(f==='all'?'':' for Unit '+f)+'</span></a>'}).join('');
+ setMain('<h1 class="home-h">What do you want to do?</h1>'+cont+'<div class="gtiles">'+tiles+'</div>'+unitChips()+
+  '<section class="section"><h2 class="small-h">The four units</h2><p class="mute small">Tap a unit to show only its activities in every group.</p><div class="utiles">'+[1,2,3,4].map(u=>'<button type="button" class="utile u'+u+'" data-uf="'+u+'"><span class="un">Unit '+u+'</span><strong>'+esc(UNIT_INFO[u])+'</strong></button>').join('')+'</div></section>'+
+  '<p class="footer-note">Original practice made for your class. Use your teacher’s study guide for what is on the exam. Progress stays on this device.</p>');
+ bindChips();
+}
+function renderHub(gid){
+ const G=GROUPS.find(x=>x.id===gid),f=ufilter(),all=acts().filter(a=>a.g===gid),shown=all.filter(a=>inFilter(a,f));
+ const tile=a=>'<a class="card htile" href="#'+a.r+'"'+(a.preset?' data-preset="'+a.preset+'"':'')+'><span class="ubadge '+(a.u?'u'+a.u:'uall')+'">'+(a.u?'Unit '+a.u:'All units')+'</span><h3>'+esc(a.t)+'</h3><p>'+esc(a.d)+'</p></a>';
+ let body='';
+ if(!shown.length)body='<div class="card"><h2>Nothing here for '+(f==='all'?'this group':'Unit '+f)+' yet</h2><p class="mute">Try another group for this unit, or show all units.</p><div class="row"><a class="btn primary" href="#hub-practice">Go to Practice</a></div></div>';
+ else if(f==='all'){body=[0,1,2,3,4].map(u=>{const it=shown.filter(a=>a.u===u);return it.length?'<section class="section"><h2 class="small-h">'+(u?'Unit '+u+' · '+esc(UNIT_INFO[u]):'Across all units')+'</h2><div class="htiles">'+it.map(tile).join('')+'</div></section>':''}).join('');}
+ else body='<div class="htiles section">'+shown.map(tile).join('')+'</div>';
+ setMain('<h1 class="home-h">'+esc(G.name)+'</h1><p class="lead">'+esc(G.desc)+'</p>'+unitChips()+body);
+ bindChips();
 }
 function renderProgress(){
  const p=progress(),accuracy=p.attempts?Math.round(100*p.correct/p.attempts)+'%':'—';
@@ -1659,13 +1741,14 @@ function renderPlotBuilder(){
 
 function render(){
  if(route!=='glucose')pauseGlucose();
- const f={home:renderHome,graph:renderGraph,evidence:renderEvidence,feedback:renderFeedback,glucose:renderGlucose,control:renderControl,cells:renderCell,sequence:renderSequence,cer:renderCer,practice:renderPractice,flashcards:renderFlash,lessons:renderLessons,unit1lab:()=>window.UnitOneLab.render({esc,setMain,pageHead,announce}),meiosis:()=>window.MeiosisLab.render({esc,setMain,pageHead,announce}),mitosis:()=>window.MitosisSorter.render({esc,setMain,pageHead,announce}),karyotype:()=>window.KaryotypeReader.render({esc,setMain,pageHead,announce}),decoder:()=>window.ProteinDecoder.render({esc,setMain,pageHead,announce}),units:()=>window.UnitsReview.render({esc,setMain,shuffled,pageHead,announce,unit4:()=>D.questions.filter(q=>q.format==='mcq'&&(q.courses||[]).includes(course)).map(q=>{const c=q.options.find(o=>o.id===q.correctOptionId);return ['o_'+q.objective,q.prompt,c.text,q.options.filter(o=>o.id!==q.correctOptionId).map(o=>o.text),q.explanation,'Unit 4 \u00B7 '+(objectiveNames[q.objective]||q.objective)]})}),progress:renderProgress,team:renderTeam,cellchallenge:renderCellChallenge,casefiles:renderCaseFile,match:renderMatch,adaptive:renderAdaptive,classify:renderClassification,repair:renderRepair,myths:renderMyths,workshop:renderWorkshopExam,systemsgallery:renderSystemsGallery,visualevidence:renderVisualEvidence,games:renderGames,reviewboard:renderReviewBoard,linklab:renderLinkLab,vault:renderVault,rescue:renderRescue,pointtarget:renderPointTarget,storymatch:renderStoryMatch,biomatrix:renderBioMatrix,systemroute:renderSystemRoute,graphrepair:renderGraphRepair,feedbackpilot:renderFeedbackPilot,reporteditor:renderReportEditor,cellinvestigation:renderCellInvestigation,cascade:renderCascade,graphjury:renderGraphJury,plotbuilder:renderPlotBuilder}[route]??renderHome;
+ const f={home:renderHome,'hub-learn':()=>renderHub('learn'),'hub-practice':()=>renderHub('practice'),'hub-labs':()=>renderHub('labs'),'hub-games':()=>renderHub('games'),'hub-tests':()=>renderHub('tests'),graph:renderGraph,evidence:renderEvidence,feedback:renderFeedback,glucose:renderGlucose,control:renderControl,cells:renderCell,sequence:renderSequence,cer:renderCer,practice:renderPractice,flashcards:renderFlash,lessons:renderLessons,unit1lab:()=>window.UnitOneLab.render({esc,setMain,pageHead,announce}),meiosis:()=>window.MeiosisLab.render({esc,setMain,pageHead,announce}),mitosis:()=>window.MitosisSorter.render({esc,setMain,pageHead,announce}),karyotype:()=>window.KaryotypeReader.render({esc,setMain,pageHead,announce}),decoder:()=>window.ProteinDecoder.render({esc,setMain,pageHead,announce}),units:()=>window.UnitsReview.render({esc,setMain,shuffled,pageHead,announce,unit4:()=>D.questions.filter(q=>q.format==='mcq'&&(q.courses||[]).includes(course)).map(q=>{const c=q.options.find(o=>o.id===q.correctOptionId);return ['o_'+q.objective,q.prompt,c.text,q.options.filter(o=>o.id!==q.correctOptionId).map(o=>o.text),q.explanation,'Unit 4 \u00B7 '+(objectiveNames[q.objective]||q.objective)]})}),progress:renderProgress,team:renderTeam,cellchallenge:renderCellChallenge,casefiles:renderCaseFile,match:renderMatch,adaptive:renderAdaptive,classify:renderClassification,repair:renderRepair,myths:renderMyths,workshop:renderWorkshopExam,systemsgallery:renderSystemsGallery,visualevidence:renderVisualEvidence,games:renderGames,reviewboard:renderReviewBoard,linklab:renderLinkLab,vault:renderVault,rescue:renderRescue,pointtarget:renderPointTarget,storymatch:renderStoryMatch,biomatrix:renderBioMatrix,systemroute:renderSystemRoute,graphrepair:renderGraphRepair,feedbackpilot:renderFeedbackPilot,reporteditor:renderReportEditor,cellinvestigation:renderCellInvestigation,cascade:renderCascade,graphjury:renderGraphJury,plotbuilder:renderPlotBuilder}[route]??renderHome;
  f();
 }
 $('#course').value=course;
-$('#course').addEventListener('change',e=>{pauseGlucose();course=e.target.value==='accel'?'accel':'prep';memory.course=course;transient={};save();render();status('Switched to Biology '+(course==='prep'?'Prep':'Accel')+'.')});
+$('#course').addEventListener('change',e=>{pauseGlucose();course=e.target.value==='accel'?'accel':'prep';memory.course=course;transient={};save();refreshNav();render();status('Switched to Biology '+(course==='prep'?'Prep':'Accel')+'.')});
 $('#progress-button').addEventListener('click',()=>{if(route==='progress')location.hash='home';else location.hash='progress'});
 document.querySelector('.skip')?.addEventListener('click',e=>{e.preventDefault();main.focus();});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-preset]');if(a){memory.pendingPreset=a.dataset.preset;if(window.UnitsReview)window.UnitsReview.preset=a.dataset.preset;}});
 window.addEventListener('hashchange',navigate);
 window.addEventListener('pagehide',pauseGlucose);
 navigate();

@@ -7,8 +7,11 @@
 <title>Biology Study Lab | Interactive Review</title>
 <link rel="icon" type="image/png" href="../img/logo-512.png">
 <link rel="apple-touch-icon" href="../ily-180.png">
+<link rel="stylesheet" href="../kit/kit.css?v=1">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shell.css">
 <script defer src="study-data.js"></script>
+<script defer src="study-extra.js"></script>
 <script defer src="units.js"></script>
 <script defer src="decoder.js"></script>
 <script defer src="karyotype.js"></script>
@@ -16,15 +19,20 @@
 <script defer src="meiosis.js"></script>
 <script defer src="unit1.js"></script>
 <script defer src="study-app.js"></script>
+<script defer src="shell.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to activities</a>
-<header class="topbar">
-  <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">✳</span><span>biology <small>STUDY LAB</small></span></a>
-  <div class="top-controls"><label for="course">Course</label><select id="course" aria-label="Biology course level"><option value="prep">Biology Prep</option><option value="accel">Biology Accel</option></select><button id="progress-button" class="ghost" type="button">My progress</button></div>
-</header>
+<header class="bk-head"><div class="hin">
+  <a class="home" href="#home"><img src="../img/logo-512.png" alt=""><div><h1>Biology Study Lab</h1><span class="sub"><span id="crsname">Biology Prep</span> · Units 1 to 4</span></div></a>
+  <label class="sr-only" for="course">Course</label><select id="course" class="hsel" aria-label="Biology course level"><option value="prep">Biology Prep</option><option value="accel">Biology Accel</option></select>
+  <button id="progress-button" class="hbtn" type="button">My progress</button>
+  <button type="button" id="rdbtn" class="hbtn" aria-expanded="false" aria-controls="rdpanel" title="Reading options">Aa</button>
+</div></header>
+<div id="rdpanel" class="rdpanel" hidden><b>Reading options</b><div class="rdrow">Text size <button type="button" data-z="-1" aria-label="Smaller text">A−</button><span id="rdz">100%</span><button type="button" data-z="1" aria-label="Bigger text">A+</button></div><label class="rdrow"><input type="checkbox" id="rdsp"> Spaced-out, easier-to-read text</label></div>
+<nav id="crumbs" class="crumbs" aria-label="Where you are"></nav>
 <div class="layout">
-<aside class="sidebar"><nav id="nav" aria-label="Activities"></nav><div class="sidebar-footer"><a href="../">← asl.cool home</a><br>Unit 4 review<br><span class="muted">Progress stays on this device.</span></div></aside>
+<aside class="sidebar"><nav id="nav" aria-label="Activities"></nav><div class="sidebar-footer"><a href="../">← asl.cool home</a><br><span class="muted">Progress stays on this device.</span></div></aside>
 <main id="main" tabindex="-1"></main>
 </div>
 <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
