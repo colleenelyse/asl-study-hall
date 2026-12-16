@@ -866,6 +866,15 @@
   function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); var k = a.length >> 1; return !a.length ? null : a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2; }
   function spread(r) { var P = r.pick || {}, ks = Object.keys(P).sort(function (a, b) { return P[b] - P[a]; }); if (!ks.length) return '';
     return '<div class="small" style="margin-top:4px">How the class answered: ' + ks.map(function (k) { return esc(k) + ' <b>' + P[k] + '</b>' + ((r.good || {})[k] ? ' <span style="color:var(--green)">(right)</span>' : ''); }).join(' · ') + (r.on > r.n ? ' · ⏰ no answer <b>' + (r.on - r.n) + '</b>' : '') + '</div>'; }
+  // 🧭 Skills recap for the older class games (2026-12-16; the recap itself is skillsHtml): each game says which skill a round tests.
+  // Exponent Climb has none: every student answers a different rung of their own ladder, so a round has no single skill.
+  GAMES.code.skill = function (it) { var t = it.topic || 'Mixed equations'; return ['c:' + t, t, 'Crack the Code' + (it.u ? ' · Unit ' + it.u : '')]; };
+  GAMES.tug.skill = function (it) { var L = { pts: 'Slope from two points', graph: 'Slope from a graph', table: 'Slope from a table', si: 'Slope-intercept form', std: 'Standard form', ps: 'Point-slope form' }; return ['t:' + it.mode, L[it.mode] || 'Slope', 'Unit 4 · Slope and linear functions']; };
+  GAMES.match.skill = function (it) { var L = { si: 'Slope-intercept graphs', ps: 'Point-slope graphs', sf: 'Standard-form graphs', vx: 'Parabolas in vertex form' }; return ['m:' + it.fam, L[it.fam] || 'Graphs', 'Matching an equation to its graph']; };
+  GAMES.cross.skill = function (it) { var L = { si: 'Both lines in y = mx + b', sub: 'Substitution', elim: 'Elimination', graph: 'Reading the crossing on a graph' }; var sp = it.sp ? 'Special cases: no solution or infinitely many' : (L[it.form] || 'Systems of equations'); return ['x:' + (it.sp ? 'sp' : it.form), sp, 'Unit 5 · Systems of equations']; };
+  GAMES.doctor.skill = function (it) { var q = String((CASES[it.k] || [''])[0]), k = /system|elimination/i.test(q) ? 'Systems of equations' : /\|/.test(q) ? 'Absolute value equations' : /[<>≤≥]/.test(q) ? 'Inequalities' : /slope|intercept/i.test(q) ? 'Lines and slope' : /Simplify|exponent|scientific/i.test(q) ? 'Exponents and scientific notation' : /Expand|Multiply|Factor/.test(q) ? 'Polynomials and factoring' : /vertex|x²|\)\(x/.test(q) ? 'Quadratics' : 'Linear equations'; return ['d:' + k, k, 'Error Doctor']; };
+  GAMES.launch.skill = function (it) { var L = { top: 'Maximum height', tt: 'Time to the top', land: 'When it lands' }; return ['l:' + it.kind, L[it.kind] || 'Projectile motion', 'Quadratics: h = −16t² + vt + s']; };
+
   function recapOn() { try { return !window.ASLF || !window.ASLF.show || window.ASLF.show('recap') !== false; } catch (e) { return true; } }
   function skillsHtml(G, S) {      // 2026-12-16 skills recap (rules in dev/class-recap-plan.html): rounds grouped by skill, weakest first. Class totals only.
     var g = GAMES[G.gid], by = {}, order = [];
