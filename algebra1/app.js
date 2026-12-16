@@ -261,6 +261,7 @@
   function homeAll() {
     var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + banner() + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Final Review</b><span class="where">A 50-question practice final from the units you pick, or review with hints.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
+    h += KG.home();
     var nm = missKeys().length;
     var nl = planLeft();
     h += '<div class="label sec">Recommended Review</div><div class="ways">' + (unitOpen('check') ? way('#/check', 'review', nl >= 0 ? 'My Study List' : 'Where Should I Start?', nl > 0 ? nl + ' lesson' + (nl > 1 ? 's' : '') + ' left to work on' : nl === 0 ? 'All done. Take the check again any time' : 'One question per lesson, then a list of what to study first') : '') +
@@ -272,12 +273,6 @@
       return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
         '<span class="k-status ' + (rd === L.length && L.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + L.length + ' lessons read</span>' + (best != null ? ' <span class="k-status k-done">Test best: ' + best + '%</span>' : '') + '</div></a>';
     }).join('') + '</div>';
-    h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
-      way('#/cards', 'cards', 'Flashcards', 'Vocabulary, rules, and formulas') +
-      way('#/vocab', 'book', 'Vocabulary and Rules', 'Look up any word, rule, or formula') +
-      (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Move sliders and watch the graph change') : '') +
-      (stepsFor().length ? way('#/steps', 'example', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : '') + '</div>';
-    h += gamesBox();
     h += '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>';
     page(h);
   }
@@ -1062,6 +1057,44 @@
 
   /* ================= ROUTER ================= */
   document.getElementById('vocabBtn').innerHTML = I('book') + '<span>Vocabulary</span>';
+  /* ---------- groups (kit/groups.js, 2026-12-15): the course home asks "What do you want to do?" with Learn / Practice / Simulators / Games / Quiz ---------- */
+  function kgActs() {
+    var L = [], open = ALLU.filter(ready).filter(uOpen);
+    open.forEach(function (n) {
+      L.push({ g: 'learn', u: n, href: '#/u/' + n, t: 'Unit ' + n + ' lessons', d: U(n).lessons.length + ' lessons: ' + UNITS[n].name });
+      L.push({ g: 'practice', u: n, href: '#/p/' + n, t: 'Mixed Practice: Unit ' + n, d: '12 questions from the whole unit, with hints.' });
+      L.push({ g: 'practice', u: n, href: '#/cards/' + n, t: 'Flashcards: Unit ' + n, d: U(n).cards.length + ' cards.' });
+      stepsFor(n).forEach(function (k) { L.push({ g: 'practice', u: n, href: '#/steps/' + k, t: 'Step by step: ' + GEO.steps[k].name, d: GEO.steps[k].blurb }); });
+      labsFor(n).forEach(function (k) { L.push({ g: 'labs', u: n, href: '#/lab/' + k, t: GEO.labs[k].name, d: GEO.labs[k].blurb }); });
+      L.push({ g: 'tests', u: n, href: '#/test/' + n, t: 'Unit ' + n + ' Practice Test', d: '20 questions. See your answers at the end.' });
+    });
+    L.push({ g: 'learn', u: 0, href: '#/vocab', t: 'Vocabulary and Rules', d: 'Look up any word, rule, or formula.' });
+    if (unitOpen('check')) L.push({ g: 'learn', u: 0, href: '#/check', t: 'Where Should I Start?', d: 'One question per lesson, then your own study list.' });
+    if (unitOpen('word') && wpOf(open).length) L.push({ g: 'practice', u: 0, href: '#/word', t: 'Word Problems', d: wpOf(open).length + ' real-life problems with hints and full steps.' });
+    L.push({ g: 'practice', u: 0, href: '#/daily', t: 'Daily 10', d: '10 questions picked for you, about 5 minutes.' });
+    L.push({ g: 'practice', u: 0, href: '#/missed', t: 'Practice Missed Questions', d: 'Get each one right twice to clear it.' });
+    L.push({ g: 'practice', u: 0, href: '#/cards', t: 'Flashcards: all units', d: 'Vocabulary, rules, and formulas.' });
+    if (gameOn('games')) {
+      L.push({ g: 'games', u: 0, href: '#/solo', t: 'Play Solo', d: 'Seven Algebra 1 games, at your own pace.' });
+      L.push({ g: 'games', u: 0, href: '#/join', t: 'Join a Class Game', d: 'Your teacher puts a game on the board; join with the code.' });
+      L.push({ g: 'games', u: 0, href: '#/class', t: 'Run a Class Game', d: 'For teachers: put a game on the projector.' });
+      if (studioOn()) L.push({ g: 'games', u: 0, href: '#/studio', t: '🎮 Level Up Studio', d: 'Build a video game with math: jumps, maps, loot, shop, and a Launch Day.' });
+      if (seasonOn()) L.push({ g: 'games', u: 0, href: '#/season', t: '🎭 Run the Season', d: 'Run a theatre for four shows: ticket prices, sets, costumes, ads, and crew.' });
+      if (summitOn()) L.push({ g: 'games', u: 0, href: '#/summit', t: 'Summit or Sea Floor', d: 'Solve to find coordinates, then climb a mountain or dive a trench.' });
+      arcadeTiles('').forEach(function (t) { L.push({ g: 'games', u: 0, href: t.href, t: t.name, d: t.sub + ' (every open unit)' }); });
+    }
+    if (!window.ASLF || window.ASLF.show('final')) L.push({ g: 'tests', u: 0, href: '#/final', t: 'Final Review', d: 'A 50-question practice final from the units you pick, or review with hints.' });
+    return L;
+  }
+  function groupOf(hash) {
+    var p = (hash || '#/').replace(/^#\/?/, '').split('/');
+    if (p[0] === 'g') return p[1];
+    return { u: 'learn', l: 'learn', vocab: 'learn', check: 'learn', checkrun: 'learn', p: 'practice', cards: 'practice', daily: 'practice', missed: 'practice', steps: 'practice', word: 'practice', wordp: 'practice', labs: 'labs', lab: 'labs',
+      solo: 'games', join: 'games', class: 'games', studio: 'games', season: 'games', summit: 'games', arcade: 'games', test: 'tests', final: 'tests', freview: 'tests', pfinal: 'tests' }[p[0].replace(/\?.*/, '')] || null;
+  }
+  function groupPage(g) { page(KG.hub(g), (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name); }
+  KG.init({ app: app, site: 'algebra1', units: ALLU.filter(ready).map(function (n) { return { n: n, name: UNITS[n].name }; }), acts: kgActs, groupOf: groupOf, rerender: function () { route(true); } });
+
   function route(fresh) {
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     if (fresh !== true && store.cur && !/^(p|test|missed|daily|freview|pfinal)$/.test(p[0])) { /* left an activity: keep its saved spot */ }
@@ -1085,6 +1118,7 @@
       case 'lab': return labPage(p[1]);
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'arcade': case 'present': case 'printtest': return kitTool(p);
+      case 'g': return groupPage(p[1]);
       case 'go': return home(p.slice(1));
       case 'all': return homeAll();
       case 'word': return unitOpen('word') ? wordPage() : home();
@@ -1096,5 +1130,5 @@
     }
   }
   window.addEventListener('hashchange', function () { route(); var h = app.querySelector('h2,.k-q'); if (h && location.hash.length > 2) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });
-  route();
+  route(); KG.sync();
 })();
