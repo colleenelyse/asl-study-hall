@@ -36,12 +36,13 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .tile .n{position:absolute;top:8px;right:8px;background:var(--gold);color:#2b1016;font-weight:900;font-size:.78rem;border-radius:999px;padding:2px 9px}
 .tile.empty{filter:saturate(.45);opacity:.8}
 .tile:hover{transform:translateY(-2px)}.tile:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;margin:12px 0}
 .scard{display:flex;flex-direction:column;gap:6px;background:var(--cream);border:3px solid var(--bur);border-radius:14px;box-shadow:4px 4px 0 rgba(0,0,0,.18);padding:12px;text-decoration:none;color:var(--ink)}
 .scard:hover{transform:translateY(-2px);box-shadow:6px 6px 0 rgba(0,0,0,.2)}.scard:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .scard .hd{display:flex;gap:11px;align-items:center}
 .scard .hd .kbw-art,.scard .hd .kbw-card{flex:none}
-.scard .hd .kbw-art img,.scard .hd .kbw-card{width:58px;height:78px}
+.scard .hd .kbw-art img,.scard .hd .kbw-card{width:150px;height:200px}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.scard .hd .kbw-art img,.scard .hd .kbw-card{width:128px;height:171px}}
 .scard h3{margin:0;font-size:1.1rem;color:var(--bur);line-height:1.2}
 .scard h3 small{font-weight:600;color:var(--mute);font-size:.8rem}
 .scard .yrs{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--bur2)}
@@ -56,7 +57,7 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .scard .sg{font-size:.82rem;color:var(--mute)}
 .scard .go{margin-top:auto;font-weight:800;color:var(--bur);font-size:.9rem}
 .showhd{display:flex;gap:14px;align-items:center;margin:10px 0}
-.showhd .kbw-art img,.showhd .kbw-card{width:84px;height:112px}
+.showhd .kbw-art img,.showhd .kbw-card{width:150px;height:200px}
 .showhd h2{margin:0;color:var(--bur)}
 .back{display:inline-block;margin:10px 0 0;font-weight:800}
 .eranav{display:flex;justify-content:space-between;gap:10px;margin:18px 0;flex-wrap:wrap}
@@ -175,6 +176,8 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
   }
 
   var q = '';
+  /* search text for one entry: show, blurb, truth, writers, plot, and every song with its note and tie (no course or lesson names on this page). Restored 2026-12-16: it was deleted in the era redesign, so typing in the search box threw an error and did nothing. */
+  function txt(e) { var sh = e.sh, i = KBWAY.showInfo[sh.show]; return [sh.show, sh.yr, sh.blurb, sh.truth, sh.by, sh.ties, i && i.plot].concat((sh.songs || []).map(function (g) { return g.t + ' ' + (g.note || '') + ' ' + (g.ties || ''); })).join(' ').toLowerCase(); }
   function inEra(er) { return ents.filter(function (e) { var w = when(e.sh); return w !== null && w >= er[0] && w <= er[1]; }); }
   function tileHtml(er) {
     var n = byShow(inEra(er)).length;
@@ -201,6 +204,8 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
       (songs.length ? '<p class="sg">🎵 ' + songs.length + ' song' + (songs.length === 1 ? '' : 's') + ': ' + esc(clip(songs.map(function (t) { return '“' + t + '”'; }).join(', '), 120)) + '</p>' : '') +
       (g.ents.length > 1 ? '<p class="sg">📍 ' + esc(topics) + '</p>' : '') + '<span class="go">See the show →</span></a>';
   }
+  /* land on the cards, not on the long teacher note above them */
+  function toList() { var t = document.querySelector('.tools'); window.scrollTo(0, t ? Math.max(0, t.getBoundingClientRect().top + scrollY - 8) : 0); }
   function render() {
     var list = document.getElementById('list'), count = document.getElementById('count'), h = location.hash.slice(1).split('/'), html = '';
     if (q) {
@@ -220,17 +225,17 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
         list.innerHTML = '<a class="back" href="#' + er[2] + '">← ' + esc(er[3]) + '</a><div class="showhd">' + KBWAY.artHtml(sh) + '<div><h2>' + esc(sh.show) + (sh.yr ? ' <small>(' + esc(sh.yr) + ')</small>' : '') + '</h2>' + (sh.by ? '<div class="by">' + esc(sh.by) + '</div>' : '') + '</div></div>' +
           (info && info.plot ? '<p class="pl"><span class="lab">The show:</span> ' + esc(info.plot) + '</p>' : '') + (art ? '<p class="cr">🖼️ ' + esc(art.kind) + '. ' + esc(art.cred) + '</p>' : '') +
           g.ents.map(function (e) { return entHtml(e); }).join('') + '<a class="back" href="#' + er[2] + '">← Back to ' + esc(er[3]) + '</a>';
-        window.scrollTo(0, 0); return;
+        toList(); return;
       }
     }
     var nav = '<nav class="eranav" aria-label="Other eras">' + (pv ? '<a href="#' + pv[2] + '">← ' + esc(pv[3]) + '</a>' : '<span></span>') + '<a href="#">All eras</a>' + (nx ? '<a href="#' + nx[2] + '">' + esc(nx[3]) + ' →</a>' : '<span></span>') + '</nav>';
     count.textContent = groups.length + ' show' + (groups.length === 1 ? '' : 's') + ' in this era';
     list.innerHTML = '<a class="back" href="#">← All eras</a><section class="era"><h2>' + esc(er[3]) + ' <small>' + esc(er[4]) + '</small></h2>' +
       (groups.length ? '<div class="cards">' + groups.map(function (g) { return cardHtml(er, g); }).join('') + '</div>' : '<p class="none">Musicals for this era are coming soon.</p>') + '</section>' + nav;
-    window.scrollTo(0, 0);
+    toList();
   }
   window.addEventListener('hashchange', render);
-  var tm; document.getElementById('q').addEventListener('input', function (e) { clearTimeout(tm); tm = setTimeout(function () { q = e.target.value.trim().toLowerCase(); render(); }, 150); });
+  var tm; document.getElementById('q').addEventListener('input', function (e) { clearTimeout(tm); tm = setTimeout(function () { var was = q; q = e.target.value.trim().toLowerCase(); render(); if (q && !was) { var c = document.getElementById('count'); if (c.getBoundingClientRect().top > innerHeight * 0.6) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 150); });
   load(0);
 })();
 </script>

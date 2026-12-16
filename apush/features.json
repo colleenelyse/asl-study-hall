@@ -664,6 +664,15 @@
    ]
   },
   {
+   "id": "evidence",
+   "name": "Historical evidence bank (examples for essays, with how to use each one)",
+   "kind": "section",
+   "added": "2026-12-16",
+   "match": [
+    "evidence"
+   ]
+  },
+  {
    "id": "chains",
    "name": "Cause and effect chains",
    "kind": "section",
