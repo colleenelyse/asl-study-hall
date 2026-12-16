@@ -222,5 +222,6 @@ KBWAY.art({
   "Davy Crockett, King of the Wild Frontier (film)": { src: "wc-davy-crockett-disney.jpg", kind: 'Window card', alt: "Window card for Davy Crockett, King of the Wild Frontier", cred: 'Original art made for asl.cool, not the film’s own artwork' },
   "The Happiest Millionaire (film)": { src: "wc-happiest-millionaire-film.jpg", kind: 'Window card', alt: "Window card for The Happiest Millionaire", cred: 'Original art made for asl.cool, not the film’s own artwork' },
   "The One and Only, Genuine, Original Family Band (film)": { src: "wc-family-band-film.jpg", kind: 'Window card', alt: "Window card for The One and Only, Genuine, Original Family Band", cred: 'Original art made for asl.cool, not the film’s own artwork' },
-  "Love Me Tender (film)": { src: "wc-love-me-tender-film.jpg", kind: 'Window card', alt: "Window card for Love Me Tender", cred: 'Original art made for asl.cool, not the film’s own artwork' }
+  "Love Me Tender (film)": { src: "wc-love-me-tender-film.jpg", kind: 'Window card', alt: "Window card for Love Me Tender", cred: 'Original art made for asl.cool, not the film’s own artwork' },
+  "Slam Frank": { src: "cover-slam-frank.jpg", kind: 'Cast album cover', alt: "Cast album cover for Slam Frank: a girl holding up a notebook, standing on a yellow six-pointed star with the title", cred: 'Cover of the Original Off-Broadway Cast Recording. This is the show’s own artwork, not ours' }
 });

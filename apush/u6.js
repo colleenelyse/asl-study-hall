@@ -26,7 +26,7 @@ US.U[6] = {
       '<b>Nez Perce War</b> (1877): Chief Joseph’s people fled more than a thousand miles toward Canada before surrendering. <b>Geronimo</b> (Apache) surrendered in 1886.',
       '<b>Assimilation policy</b>: the Indian Appropriations Act (1871) ended treaty-making. Boarding schools such as the Carlisle Indian Industrial School (1879) cut children’s hair, banned Native languages, and tried to erase Native cultures.',
       '<b>Dawes Act</b> (1887): broke reservations into individual allotments (usually 160 acres per head of household) and sold the “surplus” to whites. Native nations lost about two-thirds of their land by 1934.',
-      '<b>Sand Creek massacre</b> (1864): Colorado soldiers under Colonel John Chivington attacked a Cheyenne and Arapaho camp that had been promised U.S. protection, killing about 150 people or more, mostly women, children, and elders.',
+      '<b>Sand Creek massacre</b> (1864): Colorado soldiers under Colonel John Chivington attacked a Cheyenne and Arapaho camp that had been promised U.S. protection, killing many people, mostly women, children, and elders.',
       '<b>The Long Walk</b> (1864): the Army forced about 9,000 Navajo to walk about 300 miles to a prison camp at Bosque Redondo, New Mexico. Many died on the march and in the camp, and the Navajo were allowed to return home in 1868.',
       '<b>Wounded Knee</b> (1890): after the spread of the Ghost Dance religion, U.S. troops killed many Lakota men, women, and children at Wounded Knee Creek in South Dakota.',
       '<b>Exodusters</b> (1879): thousands of African Americans left the South for Kansas to escape violence. In the Southwest, courts and settlers took land from many Mexican Americans through fraud.',

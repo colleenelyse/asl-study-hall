@@ -72,7 +72,7 @@ US.U[7] = {
       '<b>Immigration restriction</b>: the Emergency Quota Act (1921) and the Immigration Act of 1924 set national quotas favoring Northern and Western Europe and barred immigration from Japan and the rest of Asia.',
       '<b>Sacco and Vanzetti</b>: Italian immigrant anarchists convicted of murder in a trial many saw as biased; executed in 1927.',
       '<b>The second Ku Klux Klan</b> (refounded 1915): attacked African Americans, Catholics, Jews, and immigrants; it had millions of members by the mid-1920s, including in the North.',
-      '<b>Tulsa Race Massacre</b> (1921): a white mob, some of them deputized by city officials, killed as many as 300 Black residents of Tulsa, Oklahoma, burned about 1,200 homes in the Greenwood neighborhood, and left thousands homeless. No one was punished, and insurers refused most claims.',
+      '<b>Tulsa Race Massacre</b> (1921): a white mob, some of them deputized by city officials, killed many Black residents of Tulsa, Oklahoma, burned homes and businesses across the Greenwood neighborhood, and left thousands homeless. No one was punished, and insurers refused most claims.',
       '<b>Harlem Renaissance</b>: a flowering of African American art, music, and writing (Langston Hughes, Zora Neale Hurston, jazz). Marcus Garvey led a Black pride and Back-to-Africa movement.',
       '<b>Politics</b>: Republican presidents Harding (“return to normalcy”), Coolidge, and Hoover favored business; the Teapot Dome scandal hit Harding’s administration.',
       '<b>Why it matters</b>: 1920s fights between rural/traditional and urban/modern America echo in later culture wars.'

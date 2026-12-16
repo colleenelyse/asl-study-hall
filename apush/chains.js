@@ -88,7 +88,7 @@
                'Not true. The Dominion shut down elected assemblies, which is why colonists hated it.',
                'Not true. Andros was overthrown by Boston colonists in April 1689.'] } },
     { id: 'philip', p: 2, t: 'King Philip’s War',
-      c: [['English settlers spread onto Wampanoag and other Native lands', '1620s–1670s'], ['Metacom (called King Philip by the English) leads Native nations in war', '1675'], ['The war kills far more Native people than colonists, hundreds of captives are sold into slavery, and Native power in southern New England is broken', '1676'], ['English settlement spreads across southern New England', 'late 1600s']],
+      c: [['English settlers spread onto Wampanoag and other Native lands', '1620s–1670s'], ['Metacom (called King Philip by the English) leads Native nations in war', '1675'], ['The war kills far more Native people than colonists, many captives are sold into slavery, and Native power in southern New England is broken', '1676'], ['English settlement spreads across southern New England', 'late 1600s']],
       y: ['As settlers took more land and pushed English laws on Native peoples, the Wampanoag leader Metacom decided to fight back.',
           'It was one of the deadliest wars in American history for its size: thousands died and many towns were destroyed.',
           'With Native nations defeated, and many survivors killed, sold into slavery, or forced away, English colonists moved onto their lands.'],

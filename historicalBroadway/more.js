@@ -997,5 +997,11 @@ KBWAY.add({ page: [
     truth: 'Galileo was real. In 1633 the Roman Inquisition made him take back his claim that Earth moves around the sun, and he spent the rest of his life under house arrest. The show’s songs and private scenes are invented.',
     ties: 'It is the best-known clash of the Scientific Revolution: evidence from a new tool, the telescope, against an authority that people had trusted for centuries. The Church formally admitted its mistake in 1992.',
     songs: [] },
+  { show: 'Slam Frank', yr: 2025, by: 'Andrew Fox (music and lyrics) and Joel Sinensky (book)', when: 1942, fame: 1,
+    double: 'The story it tells is set in 1942 to 1944, in the Amsterdam hiding place where Anne Frank wrote her diary. What it makes fun of is the 2020s: a community theatre group that retells her story to fit today’s arguments about identity, and the way people argue about it online.',
+    blurb: 'Adult satire with strong language, so preview it before using it in class. A very progressive theatre company stages Anne Frank’s story as a hip-hop musical, changing who the characters are, and the show’s jokes are about the people retelling the story as much as the story itself.',
+    truth: 'Anne Frank was real. Her family went into hiding in Amsterdam in July 1942, and they were arrested in August 1944. Anne died in the Bergen-Belsen camp in early 1945, when she was 15. Her father, Otto, the only family member to survive, published her diary in 1947. In the musical, Anne is a Latina girl called Anita from a Frankfurt neighborhood, so many of the historical facts are changed on purpose, and the people who made it say its target is political correctness and the theatre world, not Anne Frank. The show is controversial, and critics disagree about whether it succeeds.',
+    ties: 'It raises a real history question: who gets to retell the story of the Holocaust, and what is lost when the facts are changed? The Frank family’s real story is that of Jewish Germans who fled to the Netherlands in 1933–34. They were trapped there after Germany invaded in 1940. Pair this with Anne Frank’s real diary and with a survivor’s own account.',
+    songs: [] },
 
 ] });
