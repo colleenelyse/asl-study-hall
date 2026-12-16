@@ -300,7 +300,7 @@
     var ns = nextStep();
     var tile = function (u) {
       var m = UNITS[u], b = unitBest(u);
-      return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=1" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3><div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : has(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
+      return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=' + (u == 3 ? 2 : 1) + '" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3><div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : has(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
     };
     var tiles = [1, 2, 3, 4].map(tile).join(''), tiles2 = [5, 6, 7].map(tile).join('');
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
@@ -358,7 +358,7 @@
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
     var read = store.seen['n' + u + ':' + i];
-    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.3', '5.2'].indexOf(num) >= 0 ? 6 : num === '3.4' ? 5 : 4) : '';
+    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.11', '3.1', '3.5', '5.7', '7.3'].indexOf(num) >= 0 ? 7 : ['2.3', '5.2'].indexOf(num) >= 0 ? 6 : num === '3.4' ? 5 : 4) : '';
     var body = (window.KBWAY ? KBWAY.box(num) : '') + (pic ? '<img class="lpic" src="' + pic + '" alt="" loading="lazy">' : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       modelPics(num) +
       (n.g ? dia(n.g, 'big') : '') +
@@ -401,7 +401,7 @@
     ] };
     hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
     page(sec ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'],
-      '<div class="uhero' + (sec ? ' kh-compact' : '') + '" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
+      '<div class="uhero' + (sec ? ' kh-compact' : '') + '" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=' + (u == 3 ? 2 : 1) + '" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
       '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>🗺️ ' + gr.length + ' models</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
       (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)));
     if (window.KBWAY) KBWAY.wire(app);      // 2026-12-14 There's a musical for that! (kit/broadway.js)

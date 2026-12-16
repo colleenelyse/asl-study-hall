@@ -6,7 +6,7 @@
   GV.labs = GV.labs || {}; GV.labOrder = GV.labOrder || [];
   function lab(id, unit, icon, name, file, blurb) {
     GV.labs[id] = { unit: unit, icon: icon, name: name, blurb: blurb, render: function (el) {
-      el.style.padding = '10px'; el.innerHTML = '<iframe title="' + name + '" src="labs/' + file + '.html?v=2" style="display:block;width:100%;height:900px;border:0" scrolling="no" allowtransparency="true"></iframe>';
+      el.style.padding = '10px'; el.innerHTML = '<iframe title="' + name + '" src="labs/' + file + '.html?v=3" style="display:block;width:100%;height:900px;border:0" scrolling="no" allowtransparency="true"></iframe>';
       var f = el.firstChild;
       f.onload = function () { var d = f.contentDocument, b = d && (d.querySelector('main') || d.body); if (!b) return;
         var fit = function () { if (b.offsetHeight) f.style.height = Math.ceil(b.getBoundingClientRect().height + 12) + 'px'; };
@@ -17,6 +17,7 @@
   lab('gerry', 2, '🧩', 'Gerrymandering Lab', 'gerrymandering', 'Same voters, different lines. Compare three maps of the same made-up state, see packing and cracking, then draw your own.');
   lab('bill', 2, '📜', 'Get Your Bill Passed', 'bill', 'Sponsor a bill. Choose the wording, win the votes, get past a filibuster, and see if the president signs it.');
   lab('checks', 2, '⚖️', 'Checks and Balances Challenge', 'checks', 'Pick the branch, then pick the power it can use. Try the vote simulator to see what two-thirds really takes.');
+  lab('budget', 2, '💵', 'Federal Budget Builder', 'budget', 'Build a made-up federal budget. Change taxes and spending, pick an economy, and watch the deficit and five-year debt.');
   lab('poll', 4, '📊', 'Public Opinion and Polling Simulator', 'polling', 'Run made-up polls, compare sampling methods and question wording, and see how sample size changes the margin of error.');
   lab('electoral', 5, '🗳️', 'Electoral College Simulator', 'electoral', 'Change the votes in any state and watch the count to 270. Can you make a tie, or have one candidate win the most votes and still lose?');
 })();
