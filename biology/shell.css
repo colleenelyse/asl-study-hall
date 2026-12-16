@@ -81,3 +81,15 @@ a{color:#8fe6dd}
  .gtile h2{font-size:21px}
 }
 @media print{.bk-head,.rdpanel,.sidebar,.crumbs{display:none!important}.layout{zoom:1}}
+/* games for Units 1 to 3 */
+.mu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.mu-card{min-height:96px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;line-height:1.3}
+.mu-card:hover:not([disabled]){border-color:var(--k-accent)}
+.mu-card.open.term{background:rgba(74,176,245,.18);border-color:#4ab0f5}
+.mu-card.open.def{background:rgba(245,197,55,.14);border-color:#f5c537}
+.mu-card.done{background:rgba(62,207,142,.16);border-color:#3ecf8e;opacity:1}
+.mu-card:not(.open){font-size:28px;color:var(--muted)}
+.race{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:0 0 8px}
+.race .sp{min-height:40px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--muted)}
+.race .sp.bonus{background:rgba(62,207,142,.18);color:#9ff0c9}.race .sp.back{background:rgba(242,102,139,.18);color:#ffc2d2}
+.race .sp.finish{background:rgba(245,197,55,.2);color:#ffe49a}.race .sp.me{background:var(--k-accent);color:var(--k-accent-ink);border-color:var(--k-accent);font-size:18px}

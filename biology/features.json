@@ -492,6 +492,17 @@
    "match": [
     "unit1lab"
    ]
+  },
+  {
+   "id": "u23.games123",
+   "name": "Review Games: Units 1 to 3",
+   "short": "Review Games 1-3",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "games123"
+   ]
   }
  ]
 }

@@ -221,7 +221,7 @@ const legacyNav=[
  {section:'Maintain the balance',items:[['glucose','◉','Glucose Patrol'],['feedback','⟳','Feedback Builder'],['control','≋','Homeostasis Lab'],['repair','⚙','Feedback Troubleshooter']]},
  {section:'From cell to system',items:[['cells','✳','Cell Explorer'],['sequence','≡','Sequence Builder'],['team','⇄','Systems Teamwork'],['systemsgallery','▦','Systems Visual Explorer'],['cellchallenge','✳','Cell Function Challenge'],['classify','▦','Levels Classification']]}
 ];
-const routes=legacyNav.flatMap(g=>g.items.map(i=>i[0])).concat(['progress','hub-learn','hub-practice','hub-labs','hub-games','hub-tests']);
+const routes=legacyNav.flatMap(g=>g.items.map(i=>i[0])).concat(['progress','hub-learn','hub-practice','hub-labs','hub-games','hub-tests','games123']);
 let route='home';
 let transient={};
 const routeLabel=Object.fromEntries(legacyNav.flatMap(g=>g.items.map(i=>[i[0],i[2]])));
@@ -266,6 +266,7 @@ function acts(){
  A('labs',4,'repair','Feedback Troubleshooter','Identify and repair a faulty model step, then predict the outcome.'),
  A('labs',4,'visualevidence','Visual Evidence Lab','Count and describe marked model examples, then compare what the visual evidence can support.'),
  A('games',4,'games','Game Room: all games','See every game and filter by topic.'),
+ {g:'games',u:0,us:[1,2,3],r:'games123',t:'Review Games: Units 1 to 3',d:'Bank or Bust (push your luck), Match-Up (memory pairs) and Cell Cycle Race (dice board).'},
  ...gameList.map(g=>A('games',4,g.id,g.title,g.desc)),
  A('tests',0,'units','Final mix: Units 1 to 4','A mixed practice final across all four units, with a score at the end.','final'),
  A('tests',0,'units','Units 1 to 3 mix','Mixed questions from Units 1 to 3 only.','all'),
@@ -273,7 +274,7 @@ function acts(){
  ];
 }
 const ufilter=()=>memory.unitFilter??'all';
-function inFilter(a,f=ufilter()){return f==='all'||a.u===0||String(a.u)===String(f)}
+function inFilter(a,f=ufilter()){return f==='all'||(a.us?a.us.includes(+f):(a.u===0||String(a.u)===String(f)))}
 function groupOf(r){
  if(r.startsWith('hub-'))return r.slice(4);
  const c=acts().filter(a=>a.r===r);if(!c.length)return null;
@@ -320,7 +321,7 @@ function renderHome(){
 }
 function renderHub(gid){
  const G=GROUPS.find(x=>x.id===gid),f=ufilter(),all=acts().filter(a=>a.g===gid),shown=all.filter(a=>inFilter(a,f));
- const tile=a=>'<a class="card htile" href="#'+a.r+'"'+(a.preset?' data-preset="'+a.preset+'"':'')+'><span class="ubadge '+(a.u?'u'+a.u:'uall')+'">'+(a.u?'Unit '+a.u:'All units')+'</span><h3>'+esc(a.t)+'</h3><p>'+esc(a.d)+'</p></a>';
+ const tile=a=>'<a class="card htile" href="#'+a.r+'"'+(a.preset?' data-preset="'+a.preset+'"':'')+'><span class="ubadge '+(a.u?'u'+a.u:'uall')+'">'+(a.us?'Units 1 to 3':a.u?'Unit '+a.u:'All units')+'</span><h3>'+esc(a.t)+'</h3><p>'+esc(a.d)+'</p></a>';
  let body='';
  if(!shown.length)body='<div class="card"><h2>Nothing here for '+(f==='all'?'this group':'Unit '+f)+' yet</h2><p class="mute">Try another group for this unit, or show all units.</p><div class="row"><a class="btn primary" href="#hub-practice">Go to Practice</a></div></div>';
  else if(f==='all'){body=[0,1,2,3,4].map(u=>{const it=shown.filter(a=>a.u===u);return it.length?'<section class="section"><h2 class="small-h">'+(u?'Unit '+u+' · '+esc(UNIT_INFO[u]):'Across all units')+'</h2><div class="htiles">'+it.map(tile).join('')+'</div></section>':''}).join('');}
@@ -1741,7 +1742,7 @@ function renderPlotBuilder(){
 
 function render(){
  if(route!=='glucose')pauseGlucose();
- const f={home:renderHome,'hub-learn':()=>renderHub('learn'),'hub-practice':()=>renderHub('practice'),'hub-labs':()=>renderHub('labs'),'hub-games':()=>renderHub('games'),'hub-tests':()=>renderHub('tests'),graph:renderGraph,evidence:renderEvidence,feedback:renderFeedback,glucose:renderGlucose,control:renderControl,cells:renderCell,sequence:renderSequence,cer:renderCer,practice:renderPractice,flashcards:renderFlash,lessons:renderLessons,unit1lab:()=>window.UnitOneLab.render({esc,setMain,pageHead,announce}),meiosis:()=>window.MeiosisLab.render({esc,setMain,pageHead,announce}),mitosis:()=>window.MitosisSorter.render({esc,setMain,pageHead,announce}),karyotype:()=>window.KaryotypeReader.render({esc,setMain,pageHead,announce}),decoder:()=>window.ProteinDecoder.render({esc,setMain,pageHead,announce}),units:()=>window.UnitsReview.render({esc,setMain,shuffled,pageHead,announce,unit4:()=>D.questions.filter(q=>q.format==='mcq'&&(q.courses||[]).includes(course)).map(q=>{const c=q.options.find(o=>o.id===q.correctOptionId);return ['o_'+q.objective,q.prompt,c.text,q.options.filter(o=>o.id!==q.correctOptionId).map(o=>o.text),q.explanation,'Unit 4 \u00B7 '+(objectiveNames[q.objective]||q.objective)]})}),progress:renderProgress,team:renderTeam,cellchallenge:renderCellChallenge,casefiles:renderCaseFile,match:renderMatch,adaptive:renderAdaptive,classify:renderClassification,repair:renderRepair,myths:renderMyths,workshop:renderWorkshopExam,systemsgallery:renderSystemsGallery,visualevidence:renderVisualEvidence,games:renderGames,reviewboard:renderReviewBoard,linklab:renderLinkLab,vault:renderVault,rescue:renderRescue,pointtarget:renderPointTarget,storymatch:renderStoryMatch,biomatrix:renderBioMatrix,systemroute:renderSystemRoute,graphrepair:renderGraphRepair,feedbackpilot:renderFeedbackPilot,reporteditor:renderReportEditor,cellinvestigation:renderCellInvestigation,cascade:renderCascade,graphjury:renderGraphJury,plotbuilder:renderPlotBuilder}[route]??renderHome;
+ const f={home:renderHome,games123:()=>window.Games123.render({esc,setMain,pageHead,announce}),'hub-learn':()=>renderHub('learn'),'hub-practice':()=>renderHub('practice'),'hub-labs':()=>renderHub('labs'),'hub-games':()=>renderHub('games'),'hub-tests':()=>renderHub('tests'),graph:renderGraph,evidence:renderEvidence,feedback:renderFeedback,glucose:renderGlucose,control:renderControl,cells:renderCell,sequence:renderSequence,cer:renderCer,practice:renderPractice,flashcards:renderFlash,lessons:renderLessons,unit1lab:()=>window.UnitOneLab.render({esc,setMain,pageHead,announce}),meiosis:()=>window.MeiosisLab.render({esc,setMain,pageHead,announce}),mitosis:()=>window.MitosisSorter.render({esc,setMain,pageHead,announce}),karyotype:()=>window.KaryotypeReader.render({esc,setMain,pageHead,announce}),decoder:()=>window.ProteinDecoder.render({esc,setMain,pageHead,announce}),units:()=>window.UnitsReview.render({esc,setMain,shuffled,pageHead,announce,unit4:()=>D.questions.filter(q=>q.format==='mcq'&&(q.courses||[]).includes(course)).map(q=>{const c=q.options.find(o=>o.id===q.correctOptionId);return ['o_'+q.objective,q.prompt,c.text,q.options.filter(o=>o.id!==q.correctOptionId).map(o=>o.text),q.explanation,'Unit 4 \u00B7 '+(objectiveNames[q.objective]||q.objective)]})}),progress:renderProgress,team:renderTeam,cellchallenge:renderCellChallenge,casefiles:renderCaseFile,match:renderMatch,adaptive:renderAdaptive,classify:renderClassification,repair:renderRepair,myths:renderMyths,workshop:renderWorkshopExam,systemsgallery:renderSystemsGallery,visualevidence:renderVisualEvidence,games:renderGames,reviewboard:renderReviewBoard,linklab:renderLinkLab,vault:renderVault,rescue:renderRescue,pointtarget:renderPointTarget,storymatch:renderStoryMatch,biomatrix:renderBioMatrix,systemroute:renderSystemRoute,graphrepair:renderGraphRepair,feedbackpilot:renderFeedbackPilot,reporteditor:renderReportEditor,cellinvestigation:renderCellInvestigation,cascade:renderCascade,graphjury:renderGraphJury,plotbuilder:renderPlotBuilder}[route]??renderHome;
  f();
 }
 $('#course').value=course;
