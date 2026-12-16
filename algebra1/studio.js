@@ -46,7 +46,7 @@
   function spike(x, y, cls) { return '<g class="' + (cls || '') + '"><path d="M' + (x - 10) + ' ' + (y + 7) + ' L' + (x - 5) + ' ' + (y - 8) + ' L' + x + ' ' + (y + 7) + ' L' + (x + 5) + ' ' + (y - 8) + ' L' + (x + 10) + ' ' + (y + 7) + 'Z" fill="#f2668b" stroke="#5c0f25" stroke-width="2"/></g>'; }
   function gem(x, y, c) { return '<path d="M' + (x - 7) + ' ' + y + ' L' + x + ' ' + (y - 8) + ' L' + (x + 7) + ' ' + y + ' L' + x + ' ' + (y + 9) + 'Z" fill="' + c + '" stroke="#111" stroke-width="1.5"/>'; }
   function chest(x, y, gold) { return '<g><rect x="' + (x - 12) + '" y="' + (y - 9) + '" width="24" height="17" rx="3" fill="' + (gold ? '#f5c537' : '#9a6a3a') + '" stroke="#3b2210" stroke-width="2"/><line x1="' + (x - 12) + '" y1="' + (y - 2) + '" x2="' + (x + 12) + '" y2="' + (y - 2) + '" stroke="#3b2210" stroke-width="2"/><rect x="' + (x - 2.5) + '" y="' + (y - 4) + '" width="5" height="5" fill="#3b2210"/></g>'; }
-  function lbl(x, y, t, anchor, size, col) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" font-size="' + (size || 13) + '" font-weight="700" fill="' + (col || '#fff') + '" font-family="system-ui,sans-serif">' + esc(t) + '</text>'; }
+  function lbl(x, y, t, anchor, size, col) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" font-size="' + Math.max(size || 13, 13) + '" font-weight="700" fill="' + (col || '#fff') + '" font-family="system-ui,sans-serif">' + esc(t) + '</text>'; }
   function svg(w, h, body, alt) { return '<svg class="ls-svg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(alt) + '">' + body + '</svg>'; }
 
   /* Map Maker grid: −6..6 both ways */

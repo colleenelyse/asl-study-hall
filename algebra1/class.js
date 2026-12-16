@@ -728,7 +728,7 @@
   function stOrder(it) { return window.A1STUDIO.R(it.seed + 77).sh([0, 1, 2, 3]); }
   function stJob(id) { return window.A1STUDIO.JOBS.filter(function (j) { return j.id === id; })[0]; }
   function stStars(avg) { return avg >= 0.8 ? 3 : avg >= 0.5 ? 2 : avg >= 0.2 ? 1 : 0; }
-  GAMES.studio = { title: 'Level Up Studio', icon: '🎮', rounds: 7, secs: 60, roundsOpts: [7, 14], group: 'big', lib: 'A1STUDIO', libFile: 'studio.js?v=2',
+  GAMES.studio = { title: 'Level Up Studio', icon: '🎮', rounds: 7, secs: 60, roundsOpts: [7, 14], group: 'big', lib: 'A1STUDIO', libFile: 'studio.js?v=3',
     blurb: 'Each team is a game studio. Every round is a job: coordinates, jumps, XP, loot odds, the shop, stats, speed. Then all the games launch together.',
     how: ['Every team is a game studio building one platformer. Each round is one job on the game.', 'Solve the task on your device. Your team’s job score is the share of its members who get it right, so everybody answer.',
       'One round is a surprise “crunch time” round that counts double.', 'After the last job, all the games launch at once. Your stars on each job decide the game’s rating, and the launch events can go well or badly.', 'The studio with the most points wins.'],

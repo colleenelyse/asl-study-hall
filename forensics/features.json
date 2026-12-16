@@ -756,6 +756,26 @@
    ]
   },
   {
+   "id": "file.testimony",
+   "name": "Testimony Practice (case file)",
+   "short": "Testimony Practice",
+   "kind": "activity",
+   "added": "2026-12-16",
+   "match": [
+    "file/testimony"
+   ]
+  },
+  {
+   "id": "file.weight",
+   "name": "Evidence Weight (case file)",
+   "short": "Evidence Weight",
+   "kind": "activity",
+   "added": "2026-12-16",
+   "match": [
+    "file/weight"
+   ]
+  },
+  {
    "id": "file.camera",
    "name": "Evidence Camera (case file)",
    "short": "Evidence Camera",

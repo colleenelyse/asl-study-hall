@@ -16,6 +16,8 @@
     { id: 'mystery', g: 'case', name: 'Mystery Case Files', blurb: 'Twelve different cases. Play again for new evidence.', tag: 'Play again' },
     { id: 'scene', g: 'lab', name: 'Scene Search and Sketch', blurb: 'Search a grid, measure from fixed points, and sketch where the evidence was.', img: 'classroom' },
     { id: 'quality', g: 'lab', name: 'Lab Quality Check', blurb: 'Check the receipt and the controls first. Then decide what the pattern can say.', img: 'lab' },
+    { id: 'testimony', g: 'lab', name: 'Testimony Practice', blurb: 'Say what the evidence shows, and what it does not, even when a question pushes you.', img: 'office' },
+    { id: 'weight', g: 'lab', name: 'Evidence Weight', blurb: 'Watch a made-up group of 1,000 records to see how much a feature really tells you.', img: 'lab' },
     { id: 'camera', g: 'lab', name: 'Evidence Camera', blurb: 'Line up the camera, add the scale, and measure the evidence.' },
     { id: 'custody', g: 'lab', name: 'Collect, Seal, Transfer', blurb: 'Keep the chain of custody unbroken from the scene to the lab.' },
     { id: 'transfer', g: 'lab', name: 'Evidence Transfer', blurb: 'See how traces move between gloves, tools, and evidence.' },
