@@ -115,7 +115,7 @@
   var RX = new RegExp('(^|[^A-Za-z0-9-])(' + words.map(function (w) { return w.replace(/[-]/g, '[-‑]'); }).join('|') + ')(?![A-Za-z0-9-])', 'gi');
   function find(w) { return byWord['=' + w] || byWord[w.toLowerCase().replace(/‑/g, '-')] || null; }
 
-  var SPOTS = '.lbody .idea,.lbody .tb,.lbody .kteach,.trapc .trf,.fb .msg';
+  var SPOTS = '.lbody .idea,.lbody .tb,.lbody .kteach,.trapc .trf,.fb .msg,.trfix span';
   function skip(n) { var p = n.parentElement; return !p || !!p.closest('button,a,svg,sub,sup,summary,label,input,textarea,select'); }
   function markSpot(el) {
     if (el.getAttribute('data-gl')) return; el.setAttribute('data-gl', '1');

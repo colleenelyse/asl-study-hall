@@ -99,6 +99,7 @@
       b.onclick = function () {
         var c = ch[+b.dataset.i], right = ch.filter(function (x) { return x.ok; })[0];
         btns.forEach(function (x) { x.disabled = true; });
+        var trap = it.key && MI.traps ? MI.traps.note(it.key, it.ch.indexOf(c)) : null;   /* 2026-12-16 My common traps (traps.js) */
         if (opts.test) { b.classList.add('picked'); done(c.ok, c); return; }
         btns.forEach(function (x, i) { if (ch[i].ok) x.classList.add('right'); else if (x !== b) x.classList.add('dim'); });
         var fb, rw = function (w) { return String(w || '').replace(/^Right[.!]\s*/, ''); };
@@ -108,6 +109,7 @@
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
             '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCDEF'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
         }
+        if (trap) fb += MI.traps.flag(trap);
         if (!c.ok && MI.replay) fb += '<div class="rplslot">' + MI.replay(it, it.ch.indexOf(c) - 1) + '</div>';   /* 2026-12-12 mistake replay: your pick vs the right one */
         if (!c.ok && it.g && MI.tryit && MI.tryit.has(it.g)) fb += '<div class="rtryslot"><button class="btn rtry" type="button" data-g="' + it.g + '">🎛️ Test it on the graph</button><span class="small"> Move this graph yourself and watch what changes.</span></div>';   /* 2026-12-13 */
         /* 2026-12-12 animated walkthrough: plays after a mistake; a button after a right answer. The static graph stays for questions without one. */
@@ -271,6 +273,7 @@
   /* ---------- pages ---------- */
   function unitBest(u) { var b = [store.best['u' + u], store.best['u' + u + 'h']].filter(function (x) { return x != null; }); return b.length ? Math.max.apply(null, b) : null; }
   function nextStep() {
+    var tp = MI.traps && !planShut('#traps') && MI.traps.top(unitOpen); if (tp) return ['#traps/' + tp.id, '🪤', 'Beat a trap: ' + tp.n, 'You’ve slipped here ' + store.traps[tp.id].n + ' times. Five quick questions can fix it.'];
     for (var u = 1; u <= 6; u++) if (ready(u) && unitBest(u) == null) return ['#u/' + u, UNITS[u].emoji, 'Start Unit ' + u + ': ' + UNITS[u].name, 'Read the notes, then take the quick quiz.'];
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
     if (bank >= 5) return ['#review', '🔁', 'Review your ' + bank + ' saved mistakes', 'Get them right once and they leave the list.'];
@@ -318,7 +321,7 @@
           pods ? { href: '#pod', icon: '🎧', name: 'Everyday Econ podcast', sub: pods + ' episodes' } : null,
           { href: '#plan', icon: '🗓️', name: 'My study plan', sub: 'A day-by-day plan to your test date' }].filter(Boolean) },
         { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [
-          { href: '#final', icon: '🎓', name: 'Practice final', sub: 'Learn mode shows why after each question', best: store.best.final }, daily, review,
+          { href: '#final', icon: '🎓', name: 'Practice final', sub: 'Learn mode shows why after each question', best: store.best.final }, daily, review, { href: '#traps', icon: '🪤', name: 'My common traps', sub: 'The mix-ups behind your wrong answers' },
           D('crunch', 'New numbers every time'), D('which', 'Read an event, pick the graph'), D('shift', 'Which curve moves, and which way')].filter(Boolean) },
         { key: 'drills', icon: '⚡', label: 'Graphs and drills', sub: MI.drillOrder.length + ' drills, one skill at a time', next: drills },
         { key: 'write', icon: '✍️', label: 'The free-response part', sub: 'Draw the graph, explain the why', title: 'Free-response practice', items: [
@@ -647,6 +650,21 @@
       var sc = document.querySelector('.score p'); if (sc) sc.insertAdjacentHTML('afterend', '<p><b>🔥 ' + dl.streak + '-day streak!</b> Come back tomorrow for a new Daily 10.</p>');
     } });
   }
+  /* 2026-12-16 My common traps: traps.js finds the mix-up behind a wrong pick; practice uses the questions that set that trap, then more from its lesson */
+  if (MI.traps) { MI.traps.bind(function () { return store.traps || (store.traps = {}); }, save); MI.traps.shut = labShut; }
+  function trapItems(t) {
+    var s = (store.traps || {})[t.id] || {}, done = s.r || {};
+    function get(k) { var p = k.split(':'); return unitOpen('u' + p[0]) ? item(+p[0], +p[1]) : null; }
+    var fresh = shuffle(t.qs.filter(function (k) { return !done[k]; })), old = shuffle(t.qs.filter(function (k) { return done[k]; }));
+    var out = fresh.concat(old).map(get).filter(Boolean).slice(0, 5);
+    if (out.length < 5) out = out.concat(pickN(unitItems(t.u, function (x) { return x.t === t.l; }).filter(function (it) { return t.qs.indexOf(it.key) < 0; }), 5 - out.length));
+    return out;
+  }
+  function trapsPage(id) {
+    page(['#', 'Home'], MI.traps.page(unitOpen, id));
+    app.querySelectorAll('.trgo').forEach(function (b) { b.onclick = function () { var t = MI.traps.byId[b.dataset.trap]; runQuiz({ title: 'Beat the trap: ' + t.n, back: ['#traps/' + t.id, 'This trap'], items: trapItems(t), remake: function () { return trapItems(t); } }); }; });
+  }
+
   function reviewPage() {
     var keys = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); });
     if (!keys.length) { page(['#', 'Home'], '<div class="card"><h2>🔁 Review my mistakes</h2><p class="lead">Nothing here yet. When you miss a question anywhere on the site, it lands here. Get it right once and it leaves.</p></div>'); return; }
@@ -886,7 +904,7 @@
     var frqs = Object.keys(store.frq).length;
     page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Mock AP exam</h3><p>' + ((store.mockHist || []).length ? store.mockHist.map(function (h) { return h.d + ': estimated ' + h.ap + ' (multiple choice ' + h.mcq + '%, free response ' + h.fr + '%)'; }).join('<br>') : 'Not taken yet.') + '</p><h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' + (function () { var gs = graphStats(); return '<h3>🎯 Graph predictions</h3><p>' + (gs.n ? gs.r + ' of ' + gs.n + ' right (' + gs.pct + '%).' : 'Not tried yet. Try the <a href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a>.') + '</p>' + (gs.weak.length ? '<p class="small">Graphs to try again:</p>' + graphWeakList(gs, true) : ''); })() + (function () { var ds = dragStats(); return '<h3>🖐️ Hands-on skills (graphs, shopping, explaining)</h3>' + (ds.n ? '<p>' + ds.r + ' of ' + ds.n + ' right (' + ds.pct + '%). 🔁 means it needs more practice (under 80%).</p>' + dragList(ds, true) : '<p>Not tried yet. Try the <a href="#drill/workout">🖐️ Graph workout</a>.</p>'); })() + '<h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><a class="btn primary" href="#ready">🎯 Am I ready?</a><a class="btn primary" href="#plan">🗓️ My study plan</a><a class="btn ghost" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
-    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
+    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; try { localStorage.removeItem('micro-words'); } catch (e) {} save(); progressPage(); } };
   }
 
   /* 2026-12-11 My study plan (#plan): pick the exam date and minutes a day; a day-by-day list of 15-minute tasks,
@@ -1152,6 +1170,7 @@
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'mock') return mockPage();
       if (p[0] === 'review') return reviewPage();
+      if (p[0] === 'traps') return trapsPage(p[1]);
       if (p[0] === 'daily') return dailyPage();
       if (p[0] === 'drill') return drillRoute(p[1], p[2] ? +p[2] : 0);
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
@@ -1210,6 +1229,7 @@
     add('practice', 0, '#gchal/0/1', 'Graph challenge', 'Predict, then watch it move.');
     add('practice', 0, '#cards/all', 'All flashcards', 'Every deck.');
     add('practice', 0, '#review', 'Review my mistakes', 'Questions you missed wait here.');
+    add('practice', 0, '#traps', 'My common traps', 'The mix-ups behind your wrong answers, and how to fix them.');
     add('practice', 0, '#ready', 'Am I ready?', 'See which units you have mastered.');
     add('practice', 0, '#plan', 'My study plan', 'A day-by-day plan to your test date.');
     add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
@@ -1228,7 +1248,7 @@
     if (k === 'g') return p[1];
     if (k === 'u') return { sim: 'labs', practice: 'practice', quiz: 'tests', games: 'games' }[p[2]] || 'learn';
     return { guide: 'learn', sheet: 'learn', words: 'learn', reel: 'learn', examday: 'learn', pod: 'learn', lab: 'labs', graphs: 'labs', graph: 'labs',
-      daily: 'practice', drill: 'practice', frq: 'practice', grade: 'practice', gchal: 'practice', cards: 'practice', present: 'practice', review: 'practice', ready: 'practice', plan: 'practice', progress: 'practice', report: 'practice',
+      daily: 'practice', drill: 'practice', frq: 'practice', grade: 'practice', gchal: 'practice', cards: 'practice', present: 'practice', review: 'practice', traps: 'practice', ready: 'practice', plan: 'practice', progress: 'practice', report: 'practice',
       solo: 'games', join: 'games', classgames: 'games', arcade: 'games', quiz: 'tests', final: 'tests', mock: 'tests', printtest: 'tests' }[k] || null;
   }
   function groupPage(g) { page(null, KG.hub(g)); document.title = (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name + ' · ' + document.title.replace(/^.* · /, ''); }

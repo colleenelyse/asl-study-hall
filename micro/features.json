@@ -667,6 +667,15 @@
    ]
   },
   {
+   "id": "traps",
+   "name": "My common traps",
+   "kind": "section",
+   "added": "2026-12-16",
+   "match": [
+    "traps"
+   ]
+  },
+  {
    "id": "review",
    "name": "Review my mistakes",
    "kind": "section",
