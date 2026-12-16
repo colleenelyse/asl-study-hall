@@ -121,7 +121,7 @@
   /* the current problem: its text, and its figure when it has one (a site can supply its own with window.KSCRATCH_PROBLEM = function () { return { html, fig } }) */
   function problem() {
     if (window.KSCRATCH_PROBLEM) { try { var o = window.KSCRATCH_PROBLEM(); if (o) return o; } catch (e) {} }
-    var q = document.querySelector('#ka-read .ka-qt') || document.querySelector('#qtext') || document.querySelector('.stp .prob'); if (!q) return null;
+    var q = document.querySelector('#ka-read .ka-qt') || document.querySelector('#qtext') || document.querySelector('.stp .prob') || document.querySelector('main .k-q'); if (!q) return null;
     var card = (q.closest && q.closest('.qcard, #ka-read, .stp, .k-card, .card')) || document, f = card.querySelector('.qfig svg, .qfig img, svg.gfig, .figbox svg, .wp-pic img');
     return { html: q.innerHTML, fig: f };
   }
