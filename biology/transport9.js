@@ -69,7 +69,7 @@
       run(key, items);
       var pc = document.querySelector('.card');
       if (pc) {
-        pc.insertAdjacentHTML('afterbegin', '<label for="g-ds"><strong>Data set</strong></label> <select id="g-ds">' + D.datasets.map(function (d, i) { return '<option value="' + i + '"' + (i === st.ds ? ' selected' : '') + '>' + esc(d.title) + '</option>'; }).join('') + '</select><p class="small muted">' + esc(ds.intro) + ' ' + esc(D.disclosure) + '</p>');
+        pc.insertAdjacentHTML('afterbegin', '<label for="g-ds"><strong>Data set</strong></label> <select id="g-ds" style="max-width:100%">' + D.datasets.map(function (d, i) { return '<option value="' + i + '"' + (i === st.ds ? ' selected' : '') + '>' + esc(d.title) + '</option>'; }).join('') + '</select><p class="small muted">' + esc(ds.intro) + ' ' + esc(D.disclosure) + '</p>');
         document.getElementById('g-ds').onchange = function () { st.ds = +this.value; go(); };
       }
     }

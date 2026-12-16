@@ -657,6 +657,17 @@
    "match": [
     "trans9"
    ]
+  },
+  {
+   "id": "u4.eco10",
+   "name": "Meadow Ecology Lab",
+   "short": "Ecology lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-16",
+   "match": [
+    "eco10"
+   ]
   }
  ]
 }
