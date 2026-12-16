@@ -201,7 +201,7 @@
       pvNote: 'Popular votes are rounded. Colorado, admitted in August 1876, had no popular vote: its new legislature chose the electors.',
       pred: { type: 'mc', ask: 'Predict: three states sent in two different sets of results. Which three do you think they were?',
         c: ['Florida, Louisiana, and South Carolina', 'New York, Ohio, and Indiana', 'California, Oregon, and Nevada', 'Virginia, Tennessee, and Kentucky'],
-        w: ['Right. These were the last three Southern states that still had Republican Reconstruction governments, with federal troops nearby. Both sides charged fraud, and white Democrats used violence to keep Black Republicans from voting.',
+        w: ['Right. These were the last three Southern states that still had Republican Reconstruction governments, with federal troops nearby. Both parties charged fraud, but white Democrats used violence and threats to keep Black Republicans from voting.',
           'These big Northern states were close but not disputed. New York and Indiana went to Tilden; Ohio went to Hayes.',
           'California and Nevada went to Hayes without a fight. Oregon had one challenged elector, but the big disputes were in the South.',
           'These states had already returned to Democratic control, and they went to Tilden without a dispute.'] },
