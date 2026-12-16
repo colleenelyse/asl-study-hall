@@ -687,7 +687,7 @@
       out.push(it); }
     return out;
   }
-  GAMES.season = { title: 'Run the Season', icon: '🎭', rounds: 10, secs: 60, roundsOpts: [5, 10, 15, 20], group: 'big', lib: 'A1SEASON', libFile: 'season.js?v=1',
+  GAMES.season = { title: 'Run the Season', icon: '🎭', rounds: 10, secs: 60, roundsOpts: [5, 10, 15, 20], group: 'big', lib: 'A1SEASON', libFile: 'season.js?v=2',
     blurb: 'Each team runs a school theatre. Set the ticket price, plan the set, costumes, ads, and crew, then see what opening night brings.',
     how: ['Every team runs its own theatre and starts with $2,000. Each round is a decision for the show: ticket price, set, costumes, advertising, or crew.', 'Solve it on your device. Your team earns box office money for each right answer, and pays a fine for each mistake. Everyone counts: it is the share of your team who got it right.',
       'After every show, a surprise lands on each team: a sick lead, rain, or a great review. It is luck, so it can help or hurt.', '💡 On the last decision of a show you can put money into a big idea: right wins it, wrong loses it. Only the bettors’ own answers count, and a team can never lose more than $300 that way.', 'The team with the most cash at the end of the season wins.'],
