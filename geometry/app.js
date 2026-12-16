@@ -242,6 +242,7 @@
           on('word') && GEO.words ? T('#/word', '🏙️', 'Real-World Word Problems', GEO.words.count + ' problems with pictures, diagrams, and hints') : null,
           steps ? T('#/steps', '🪜', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : null,
           proof ? T('#/lab/proof', '🧩', 'Proof Builder', 'Drag statements and reasons into two-column proofs') : null,
+          studioOn() ? T('#/studio', '🧠', 'Proof Studio', 'Six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes') : null,
           labs ? T('#/labs', '🧪', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : null ]) },
         { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With a hint and the steps after every answer', title: 'Practice questions', items: clean([
           on('final') ? T('#/final', '✏️', 'Final Review', 'Pick the units on your final. Hint and full steps after each question') : null,
@@ -313,7 +314,7 @@
   }
   function homeAll() {
     var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + firstAsk() + nextCard();
-    if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final">' + fpic('final-review', 'fbig') + '<div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
+    if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final">' + fpic('final-review' + (course() && /^(prep|accel|honors)$/.test(store.course) ? '-' + store.course : ''), 'fbig') + '<div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
       (on2('ready') ? way('#/ready', 'test', 'Am I Ready?', 'Every lesson gets a color, then a day-by-day plan to your final') : '') +
@@ -332,7 +333,8 @@
       way('#/cards', 'cards', 'Flashcards', 'Vocabulary, theorems, and postulates') +
       way('#/vocab', 'book', 'Vocabulary and Theorems', 'Look up any word or theorem') +
       (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : '') +
-      (stepsFor().length ? way('#/steps', 'example', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : '') + '</div>';
+      (stepsFor().length ? way('#/steps', 'example', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : '') +
+      (studioOn() ? way('#/studio', 'example', 'Proof Studio', 'Six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes') : '') + '</div>';
     h += gamesBox();
     /* 2026-12-11 Colleen: a note for teachers pointing to the Figure Maker (teacher tool for test and worksheet figures) */
     h += '<section class="card tnote" aria-label="For teachers"><div class="tn-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 40L20 10l22 30z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M14 40a8 8 0 0 0-3-6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="10" r="3.5" fill="currentColor"/><circle cx="6" cy="40" r="3.5" fill="currentColor"/><circle cx="42" cy="40" r="3.5" fill="currentColor"/></svg></div>' +
@@ -345,10 +347,14 @@
     app.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-fc'); save(); homeAll(); var t = app.querySelector('.label.sec'); if (window.KIT && KIT.announce) KIT.announce(store.course === 'other' ? 'Showing every unit' : 'Showing ' + COURSES[store.course].name + ' units'); }; });
   }
   /* 2026-12-14 Colleen's picture set (geometry-site-visual-web-ready-01): a picture for each lesson and for the main study tools. Decorative (alt=""). */
-  var FPIC = { '#/ready': 'progress', '#/sheet': 'formula-sheet', '#/word': 'real-world-problems', '#/daily': 'daily-practice', '#/missed': 'missed-questions', '#/cards': 'flashcards', '#/labs': 'interactive-labs', '#/steps': 'step-by-step', '#/final': 'final-review', '#/crook': 'crook-crossing' };
+  var FPIC = { '#/ready': 'progress', '#/sheet': 'formula-sheet', '#/word': 'real-world-problems', '#/daily': 'daily-practice', '#/missed': 'missed-questions', '#/cards': 'flashcards', '#/labs': 'interactive-labs', '#/steps': 'step-by-step', '#/final': 'final-review', '#/crook': 'crook-crossing', '#/studio': 'proof-studio' };
+  /* 2026-12-15 Colleen's activity art: a picture for every lab (img/labs) and game (img/games) */
+  var LABPIC = { segadd: 'segment-addition', middist: 'midpoint-distance', perimarea: 'perimeter-area', anglemaker: 'angle-maker', transversal: 'parallel-lines', areparallel: 'are-they-parallel', slope: 'slope-lab', lineeq: 'line-equation', translate: 'slide-it', mirror: 'mirror-line', rotate: 'spin-point', transform: 'transformation-machine', dilate: 'dilation', trisum: 'triangle-angle', congruence: 'congruence-tester', isosceles: 'isosceles-triangle', bisectors: 'bisector-theorems', centers: 'triangle-centers', midsegment: 'midsegment', inequality: 'triangle-inequality', hinge: 'hinge-theorem', quad: 'quadrilateral-lab', crooklab: 'crook-lab', overlap: 'overlap-triangle', polygon: 'polygon-angles', provepar: 'prove-parallelogram', quadsort: 'quad-family-sorter' };
+  var GAMEPIC = { '#/summit': 'summit-or-sea-floor', '#/arcade/drag': 'arcade-race' };
+  function artFor(href) { var k = href.replace('#/lab/', ''); return GAMEPIC[href] ? 'games/' + GAMEPIC[href] : href !== k && LABPIC[k] ? 'labs/' + LABPIC[k] : ''; }
   function fpic(key, cls) { return '<img class="' + (cls || 'fpic') + '" src="img/features/' + key + '.webp" alt="" loading="lazy" width="96" height="64">'; }
   function lpic(id, big) { return LESS[id] ? '<img class="' + (big ? 'lban' : 'lthumb') + '" src="img/lessons/' + String(id).replace('.', '-') + '.webp" alt="" loading="lazy" width="' + (big ? 240 : 72) + '" height="' + (big ? 160 : 48) + '">' : ''; }
-  function way(href, icon, b, small) { var fk = FPIC[href] || (icon === 'game' ? 'games' : ''); return '<a class="way' + (fk ? ' wpic' : '') + '" href="' + href + '">' + (fk ? fpic(fk) : '<span class="wi">' + I(icon) + '</span>') + '<span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
+  function way(href, icon, b, small) { var ak = artFor(href), fk = ak || FPIC[href] || (icon === 'game' ? 'games' : ''); return '<a class="way' + (fk ? ' wpic' : '') + '" href="' + href + '">' + (ak ? '<img class="fpic" src="img/' + ak + '.webp" alt="" loading="lazy" width="96" height="64">' : fk ? fpic(fk) : '<span class="wi">' + I(icon) + '</span>') + '<span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
   /* ================= UNIT ================= */
   /* 2026-12-11 unit hub (kit/hub.js): Simulators for class first, then Learn · Practice · Quiz, each on its own page (#/u/3/learn) */
@@ -401,6 +407,7 @@
       return '<li>' + b + '</li>';
     }).join('') + '</ul></div>';
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
+    var WT = GEO.watch && GEO.watch.has(id) && on2('anim'); if (WT) h += GEO.watch.html(id);      // 2026-12-15 picture steps (watch.js)
     /* 2026-12-11 real-world photos (photos.js) */
     var PF = window.ASLF;      // Teacher Portal switch 'photos' (2026-12-11): students skip the photos when a teacher turns them off; teachers see them tagged
     var PSTY = picStyle();      // Photo / Cartoon switch (2026-12-11, Colleen: "keep the cartoon options"); remembered on this device
@@ -423,12 +430,12 @@
     });
     stepsFor(n).filter(function (k) { return GEO.steps[k].lesson === id || GEO.stepsLesson[id] === k; }).forEach(function (k) { h += '<div class="sec">' + way('#/steps/' + k, 'example', 'Step by step: ' + GEO.steps[k].name, 'Watch a worked solution, then choose each step yourself') + '</div>'; });
     if (GEO.words && on2('word') && GEO.words.forLesson(id)) { var wn = GEO.words.forLesson(id); h += '<div class="sec">' + way('#/word/' + id, 'lab', 'Real-world word problem' + (wn > 1 ? 's' : '') + ' (' + wn + ')', 'Everyday pictures with a diagram, a hint, and the full explanation') + '</div>'; }
-    labsFor(n).filter(function (k) { return GEO.labs[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/lab/' + k, 'lab', 'Try it: ' + GEO.labs[k].name, GEO.labs[k].blurb) + '</div>'; });
+    labsFor(n).filter(function (k) { return GEO.labs[k].lesson === id || (GEO.labs[k].also || []).indexOf(id) >= 0; }).forEach(function (k) { h += '<div class="sec">' + way('#/lab/' + k, 'lab', 'Try it: ' + GEO.labs[k].name, GEO.labs[k].blurb) + '</div>'; });
     h += '<div class="row" style="margin:24px 0 0"><a class="k-btn k-tertiary" href="../whenwill/#/geometry/' + id + '" target="_blank" rel="noopener" title="Opens in a new tab, so you keep your place">🤔 When will I ever need this? Real-life uses ↗</a></div>';      // 2026-12-14 asl.cool/whenwill (Colleen asked for the links)
     h += '<div class="k-next sec"><p class="k-why">Ready? Practice ' + id + ' with hints and step-by-step answers.</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '" data-read>' + I('practice') + ' Practice This Lesson</a>' +
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="' + (cuL ? '#/ct/' + cuL.k : '#/test/' + n) + '" data-read>Unit ' + (cuL ? cuL.k : n) + ' Practice Test</a>') +
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
-    page(h, 'Lesson ' + id); gaInit(); if (window.KEXPL) KEXPL.wire(app);
+    page(h, 'Lesson ' + id); gaInit(); if (WT) GEO.watch.init(app); if (window.KEXPL) KEXPL.wire(app);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
     app.querySelectorAll('[data-psty]').forEach(function (b) { b.addEventListener('click', function () {
       var v = b.getAttribute('data-psty'); picStyle(v);
@@ -970,7 +977,7 @@
     var h = back('#/', 'All Units') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Drag the dots, move the sliders, and flip the switches. Watch what changes and what stays the same.</p>';
     ALLU.forEach(function (n) {
       var mine = ks.filter(function (k) { return GEO.labs[k].u === n; }).sort(function (a, b) { return String(GEO.labs[a].lesson).localeCompare(String(GEO.labs[b].lesson), undefined, { numeric: true }); });
-      if (mine.length) h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="ways">' + mine.map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Lesson ' + L.lesson + '</small>', L.blurb); }).join('') + '</div>';
+      if (mine.length) h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="ways">' + mine.map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Lesson ' + L.lesson + (L.also ? ' to ' + L.also[L.also.length - 1] : '') + '</small>', L.blurb); }).join('') + '</div>';
     });
     page(h, 'Labs');
   }
@@ -980,6 +987,15 @@
     page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/u/' + L.u + '">← Return to Unit</a><span class="k-name">Unit ' + L.u + ' · <b>Hands-on Lab</b></span></div><h2>' + L.name + '</h2><p class="lead">' + L.blurb + '</p><div class="card" id="labbox"></div>' +
       (L.noNext ? '<div class="k-next"><div class="row">' + btn('#/labs', 'All Labs', 'tertiary') + '</div></div>' : '<div class="k-next"><p class="k-why">Recommended next: use what you just saw on real questions.</p><div class="row">' + btn('#/p/' + L.lesson, 'Practice ' + L.lesson, 'primary', 'practice') + btn('#/l/' + L.lesson, 'Lesson ' + L.lesson) + btn('#/labs', 'All Labs', 'tertiary') + '</div></div>'), L.name);
     L.render(document.getElementById('labbox'));
+  }
+
+  /* ================= PROOF STUDIO (2026-12-15): studio.js + studio-data.js ================= */
+  function studioOpts() { return { course: course() ? store.course : '', on: function (l) { return !!LESS[l] && ready(LESS[l].u) && uOpen(LESS[l].u) && unitOpen('u' + LESS[l].u + '.l' + l); }, mine: function (l) { return !course() || classesOf(l).indexOf(store.course) >= 0; } }; }
+  function studioOn() { return !!(GEO.studio && GEO.studioData) && on2('studio') && GEO.studio.any(studioOpts()); }
+  function studioPage(k) {
+    if (!studioOn()) return home();
+    page(back(k ? '#/studio' : '#/', k ? 'All Stations' : 'Home') + '<div id="stu"></div>', 'Proof Studio');
+    GEO.studio.run(document.getElementById('stu'), k, studioOpts());
   }
 
   /* ================= STEP BY STEP (2026-12-11): steps.js + kit/steps-core.js; Show Me, then My Turn (choose each step) ================= */
@@ -1016,7 +1032,7 @@
     function go() { if (window.GEOGAMES) window.GEOGAMES[which](app); else page('<div class="card">The games could not load. Check the internet and try again.</div>', 'Games'); }
     if (window.GEOGAMES) return go();
     app.innerHTML = '<div class="card">Loading the games…</div>';
-    var sc = document.createElement('script'); sc.src = 'class.js?v=2'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'class.js?v=3'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
   }
   function picStyle(v) { var K = 'aslcool-geometry-picstyle'; try { if (v) localStorage.setItem(K, v); return localStorage.getItem(K) || 'photo'; } catch (e) { return v || 'photo'; } }
   /* ================= SUMMIT OR SEA FLOOR (2026-12-11, Colleen's idea): kit/summit-core.js + summit-pack.js ================= */
@@ -1087,6 +1103,7 @@
       case 'join': return classGames('join');
       case 'solo': return classGames('solo');
       case 'crook': return window.GEOCROOK && on2('games.crook') ? GEOCROOK.run(app, wordH()) : home();      // 2026-12-14 Crook Crossing (crook.js)
+      case 'studio': return studioPage(p[1]);
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'summit': return summitPage();
       case 'word': return GEO.words && on2('word') ? (p[1] ? GEO.words.run(wordH(), p[1]) : GEO.words.list(wordH())) : home();

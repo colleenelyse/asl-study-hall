@@ -253,6 +253,12 @@ table.dt th{background:var(--k-surface2)}
 .ga-sweep{stroke-dasharray:1;stroke-dashoffset:1;animation:gaSweep 1.3s ease forwards}@keyframes gaSweep{to{stroke-dashoffset:0}}
 .ga-still .ga-glow,.ga-still .ga-sweep{animation:none;stroke-dashoffset:0}
 .k-fb .ga-wrap{margin:10px 0}
+/* 2026-12-15 Watch it picture steps, card rounds, and Proof Studio */
+@media (max-width:600px){#app .k-btn{white-space:normal;max-width:100%}}
+.simout .chips .k-btn[aria-pressed=true]{background:var(--k-accent-soft);border-color:var(--k-accent);box-shadow:inset 0 0 0 1px var(--k-accent)}.simout .chips,.simout .row{margin:0 0 8px}
+.wt{margin:16px 0}.wt-h{margin:2px 0 10px}.wt-g,.st-g{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.wt-i,.st-i{display:block;width:100%;height:auto;border-radius:12px;background:#101a2e}.wt-n{font-weight:800;color:var(--k-mute);font-size:14px}.wt-c{font-size:18px;min-height:5em;margin:6px 0 10px}
+.st-q{font-size:19px;font-weight:700;margin:0 0 12px}.st-q:focus{outline:none}.st-ch{display:grid;gap:8px;margin:0 0 12px}.st-ch .k-btn{justify-content:flex-start;text-align:left;width:100%;white-space:normal}.st-ch .st-ok{border-color:var(--k-good)!important;opacity:1!important;box-shadow:inset 0 0 0 2px var(--k-good)}.st-ck{display:grid;gap:4px;margin:0 0 12px}.st-ck label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:17px;cursor:pointer}.st-ck input{width:22px;height:22px}.st-t{width:100%;margin:8px 0 12px}.st-t small{display:block;color:var(--k-mute)}.st-now td{background:var(--k-accent-soft)}
+@media (min-width:820px){.wt-g,.st-g{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.st-g.st-no{grid-template-columns:minmax(0,720px)}}
 @media (prefers-reduced-motion:reduce){.ga-glow,.ga-sweep{animation:none!important;stroke-dashoffset:0}}
 </style>
 </head>
@@ -283,6 +289,10 @@ table.dt th{background:var(--k-surface2)}
 <script src="sims-d.js?v=1"></script>
 <script src="sims-e.js?v=1"></script>
 <script src="sims-f.js?v=1"></script>
+<script src="sims-g.js?v=1"></script>
+<script src="watch.js?v=1"></script>
+<script src="studio-data.js?v=1"></script>
+<script src="studio.js?v=1"></script>
 <script src="proof.js?v=1"></script>
 <script src="../kit/explain.js?v=1"></script>
 <script src="../kit/mistake.js?v=3"></script>
@@ -296,7 +306,7 @@ table.dt th{background:var(--k-surface2)}
 <script src="words-anim.js?v=3"></script>
 <script src="words-anim-u7.js?v=1"></script>
 <script src="words.js?v=4"></script>
-<script src="photos.js?v=16"></script>
+<script src="photos.js?v=17"></script>
 <script src="../kit/steps-core.js?v=2"></script>
 <script src="steps.js?v=1"></script>
 <script src="../kit/summit-core.js?v=1"></script>
@@ -306,7 +316,7 @@ table.dt th{background:var(--k-surface2)}
 <script src="../kit/printtest.js?v=3"></script>
 <script src="draw.js?v=1"></script>
 <script src="crook.js?v=1"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 <script src="../kit/scratch.js?v=4"></script>
 <script src="../kit/contact.js?v=1" data-site="Geometry" defer></script>
 </body>

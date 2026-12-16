@@ -822,6 +822,15 @@
    ]
   },
   {
+   "id": "studio",
+   "name": "Proof Studio (six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "studio"
+   ]
+  },
+  {
    "id": "labs",
    "name": "Hands-on Labs",
    "kind": "section",

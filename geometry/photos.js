@@ -512,3 +512,58 @@ GEO.photos['6.6'] = (GEO.photos['6.6'] || []).concat([
     q: 'Which compass has its two points farther apart? Which theorem tells you?',
     a: 'The right one. Its legs (two sides) match the other compass, but its hinge angle is larger, so the side across from that angle, the gap between the points, is longer. That is the Hinge Theorem.' }
 ]);
+/* 2026-12-15 Colleen's photo set (confirmed-course-gaps-02). Numbers in the questions match what each photo shows. */
+GEO.photos['1.3'] = [
+  { src: 'campus-desire-path', alt: 'A campus lawn seen from above. Sidewalks go around the outside, and a worn dirt path cuts from one corner to the opposite corner.',
+    cap: 'People often wear their own shortcut into the grass. City planners call it a <b>desire path</b>. This one is the diagonal of a rectangle.',
+    q: 'Say the lawn is 160 meters long and 90 meters wide. How much shorter is the dirt path than walking along two sides? If you put a bench exactly halfway along the path, how far is it from each end?',
+    a: 'The sidewalks are 160 + 90 = 250 m. The path is √(160² + 90²) = √33,700 ≈ 183.6 m, so it saves about 66.4 m. The bench is at the midpoint, about 91.8 m from each end.' }
+].concat(GEO.photos['1.3'] || []);
+GEO.photos['2.4'] = [
+  { src: 'balanced-equation-scale', alt: 'A balance scale that is level. The left pan holds one blue cube and three silver weights. The right pan holds five silver weights.',
+    cap: 'A level scale works like an <b>equation</b>: both sides are equal. Each silver weight is 1 unit, and the blue cube is <i>x</i> units.',
+    q: 'What equation does the scale show? What can you do to both pans to find <i>x</i>, and which property is that?',
+    a: 'x + 3 = 5. Take 3 weights off each pan: x = 2. That is the Subtraction Property of Equality.' }
+].concat(GEO.photos['2.4'] || []);
+GEO.photos['2.5'] = [
+  { src: 'fence-rail-midpoint', alt: 'A straight wooden fence rail with three bolts: one near each end and one in the middle.',
+    cap: 'Suppose the middle bolt, M, is the <b>midpoint</b> between the end bolts, A and B.',
+    q: 'AM = 3x + 4 and MB = 5x − 8, in inches. What is x? How long is AB? What reason lets you write the equation?',
+    a: 'M is the midpoint, so AM = MB (definition of midpoint). 3x + 4 = 5x − 8, so 12 = 2x and x = 6. AM = 3(6) + 4 = 22, so AB = 22 + 22 = 44 inches.' }
+].concat(GEO.photos['2.5'] || []);
+GEO.photos['2.6'] = [
+  { src: 'intersecting-park-paths', alt: 'Two straight paths crossing in a grassy park, seen from above. They make two narrow angles and two wide angles.',
+    cap: 'Where two straight paths cross, the angles across from each other are <b>vertical angles</b>.',
+    q: 'The narrow angle on the right is about 32°. How big is the narrow angle on the left? How big are the two wide angles? Give a reason for each.',
+    a: 'The left one is also 32° (Vertical Angles Congruence Theorem). Each wide angle makes a linear pair with a narrow one, so it is 180 − 32 = 148° (Linear Pair Postulate).' }
+].concat(GEO.photos['2.6'] || []);
+GEO.photos['5.3'] = [
+  { src: 'congruent-shelf-brackets', alt: 'Two metal triangle frames that look the same, side by side on a wooden board.',
+    cap: 'Suppose you measure two sides and the angle <b>between</b> them on each bracket, and all three match.',
+    q: 'Which shortcut proves the two brackets are congruent? What do you know about their third sides?',
+    a: 'SAS: two sides and the included angle. The third sides are congruent too, because matching parts of congruent triangles are congruent (CPCTC).' }
+].concat(GEO.photos['5.3'] || []);
+GEO.photos['5.6'] = [
+  { src: 'congruent-roof-frames', alt: 'Two wooden triangle frames that look the same, side by side.',
+    cap: 'Suppose the bottom boards are the same length, and the two bottom angles of one frame match the two bottom angles of the other.',
+    q: 'Which shortcut proves the frames are congruent? What if you only knew that all three angles matched?',
+    a: 'ASA: the matching side is between the two matching angles. Three matching angles are not enough (AAA). One frame could be a bigger copy of the other.' }
+].concat(GEO.photos['5.6'] || []);
+GEO.photos['5.8'] = [
+  { src: 'coordinate-courtyard', alt: 'A rectangular courtyard with square tiles, 18 across and 10 down, and a dark stone border, seen from above.',
+    cap: 'The square tiles make a ready-made <b>coordinate grid</b>. The tiled part is 18 tiles wide and 10 tiles tall.',
+    q: 'Put the bottom-left corner of the tiles at (0, 0). What are the other three corners? Use the distance formula to show the two diagonals are congruent.',
+    a: '(18, 0), (18, 10), and (0, 10). From (0, 0) to (18, 10): √(18² + 10²) = √424. From (18, 0) to (0, 10): √(18² + 10²) = √424. Both are about 20.6 tile lengths, so the diagonals are congruent.' }
+].concat(GEO.photos['5.8'] || []);
+GEO.photos['6.2'] = [
+  { src: 'triangular-fountain-incenter', alt: 'A round fountain that just fits inside a triangle-shaped stone border, seen from above.',
+    cap: 'The round pool touches all three sides of the triangle. Its center is the <b>incenter</b>.',
+    q: 'The center of the pool is 12 feet from one side of the triangle. How far is it from the other two sides? How could you find that center point?',
+    a: '12 feet from each one: the incenter is the same distance from all three sides. Draw the bisectors of the angles. They meet at the incenter.' }
+].concat(GEO.photos['6.2'] || []);
+GEO.photos['6.3'] = [
+  { src: 'triangle-median-frame', alt: 'A wooden triangle frame with three colored strings. Each string goes from a corner to the middle of the opposite side, and all three cross at one point.',
+    cap: 'Each string is a <b>median</b>: it joins a corner to the midpoint of the opposite side. All three cross at the <b>centroid</b>.',
+    q: 'The red string is 30 inches long. How far is the crossing point from the top corner? How far is it from the bottom side’s midpoint?',
+    a: 'The centroid is 2/3 of the way from the corner: 2/3 × 30 = 20 inches. The rest is 30 − 20 = 10 inches.' }
+].concat(GEO.photos['6.3'] || []);
