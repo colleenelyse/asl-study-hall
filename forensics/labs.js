@@ -100,6 +100,7 @@
     '@media (prefers-reduced-motion: reduce){.lb *{animation:none!important;transition:none!important}}'
   ].join('');
   function css() { if (document.getElementById('lb-css')) return; var s = document.createElement('style'); s.id = 'lb-css'; s.textContent = CSS; document.head.appendChild(s); }
+  FS.labCss = css; // the scene labs share these styles
 
   /* ================= PACKAGE IT ================= */
   var CONT = {

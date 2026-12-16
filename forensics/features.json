@@ -603,6 +603,28 @@
    "match": [
     "labs"
    ]
+  },
+  {
+   "id": "u2.lab.search",
+   "name": "Search the Scene (lab)",
+   "short": "Search the Scene",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-15",
+   "match": [
+    "lab/search"
+   ]
+  },
+  {
+   "id": "u2.lab.sketch",
+   "name": "Sketch the Scene (lab)",
+   "short": "Sketch the Scene",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-15",
+   "match": [
+    "lab/sketch"
+   ]
   }
  ]
 }
