@@ -822,6 +822,15 @@
    ]
   },
   {
+   "id": "formulas",
+   "name": "Watch the Formula (step-by-step formula animations)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "formulas"
+   ]
+  },
+  {
    "id": "studio",
    "name": "Proof Studio (six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes)",
    "kind": "section",

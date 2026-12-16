@@ -242,6 +242,7 @@
           on('word') && GEO.words ? T('#/word', '🏙️', 'Real-World Word Problems', GEO.words.count + ' problems with pictures, diagrams, and hints') : null,
           steps ? T('#/steps', '🪜', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : null,
           proof ? T('#/lab/proof', '🧩', 'Proof Builder', 'Drag statements and reasons into two-column proofs') : null,
+          fmOn() ? T('#/formulas', '🎬', 'Watch the Formula', 'Step-by-step animations: plug in, solve, and check') : null,
           studioOn() ? T('#/studio', '🧠', 'Proof Studio', 'Six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes') : null,
           labs ? T('#/labs', '🧪', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : null ]) },
         { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With a hint and the steps after every answer', title: 'Practice questions', items: clean([
@@ -334,6 +335,7 @@
       way('#/vocab', 'book', 'Vocabulary and Theorems', 'Look up any word or theorem') +
       (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : '') +
       (stepsFor().length ? way('#/steps', 'example', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : '') +
+      (fmOn() ? way('#/formulas', 'example', 'Watch the Formula', 'Step-by-step animations for the formulas: slope, distance, midpoint, angle sums, and Pythagorean') : '') +
       (studioOn() ? way('#/studio', 'example', 'Proof Studio', 'Six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes') : '') + '</div>';
     h += gamesBox();
     /* 2026-12-11 Colleen: a note for teachers pointing to the Figure Maker (teacher tool for test and worksheet figures) */
@@ -347,7 +349,7 @@
     app.querySelectorAll('[data-fc]').forEach(function (b) { b.onclick = function () { store.course = b.getAttribute('data-fc'); save(); homeAll(); var t = app.querySelector('.label.sec'); if (window.KIT && KIT.announce) KIT.announce(store.course === 'other' ? 'Showing every unit' : 'Showing ' + COURSES[store.course].name + ' units'); }; });
   }
   /* 2026-12-14 Colleen's picture set (geometry-site-visual-web-ready-01): a picture for each lesson and for the main study tools. Decorative (alt=""). */
-  var FPIC = { '#/ready': 'progress', '#/sheet': 'formula-sheet', '#/word': 'real-world-problems', '#/daily': 'daily-practice', '#/missed': 'missed-questions', '#/cards': 'flashcards', '#/labs': 'interactive-labs', '#/steps': 'step-by-step', '#/final': 'final-review', '#/crook': 'crook-crossing', '#/studio': 'proof-studio' };
+  var FPIC = { '#/ready': 'progress', '#/sheet': 'formula-sheet', '#/word': 'real-world-problems', '#/daily': 'daily-practice', '#/missed': 'missed-questions', '#/cards': 'flashcards', '#/labs': 'interactive-labs', '#/steps': 'step-by-step', '#/final': 'final-review', '#/crook': 'crook-crossing', '#/studio': 'proof-studio', '#/formulas': 'proof-studio' };
   /* 2026-12-15 Colleen's activity art: a picture for every lab (img/labs) and game (img/games) */
   var LABPIC = { segadd: 'segment-addition', middist: 'midpoint-distance', perimarea: 'perimeter-area', anglemaker: 'angle-maker', transversal: 'parallel-lines', areparallel: 'are-they-parallel', slope: 'slope-lab', lineeq: 'line-equation', translate: 'slide-it', mirror: 'mirror-line', rotate: 'spin-point', transform: 'transformation-machine', dilate: 'dilation', trisum: 'triangle-angle', congruence: 'congruence-tester', isosceles: 'isosceles-triangle', bisectors: 'bisector-theorems', centers: 'triangle-centers', midsegment: 'midsegment', inequality: 'triangle-inequality', hinge: 'hinge-theorem', quad: 'quadrilateral-lab', crooklab: 'crook-lab', overlap: 'overlap-triangle', polygon: 'polygon-angles', provepar: 'prove-parallelogram', quadsort: 'quad-family-sorter' };
   var GAMEPIC = { '#/summit': 'summit-or-sea-floor', '#/arcade/drag': 'arcade-race' };
@@ -408,6 +410,7 @@
     }).join('') + '</ul></div>';
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
     var WT = GEO.watch && GEO.watch.has(id) && on2('anim'); if (WT) h += GEO.watch.html(id);      // 2026-12-15 picture steps (watch.js)
+    var FM = formulasFor(id); if (FM.length) h += '<section class="card" aria-label="Watch the formula"><h3 style="margin:0 0 4px">🎬 Watch the Formula</h3>' + FM.map(function (d) { return KFORM.html(d); }).join('') + '</section>';      // 2026-12-15 formula animations (formulas.js)
     /* 2026-12-11 real-world photos (photos.js) */
     var PF = window.ASLF;      // Teacher Portal switch 'photos' (2026-12-11): students skip the photos when a teacher turns them off; teachers see them tagged
     var PSTY = picStyle();      // Photo / Cartoon switch (2026-12-11, Colleen: "keep the cartoon options"); remembered on this device
@@ -435,7 +438,7 @@
     h += '<div class="k-next sec"><p class="k-why">Ready? Practice ' + id + ' with hints and step-by-step answers.</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '" data-read>' + I('practice') + ' Practice This Lesson</a>' +
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="' + (cuL ? '#/ct/' + cuL.k : '#/test/' + n) + '" data-read>Unit ' + (cuL ? cuL.k : n) + ' Practice Test</a>') +
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
-    page(h, 'Lesson ' + id); gaInit(); if (WT) GEO.watch.init(app); if (window.KEXPL) KEXPL.wire(app);
+    page(h, 'Lesson ' + id); gaInit(); if (WT) GEO.watch.init(app); if (FM.length) KFORM.wire(app); if (window.KEXPL) KEXPL.wire(app);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
     app.querySelectorAll('[data-psty]').forEach(function (b) { b.addEventListener('click', function () {
       var v = b.getAttribute('data-psty'); picStyle(v);
@@ -989,6 +992,19 @@
     L.render(document.getElementById('labbox'));
   }
 
+  /* ================= FORMULA ANIMATIONS (2026-12-15): kit/formula.js + formulas.js ================= */
+  function fmOn() { return !!(window.KFORM && GEO.formulas) && on2('formulas'); }
+  function formulasFor(id) { return fmOn() && on2('anim') ? GEO.formulaList.map(function (k) { return GEO.formulas[k]; }).filter(function (d) { return d.lessons.indexOf(id) >= 0; }) : []; }
+  function formulasPage(k) {
+    if (!fmOn()) return home();
+    var ids = GEO.formulaList, h = back('#/', 'Home') + '<h2>🎬 Watch the Formula</h2><p class="lead">Each formula plays one step at a time: See It, Match It, Plug In, Solve, Check It, and Why It Works. Press Next Step to go at your own pace. New Numbers plays it again with different numbers.</p><nav class="jump" aria-label="Jump to a formula">' + ids.map(function (i) { return '<a class="k-btn k-secondary" href="#/formulas/' + i + '">' + GEO.formulas[i].title + '</a>'; }).join('') + '</nav>';
+    ids = k && GEO.formulas[k] ? [k] : ids;
+    h += ids.map(function (i) { var d = GEO.formulas[i]; return '<section class="fsec" id="f-' + i + '"><div class="fsec-h"><span class="tag">Unit ' + d.unit + (d.lessons.length ? ' · <a href="#/l/' + d.lessons[0] + '">Lesson ' + d.lessons.join(', ') + '</a>' : '') + '</span><button type="button" class="k-btn k-secondary" data-new="' + i + '">🎲 New Numbers</button></div><div class="fbody">' + KFORM.html(d) + '</div></section>'; }).join('');
+    page(h, 'Watch the Formula');
+    app.onclick = function (e) { var b = e.target.closest('[data-new]'); if (b) { var sec = document.getElementById('f-' + b.getAttribute('data-new')); sec.querySelector('.fbody').innerHTML = KFORM.html(GEO.formulas[b.getAttribute('data-new')]); KFORM.wire(sec); } };
+    KFORM.wire(app);
+  }
+
   /* ================= PROOF STUDIO (2026-12-15): studio.js + studio-data.js ================= */
   function studioOpts() { return { course: course() ? store.course : '', on: function (l) { return !!LESS[l] && ready(LESS[l].u) && uOpen(LESS[l].u) && unitOpen('u' + LESS[l].u + '.l' + l); }, mine: function (l) { return !course() || classesOf(l).indexOf(store.course) >= 0; } }; }
   function studioOn() { return !!(GEO.studio && GEO.studioData) && on2('studio') && GEO.studio.any(studioOpts()); }
@@ -1104,6 +1120,7 @@
       case 'solo': return classGames('solo');
       case 'crook': return window.GEOCROOK && on2('games.crook') ? GEOCROOK.run(app, wordH()) : home();      // 2026-12-14 Crook Crossing (crook.js)
       case 'studio': return studioPage(p[1]);
+      case 'formulas': return formulasPage(p[1]);
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'summit': return summitPage();
       case 'word': return GEO.words && on2('word') ? (p[1] ? GEO.words.run(wordH(), p[1]) : GEO.words.list(wordH())) : home();
