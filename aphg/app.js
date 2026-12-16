@@ -387,7 +387,7 @@
           '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
           d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') },
       { key: 'practice', done: false,
-        items: [].concat([{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards', sub: d.cards.length + ' cards' }], window.KPRES ? [{ href: '#present/' + u, icon: '🖥️', name: 'Present the cards', sub: 'For class: one big card at a time on the board' }] : [],
+        items: [].concat([{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards', sub: d.cards.length + ' cards' }], HG.mixCount && HG.mixCount(u) ? [{ href: '#mix/' + u, icon: '🔀', name: 'Don’t mix these up', sub: HG.mixCount(u) + ' sets of look-alikes, plus a 10-question check', best: store.best['mix' + u] }] : [], window.KPRES ? [{ href: '#present/' + u, icon: '🖥️', name: 'Present the cards', sub: 'For class: one big card at a time on the board' }] : [],
           ds.map(function (id) { var dd = HG.drill[id]; return { href: '#drill/' + id + '/' + u, icon: dd.icon, name: esc(dd.name), sub: dd.blurb, best: store.best['d-' + id + u] }; })),
         html: traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : '' },
       { key: 'quiz', done: unitBest(u) != null,
@@ -693,6 +693,7 @@
       if (p[0] === 'final') return finalPage(p[1]);
       if (p[0] === 'exam') return HG.examPage();
       if (p[0] === 'night' && HG.nightPage) return HG.nightPage();
+      if (p[0] === 'mix' && HG.mixRoute) return HG.mixRoute(+p[1] || 0);      // 2026-12-15 Don't mix these up (mixups.js)
       if (p[0] === 'write' || p[0] === 'dbq') return HG.writeRoute(p);
       if (/^v(list|cards|match|quiz|link)$/.test(p[0])) return HG.vocabRoute(p);   // 2026-12-12 class vocabulary lists (vocabpage.js)
       if (p[0] === 'espen' || p[0] === 'context') return HG.espenRoute(p);   // 2026-12-12 writing practice (writing.js)
@@ -727,6 +728,7 @@
       if ((HG.SG || []).some(function (x) { return x.u === n; })) add('learn', n, '#sg/' + n, 'Study guide terms: Unit ' + n, 'Your final’s term list.');
       if (HG.VDEF && HG.VDEF.u[n]) add('learn', n, '#vlist/' + n, 'Class vocabulary list: Unit ' + n, 'Every term on your class list.');
       add('practice', n, '#cards/' + n, 'Flashcards: Unit ' + n, d.cards.length + ' cards.');
+      if (HG.mixCount && HG.mixCount(n)) add('practice', n, '#mix/' + n, 'Don’t mix these up: Unit ' + n, HG.mixCount(n) + ' sets of look-alikes, plus a 10-question check.');
       if (window.KPRES) add('practice', n, '#present/' + n, 'Present the cards: Unit ' + n, 'For class: one big card at a time.');
       HG.drillOrder.filter(function (id) { return HG.drill[id].count(n); }).forEach(function (id) { add('practice', n, '#drill/' + id + '/' + n, txt(HG.drill[id].name), HG.drill[id].blurb); });
       if (d.frq && d.frq.length) add('practice', n, '#frq/' + n, 'Free response: Unit ' + n, d.frq.length + ' AP-style questions.');
@@ -746,6 +748,7 @@
     add('practice', 0, '#write', 'FRQ and DBQ practice', 'Build your writing step by step.');
     add('practice', 0, '#frq', 'Free-response practice', 'AP-style questions.');
     add('practice', 0, '#cards/all', 'All flashcards', 'Every deck.');
+    if (HG.mixRoute) add('practice', 0, '#mix', 'Don’t mix these up', 'Look-alike ideas side by side, plus a 10-question check.');
     add('practice', 0, '#review', 'Review my mistakes', 'Questions you missed wait here.');
     add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
     add('tests', 0, '#final/sem1', 'Practice final', 'Semester 1 practice final.');
@@ -766,7 +769,7 @@
     if (/^v(list|link)$/.test(k)) return 'learn';
     if (/^v(cards|match|quiz)$/.test(k)) return 'practice';
     return { sg: 'learn', sheet: 'learn', night: 'learn', lab: 'labs', labs: 'labs', graphs: 'labs', graph: 'labs',
-      daily: 'practice', drills: 'practice', drill: 'practice', write: 'practice', dbq: 'practice', espen: 'practice', context: 'practice', sgquiz: 'practice', sgcards: 'practice', frq: 'practice', cards: 'practice', present: 'practice', review: 'practice', progress: 'practice',
+      daily: 'practice', mix: 'practice', drills: 'practice', drill: 'practice', write: 'practice', dbq: 'practice', espen: 'practice', context: 'practice', sgquiz: 'practice', sgcards: 'practice', frq: 'practice', cards: 'practice', present: 'practice', review: 'practice', progress: 'practice',
       solo: 'games', join: 'games', classgames: 'games', arcade: 'games', quiz: 'tests', final: 'tests', exam: 'tests', printtest: 'tests' }[k] || null;
   }
   function groupPage(g) { page(null, KG.hub(g)); document.title = (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name + ' · ' + document.title.replace(/^.* · /, ''); }

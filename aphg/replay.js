@@ -314,6 +314,10 @@
   ];
   function which(model, t) { var hit = -1; for (var k = 0; k < model.items.length; k++) if (model.items[k].re.test(t)) { if (hit >= 0) return -1; hit = k; } return hit; }
   function find(it, pick, right) {
+    if (it.mx) {      // "Don't mix these up" questions (mixups.js): the choices are this set's own names
+      var mm = M.filter(function (x) { return x.id === it.mx; })[0], ix = function (t) { for (var k = 0; k < mm.items.length; k++) if (mm.items[k].n.replace(/^\d\.\s*/, '') === t) return k; return -1; };
+      return mm && ix(pick.t) >= 0 && ix(right.t) >= 0 ? { m: mm, p: ix(pick.t), r: ix(right.t) } : null;
+    }
     var q = plain(it.q), p = plain(pick.t).trim().replace(/^(a|an|the)\s+/, ''), r = plain(right.t).trim().replace(/^(a|an|the)\s+/, '');
     if (NEG.test(q.replace(/\bat least\b|\bleast[- ]cost\b|\b(?:she|he|they) (?:does|do) not\b/g, ''))) return null;   // “least-cost” is Weber’s theory, not a “which is the least” question
     for (var m = 0; m < M.length; m++) {
