@@ -50,7 +50,7 @@
       '.cgteam{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;background:var(--card2);border-left:10px solid var(--c)}.cgteam b{font-size:20px}.cgteam .pts{margin-left:auto;font-size:26px;font-weight:900}' +
       '.cgteam .sub{font-size:13px;opacity:.8}.cgout button{min-width:36px;min-height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer}.cgq{font-size:26px;font-weight:800;line-height:1.3;margin:10px 0}.cgbig{font-size:22px}.cgref{font-size:14px;opacity:.8;margin-top:6px}' +
       '.cgch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.cgch div{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:12px;font-size:20px}.cgch .ok{border-color:#3ecf7a;background:#3ecf7a26}.cgch .dim{opacity:.4}' +
-      '.cgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.cgcard{text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px;color:inherit;font:inherit;cursor:pointer}.cgcard:hover,.cgcard.on{border-color:var(--purple)}.cgcard b{font-size:20px;display:block;margin-bottom:4px}' +
+      '.cgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.cgcard{text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px;color:inherit;font:inherit;cursor:pointer}.cgcard:hover,.cgcard.on{border-color:var(--purple)}.cgcard b{font-size:20px;display:block;margin-bottom:4px}.cgcov{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:50% 35%;border-radius:10px;margin-bottom:10px}.cgtro{display:block;width:150px;height:auto;margin:0 auto}' +
       '.cgstamp{display:inline-block;font-size:40px;font-weight:900;padding:6px 22px;border:6px solid;border-radius:14px;transform:rotate(-4deg);margin:8px 0}.cgstamp.ok{color:#3ecf7a}.cgstamp.no{color:#ff5b5b}' +
       '.cgtrack{display:grid;gap:8px;margin-top:12px}.cgdots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.cgdots i{width:10px;height:10px;border-radius:50%;background:#fff3}.cgdots i.y{background:var(--c)}' +
       '.cgsvg svg{width:100%;max-height:38vh;display:block;margin:0 auto}' +
@@ -129,6 +129,7 @@
   function std(it, G, st, mul) { return { pts: st.map(function (s) { return Math.round(100 * s.mult * (mul || 1)); }) }; }
 
   var GAMES = {};
+  function cover(id) { return '<img class="cgcov" src="img/games/' + id + '.jpg" alt="" width="480" height="480" loading="lazy" onerror="this.remove()">'; }      // 2026-12-15 her game covers (zips 37, 38); decorative
 
   // =====================================================================================================
   // Algebra 1 math helpers (display uses a real minus sign −, powers as <sup>)
@@ -746,7 +747,7 @@
     function podium(G, unit) {      // final scores
       var order = G.score.map(function (s, t) { return t; }).sort(function (a, b) { return G.score[b] - G.score[a]; }), top = order.slice(0, 3), max = Math.max(1, G.score[order[0]]);
       var slots = [top[1], top[0], top[2]], H = [150, 210, 110], medal = ['🥈', '🥇', '🥉'];
-      return '<div class="cgpod">' + slots.map(function (t, k) { if (t == null) return '<div></div>'; return '<div class="col" style="--c:' + TEAMS[t][1] + ';--h:' + Math.max(60, Math.round(H[k] * (0.55 + 0.45 * G.score[t] / max))) + 'px;--d:' + [0.6, 1.2, 0][k] + 's"><div class="who"><span class="m">' + medal[k] + '</span><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span class="n">' + G.score[t] + (unit || '') + '</span></div><div class="blk">' + [2, 1, 3][k] + '</div></div>'; }).join('') + '</div>' +
+      return '<img class="cgtro" src="img/games/trophy.png" alt="" onerror="this.remove()"><div class="cgpod">' + slots.map(function (t, k) { if (t == null) return '<div></div>'; return '<div class="col" style="--c:' + TEAMS[t][1] + ';--h:' + Math.max(60, Math.round(H[k] * (0.55 + 0.45 * G.score[t] / max))) + 'px;--d:' + [0.6, 1.2, 0][k] + 's"><div class="who"><span class="m">' + medal[k] + '</span><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span class="n">' + G.score[t] + (unit || '') + '</span></div><div class="blk">' + [2, 1, 3][k] + '</div></div>'; }).join('') + '</div>' +
         order.slice(3).map(function (t, k) { return '<div class="cgteam" style="--c:' + TEAMS[t][1] + ';max-width:520px;margin:8px auto"><span>' + (k + 4) + '.</span><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span class="pts">' + G.score[t] + (unit || '') + '</span></div>'; }).join('');
     }
     return { snd: snd, btn: btn, wire: wire, buzz: buzz, drum: drum, count: count, confetti: confetti, flip: flip, podium: podium, calm: calm };
@@ -810,7 +811,7 @@
     var old = load();
     main.innerHTML = '<div class="crumbs"><a class="back" href="#/">← Home</a></div><div class="card"><h2>👥 Class games</h2><p>For the whole class, on the projector. Students join on their Chromebooks or phones at <b>asl.cool/algebra1</b> › <b>🙋 Join a class game</b>, with the code this screen shows. No sign-in and no names: everyone is put on a color team.</p>' +
       (old ? '<div class="fb ok" style="margin-bottom:12px"><b>A game is still open:</b> ' + GAMES[old.gid].icon + ' ' + esc(GAMES[old.gid].title) + ' · code ' + esc(old.code) + ' · ' + (old.phase === 'lobby' ? 'waiting to start' : old.phase === 'end' ? 'finished' : 'round ' + (old.i + 1) + ' of ' + old.deck.length) + '<div class="row" style="margin-top:8px"><button class="btn primary" id="cgcont">▶ Go back to it</button><button class="btn" id="cgdrop">✖ Close it</button></div></div>' : '') +
-      GROUPS.map(function (gr) { var ids = gr[2].filter(gOn); if (!ids.length) return ''; return '<h3 style="margin:14px 0 8px">' + gr[1] + '</h3><div class="cgcards">' + ids.map(function (id) { var g = GAMES[id]; return '<button class="cgcard" data-g="' + id + '"><b>' + g.icon + ' ' + esc(g.title) + '</b>' + esc(g.blurb) + (g.teams ? '<div class="small" style="margin-top:6px">👥 Always ' + g.teams + ' teams</div>' : '') + '</button>'; }).join('') + '</div>'; }).join('') +
+      GROUPS.map(function (gr) { var ids = gr[2].filter(gOn); if (!ids.length) return ''; return '<h3 style="margin:14px 0 8px">' + gr[1] + '</h3><div class="cgcards">' + ids.map(function (id) { var g = GAMES[id]; return '<button class="cgcard" data-g="' + id + '">' + cover(id) + '<b>' + g.icon + ' ' + esc(g.title) + '</b>' + esc(g.blurb) + (g.teams ? '<div class="small" style="margin-top:6px">👥 Always ' + g.teams + ' teams</div>' : '') + '</button>'; }).join('') + '</div>'; }).join('') +
       '<div id="cgset"></div></div>';
     if (old) { main.querySelector('#cgcont').onclick = function () { run(main, old); };
       main.querySelector('#cgdrop').onclick = function () { api(old.code, 'end', { k: old.k }).catch(function () {}); localStorage.removeItem(KEY); host(main); }; }
@@ -1031,7 +1032,7 @@
     var best = soloBest();
     if (!gid || !GAMES[gid] || SOLO_SKIP[gid]) {
       main.innerHTML = '<div class="crumbs"><a class="back" href="#/">← Home</a></div><div class="card"><h2>🎮 Play solo</h2><p>The class games, just for you. No timer and no code: take your time, read every explanation, and try to beat your best score.</p>' +
-        GROUPS.map(function (gr) { var ids = gr[2].filter(function (id) { return !SOLO_SKIP[id] && gOn(id); }); if (!ids.length) return ''; return '<h3 style="margin:14px 0 8px">' + gr[1].replace(/\s*\(.*\)/, '') + '</h3><div class="cgcards">' + ids.map(function (id) { var g = GAMES[id], b = best[id]; return '<a class="cgcard" href="#/solo/' + id + '"><b>' + g.icon + ' ' + esc(g.title) + '</b>' + esc(g.blurb) + (b ? '<div class="small" style="margin-top:6px">⭐ Your best: ' + b.s + ' (' + b.p + '% right)</div>' : '') + '</a>'; }).join('') + '</div>'; }).join('') + '</div>';
+        GROUPS.map(function (gr) { var ids = gr[2].filter(function (id) { return !SOLO_SKIP[id] && gOn(id); }); if (!ids.length) return ''; return '<h3 style="margin:14px 0 8px">' + gr[1].replace(/\s*\(.*\)/, '') + '</h3><div class="cgcards">' + ids.map(function (id) { var g = GAMES[id], b = best[id]; return '<a class="cgcard" href="#/solo/' + id + '">' + cover(id) + '<b>' + g.icon + ' ' + esc(g.title) + '</b>' + esc(g.blurb) + (b ? '<div class="small" style="margin-top:6px">⭐ Your best: ' + b.s + ' (' + b.p + '% right)</div>' : '') + '</a>'; }).join('') + '</div>'; }).join('') + '</div>';
       return;
     }
     var g = GAMES[gid], ro = g.roundsOpts || [5, g.rounds, 10].filter(function (v, k, a) { return a.indexOf(v) === k; }).sort(function (x, y) { return x - y; });

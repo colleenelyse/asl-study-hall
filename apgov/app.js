@@ -279,7 +279,8 @@
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
     var read = store.seen['n' + u + ':' + i];
-    var body = (window.KBWAY ? KBWAY.box(num) : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
+    var tp = (GV.topicPics || {})[num];      // one picture per lesson (topics.js, 2026-12-15)
+    var body = (window.KBWAY ? KBWAY.box(num) : '') + (tp ? '<div class="tpic"><button class="zoomimg" data-src="img/topics/' + num + '.jpg" aria-label="Enlarge the picture. ' + esc(tp[0]) + '"><img src="img/topics/' + num + '.jpg?v=1" alt="' + esc(tp[0]) + '" loading="lazy" onerror="this.closest(\'.tpic\').remove()"></button><p>' + esc(tp[1]) + '</p></div>' : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? dia(n.g, 'big') : '') +
       (terms.length ? '<div class="tgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
       teacher.map(function (x) { return '<div class="tnote">📚 ' + x + '</div>'; }).join('') +

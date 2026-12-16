@@ -621,7 +621,7 @@
     });
   }
   cmpSet('bike', ['two-bike-shops']);
-  cmpSet('plan', ['two-phones-plans']);
+  cmpSet('plan', ['two-phones-plans', 'mall-phone-plans']);
 
   /* ================= BANK 02 (batch 12) ================= */
   /* ---- road trip (dashboard screen) ---- */
@@ -4208,6 +4208,187 @@
       w: [[poly(0, 1, C.a + C.b), 'Subtract ' + C.b + '.'], [poly(0, 3, C.a + C.b), 'Subtract, do not add.'], [poly(0, 2, C.a - C.b), 'Subtract the x too.']],
       h: 'Distribute the minus.', sol: ['2x + ' + C.a + ' − x − ' + C.b + '.', poly(0, 1, C.a - C.b) + '.'] };
   });
+
+  /* ================= zips 39-45 (2026-12-15): proposed-game art used in lessons; the games themselves are NOT built (Colleen has not approved them) ================= */
+  (function () {
+    var OWN = 'Each one is drawn at its own size. They are not to the same scale.', MADE = 'Made-up numbers for practice.';
+    scene('zoom-ant', 'real/zoom-ant.jpg', 'A close-up of a black ant.', { card: ['p', 50, 90, 60, 3.8] });
+    scene('zoom-hair', 'real/zoom-hair.jpg', 'A magnified piece of brown human hair, showing its scaly surface.', { card: ['p', 50, 76, 60, 3.8] });
+    scene('zoom-atom-virus', 'real/zoom-atom-virus.jpg', 'A model of an atom on the left and a model of a virus, cut open, on the right.', { A: ['p', 25.8, 83, 40, 3.4], V: ['p', 74.2, 83, 40, 3.4] });
+    scene('zoom-galaxy', 'real/zoom-galaxy.jpg', 'A spiral galaxy seen from above, with bright arms around a glowing center.', { card: ['p', 50, 94, 60, 3.6] });
+    scene('shop-hoodie-backpack', 'real/shop-hoodie-backpack.jpg', 'A store table with a green hoodie, a backpack, a smoothie, and a bag of snacks.',
+      { hood: ['p', 17, 87, 20, 3.6], pack: ['p', 45.8, 87, 20, 3.6], smoo: ['p', 68.3, 87, 18, 3.6], snack: ['p', 88, 87, 18, 3.6], sign: ['p', 50, 14, 70, 4] });
+    scene('garden-plot', 'real/garden-plot.jpg', 'A backyard seen from above with a rectangle of bare soil ready for planting. The long side is at the top.', { top: ['p', 50, 17, 40, 3.6], left: ['p', 18.5, 50, 14, 3.6], mid: ['p', 58, 50, 40, 3.8] });
+    scene('mall-phone-plans', 'real/mall-phone-plans.jpg', 'A teen holding a phone stands between two big plan signs in a mall.', { hA: ['b', 8.6, 16.5, 32, 8, 'w'], A: ['b', 8.6, 28, 32, 54], hB: ['b', 60.3, 16.5, 32, 8, 'w'], B: ['b', 60.3, 28, 32, 54] });
+    [['dance', 'A teen dancing'], ['cooking', 'A teen in an apron with a mixing bowl'], ['skating', 'A teen with a skateboard'], ['pets', 'A teen kneeling next to a dog']].forEach(function (c) {
+      scene('creator-' + c[0], 'real/creator-' + c[0] + '.jpg', c[1] + ' in a bedroom studio with a ring light and a phone on a stand.', { chart: ['ch', 62, 9, 36, 56], card: ['p', 80, 80, 36, 3.2] });
+    });
+    [['ice-cream-sunscreen', 'An ice cream cone next to a blank sunscreen bottle on a picnic table by a lake.'], ['shoe-size-reading', 'A child’s purple sneaker next to a stack of books.'], ['temperature-hot-chocolate', 'A mug of hot chocolate by a frosty window with a thermometer.'],
+      ['video-battery', 'A teen watches a video on a tablet, with a battery pack on the table.'], ['height-armspan', 'A teen stands with both arms stretched out to the sides.']].forEach(function (c) {
+      scene('clue-' + c[0], 'real/clue-' + c[0] + '.jpg', c[1] + ' A blank note card is beside the photo.', { card: ['b', 70, 12, 27, 70] });
+    });
+    var CR = ['creator-dance', 'creator-cooking', 'creator-skating', 'creator-pets'];
+
+    /* --- very small and very large --- */
+    T('b39-a1', ['zoom-ant'], '6.3', 1, function (r) {
+      var c = r.i(2, 9);
+      return { v: { c: c }, q: 'An ant’s body is ' + c + ' millimeters long. One millimeter is 10⁻³ meter. Write the ant’s length in meters in standard form.', ov: { card: 'Body: ' + c + ' mm' },
+        a: '0.00' + c + ' m', why: c + ' × 10⁻³ moves the decimal 3 places left: 0.00' + c + '.',
+        w: [['0.0' + c + ' m', 'That moves the decimal only 2 places.'], ['0.000' + c + ' m', 'That moves the decimal 4 places.'], [N(c * 1000) + ' m', 'A negative exponent makes the number smaller, not bigger.']],
+        h: 'Move the decimal 3 places left.', sol: [c + ' mm = ' + c + ' × 10⁻³ m.', 'Start at ' + c + '. and move the decimal 3 places left.', '0.00' + c + ' m.'] };
+    });
+    T('b39-a2', ['zoom-ant'], '6.3', 2, function (r) {
+      var c = r.p([2, 4, 5, 8]), k = r.p([2, 3, 4, 5]);
+      var L = sci(c * k, 1);
+      return { v: { c: c, k: k }, q: 'A line of ' + k + ' × 10⁴ ants has no gaps. Each ant is ' + c + ' × 10⁻³ meter long. How long is the line, in scientific notation?', ov: { card: 'Each ant: ' + c + ' × 10⁻³ m' },
+        a: L + ' m', why: k + ' × ' + c + ' = ' + k * c + ' and 10⁴ × 10⁻³ = 10¹. So ' + (k * c >= 10 ? k * c + ' × 10¹ = ' + L : L) + ' m.',
+        w: [[sci(c * k, -12) + ' m', 'Add the exponents, 4 + (−3). Do not multiply them.'], [sci(c * k, 7) + ' m', 'The exponent on the ant is −3, so 4 + (−3) = 1, not 7.'], [sci(c + k, 1) + ' m', 'Multiply ' + k + ' × ' + c + '. Do not add.'], [sci(c * k, 2) + ' m', 'Check the exponent: 4 + (−3) = 1.']],
+        h: 'Multiply the front numbers, then add the exponents.', sol: ['(' + k + ' × ' + c + ') × (10⁴ × 10⁻³).', k * c + ' × 10¹.', L + ' m.'] };
+    });
+    T('b39-h1', ['zoom-hair'], '6.3', 2, function (r) {
+      var w = r.p([50, 60, 70, 80, 90]);
+      return { v: { w: w }, q: 'A hair is ' + w + ' micrometers thick. One micrometer is 10⁻⁶ meter. Write the thickness in meters in scientific notation.', ov: { card: 'Thickness: ' + w + ' µm' },
+        a: w / 10 + ' × 10⁻⁵ m', why: w + ' × 10⁻⁶ = ' + w / 10 + ' × 10¹ × 10⁻⁶ = ' + w / 10 + ' × 10⁻⁵.',
+        w: [[w + ' × 10⁻⁶ m', 'Right size, but the front number must be less than 10.'], [w / 10 + ' × 10⁻⁷ m', w + ' = ' + w / 10 + ' × 10¹, so add 1 to the exponent: −6 + 1 = −5.'], [w / 10 + ' × 10⁻⁶ m', 'Writing ' + w + ' as ' + w / 10 + ' changes the exponent too.']],
+        h: 'First write ' + w + ' as a number from 1 to 10 times a power of 10.', sol: [w + ' = ' + w / 10 + ' × 10¹.', '10¹ × 10⁻⁶ = 10⁻⁵.', w / 10 + ' × 10⁻⁵ m.'] };
+    });
+    T('b39-h2', ['zoom-hair'], '6.2', 2, function (r) {
+      var c = r.p([5, 6, 7, 8, 9]);
+      return { v: { c: c }, q: 'A hair is ' + c + ' × 10⁻⁵ meter thick. Which is the same thickness with a positive exponent?', ov: { card: c + ' × 10⁻⁵ m' },
+        a: c + '/10⁵ m', why: '10⁻⁵ = 1/10⁵, so ' + c + ' × 10⁻⁵ = ' + c + '/10⁵.',
+        w: [[c + ' × 10⁵ m', 'That is a huge number. A negative exponent means 1 over the power.'], ['1/(' + c + ' × 10⁵) m', 'Only the 10 has the negative exponent, so the ' + c + ' stays on top.'], ['−' + c + ' × 10⁵ m', 'A negative exponent does not make the number negative.']],
+        h: 'a⁻ⁿ = 1/aⁿ.', sol: ['10⁻⁵ = 1/10⁵.', c + ' × 1/10⁵ = ' + c + '/10⁵.'] };
+    });
+    T('b39-v1', ['zoom-atom-virus'], '6.3', 2, function (r) {
+      var a = r.p([1, 2]), k = r.p([1, 2, 3, 4]), vv = a * k;
+      return { v: { a: a, b: vv }, q: 'A model atom is ' + a + ' × 10⁻¹⁰ meter across. A model virus is ' + vv + ' × 10⁻⁷ meter across. How many times as wide as the atom is the virus?', ov: { A: 'Atom: ' + a + ' × 10⁻¹⁰ m', V: 'Virus: ' + vv + ' × 10⁻⁷ m' }, note: OWN,
+        a: N(k * 1000) + ' times', why: vv + ' ÷ ' + a + ' = ' + k + ' and 10⁻⁷ ÷ 10⁻¹⁰ = 10³. So ' + k + ' × 10³ = ' + N(k * 1000) + '.',
+        w: [[k * 3 + ' times', '10³ means 1,000, not 3.'], [N(k * 100) + ' times', 'Subtract the exponents: −7 − (−10) = 3.'], [N(k * 10000) + ' times', 'Subtract the exponents: −7 − (−10) = 3, not 4.'], [k + ' × 10⁻¹⁷ times', 'To divide, subtract the exponents. Do not add them.']],
+        h: 'Divide the front numbers, then subtract the exponents.', sol: ['(' + vv + ' ÷ ' + a + ') × 10⁻⁷⁻⁽⁻¹⁰⁾.', k + ' × 10³.', N(k * 1000) + ' times.'] };
+    });
+    T('b40-g1', ['zoom-galaxy'], '6.3', 1, function (r) {
+      var m = r.i(11, 99); if (m % 10 === 0) return null;
+      return { v: { m: m }, q: 'A made-up galaxy is ' + N(m * 10000) + ' light-years across. Write that in scientific notation.', ov: { card: N(m * 10000) + ' light-years' }, note: MADE,
+        a: m / 10 + ' × 10⁵', why: 'Move the decimal 5 places left to get ' + m / 10 + '.',
+        w: [[m + ' × 10⁴', 'Same size, but the front number must be less than 10.'], [m / 10 + ' × 10⁴', 'Count the moves again: the decimal moves 5 places.'], [m / 10 + ' × 10⁻⁵', 'Big numbers have positive exponents.']],
+        h: 'Put the decimal after the first digit. Count the moves.', sol: [N(m * 10000) + '.', 'Move the decimal 5 places left: ' + m / 10 + '.', m / 10 + ' × 10⁵ light-years.'] };
+    });
+    T('b40-g2', ['zoom-galaxy'], '6.3', 2, function (r) {
+      var c = r.p([1.5, 2, 3, 4, 5, 6]), k = 5;
+      return { v: { c: c }, q: 'A made-up galaxy is ' + c + ' × 10⁵ light-years across. One light-year is about 9 × 10¹² kilometers. About how many kilometers across is the galaxy?', ov: { card: c + ' × 10⁵ light-years' }, note: 'A light-year is closer to 9.5 × 10¹² km. This problem rounds it.',
+        a: sci(c * 9, 17) + ' km', why: c + ' × 9 = ' + c * 9 + ' and 10⁵ × 10¹² = 10¹⁷. Then ' + c * 9 + ' × 10¹⁷ = ' + sci(c * 9, 17) + '.',
+        w: [[sci(c * 9, 60) + ' km', 'Add the exponents (5 + 12 = 17). Do not multiply them.'], [c * 9 / 10 + ' × 10¹⁷ km', c * 9 + ' = ' + c * 9 / 10 + ' × 10¹, so the exponent goes up by 1.'], [sci(c + 9, 17) + ' km', 'Multiply ' + c + ' × 9. Do not add.']],
+        h: 'Multiply the front numbers, then add the exponents.', sol: [c + ' × 9 = ' + c * 9 + '.', '10⁵ × 10¹² = 10¹⁷.', c * 9 + ' × 10¹⁷ = ' + sci(c * 9, 17) + ' km.'] };
+    });
+
+    /* --- going viral (made-up counts) --- */
+    T('b44-c1', CR, '6.4', 2, function (r) {
+      var s = r.p([50, 80, 100, 120, 200]), b = r.p([2, 3]), t = r.i(3, 5), R = s * Math.pow(b, t);
+      return { v: { s: s, b: b, t: t }, q: 'A creator’s new video has ' + s + ' views. The views ' + (b === 2 ? 'double' : 'triple') + ' every hour. How many views are there after ' + t + ' hours?', ov: { card: ['Start: ' + s + ' views', (b === 2 ? 'Doubles' : 'Triples') + ' every hour'] }, note: MADE,
+        a: N(R) + ' views', why: s + ' · ' + b + sup(t) + ' = ' + s + ' · ' + Math.pow(b, t) + ' = ' + N(R) + '.',
+        w: [[N(s * b * t) + ' views', b + sup(t) + ' means ' + b + ' times itself ' + t + ' times, not ' + b + ' × ' + t + '.'], [N(s * Math.pow(b, t - 1)) + ' views', 'That is after ' + (t - 1) + ' hours.'], [N(s + Math.pow(b, t)) + ' views', 'Multiply the starting views by the growth. Do not add.']],
+        h: 'Views = start · ' + b + 'ᵗ.', sol: ['V = ' + s + ' · ' + b + 'ᵗ.', 'V = ' + s + ' · ' + b + sup(t) + '.', b + sup(t) + ' = ' + Math.pow(b, t) + '.', s + ' · ' + Math.pow(b, t) + ' = ' + N(R) + ' views.'] };
+    });
+    T('b44-c2', CR, '6.5', 2, function (r) {
+      var s = r.p([400, 500, 800, 1200, 2000]), p = r.p([5, 10, 15, 20, 25, 30]), b = rnd(1 + p / 100, 2);
+      return { v: { s: s, p: p }, q: 'A creator has ' + N(s) + ' followers. The number grows ' + p + '% each month. Which function gives the followers after t months?', ov: { card: [N(s) + ' followers', 'Up ' + p + '% a month'] }, note: MADE,
+        a: 'f(t) = ' + N(s) + '(' + b + ')ᵗ', why: 'Growing ' + p + '% means keeping 100% and adding ' + p + '%, so multiply by ' + b + ' each month.',
+        w: [['f(t) = ' + N(s) + '(' + p / 100 + ')ᵗ', 'That keeps only ' + p + '% each month. The followers would drop.'], ['f(t) = ' + N(s) + ' + ' + p + 't', 'That adds ' + p + ' people a month, not ' + p + '%.'], ['f(t) = ' + N(s) + '(' + rnd(1 - p / 100, 2) + ')ᵗ', 'That is a ' + p + '% drop each month. Growth needs a number over 1.']],
+        h: 'Growth factor = 1 + the percent as a decimal.', sol: [p + '% = ' + p / 100 + '.', '1 + ' + p / 100 + ' = ' + b + '.', 'f(t) = ' + N(s) + '(' + b + ')ᵗ.'] };
+    });
+    T('b44-c3', CR, '8.6', 2, function (r) {
+      var exp = r.i(0, 1), s = r.p([20, 30, 40, 50]), d = exp ? r.p([2, 3]) : r.p([30, 40, 60, 80]), x = [0, 1, 2, 3].map(function (i) { return exp ? s * Math.pow(d, i) : s + d * i; });
+      var ans = exp ? 'Exponential: it multiplies by ' + d + ' each day' : 'Linear: it adds ' + d + ' each day';
+      return { v: { x: x }, q: 'A table shows a video’s views: day 0, ' + x[0] + '; day 1, ' + x[1] + '; day 2, ' + x[2] + '; day 3, ' + x[3] + '. What kind of growth is it?', ov: { chart: ['table', 'Day|Views'].concat(x.map(function (y, i) { return i + '|' + y; })) }, note: MADE,
+        a: ans, why: exp ? x[1] + ' ÷ ' + x[0] + ' = ' + d + ', ' + x[2] + ' ÷ ' + x[1] + ' = ' + d + ', and ' + x[3] + ' ÷ ' + x[2] + ' = ' + d + '. Equal ratios mean exponential.' : 'Every step up is ' + d + '. Equal differences mean linear.',
+        w: exp ? [['Linear: it adds ' + (x[1] - x[0]) + ' each day', 'It goes up ' + (x[1] - x[0]) + ' the first day but ' + (x[2] - x[1]) + ' the next, so the steps are not equal.'], ['Linear: it adds ' + (x[3] - x[2]) + ' each day', 'That is only the last step. The steps are not equal.'], ['Exponential: it multiplies by ' + (d + 2) + ' each day', 'Divide: ' + x[1] + ' ÷ ' + x[0] + ' = ' + d + '.']]
+          : [['Exponential: it multiplies by ' + rnd(x[1] / x[0], 2) + ' each day', 'That works for the first day only. ' + x[2] + ' ÷ ' + x[1] + ' is a different number.'], ['Linear: it adds ' + s + ' each day', s + ' is the starting number. Subtract two days to find the step.'], ['Linear: it adds ' + (x[2] - x[0]) + ' each day', 'That is two days of growth.']],
+        h: 'Try subtracting, then try dividing. Which one stays the same?', sol: exp ? ['Differences: ' + (x[1] - x[0]) + ', ' + (x[2] - x[1]) + ', ' + (x[3] - x[2]) + '. Not equal.', 'Ratios: ' + d + ', ' + d + ', ' + d + '. Equal.', 'Equal ratios: exponential.'] : ['Differences: ' + d + ', ' + d + ', ' + d + '. Equal.', 'Equal differences: linear.'] };
+    });
+
+    /* --- data detective --- */
+    T('b44-d1', ['clue-ice-cream-sunscreen'], '4.7', 2, function (r) {
+      var c = r.p([0.82, 0.85, 0.88, 0.91, 0.94]);
+      return { v: { c: c }, q: 'At a made-up beach shop, days with more ice cream sales also have more sunscreen sales (r = ' + c + '). What is the best conclusion?', ov: { card: ['Ice cream and', 'sunscreen sales', 'r = ' + c] }, note: MADE,
+        a: 'They rise together, likely because hot, sunny days raise both', why: 'A strong correlation shows two things move together. It does not prove that one causes the other. Here, hot weather is a likely reason for both.',
+        w: [['Buying ice cream makes people buy sunscreen', 'Correlation does not prove cause. Look for a third thing that affects both.'], ['They are not related, because r is less than 1', 'r = ' + c + ' is close to 1, so the link is strong.'], ['When one goes up, the other goes down', 'r is positive, so they go up together.']],
+        h: 'What else changes on a hot day?', sol: ['r = ' + c + ' is positive and close to 1: a strong link.', 'A link is not proof of a cause.', 'Hot, sunny days can raise both.'] };
+    });
+    T('b44-d2', ['clue-shoe-size-reading'], '4.7', 2, function (r) {
+      var c = r.p([0.78, 0.81, 0.84, 0.87, 0.9]), g = r.p(['grades K to 5', 'grades 1 to 6', 'ages 5 to 11']);
+      return { v: { c: c }, q: 'In a made-up study of ' + g + ', students with bigger shoes read more words per minute (r = ' + c + '). What best explains this?', ov: { card: ['Shoe size and', 'reading speed', 'r = ' + c] }, note: MADE,
+        a: 'Older students have bigger feet and more reading practice', why: 'Age affects both shoe size and reading. Correlation alone does not prove that one causes the other.',
+        w: [['Bigger shoes help students read faster', 'Giving a student bigger shoes would not change their reading. Look for a third thing.'], ['Reading makes feet grow', 'Correlation does not prove cause, in either direction.'], ['There is no correlation', 'r = ' + c + ' is a strong positive correlation.']],
+        h: 'What else is different between the youngest and oldest students?', sol: ['r = ' + c + ' is a strong positive correlation.', 'Ask: what could affect both?', 'Age does: older students have bigger feet and more reading practice.'] };
+    });
+    T('b44-d3', ['clue-temperature-hot-chocolate'], '4.7', 1, function (r) {
+      var m = r.p([2, 3, 4]), b = r.p([260, 280, 300]), t = r.p([20, 25, 30, 35, 40, 45]);
+      return { v: { m: m, b: b, t: t }, q: 'A café’s made-up line of fit is c = −' + m + 'T + ' + b + ', where c is cups of hot chocolate sold and T is the temperature in °F. Predict the cups sold at ' + t + '°F.', ov: { card: ['c = −' + m + 'T + ' + b, 'T = ' + t + '°F'] }, note: MADE,
+        a: b - m * t + ' cups', why: '−' + m + '(' + t + ') + ' + b + ' = −' + m * t + ' + ' + b + ' = ' + (b - m * t) + '.',
+        w: [[b + m * t + ' cups', 'The slope is negative, so subtract ' + m * t + '.'], [b - m - t + ' cups', m + 'T means ' + m + ' times T.'], [m * t + ' cups', 'That is only ' + m + ' × ' + t + '. Subtract it from ' + b + '.']],
+        h: 'Put ' + t + ' in for T.', sol: ['c = −' + m + '(' + t + ') + ' + b + '.', 'c = −' + m * t + ' + ' + b + '.', 'c = ' + (b - m * t) + ' cups.'] };
+    });
+    T('b44-d4', ['clue-temperature-hot-chocolate'], '4.7', 2, function (r) {
+      var m = r.p([2, 3, 4, 5]), b = r.p([260, 280, 300, 320]);
+      return { v: { m: m, b: b }, q: 'A café’s made-up line of fit is c = −' + m + 'T + ' + b + ', where c is cups of hot chocolate sold and T is the temperature in °F. What does the slope mean?', ov: { card: ['c = −' + m + 'T + ' + b] }, note: MADE,
+        a: 'About ' + m + ' fewer cups for each degree warmer', why: 'The slope is −' + m + ': when T goes up 1, c goes down ' + m + '.',
+        w: [['About ' + m + ' more cups for each degree warmer', 'The slope is negative, so sales go down.'], ['About ' + b + ' cups are sold at 0°F', 'That is the c-intercept, not the slope.'], ['About ' + m + ' degrees colder for each cup sold', 'Slope is the change in cups for each degree. This flips it.']],
+        h: 'Slope = change in cups for each 1 degree.', sol: ['Slope = −' + m + '.', 'T up 1 degree: c changes by −' + m + '.', 'About ' + m + ' fewer cups for each degree warmer.'] };
+    });
+    T('b44-d5', ['clue-video-battery'], '4.7', 2, function (r) {
+      var m = r.p([8, 10, 12]), h = r.i(2, 5), p = 100 - m * h, e = r.p([-4, -3, -2, 2, 3, 4]);
+      return { v: { m: m, h: h, o: p + e }, q: 'A line of fit for a tablet’s battery is B = 100 − ' + m + 'h, where h is hours of video. After ' + h + ' hours the battery really reads ' + (p + e) + '%. What is the residual (actual − predicted)?', ov: { card: ['B = 100 − ' + m + 'h', 'h = ' + h, 'Actual: ' + (p + e) + '%'] }, note: MADE,
+        a: (e < 0 ? '−' : '') + Math.abs(e), why: 'Predicted: 100 − ' + m + '(' + h + ') = ' + p + '. Residual: ' + (p + e) + ' − ' + p + ' = ' + N(e) + '.',
+        w: [[(e < 0 ? '' : '−') + Math.abs(e), 'Subtract in order: actual − predicted.'], [String(p), 'That is the predicted percent.'], [String(2 * p + e), 'Subtract the two. Do not add.']],
+        h: 'First use the line to predict.', sol: ['Predicted: 100 − ' + m * h + ' = ' + p + '.', 'Residual = actual − predicted.', (p + e) + ' − ' + p + ' = ' + N(e) + '.'] };
+    });
+    T('b44-d6', ['clue-height-armspan'], '4.7', 1, function (r) {
+      var H = r.i(60, 74), k = r.p([0, 1, 2]);
+      return { v: { H: H, k: k }, q: 'A class’s made-up line of fit is s = ' + (k ? 'h − ' + k : 'h') + ', where h is height in inches and s is arm span in inches. Predict the arm span of a student who is ' + H + ' inches tall.', ov: { card: ['s = ' + (k ? 'h − ' + k : 'h'), 'h = ' + H + ' in'] }, note: 'People are close to this line, not exactly on it.',
+        a: (H - k) + ' inches', why: 's = ' + (k ? H + ' − ' + k + ' = ' + (H - k) : H) + '.',
+        w: [[(H + (k || 2)) + ' inches', k ? 'Subtract ' + k + '. Do not add.' : 'The line says s equals h exactly.'], [2 * H + ' inches', 'Put ' + H + ' in for h. Nothing gets doubled.'], [H / 2 + ' inches', 'Arm span is the whole reach, not one arm.']],
+        h: 'Put ' + H + ' in for h.', sol: ['s = ' + (k ? 'h − ' + k : 'h') + '.', 's = ' + (k ? H + ' − ' + k : H) + '.', 's = ' + (H - k) + ' inches.'] };
+    });
+
+    /* --- shopping on a budget --- */
+    T('b45-s1', ['shop-hoodie-backpack'], '2.6', 2, function (r) {
+      var h = r.p([28, 32, 35, 38]), s = r.p([4, 5, 6]), B = h + s * r.i(3, 7) + r.i(1, s - 1), k = Math.floor((B - h) / s), nm = r.name();
+      return { v: { h: h, s: s, B: B }, q: nm + ' has $' + B + ' to spend. ' + nm + ' buys one hoodie for $' + h + ' and spends the rest on smoothies at $' + s + ' each. What is the greatest number of smoothies ' + nm + ' can buy? (Tax is included.)', ov: { hood: '$' + h, smoo: '$' + s, sign: 'Budget: $' + B }, note: MADE,
+        a: k + ' smoothies', why: '$' + B + ' − $' + h + ' = $' + (B - h) + '. ' + (B - h) + ' ÷ ' + s + ' ≈ ' + rnd((B - h) / s, 2) + ', so round down to ' + k + '.',
+        w: [[(k + 1) + ' smoothies', 'That costs $' + (h + s * (k + 1)) + ', which is over $' + B + '. Round down.'], [Math.floor(B / s) + ' smoothies', 'Pay for the hoodie first.'], [(k - 1) + ' smoothies', 'There is enough money for one more.']],
+        h: 'Solve ' + h + ' + ' + s + 'x ≤ ' + B + '.', sol: [h + ' + ' + s + 'x ≤ ' + B + '.', s + 'x ≤ ' + (B - h) + '.', 'x ≤ ' + rnd((B - h) / s, 2) + '.', 'Whole smoothies only: ' + k + '.'] };
+    });
+    T('b45-s2', ['shop-hoodie-backpack'], '5.6', 2, function (r) {
+      var s = r.p([4, 5, 6]), n = r.p([2, 3]), B = r.p([30, 40, 45, 50, 60]);
+      return { v: { s: s, n: n, B: B }, q: 'Smoothies cost $' + s + ' and snack bags cost $' + n + '. A club can spend at most $' + B + '. Which inequality fits x smoothies and y snack bags?', ov: { smoo: '$' + s, snack: '$' + n, sign: 'Spend at most $' + B }, note: MADE,
+        a: s + 'x + ' + n + 'y ≤ ' + B, why: s + 'x is the smoothie cost and ' + n + 'y is the snack cost. “At most” means ≤.',
+        w: [[s + 'x + ' + n + 'y ≥ ' + B, '“At most $' + B + '” means $' + B + ' or less, so use ≤.'], [n + 'x + ' + s + 'y ≤ ' + B, 'x is smoothies, so x goes with $' + s + '.'], ['x + y ≤ ' + B, 'That counts items, not dollars. Multiply each by its price.']],
+        h: 'Price times how many, for each item.', sol: ['Smoothies: ' + s + 'x dollars.', 'Snack bags: ' + n + 'y dollars.', 'Total at most ' + B + ': ' + s + 'x + ' + n + 'y ≤ ' + B + '.'] };
+    });
+    T('b45-s3', ['shop-hoodie-backpack'], '5.3', 2, function (r) {
+      var h = r.p([24, 26, 28, 30, 32, 35]), b = r.p([36, 38, 40, 42, 45]), t1 = 2 * h + b, t2 = h + b;
+      return { v: { p: t1, q: t2 }, q: 'Two hoodies and one backpack cost $' + t1 + '. One hoodie and one backpack cost $' + t2 + '. How much is one backpack?', ov: { hood: '?', pack: '?', sign: ['2 hoodies + 1 backpack = $' + t1, '1 hoodie + 1 backpack = $' + t2] }, note: MADE,
+        a: '$' + b, why: 'Subtract the two totals: one hoodie is $' + h + '. Then $' + t2 + ' − $' + h + ' = $' + b + '.',
+        w: [['$' + h, 'That is the hoodie. Now find the backpack.'], ['$' + (t2 / 2 % 1 ? rnd(t2 / 2, 2).toFixed(2) : t2 / 2), 'The two items do not have to cost the same.'], ['$' + (b + h), 'That is the cost of one of each.']],
+        h: 'Subtract the second equation from the first.', sol: ['2h + b = ' + t1 + ' and h + b = ' + t2 + '.', 'Subtract: h = ' + h + '.', h + ' + b = ' + t2 + '.', 'b = $' + b + '.'] };
+    });
+
+    /* --- backyard plot: the soil in the picture measures 11 to 5, so every size here is 11k by 5k feet (true to scale) --- */
+    T('b45-g1', ['garden-plot'], '8.3', 2, function (r) {
+      var k = r.p([1, 2, 3, 4]), w = 5 * k, A = 55 * k * k;
+      return { v: { k: k, A: A }, q: 'A garden plot is ' + k + ' ' + (k === 1 ? 'foot' : 'feet') + ' more than twice as long as it is wide. Its area is ' + A + ' square feet. How wide is it?', ov: { top: '2w + ' + k, left: 'w', mid: 'Area ' + A + ' ft²' },
+        a: w + ' feet', why: 'w(2w + ' + k + ') = ' + A + '. When w = ' + w + ': ' + w + ' × ' + 11 * k + ' = ' + A + '.',
+        w: [[11 * k + ' feet', 'That is the length.'], [(w + 1) + ' feet', 'Check: ' + (w + 1) + ' × ' + (2 * (w + 1) + k) + ' = ' + (w + 1) * (2 * (w + 1) + k) + ', which is too big.'], [rnd(Math.sqrt(A), 1) + ' feet', 'That treats the plot as a square.']],
+        h: 'Write w(2w + ' + k + ') = ' + A + ' and set it equal to 0.', sol: ['2w² + ' + (k === 1 ? '' : k) + 'w − ' + A + ' = 0.', '(2w + ' + 11 * k + ')(w − ' + w + ') = 0.', 'w = ' + w + ' (a width can’t be negative).'] };
+    });
+    T('b45-g2', ['garden-plot'], '7.2', 1, function (r) {
+      var k = r.p([1, 2, 3, 4]);
+      return { v: { k: k }, q: 'A garden plot is w feet wide and 2w + ' + k + ' feet long. Which expression gives its area?', ov: { top: '2w + ' + k, left: 'w' },
+        a: '2w² + ' + (k === 1 ? '' : k) + 'w', why: 'w · 2w = 2w² and w · ' + k + ' = ' + (k === 1 ? '' : k) + 'w.',
+        w: [['2w² + ' + k, 'Multiply w by both terms.'], ['3w + ' + k, 'That adds the sides. Area multiplies them.'], ['6w + ' + 2 * k, 'That is the perimeter.']],
+        h: 'Area = width × length.', sol: ['w(2w + ' + k + ').', 'w · 2w = 2w².', 'w · ' + k + ' = ' + (k === 1 ? '' : k) + 'w.', '2w² + ' + (k === 1 ? '' : k) + 'w square feet.'] };
+    });
+  })();
 
   /* ================= ENGINE ================= */
   function sceneOk(id) { return SC[id] && !SC[id].missing; }
