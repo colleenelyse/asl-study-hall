@@ -701,6 +701,17 @@
    "match": [
     "cas13"
    ]
+  },
+  {
+   "id": "u4.clm14",
+   "name": "Concept Link Lab",
+   "short": "Concept links",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-16",
+   "match": [
+    "clm14"
+   ]
   }
  ]
 }
