@@ -646,6 +646,17 @@
    "match": [
     "gen8"
    ]
+  },
+  {
+   "id": "u4.trans9",
+   "name": "Transport and Enzymes Lab",
+   "short": "Transport lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-16",
+   "match": [
+    "trans9"
+   ]
   }
  ]
 }
