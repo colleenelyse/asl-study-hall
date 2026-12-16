@@ -1149,6 +1149,16 @@
    ]
   },
   {
+   "id": "season",
+   "name": "Game: Run the Season (run a theatre with math)",
+   "short": "Run the Season",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "season"
+   ]
+  },
+  {
    "id": "balance",
    "name": "⚖️ Watch It Balance (a balance scale plays after a missed equation, and in Unit 1 worked examples)",
    "kind": "section",

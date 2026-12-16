@@ -216,7 +216,7 @@
         items: U(n).lessons.map(function (L) { return T('#/l/' + L.id, ui(n), 'Lesson ' + L.id + ': ' + esc(L.h), tstat(L.id).label); }) };
     });
     var games = GAMES;
-    var solo = (gameOn('games') ? games.filter(function (g) { return gameOn('games.' + g[0]); }).map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }) : []).concat(studioOn() ? [T('#/studio', '🎮', 'Level Up Studio', 'Build a video game with math')] : []).concat(summitOn() ? [T('#/summit', '⛰️', 'Summit or Sea Floor', 'Solve to find coordinates, then climb or dive')] : []).concat(arcadeTiles('').map(function (t) { return T(t.href, '🕹️', t.name, t.sub); }));
+    var solo = (gameOn('games') ? games.filter(function (g) { return gameOn('games.' + g[0]); }).map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }) : []).concat(studioOn() ? [T('#/studio', '🎮', 'Level Up Studio', 'Build a video game with math')] : []).concat(seasonOn() ? [T('#/season', '🎭', 'Run the Season', 'Run a theatre: ticket prices, sets, costumes, and crew')] : []).concat(summitOn() ? [T('#/summit', '⛰️', 'Summit or Sea Floor', 'Solve to find coordinates, then climb or dive')] : []).concat(arcadeTiles('').map(function (t) { return T(t.href, '🕹️', t.name, t.sub); }));
     var labs = Object.keys(GEO.labs || {}).length && on('labs'), steps = stepsFor().length > 0, nwp = wpOf(open).length;
     var tree = { q: 'What are you getting ready for?', opts: [
       on('final') || on('pfinal') ? { key: 'final', icon: '🎓', label: 'A semester final', sub: 'Practice finals, review with hints, and a study list', next: { q: 'Which final?', opts: [
@@ -301,6 +301,15 @@
     app.innerHTML = '<div class="card">Loading Level Up Studio…</div>';
     var sc = document.createElement('script'); sc.src = 'studio.js?v=2'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
   }
+  /* 🎭 Run the Season (2026-12-15; rules in dev/theatre-season-plan.html): season.js loads only when opened. Teacher Portal id 'season' */
+  function seasonOn() { return gameOn('season'); }
+  function seasonPage() {
+    if (!seasonOn()) return home();
+    function go() { if (window.A1SEASON) { page('<div id="ssbox"></div>', 'Run the Season'); window.A1SEASON.mount(document.getElementById('ssbox'), { save: function (o) { spot.save(o); } }); } else page('<div class="card">Run the Season could not load. Check the internet and try again.</div>', 'Games'); }
+    if (window.A1SEASON) return go();
+    app.innerHTML = '<div class="card">Loading Run the Season…</div>';
+    var sc = document.createElement('script'); sc.src = 'season.js?v=1'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
+  }
   function gameOn(id) { return !window.ASLF || window.ASLF.show(id) !== false; }
   function gamesBox() {
     if (!gameOn('games')) return '';
@@ -309,6 +318,7 @@
       way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
       way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') +
       (studioOn() ? way('#/studio', 'game', '🎮 Level Up Studio', 'Build a video game with math: jumps, maps, loot, shop, and a Launch Day') : '') +
+      (seasonOn() ? way('#/season', 'game', '🎭 Run the Season', 'Run a theatre for four shows: ticket prices, sets, costumes, ads, and crew') : '') +
       (summitOn() ? way('#/summit', 'game', 'Summit or Sea Floor', 'Solve to find coordinates, then climb a mountain or dive a trench') : '') +
       arcadeTiles('').map(function (t) { return way(t.href, 'game', t.name, t.sub + ' (every open unit)'); }).join('') + '</div>';      // 2026-12-11 shared Arcade
   }
@@ -1072,6 +1082,7 @@
       case 'wordp': return unitOpen('word') ? wordRun(p[1]) : home();
       case 'summit': return summitPage();
       case 'studio': return studioPage();
+      case 'season': return seasonPage();
       default: return home([]);
     }
   }
