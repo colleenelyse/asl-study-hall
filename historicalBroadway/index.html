@@ -119,7 +119,7 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
   Show art: public-domain images are credited on each one; the little colored window cards are our own designs, not the shows’ artwork. Musical titles and songs belong to their creators.
 </footer>
 <script src="../kit/broadway.js?v=6"></script>
-<script src="../kit/broadway-art.js?v=3"></script>
+<script src="../kit/broadway-art.js?v=4"></script>
 <script src="../kit/broadway-shows.js?v=4"></script>
 <script>
 (function () {
@@ -189,14 +189,14 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
     m.forEach(function (e) { var k = e.sh.show; if (!g[k]) { g[k] = { show: k, ents: [] }; out.push(g[k]); } g[k].ents.push(e); });
     return out; /* m is already in time order, so shows come in order of their earliest moment */
   }
-  function yrsLabel(es) { var a = when(es[0].sh), z = when(es[es.length - 1].sh); return a === z ? String(a) : a + '–' + z; }
+  function yrsLabel(es) { var a = when(es[0].sh), z = when(es[es.length - 1].sh); function y(n) { return n < 0 ? -n + ' BCE' : n < 1000 ? n + ' CE' : String(n); } return a === z ? y(a) : y(a) + '–' + y(z); }
   function cardHtml(er, g) {
     var sh = g.ents[0].sh, info = KBWAY.showInfo[sh.show], songs = [], ties = '';
     g.ents.forEach(function (e) { (e.sh.songs || []).forEach(function (s) { songs.push(s.t); if (!ties && s.ties) ties = s.ties; }); });
     var topics = g.ents.length > 1 ? g.ents.length + ' moments in this era' : clip(sh.blurb, 150);
     return '<a class="scard" href="#' + er[2] + '/' + slug(sh.show) + '"><div class="hd">' + KBWAY.artHtml(sh).replace(/<a /, '<span ').replace(/<\/a>/, '</span>').replace(/ href="[^"]*"| target="_blank"| rel="noopener"/g, '') +
       '<div><div class="yrs">' + esc(yrsLabel(g.ents)) + '</div><div class="fm f' + fame(sh.show) + '" title="How well-known the show is">' + FAMEL[fame(sh.show)][0] + ' ' + FAMEL[fame(sh.show)][1] + '</div><h3>' + esc(sh.show) + (sh.yr ? ' <small>(' + esc(sh.yr) + ')</small>' : '') + '</h3>' + (sh.play ? '<div class="fun play">🎭 A play, not a musical</div>' : '') + (g.ents.some(function (e) { return e.sh.fiction; }) ? '<div class="fun fic">📖 Fictional story, real era</div>' : '') + (g.ents.some(function (e) { return e.sh.double; }) ? '<div class="fun dbl">🔁 Double meaning</div>' : '') + (g.ents.some(function (e) { return e.sh.fun; }) ? '<div class="fun">🎈 Fun true story · not usually taught in history class</div>' : '') + '</div></div>' +
-      (info && info.plot ? '<p>' + esc(clip(info.plot, 170)) + '</p>' : '') +
+      '<p>' + esc(clip(info && info.plot ? info.plot : sh.blurb, 170)) + '</p>' +
       '<p class="hl"><span class="lab">How it connects:</span> ' + esc(clip(ties || sh.ties || sh.blurb, 190)) + '</p>' +
       (songs.length ? '<p class="sg">🎵 ' + songs.length + ' song' + (songs.length === 1 ? '' : 's') + ': ' + esc(clip(songs.map(function (t) { return '“' + t + '”'; }).join(', '), 120)) + '</p>' : '') +
       (g.ents.length > 1 ? '<p class="sg">📍 ' + esc(topics) + '</p>' : '') + '<span class="go">See the show →</span></a>';
