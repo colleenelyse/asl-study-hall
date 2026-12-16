@@ -485,6 +485,12 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="heatitup.js?v=1"></script>
 <script src="expedition.js?v=1"></script>
 <script src="bondbuild.js?v=1"></script>
+<script src="balancebeam.js?v=1"></script>
+<script src="mixmystery.js?v=1"></script>
+<script src="sortfactory.js?v=1"></script>
+<script src="sepstation.js?v=1"></script>
+<script src="sugarrush.js?v=1"></script>
+<script src="decaydash.js?v=1"></script>
 <script src="gaslab.js?v=153"></script>
 <script src="heatlab.js?v=153"></script>
 <script src="halflab.js?v=153"></script>
@@ -919,6 +925,12 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
         if (window.CHEM_DROP && C.unitOpen(11) && C.unitOpen('u11.acids')) add(window.CHEM_DROP(api));
         if (window.CHEM_HEAT && C.unitOpen(2) && C.unitOpen('u2.hcurve')) add(window.CHEM_HEAT(api));
         if (window.CHEM_EXPED && C.unitOpen(4) && C.unitOpen('u4.trends')) add(window.CHEM_EXPED(api));
+        if (window.CHEM_DECAY && C.unitOpen(3) && C.unitOpen('u3.nuclear')) add(window.CHEM_DECAY(api));
+        if (window.CHEM_SUGAR && C.unitOpen(9) && C.unitOpen('u9.solcurves')) add(window.CHEM_SUGAR(api));
+        if (window.CHEM_SEP && C.unitOpen(5) && C.unitOpen('u5.separate')) add(window.CHEM_SEP(api));
+        if (window.CHEM_SORT && C.unitOpen(5) && (C.unitOpen('u5.matter') || C.unitOpen('u5.physchem'))) add(window.CHEM_SORT(api));
+        if (window.CHEM_MIX && C.unitOpen(8) && C.unitOpen('u8.predict')) add(window.CHEM_MIX(api));
+        if (window.CHEM_BEAM && C.unitOpen(8) && C.unitOpen('u8.balance')) add(window.CHEM_BEAM(api));
         if (window.CHEM_BOND && ((C.unitOpen(6) && C.unitOpen('u6.names')) || (C.unitOpen(7) && C.unitOpen('u7.bonds')))) add(window.CHEM_BOND(api));
         var stoichOpen = C.unitOpen(10) && C.unitOpen('u10.stoich');
         if (window.CHEM_MOLE && ((C.unitOpen(9) && C.unitOpen('u9.moles')) || stoichOpen)) add(window.CHEM_MOLE(api, { stoich: stoichOpen }));

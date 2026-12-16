@@ -122,9 +122,93 @@
       { h: 'Connect them with a straight line. You want the <b>slope of this line</b>.', m: [['line', x1, y1, x2, y2, 'p']] },
       { h: '<b>Change in y</b>: from ' + N(y1) + ' to ' + N(y2) + ' is ' + N(y2) + ' − ' + par(y1) + ' = <b>' + N(dy) + '</b>' + (dy ? ' (' + dirw + ').' : ' (flat).'), m: [['seg', x1, y1, x1, y2, 'bad', (dy > 0 ? '+' : '') + N(dy)]] },
       { h: '<b>Change in x</b>: from ' + N(x1) + ' to ' + N(x2) + ' is ' + N(x2) + ' − ' + par(x1) + ' = <b>' + N(dx) + '</b> (right).', m: [['seg', x1, y2, x2, y2, 'b', '+' + N(dx)]] },
-      { h: 'y on top, x on the bottom: <b>' + N(dy) + '/' + N(dx) + ' = ' + (/\d\.\d/.test(unit) ? N(Math.round(R * 100) / 100) : N(R)) + '</b>' + (dy ? '. The line goes ' + dirw + ', so it is ' + (dy > 0 ? 'positive.' : 'negative.') : '.'), m: [['ring', x1, y1, 'good'], ['ring', x2, y2, 'good']], end: 1 }] };
+      { h: 'y on top, x on the bottom: <b>' + N(dy) + '/' + N(dx) + (N(dy) + '/' + N(dx) === (/\d\.\d/.test(unit) ? N(Math.round(R * 100) / 100) : N(R)) ? '' : ' = ' + (/\d\.\d/.test(unit) ? N(Math.round(R * 100) / 100) : N(R))) + '</b>' + (dy ? '. The line goes ' + dirw + ', so it is ' + (dy > 0 ? 'positive.' : 'negative.') : '.'), m: [['ring', x1, y1, 'good'], ['ring', x2, y2, 'good']], end: 1 }] };
   }
 
+
+
+  /* ---------- Algebra 1 tables (2026-12-15) ---------- */
+  function a1pts(R) {
+    var o = [], i, j;
+    if (R.length === 2 && R[0].length >= 3) { for (j = 1; j < R[0].length; j++) { var x = num(R[0][j]), y = num(R[1][j]); if (!isFinite(y)) return null; o.push({ x: x, y: y, xc: [0, j], yc: [1, j] }); } return { pts: o, lay: 'h' }; }
+    if (R.length >= 3 && R[0].length === 3 && R[0][1] === '' && R[1][1] === '→') { for (i = 1; i < R.length; i++) o.push({ x: num(R[i][0]), y: num(R[i][2]), xs: R[i][0], ys: R[i][2], xc: [i, 0], yc: [i, 2] }); return { pts: o, lay: 'm' }; }
+    if (R.length >= 3 && R[0].length === 3 && !isNaN(num(R[1][1])) && !isNaN(num(R[1][2]))) { for (i = 1; i < R.length; i++) o.push({ x: num(R[i][1]), y: num(R[i][2]), xc: [i, 1], yc: [i, 2] }); return { pts: o, lay: 'v' }; }
+    return null;
+  }
+  function a1Table(it, q, right, r) {
+    var R = rows(it.q), m, i, j, T; if (!R) return null; var D = show(R), A = a1pts(R), mk = function (t, s2, opt) { opt = opt || {}; opt.title = t; opt.s = s2; opt.table = D; if (A && A.lay === 'm') opt.headRow = 1; else opt.head = 1; return opt; };
+    var P = A && A.pts, cellc = function (c, col) { return ['cell', c[0], c[1], col]; };
+    /* h(2), solve h(x) = 8 on a horizontal table */
+    if (A && A.lay === 'h' && (m = q.match(/(?:Find|What is) ([a-z])\((-?\d+)\)/))) { var pt = P.filter(function (z) { return near(z.x, +m[2]); })[0]; if (!pt || !near(pt.y, num(right))) return null; return mk('Follow It in the Table', [{ h: '<b>' + m[1] + '(' + N(pt.x) + ')</b> means the input is x = ' + N(pt.x) + '. Look in the <b>x row</b>.', m: [['look', 0, 0]] }, { h: 'Find <b>' + N(pt.x) + '</b>.', m: [cellc(pt.xc), ['look', pt.xc[0], pt.xc[1]]] }, { h: 'Look straight <b>down</b>: <b>' + m[1] + '(' + N(pt.x) + ') = ' + N(pt.y) + '</b>', m: [cellc(pt.yc, 'good')], end: 1 }]); }
+    if (A && A.lay === 'h' && (m = q.match(/Solve ([a-z])\(x\) = (-?\d+)/))) { var hs = P.filter(function (z) { return near(z.y, +m[2]); }); if (!hs.length || !hs.some(function (z) { return near(z.x, num(right)); })) return null; return mk('Follow It in the Table', [{ h: '<b>' + m[1] + '(x) = ' + N(+m[2]) + '</b> says the <b>output</b> is ' + N(+m[2]) + '. Look in the <b>' + m[1] + '(x) row</b>.', m: [['look', 1, 0]] }, { h: 'Slide along that row to find <b>' + N(+m[2]) + '</b>.', m: hs.map(function (z) { return cellc(z.yc); }) }, { h: 'Look straight <b>up</b> to the x row: <b>x = ' + hs.map(function (z) { return N(z.x); }).join(' and ') + '</b>', m: hs.map(function (z) { return cellc(z.xc, 'good'); }), end: 1 }]); }
+    /* is it a function? */
+    if (P && /function/.test(q) && (/Which input|Which value of k|Is .* a function/.test(q))) {
+      var kcol = -1; for (j = 0; j < R[0].length; j++) if (R[0][j] === 'k') kcol = j; var xs = P.map(function (z, n) { return { x: kcol === j && false ? 0 : z.x, n: n }; });
+      var kv = /k =/.test(right) ? num(right) : null, vals = P.map(function (z, n) { return (kcol > 0 && z.xc[1] === kcol) ? kv : z.x; }), dups = [];
+      if (kcol > 0 && kv == null) return null; var seen = {}, bad = null;
+      vals.forEach(function (v, n) { var key = A.lay === 'h' && isNaN(v) ? R[0][n + 1] : v; if (A.lay === 'h' && isNaN(v)) key = R[0][n + 1]; if (seen[key] != null && !near(P[seen[key]].y, P[n].y)) bad = bad || [seen[key], n, key]; else if (seen[key] == null) seen[key] = n; });
+      var isF = !bad;
+      if (/Which input|Which value of k/.test(q)) { if (!bad) return null; if (kv != null ? !near(bad[2], kv) : !near(num(String(bad[2])), num(right))) return null; }
+      else if (isF !== /^Yes/.test(r)) return null;
+      var lab = function (n) { return A.lay === 'm' ? N(P[n].x) : (isNaN(P[n].x) ? R[0][n + 1] : N(vals[n])); };
+      var s2 = [{ h: 'A <b>function</b> gives every input <b>only one</b> output. So look at the <b>inputs</b> (' + (A.lay === 'm' ? 'the left column' : 'the top row') + ') and watch for one that shows up <b>twice</b>.', m: A.lay === 'm' ? [['look', 0, 0]] : [['look', 0, 0]] }];
+      if (kv != null) s2.push({ h: 'The unknown <b>k</b> is an input too. If k = <b>' + N(kv) + '</b>, then ' + N(kv) + ' is an input <b>twice</b>.', m: [cellc(P[bad[0]].xc, 'look'), cellc(P[bad[1]].xc, 'look')] });
+      else if (bad) s2.push({ h: 'The input <b>' + lab(bad[0]) + '</b> shows up <b>twice</b>.', m: [cellc(P[bad[0]].xc, 'look'), cellc(P[bad[1]].xc, 'look')] });
+      else s2.push({ h: 'Check each input. <b>None</b> of them shows up twice' + (P.some(function (a, n) { return P.some(function (b, k2) { return k2 > n && near(a.y, b.y); }); }) + '' === 'true' ? '. The <b>outputs</b> can repeat, and that is fine. Only inputs matter.' : '.'), m: P.map(function (z) { return cellc(z.xc); }) });
+      if (bad) s2.push({ h: 'Their outputs: <b>' + N(P[bad[0]].y) + '</b> and <b>' + N(P[bad[1]].y) + '</b>. One input, <b>two different outputs</b>.', m: [cellc(P[bad[0]].yc, 'bad'), cellc(P[bad[1]].yc, 'bad')] }, { h: 'That breaks the rule, so it is <b>not a function</b>. <b>' + right + '</b>', m: [cellc(P[bad[0]].xc, 'bad'), cellc(P[bad[1]].xc, 'bad')], end: 1 });
+      else s2.push({ h: 'Every input has exactly one output, so it <b>is a function</b>.', m: P.map(function (z) { return cellc(z.yc, 'good'); }), end: 1 });
+      return mk('Does Each Input Have One Output?', s2);
+    }
+    /* domain and range of a table or mapping */
+    if (P && /Find the (domain|range)/.test(q) && P.every(function (z) { return isFinite(z.x); })) {
+      var dom = /domain/.test(q), vs = [], ids = [], seenV = {}; P.forEach(function (z) { var v = dom ? z.x : z.y, k = String(v); if (!seenV[k]) { seenV[k] = 1; vs.push(v); } ids.push(dom ? z.xc : z.yc); });
+      var want = nums(right); if (!sameSet(vs, want)) return null;
+      return mk('Find the ' + (dom ? 'Domain' : 'Range'), [{ h: dom ? 'The <b>domain</b> is every <b>input</b> (x). Look at the ' + (A.lay === 'm' ? '<b>input</b> column' : '<b>top row</b>') + '.' : 'The <b>range</b> is every <b>output</b> (y). Look at the ' + (A.lay === 'm' ? '<b>output</b> column' : '<b>bottom row</b>') + '.', m: [['look', dom || A.lay !== 'h' ? 0 : 1, A.lay === 'm' ? (dom ? 0 : 2) : 0]] }, { h: 'Write down each one, <b>once</b>' + (vs.length < P.length ? ' (a repeat only counts one time)' : '') + '.', m: ids.map(function (c) { return cellc(c); }) }, { h: '<b>' + right + '</b>', m: ids.map(function (c) { return cellc(c, 'good'); }), end: 1 }]);
+    }
+    /* growth or decay as a percent */
+    if (A && A.lay === 'h' && P.length >= 3 && (m = r.match(/^(Growth|Decay) of (\d+)%/)) && P.every(function (z) { return isFinite(z.x) && z.y > 0; })) {
+      var rg = P.slice(1).map(function (z, n) { return z.y / P[n].y; }); if (!rg.every(function (v) { return near(v, rg[0]); }) || !near(Math.abs(rg[0] - 1) * 100, +m[2]) || (rg[0] > 1) !== (m[1] === 'Growth')) return null;
+      return mk('Find the Multiplier, Then the Percent', [{ h: 'Divide each y by the one before it: <b>' + rg.map(N).join(', ') + '</b>.', m: rg.map(function (v, n) { return ['arr', 1, n + 1, 1, n + 2, '×' + N(v)]; }) }, { h: 'The same <b>multiplier</b> every time: <b>' + N(rg[0]) + '</b>.', m: P.map(function (z) { return cellc(z.yc, 'b'); }) }, { h: N(rg[0]) + ' is ' + (rg[0] > 1 ? '1 + ' + N(rg[0] - 1) + ', so each year adds <b>' + N((rg[0] - 1) * 100) + '%</b>' : '1 − ' + N(1 - rg[0]) + ', so each year loses <b>' + N((1 - rg[0]) * 100) + '%</b>') + '. <b>' + right + '</b>', m: P.map(function (z) { return cellc(z.yc, 'good'); }), end: 1 }]);
+    }
+    /* what kind of function: linear, exponential, quadratic */
+    if (A && A.lay === 'h' && P.length >= 3 && /(linear|nonlinear|exponential|quadratic|kind of function|describes the function|growth linear)/i.test(q + ' ' + r) && !/equation|matches/.test(q)) {
+      var xsu = P.map(function (z) { return z.x; }), h = xsu[1] - xsu[0]; if (!xsu.every(function (v, n) { return !n || near(v - xsu[n - 1], h); })) return null;
+      var d1 = P.slice(1).map(function (z, n) { return z.y - P[n].y; }), d2 = d1.slice(1).map(function (v, n) { return v - d1[n]; }), rt = P.slice(1).map(function (z, n) { return P[n].y ? z.y / P[n].y : NaN; });
+      var same = function (a) { return a.length > 0 && a.every(function (v) { return near(v, a[0]); }); }, kind = same(d1) ? 'lin' : same(rt) && rt[0] > 0 && !near(rt[0], 1) ? 'exp' : same(d2) ? 'quad' : 'other';
+      var rr = r.toLowerCase(); if (kind === 'lin' ? !/^linear|linear and/.test(rr) : kind === 'exp' ? !/^(exponential|nonlinear)/.test(rr) : kind === 'quad' ? !/^(quadratic|nonlinear)/.test(rr) : true) return null;
+      var arrs = function (a, fmt) { return a.map(function (v, n) { return ['arr', 1, n + 1, 1, n + 2, fmt(v)]; }); }, xa = P.slice(1).map(function (z, n) { return ['arr', 0, n + 1, 0, n + 2, '+' + N(h)]; });
+      var s3 = [{ h: 'First check the <b>x row</b>. It goes up by <b>' + N(h) + '</b> every time. That is steady, so we can compare the y changes fairly.', m: xa }];
+      if (kind === 'lin') s3.push({ h: 'Now the <b>y row</b>. Find how much y <b>changes</b> each step: <b>' + d1.map(function (v) { return (v > 0 ? '+' : '') + N(v); }).join(', ') + '</b>.', m: arrs(d1, function (v) { return (v > 0 ? '+' : '') + N(v); }) }, { h: 'The change is the <b>same every time</b> (' + (d1[0] > 0 ? '+' : '') + N(d1[0]) + '), so the table is <b>linear</b>' + (/increasing/.test(rr) ? ' and <b>increasing</b> (y keeps going up)' : '') + '. A line.', m: P.map(function (z) { return cellc(z.yc, 'good'); }), end: 1 });
+      else { s3.push({ h: 'Now the <b>y row</b>. Find how much y <b>changes</b> each step: <b>' + d1.map(function (v) { return (v > 0 ? '+' : '') + N(v); }).join(', ') + '</b>.', m: arrs(d1, function (v) { return (v > 0 ? '+' : '') + N(v); }) }, { h: 'The changes are <b>not the same</b>, so it is <b>not linear</b>.', m: P.map(function (z) { return cellc(z.yc, 'bad'); }) });
+        if (kind === 'exp') s3.push({ h: 'Try <b>multiplying</b> instead. Divide each y by the one before: <b>' + rt.map(N).join(', ') + '</b>.', m: arrs(rt, function (v) { return '×' + N(v); }) }, { h: 'Same number every time: y is <b>multiplied by ' + N(rt[0]) + '</b>. That is <b>exponential</b>.', m: P.map(function (z) { return cellc(z.yc, 'good'); }), end: 1 });
+        else s3.push({ h: 'Look at how the <b>changes</b> change: <b>' + d2.map(function (v) { return (v > 0 ? '+' : '') + N(v); }).join(', ') + '</b>. The <b>second differences</b> are all the same, so it is <b>quadratic</b>.', m: arrs(d1, function (v) { return (v > 0 ? '+' : '') + N(v); }), end: 1 }); }
+      return mk('Look at the Changes in y', s3);
+    }
+    /* match an exponential or quadratic equation to the table */
+    if (A && A.lay === 'h' && /(equation|function) .*(matches|fits)|matches the table|Which function fits|Which equation/.test(q) && !/linear model/.test(q)) {
+      var x0 = P.filter(function (z) { return near(z.x, 0); })[0], rts = P.slice(1).map(function (z, n) { return P[n].y ? z.y / P[n].y : NaN; }), eqn = nums(right);
+      if (x0 && rts.length && rts.every(function (v) { return near(v, rts[0]); }) && P[1].x - P[0].x === 1 && eqn.some(function (z) { return near(z, x0.y); }) && eqn.some(function (z) { return near(z, rts[0]); }))
+        return mk('Find the Starting Amount and the Multiplier', [{ h: 'Find <b>x = 0</b>. The y under it is the <b>starting amount</b>: <b>' + N(x0.y) + '</b>.', m: [cellc(x0.xc), cellc(x0.yc, 'good')] }, { h: 'Divide each y by the one before it: <b>' + rts.map(N).join(', ') + '</b>. The <b>multiplier</b> is <b>' + N(rts[0]) + '</b>.', m: rts.map(function (v, n) { return ['arr', 1, n + 1, 1, n + 2, '×' + N(v)]; }) }, { h: 'Exponential form: y = (start)(multiplier)<sup>x</sup>. <b>' + right + '</b>', m: [cellc(x0.yc, 'good')], end: 1 }]);
+      var pq = P.filter(function (z) { return z.x && Math.abs(z.x) > 0; })[0]; if (pq && /x\^2|x²/.test(r.replace(/\s/g, '')) && P.every(function (z) { return near(z.y, +(r.match(/=\s*(\d+(?:\.\d+)?)x/) || [])[1] * z.x * z.x); })) { var qa = pq.y / (pq.x * pq.x); return mk('Find the Number in Front of x²', [{ h: 'This is y = a·x². Pick a column and find <b>a</b>.', m: [cellc(pq.xc), cellc(pq.yc)] }, { h: 'Divide y by x²: ' + N(pq.y) + ' ÷ ' + N(pq.x) + '² = ' + N(pq.y) + ' ÷ ' + N(pq.x * pq.x) + ' = <b>' + N(qa) + '</b>.', m: [cellc(pq.yc, 'b')] }, { h: 'Check another column to be sure. <b>' + right + '</b>', m: P.filter(function (z) { return z !== pq; }).map(function (z) { return cellc(z.yc, 'good'); }), end: 1 }]); }
+    }
+    /* rate of change / linear model */
+    if (P && P.length >= 2 && (/rate|monthly|linear model|Which model|Which linear/.test(q)) ) {
+      var a = P[0], b2 = P[1], dy = b2.y - a.y, dx = b2.x - a.x; if (!dx) return null; var ms = dy / dx; if (!P.every(function (z) { return near(z.y - a.y, ms * (z.x - a.x)); })) return null; var bb = a.y - ms * a.x, mdl = /model/i.test(q);
+      if (mdl) { var el = eqLine(right); if (!el || !near(el.m, ms) || !near(el.b, bb)) return null; } else if (!near(num(right), ms)) return null;
+      var s4 = [{ h: 'Pick two rows and look at how <b>y changes</b>: ' + N(a.y) + ' → ' + N(b2.y) + ' is <b>' + (dy >= 0 ? '+' : '') + N(dy) + '</b>.', m: [cellc(a.yc), cellc(b2.yc), A.lay === 'h' ? ['arr', 1, a.yc[1], 1, b2.yc[1], (dy >= 0 ? '+' : '') + N(dy)] : null] }, { h: 'Now how much <b>x changes</b>: ' + N(a.x) + ' → ' + N(b2.x) + ' is <b>+' + N(dx) + '</b>.', m: [cellc(a.xc, 'b'), cellc(b2.xc, 'b'), A.lay === 'h' ? ['arr', 0, a.xc[1], 0, b2.xc[1], '+' + N(dx)] : null] }, { h: '<b>Rate = change in y ÷ change in x</b> = ' + N(dy) + ' ÷ ' + N(dx) + ' = <b>' + N(ms) + '</b> per 1.', m: [cellc(a.yc, 'good'), cellc(b2.yc, 'good')], end: !mdl }];
+      if (mdl) s4.push({ h: 'That is the slope m = <b>' + N(ms) + '</b>. For b, use one row in y = mx + b: ' + N(a.y) + ' = ' + N(ms) + '(' + N(a.x) + ') + b, so b = ' + N(a.y) + ' − ' + par(ms * a.x) + ' = <b>' + N(bb) + '</b>.', m: [cellc(a.xc, 'b'), cellc(a.yc, 'p')] }, { h: '<b>' + right + '</b>', m: [cellc(a.yc, 'good')], end: 1 });
+      s4.forEach(function (z) { z.m = z.m.filter(Boolean); }); return mk(mdl ? 'Build the Model from the Table' : 'Find the Rate in the Table', s4);
+    }
+    /* two rows: when do they match? */
+    if (R.length === 3 && R[0].length >= 4 && /same amount|ever have the same|When will/.test(q)) {
+      var cols = [], xs3 = R[0].slice(1).map(num), ra = R[1].slice(1).map(num), rb = R[2].slice(1).map(num); if (xs3.concat(ra, rb).some(isNaN)) return null; for (j = 0; j < xs3.length; j++) if (near(ra[j], rb[j])) cols.push(j);
+      var gap = ra.map(function (v, n) { return v - rb[n]; });
+      if (cols.length) { j = cols[0]; if (!nums(right).some(function (z) { return near(z, xs3[j]); })) return null; return mk('Find the Column Where They Match', [{ h: 'Compare the <b>two rows</b>, one column at a time.', m: [['look', 1, 0], ['look', 2, 0]] }, { h: 'At first they are <b>different</b>: ' + N(ra[0]) + ' and ' + N(rb[0]) + '.', m: [['cell', 1, 1, 'bad'], ['cell', 2, 1, 'bad']] }, { h: 'In the column for <b>' + N(xs3[j]) + '</b> both say <b>' + N(ra[j]) + '</b>. They match!', m: [['cell', 0, j + 1], ['cell', 1, j + 1, 'good'], ['cell', 2, j + 1, 'good']] }, { h: '<b>' + right + '</b>', m: [['cell', 1, j + 1, 'good'], ['cell', 2, j + 1, 'good']], end: 1 }]); }
+      if (!/^No/.test(r) || !gap.every(function (v) { return near(v, gap[0]); })) return null;
+      return mk('Do the Rows Ever Match?', [{ h: 'Compare the <b>two rows</b>, one column at a time.', m: [['look', 1, 0], ['look', 2, 0]] }, { h: 'The gap in the first column is <b>' + N(Math.abs(gap[0])) + '</b>.', m: [['cell', 1, 1], ['cell', 2, 1]] }, { h: 'In the last column the gap is <b>still ' + N(Math.abs(gap[0])) + '</b>. They go up by the same amount each time, so the gap never closes.', m: [['cell', 1, xs3.length, 'bad'], ['cell', 2, xs3.length, 'bad']] }, { h: '<b>' + right + '</b>', m: [], end: 1 }]);
+    }
+    return null;
+  }
 
   /* ---------- Algebra 1 (2026-12-15): lines, intercepts, systems ---------- */
   function frac(v) { for (var d = 1; d <= 6; d++) if (near(v * d, Math.round(v * d))) return { n: Math.round(v * d), d: d }; return null; }
@@ -183,7 +267,7 @@
 
   /* ---------- graph questions ---------- */
   function graphWalk(it, q, right, r) {
-    var f = it.f, K = curve(f), m, a, R = num(right), s = [], T = '', out, V, rs, two = [].concat(f.fn || []).length === 2 && /both sides|graph shows y = .* and y = |^Solve x = √/.test(q); if (!K) return null;
+    var f = it.f, K = curve(f), g = K && K.g, m, a, R = num(right), s = [], T = '', out, V, rs, two = [].concat(f.fn || []).length === 2 && /both sides|graph shows y = .* and y = |^Solve x = √/.test(q); if (!K) return null;
     var done = function (t, s2, spec) { return s2 && s2.length ? { title: t, s: s2, f: spec || f } : null; };
     if (/average rate of change/i.test(q)) { m = q.match(/x = (-?\d+).*?x = (-?\d+)/) || q.match(/from (-?\d+) to (-?\d+)/); if (!m) return null; out = slopeWalk(+m[1], K.at(+m[1], 1), +m[2], K.at(+m[2], 1), R, f, r); return out && done('See the Slope on the Graph', out.s); }
     /* two functions */
@@ -234,9 +318,33 @@
     }
     if (/T\(15\) = 72/.test(q)) return done('Read the Point', [{ h: 'T(<b>15</b>): the inside number is the <b>x</b>, the time. Find 15.', m: [['ring', 15, K.g[2] + 1], ['vl', 15, 'b']] }, { h: 'The answer, <b>72</b>, is the <b>y</b>, the temperature.', m: [['seg', 15, 72, 0, 72, 'look'], ['ring', 15, 72]] }, { h: '15 hours after midnight is 3 p.m. <b>' + right + '</b>', m: [['dot', 15, 72, '(15, 72)', 'good', 'n']], end: 1 }]);
     if (/During what time was the temperature increasing/.test(q)) return done('Where Does It Go Up?', [{ h: 'Put your finger on the left end and move right. At first it goes <b>down</b>.', m: K.trace(0, 6, 'bad', false, 1) }, { h: 'At x = <b>6</b> it turns and starts going <b>up</b>. It keeps going up until x = <b>15</b>.', m: K.trace(6, 15, 'good').concat([['ring', 6, 44], ['ring', 15, 72]]) }, { h: 'Read the times on the x-axis: 6 is 6 a.m., and 15 is 3 p.m. <b>' + right + '</b>', m: [['dot', 6, 44, 'x = 6', 'look', 's'], ['dot', 15, 72, 'x = 15', 'look', 'n']], end: 1 }]);
+
+    /* vertical line test */
+    if (/vertical line test|Is this graph a function/.test(q)) {
+      var fl = [].concat(f.fn || []), ys = function (x) { var o = []; fl.forEach(function (F) { if (F.d && (x < F.d[0] - 1e-9 || x > F.d[1] + 1e-9)) return; var y = GEO.fnOf(F.e)(x); if (isFinite(y) && y >= g[2] && y <= g[3] && !o.some(function (z) { return near(z, y); })) o.push(y); }); return o; }, tx = [], cand = [-2, -1, 0, 1, 2, 3].filter(function (v) { return v >= g[0] && v <= g[1]; });
+      var multi = cand.filter(function (v) { return ys(v).length > 1; }); var isF = !multi.length; if (isF !== /^Yes/.test(r)) return null;
+      var pick1 = isF ? cand.filter(function (v) { return ys(v).length === 1; }).slice(0, 3) : [cand.filter(function (v) { return ys(v).length === 1; })[0], multi[0]].filter(function (v) { return v != null; });
+      s = [{ h: 'The <b>vertical line test</b>: slide an up-and-down line across the graph. A function is hit <b>at most once</b> by every vertical line.', m: [['vl', pick1[0] != null ? pick1[0] : 0, 'look']] }];
+      pick1.forEach(function (v) { var hs = ys(v); s.push({ h: 'At x = <b>' + N(v) + '</b> the line hits the graph <b>' + (hs.length === 1 ? 'once' : hs.length + ' times') + '</b>' + (hs.length > 1 ? ': at y = <b>' + hs.map(N).join('</b> and <b>') + '</b>. One x, two y-values.' : '.'), m: [['vl', v, hs.length > 1 ? 'bad' : 'good']].concat(hs.map(function (y) { return ['dot', v, y, '', hs.length > 1 ? 'bad' : 'good']; })) }); });
+      s.push({ h: isF ? 'Every vertical line hits it once, so it <b>is a function</b>.' : 'A vertical line hits it <b>twice</b>, so it is <b>not a function</b>.', m: [], end: 1 }); return done('The Vertical Line Test', s);
+    }
+    /* where a parabola goes up or down */
+    if (/Where is this function (increasing|decreasing)/.test(q) && (V = vertex(K))) {
+      var inc = /increasing/.test(q), op = V[2] > 0, goesUp = function (side) { return op ? side > 0 : side < 0; }, rm = r.match(/^x ([<>]) (-?\d+)/); if (!rm || !near(+rm[2], V[0])) return null; var rightSide = rm[1] === '>'; if (goesUp(rightSide ? 1 : -1) !== inc) return null;
+      return done('Where Does It Go ' + (inc ? 'Up' : 'Down') + '?', [{ h: 'Read the graph from <b>left to right</b>, like reading a sentence.', m: [['axis', 'x']] }, { h: 'Find the <b>turning point</b>, the vertex: <b>' + P(V[0], V[1]) + '</b>. The direction changes here.', m: [['ring', V[0], V[1]], ['dot', V[0], V[1], P(V[0], V[1]), 'good']] }, { h: 'To the <b>' + (rightSide ? 'right' : 'left') + '</b> of the vertex (x ' + (rightSide ? '>' : '<') + ' ' + N(V[0]) + ') the graph is going <b>' + (inc ? 'up' : 'down') + '</b> as you read to the right.', m: K.trace(rightSide ? V[0] : g[0], rightSide ? g[1] : V[0], 'good', false, 1) }, { h: 'It is ' + (inc ? 'increasing' : 'decreasing') + ' when <b>x ' + (rightSide ? '>' : '<') + ' ' + N(V[0]) + '</b>. Answer with <b>x</b>, not y.', m: [['axis', 'x']], end: 1 }]);
+    }
+    /* exponential graphs: starting value and multiplier */
+    if (!two && (m = K.e.match(/^(?:(-?[\d.]+)\*)?pow\(([\d.]+), ?x\)$/)) && /initial value|factor b|rate of decay|Which equation matches the graph/.test(q)) {
+      var ea = m[1] == null ? 1 : +m[1], eb = +m[2], ey1 = ea * eb, en = nums(right), lab = function (v) { return N(v); };
+      if (!K.inY(ea) || !K.inY(ey1) || g[1] < 1) return null; var kind2 = /rate of decay/.test(q) ? 'rate' : /initial value/.test(q) ? 'ab' : 'eq';
+      if (kind2 === 'rate') { var pc = r.match(/^(\d+)%/); if (!pc || !near(+pc[1], Math.abs(1 - eb) * 100)) return null; } else if (!en.some(function (z) { return near(z, ea); }) || !en.some(function (z) { return near(z, eb); })) return null;
+      s = [{ h: 'Find where the graph crosses the <b>y-axis</b> (x = 0). That is the <b>starting amount</b>: <b>' + N(ea) + '</b>.', m: [['axis', 'y'], ['ring', 0, ea], ['dot', 0, ea, P(0, ea), 'look']] }, { h: 'Move <b>right 1</b>. The graph is now at y = <b>' + N(ey1) + '</b>.', m: [['seg', 0, ea, 1, ea, 'b', 'right 1'], ['dot', 1, ey1, P(1, ey1), 'look']] }, { h: 'Divide the new y by the old y: ' + N(ey1) + ' ÷ ' + N(ea) + ' = <b>' + N(eb) + '</b>. That is the <b>multiplier</b> each step.', m: [['ring', 0, ea], ['ring', 1, ey1]] }];
+      s.push(kind2 === 'rate' ? { h: N(eb) + ' is ' + (eb < 1 ? '1 − ' + N(1 - eb) + ', so it <b>loses ' + N(Math.round((1 - eb) * 10000) / 100) + '%</b> each step.' : '1 + ' + N(eb - 1) + ', so it grows ' + N(Math.round((eb - 1) * 10000) / 100) + '% each step.') + ' <b>' + right + '</b>', m: [['ring', 1, ey1, 'good']], end: 1 } : { h: 'Start = <b>' + N(ea) + '</b>, multiplier = <b>' + N(eb) + '</b>. <b>' + right + '</b>', m: [['ring', 0, ea, 'good'], ['ring', 1, ey1, 'good']], end: 1 });
+      return done('Read the Start and the Multiplier', s);
+    }
     /* evaluate, solve, points */
     if ((m = q.match(/(?:Evaluate|What is|Find) ([a-z])\((-?\d+)\)[.?]?$/))) { out = evalSteps(K, +m[2], m[1]); if (/UND/i.test(r) ? isFinite(out.y) : !near(out.y, R)) return null; out.s[out.s.length - 1].end = 1; return done('Find ' + m[1] + '(' + N(+m[2]) + ') on the Graph', out.s); }
-    if ((m = q.match(/(?:Solve f\(x\) = |where f\(x\) = )(-?\d+)/))) { out = solveSteps(K, +m[1], { end: '<b>' + right + '</b>' }); if (!sameSet(out.R, nums(right))) return null; return done('Find It on the Graph', near(+m[1], 0) ? rootSteps(K, out.R, '<b>f(x) = 0</b> means the height is 0. That is the <b>x-axis</b>. Trace along it.').concat([{ h: '<b>' + right + '</b>', m: out.R.map(function (x) { return ['ring', x, 0, 'good']; }), end: 1 }]) : out.s); }
+    if ((m = q.match(/(?:Solve [a-z]\(x\) = |where [a-z]\(x\) = )(-?\d+)/))) { out = solveSteps(K, +m[1], { end: '<b>' + right + '</b>' }); if (!sameSet(out.R, nums(right))) return null; return done('Find It on the Graph', near(+m[1], 0) ? rootSteps(K, out.R, '<b>f(x) = 0</b> means the height is 0. That is the <b>x-axis</b>. Trace along it.').concat([{ h: '<b>' + right + '</b>', m: out.R.map(function (x) { return ['ring', x, 0, 'good']; }), end: 1 }]) : out.s); }
     if (/Which point is on the graph/.test(q)) { var tp = pairs(right)[0]; if (!near(K.at(tp[0]), tp[1])) return null; out = evalSteps(K, tp[0], 'f', { a: 'A point is <b>(x, y)</b>. Test ' + P(tp[0], tp[1]) + ': first go to x = <b>' + N(tp[0]) + '</b>.', end: function () { return 'It lands right <b>on the graph</b>: ' + P(tp[0], tp[1]); } }); return done('Test the Point on the Graph', out.s); }
     if (/Which is true\?|Which statement is true/.test(q) && (m = r.match(/^([a-z])\((-?\d+)\) = (-?\d+)/))) { out = evalSteps(K, +m[2], m[1]); if (!near(out.y, +m[3])) return null; return done('Test It on the Graph', out.s); }
     if ((m = q.match(/passes through the point shown.*divided by \(x ([+-]) (\d+)\)/))) { a = m[1] === '-' ? +m[2] : -m[2]; out = evalSteps(K, a, 'f', { a: 'Dividing by (x ' + m[1].replace('-', '−') + ' ' + m[2] + ') means look at x = <b>' + N(a) + '</b>.', end: function (y) { return 'The remainder is f(' + N(a) + ') = <b>' + N(y) + '</b>'; } }); if (!near(out.y, R)) return null; return done('The Remainder Is a Height', out.s); }
@@ -377,9 +485,10 @@
   }
   GEO.walk = function (it, pick, right) {
     var q = pl(String(it.q).replace(/<table.*?<\/table>/g, '')), r = pl(right), w = null;
-    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = tableWalk(it, q, right, r) || rateWalk(q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
+    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = a1Table(it, q, right, r) || tableWalk(it, q, right, r) || rateWalk(q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
     if (!w) return null;
-    var steps = w.s.map(function (s) { return { h: s.h, m: (s.m || []).filter(Boolean), end: !!s.end, bad: false }; });
+    var L0 = (q.match(/\b([gh])\(x\)/) || [])[1], fx = !/f\(x\)/.test(q) && L0 ? function (t) { return t.replace(/\bf\(x\)/g, L0 + '(x)'); } : function (t) { return t; };
+    var steps = w.s.map(function (s) { return { h: fx(s.h), m: (s.m || []).filter(Boolean), end: !!s.end, bad: false }; });
     if (pick != null) { var c = (it.ch || []).filter(function (z) { return z.t === pick; })[0]; steps.push({ h: '✗ You picked <b>' + pick + '</b>. ' + (c && c.why ? c.why : ''), m: mineMarks(it, q, pick, w), bad: true }); }
     var o = { title: w.title, steps: steps, auto: pick != null };
     if (w.table) { o.table = w.table; o.syn = w.syn; o.arrows = w.syn; o.head = w.head; o.headRow = w.headRow; }
