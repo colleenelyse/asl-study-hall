@@ -310,14 +310,10 @@
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
-      '<div class="sem">' + (phase() === 'spring' ? 'Review and practice' : 'Final exam review') + '</div>' +
-      '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#write">✍️ FRQ and DBQ practice</a><a class="btn" href="#vlist/1">📒 Class vocabulary lists</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
-      '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
+      KG.home() +
       (phase() === 'spring' ? '<div class="sem">Semester 2 units</div><div class="utiles">' + tiles2 + '</div><div class="sem">Semester 1 units (review)</div><div class="utiles">' + tiles + '</div>'
         : '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>') +
-      gamesCard() +
-      (HG.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + HG.labOrder.map(function (id) { var l = HG.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : '') + (window.KBWAY && KBWAY.homeLink ? KBWAY.homeLink() : ''));
+      (window.KBWAY && KBWAY.homeLink ? KBWAY.homeLink() : ''));
   }
 
   /* ---------- visual notes (2026-12-10: lesson cards, key-term cards, tap-to-enlarge diagrams) ---------- */
@@ -687,6 +683,7 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'g') return groupPage(p[1]);
       if (p[0] === 'go') return home(p.slice(1));
       if (p[0] === 'all') return homeAll();
       if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
@@ -718,6 +715,63 @@
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
   }
   HG.core = { page: page, dia: dia, esc: esc, sayBtn: sayBtn, stopTalk: stopTalk, shuffle: shuffle, store: function () { return store; }, save: save, U: U, UNITS: UNITS, ready: ready, unitOpen: unitOpen, weighted: weighted, runQuiz: runQuiz, item: item, confetti: confetti, CLOSED_MSG: CLOSED_MSG };   // for exam.js
+  /* ---------- groups (kit/groups.js, 2026-12-15): the course home asks "What do you want to do?" with Learn / Practice / Simulators / Games / Quiz ---------- */
+  function kgActs() {
+    var L = [], seen = {};
+    function add(g, u, href, t, d) { var k = g + '|' + u + '|' + href; if (seen[k]) return; seen[k] = 1; L.push({ g: g, u: u, href: href, t: t, d: d || '' }); }
+    function txt(x) { return String(x || '').replace(/<[^>]*>/g, ''); }
+    ALL.filter(ready).forEach(function (n) {
+      var m = UNITS[n], d = U(n), labs = HG.labOrder.filter(function (id) { return HG.labs[id].unit === n; }), gr = Object.keys(HG.graphUnit).filter(function (g) { return HG.graphUnit[g] === n; });
+      add('learn', n, '#u/' + n, 'Unit ' + n + ' overview: ' + m.name, 'Every part of the unit in one place.');
+      add('learn', n, '#u/' + n + '/learn', 'Unit ' + n + ' lessons', d.notes.length + ' lessons with key terms and models.');
+      if ((HG.SG || []).some(function (x) { return x.u === n; })) add('learn', n, '#sg/' + n, 'Study guide terms: Unit ' + n, 'Your final’s term list.');
+      if (HG.VDEF && HG.VDEF.u[n]) add('learn', n, '#vlist/' + n, 'Class vocabulary list: Unit ' + n, 'Every term on your class list.');
+      add('practice', n, '#cards/' + n, 'Flashcards: Unit ' + n, d.cards.length + ' cards.');
+      if (window.KPRES) add('practice', n, '#present/' + n, 'Present the cards: Unit ' + n, 'For class: one big card at a time.');
+      HG.drillOrder.filter(function (id) { return HG.drill[id].count(n); }).forEach(function (id) { add('practice', n, '#drill/' + id + '/' + n, txt(HG.drill[id].name), HG.drill[id].blurb); });
+      if (d.frq && d.frq.length) add('practice', n, '#frq/' + n, 'Free response: Unit ' + n, d.frq.length + ' AP-style questions.');
+      add('tests', n, '#quiz/' + n, 'Quick quiz: Unit ' + n, '10 from the whole unit.');
+      if (d.q.some(function (x) { return x.lvl === 2; })) add('tests', n, '#quiz/' + n + '/hard', 'AP-level challenge: Unit ' + n, '10 harder questions.');
+      labs.forEach(function (id) { add('labs', n, '#lab/' + id, txt(HG.labs[id].name), 'Hands-on lab.'); });
+      gr.forEach(function (g) { add('labs', n, '#graph/' + g, txt(HG.graphNames[g] || g), 'Model to show and explain.'); });
+      arcadeTiles('#arcade/', '/' + n).forEach(function (t) { add('games', n, t.href, txt(t.name), t.sub); });
+    });
+    HG.labOrder.forEach(function (id) { if (!ready(HG.labs[id].unit)) add('labs', 0, '#lab/' + id, txt(HG.labs[id].name), 'Hands-on lab.'); });
+    if ((HG.SG || []).length) add('learn', 0, '#sg', 'Study guide terms', 'Your final’s term list.');
+    add('learn', 0, '#vlist/1', 'Class vocabulary lists', 'Every term on your class list.');
+    add('learn', 0, '#sheet', 'Cheat sheet', 'The key facts on one page.');
+    if (HG.nightPage) add('learn', 0, '#night', 'The night before', 'A calm last look before the test.');
+    add('practice', 0, '#daily', 'Daily 10', '10 quick questions aimed at your weak spots.');
+    if (HG.drillOrder.length) add('practice', 0, '#drills', 'Drills', 'Quick rounds that train one skill at a time.');
+    add('practice', 0, '#write', 'FRQ and DBQ practice', 'Build your writing step by step.');
+    add('practice', 0, '#frq', 'Free-response practice', 'AP-style questions.');
+    add('practice', 0, '#cards/all', 'All flashcards', 'Every deck.');
+    add('practice', 0, '#review', 'Review my mistakes', 'Questions you missed wait here.');
+    add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
+    add('tests', 0, '#final/sem1', 'Practice final', 'Semester 1 practice final.');
+    add('tests', 0, '#exam', 'Practice AP exam', 'A full-length practice exam.');
+    if (window.KPRINT) add('tests', 0, '#printtest', 'Print a practice test', 'With an answer key.');
+    if (HG.labOrder.length) add('labs', 0, '#labs', 'All labs', 'Every hands-on lab.');
+    add('labs', 0, '#graphs', 'Models and diagrams', 'Every model, ready to show and explain.');
+    add('games', 0, '#join', 'Join a class game', 'Type the code on the board.');
+    add('games', 0, '#solo', 'Play solo', 'Play on your own, at your own pace.');
+    add('games', 0, '#classgames', 'Run a class game', 'For teachers: put a game on the board.');
+    arcadeTiles('#arcade/', '').forEach(function (t) { add('games', 0, t.href, txt(t.name), t.sub + ' (every open unit)'); });
+    return L;
+  }
+  function groupOf(hash) {
+    var p = (hash || '#').replace(/^#\/?/, '').split('/'), k = p[0].replace(/\?.*/, '');
+    if (k === 'g') return p[1];
+    if (k === 'u') return { sim: 'labs', practice: 'practice', quiz: 'tests', games: 'games' }[p[2]] || 'learn';
+    if (/^v(list|link)$/.test(k)) return 'learn';
+    if (/^v(cards|match|quiz)$/.test(k)) return 'practice';
+    return { sg: 'learn', sheet: 'learn', night: 'learn', lab: 'labs', labs: 'labs', graphs: 'labs', graph: 'labs',
+      daily: 'practice', drills: 'practice', drill: 'practice', write: 'practice', dbq: 'practice', espen: 'practice', context: 'practice', sgquiz: 'practice', sgcards: 'practice', frq: 'practice', cards: 'practice', present: 'practice', review: 'practice', progress: 'practice',
+      solo: 'games', join: 'games', classgames: 'games', arcade: 'games', quiz: 'tests', final: 'tests', exam: 'tests', printtest: 'tests' }[k] || null;
+  }
+  function groupPage(g) { page(null, KG.hub(g)); document.title = (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name + ' · ' + document.title.replace(/^.* · /, ''); }
+  KG.init({ app: app, site: 'aphg', units: ALL.filter(ready).map(function (n) { return { n: n, name: UNITS[n].name }; }), acts: kgActs, groupOf: groupOf, rerender: function () { route(); } });
+
   window.addEventListener('hashchange', route);
-  route();
+  route(); KG.sync();
 })();
