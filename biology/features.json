@@ -668,6 +668,17 @@
    "match": [
     "eco10"
    ]
+  },
+  {
+   "id": "u23.evo11",
+   "name": "Evolution Lab",
+   "short": "Evolution lab",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-16",
+   "match": [
+    "evo11"
+   ]
   }
  ]
 }
