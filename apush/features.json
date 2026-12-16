@@ -673,6 +673,15 @@
    ]
   },
   {
+   "id": "workshop",
+   "name": "Evidence workshop (name the event from a clue, work with a real source)",
+   "kind": "section",
+   "added": "2026-12-16",
+   "match": [
+    "workshop"
+   ]
+  },
+  {
    "id": "chains",
    "name": "Cause and effect chains",
    "kind": "section",
