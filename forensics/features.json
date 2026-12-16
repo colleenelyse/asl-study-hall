@@ -746,6 +746,16 @@
    ]
   },
   {
+   "id": "file.quality",
+   "name": "Lab Quality Check (case file)",
+   "short": "Lab Quality Check",
+   "kind": "activity",
+   "added": "2026-12-16",
+   "match": [
+    "file/quality"
+   ]
+  },
+  {
    "id": "file.camera",
    "name": "Evidence Camera (case file)",
    "short": "Evidence Camera",
