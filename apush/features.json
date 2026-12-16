@@ -655,6 +655,15 @@
    ]
   },
   {
+   "id": "reasoning",
+   "name": "Historical reasoning lab (change or continuity, evidence, thesis, context, historians, sources, cause, anachronisms)",
+   "kind": "section",
+   "added": "2026-12-16",
+   "match": [
+    "reasoning"
+   ]
+  },
+  {
    "id": "chains",
    "name": "Cause and effect chains",
    "kind": "section",
