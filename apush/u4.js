@@ -67,9 +67,9 @@ US.U[4] = {
     ] },
     { h: '4.8 Jackson and Federal Power', b: [
       '<b>Spoils system</b>: Jackson rewarded supporters with government jobs and called it “rotation in office.”',
-      '<b>Indian Removal Act</b> (1830): gave Jackson power to trade land in the West for Native lands in the East. Choctaw, Creek, Chickasaw, Seminole, and Cherokee peoples were forced west to Indian Territory (present-day Oklahoma).',
+      '<b>Indian Removal Act</b> (1830): let the president force Native nations to give up their homelands in the East and move west. Choctaw, Creek, Chickasaw, Seminole, and Cherokee peoples were forced west to Indian Territory (present-day Oklahoma).',
       '<b>Worcester v. Georgia</b> (1832): the Supreme Court ruled that Georgia’s laws had no force in Cherokee land. Jackson and Georgia ignored the ruling. (Earlier, <i>Cherokee Nation v. Georgia</i>, 1831, called Native nations “domestic dependent nations.”)',
-      '<b>Trail of Tears</b> (1838–1839): the U.S. Army forced the Cherokee west; thousands died on the way. The Seminole resisted in Florida in the Second Seminole War (1835–1842).',
+      '<b>Trail of Tears</b> (1838–1839): the U.S. Army forced the Cherokee west, even though the Supreme Court had ruled in Worcester v. Georgia (1832) that Georgia could not take their land and the federal government did not enforce that ruling. Of about 16,000 Cherokee, roughly 4,000 died from cold, hunger, and disease. The Seminole resisted in Florida in the Second Seminole War (1835–1842).',
       '<b>Nullification Crisis</b> (1832–1833): South Carolina, led by ideas from Vice President John C. Calhoun, declared the tariffs of 1828 and 1832 void in the state. Jackson got a <b>Force Bill</b> to use the army if needed; Clay’s <b>Compromise Tariff of 1833</b> lowered rates and ended the crisis.',
       '<b>Bank War</b>: Jackson vetoed the recharter of the Second Bank in 1832, calling it a tool of the rich, and moved federal money into state (“pet”) banks.',
       '<b>Specie Circular</b> (1836) and the <b>Panic of 1837</b>: Jackson required gold or silver for public land; soon after, a deep depression hit during Martin Van Buren’s presidency.',

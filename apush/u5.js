@@ -5,14 +5,14 @@ US.U[5] = {
       '<b>Start: 1844</b>: James K. Polk won the presidency on a promise to expand. Texas, Oregon, and the lands taken from Mexico followed within four years.',
       '<b>The central question</b>: would slavery be allowed in the new western lands? Each new territory reopened the fight between free states and slave states.',
       '<b>Key themes</b>: Manifest Destiny, sectionalism (loyalty to your region over the nation), the failure of compromise, the Civil War, emancipation, and Reconstruction.',
-      '<b>People on the move</b>: Irish and German immigrants poured into northern cities, settlers crossed the overland trails, and Chinese immigrants came to California. Native Americans and Mexican Americans lost land as the nation expanded.',
+      '<b>People on the move</b>: Irish and German immigrants poured into northern cities, settlers crossed the overland trails, and Chinese immigrants came to California. The U.S. government and settlers took land from Native Americans and Mexican Americans as the nation expanded.',
       '<b>End: 1877</b>: the Compromise of 1877 ended Reconstruction. Federal troops left the last southern statehouses, and white southern Democrats took back control.',
       '<b>Why it matters</b>: the Civil War ended slavery and the 13th, 14th, and 15th Amendments redefined citizenship. But the failure of Reconstruction left African Americans without protection for almost a century, until the civil rights movement (Period 8) used these same amendments.'
     ] },
     { h: '5.2 Manifest Destiny', b: [
       '<b>Manifest Destiny</b> (1845): a term made popular by the journalist John L. O’Sullivan. It was the belief that the United States was meant, by God, to spread across North America. It mixed ideas about spreading democracy with economic hopes and beliefs in white, Protestant superiority.',
       '<b>Economic motives</b>: cheap farmland, gold and other minerals, and Pacific ports for trade with Asia pulled Americans west.',
-      '<b>Annexation of Texas</b> (1845): Texas had broken away from Mexico in 1836 and allowed slavery. Many northerners opposed adding it for years because it would add a slave state. Congress annexed it by joint resolution in 1845.',
+      '<b>Annexation of Texas</b> (1845): American settlers in Texas, many of whom brought enslaved people, rebelled against Mexico in 1835–1836, partly because Mexico had banned slavery. The new Republic of Texas made slavery legal. Many northerners opposed adding it for years because it would add a slave state. Congress annexed it by joint resolution in 1845.',
       '<b>Oregon Treaty</b> (1846): the U.S. and Britain split Oregon Country at the 49th parallel. Expansionists had shouted "Fifty-four forty or fight!", but Polk compromised to avoid a war with Britain while he fought Mexico.',
       '<b>Overland trails</b> (1840s–1860s): families traveled the Oregon and California Trails by wagon. The <b>Mormons</b> (Church of Jesus Christ of Latter-day Saints), led by Brigham Young, moved to the Great Salt Lake valley in 1847 to escape persecution.',
       '<b>California Gold Rush</b> (1848–1849): hundreds of thousands of people rushed to California, including Chinese immigrants, Latin Americans, and Americans from the East. California’s Native peoples suffered violence, disease, and a sharp population collapse.',
@@ -20,11 +20,11 @@ US.U[5] = {
       '<b>Why it matters</b>: expansion made the country bigger and richer, but every new territory forced the question of slavery’s spread, which led straight to the sectional crisis.'
     ] },
     { h: '5.3 The Mexican–American War', b: [
-      '<b>Cause</b>: after Texas annexation, the U.S. and Mexico disagreed about the border (the Nueces River or the Rio Grande). Polk sent troops under Zachary Taylor into the disputed land. After a clash in 1846, Polk told Congress Mexico had "shed American blood upon the American soil."',
+      '<b>Cause</b>: after Texas annexation, the U.S. and Mexico disagreed about the border (the Nueces River or the Rio Grande). Polk sent troops under Zachary Taylor into the disputed land. Fighting began in April 1846 when Mexican troops attacked a U.S. patrol in the disputed land, and Polk told Congress Mexico had "shed American blood upon the American soil."',
       '<b>Opposition at home</b>: many Whigs and abolitionists called it a war to spread slavery. Congressman Abraham Lincoln’s <b>Spot Resolutions</b> (1847) asked Polk to name the exact spot where American blood was shed. Henry David Thoreau went to jail rather than pay a tax and later wrote "Civil Disobedience."',
       '<b>Course of the war</b> (1846–1848): American forces took California and New Mexico, and General Winfield Scott captured Mexico City in 1847.',
       '<b>Treaty of Guadalupe Hidalgo</b> (1848): Mexico accepted the Rio Grande border and gave up the <b>Mexican Cession</b> (California, Nevada, Utah, and most of Arizona and New Mexico, plus parts of Colorado and Wyoming). The U.S. paid $15 million.',
-      '<b>Mexican Americans</b>: the treaty promised citizenship and property rights to Mexicans who stayed. In practice, many Tejanos and Californios lost their land through courts, taxes, fraud, and violence.',
+      '<b>Mexican Americans</b>: the treaty promised citizenship and property rights to Mexicans who stayed. In practice, settlers and courts took land from many Tejanos and Californios through taxes, fraud, and violence.',
       '<b>Wilmot Proviso</b> (1846): a proposal to ban slavery in any land taken from Mexico. It passed the House but failed in the Senate. Votes split by <b>section</b> (North vs. South), not by party, a dangerous sign.',
       '<b>New ideas for the territories</b>: <b>popular sovereignty</b> (let settlers vote on slavery) and the <b>Free-Soil Party</b> (1848), which wanted to keep slavery out of the West so it stayed open to free white farmers and workers.',
       '<b>Gadsden Purchase</b> (1853): the U.S. bought a strip of land from Mexico (southern Arizona and New Mexico) for a southern railroad route.',

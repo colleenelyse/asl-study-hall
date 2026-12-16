@@ -25,6 +25,7 @@ US.U[1] = {
       '<b>Portugal</b> went first, sailing down the coast of West Africa in the 1400s, encouraged by <b>Prince Henry the Navigator</b>.',
       '<b>Reconquista</b> (1492): Spain’s Christian monarchs, <b>Ferdinand and Isabella</b>, took Granada, the last Muslim kingdom in Spain. The same year they paid for <b>Christopher Columbus</b>’s voyage.',
       '<b>Columbus</b> (1492): reached islands in the Caribbean, where he met the Taíno people. He believed he had reached Asia.',
+      '<b>Enslavement of the Taíno</b>: Columbus took Taíno people captive and sent some to Spain as slaves. On Hispaniola the Spanish forced Taíno to mine gold and work the land. Within about 50 years, from disease, overwork, and violence, the Taíno population fell from several hundred thousand to a few thousand.',
       '<b>Treaty of Tordesillas</b> (1494): Spain and Portugal divided newly claimed lands with a line through the Atlantic. Portugal got Brazil; Spain claimed most of the rest of the Americas.',
       'Other kingdoms followed: <b>John Cabot</b> (1497) sailed for England and <b>Jacques Cartier</b> (1534) for France. Their real colonies came later, in Period 2.',
       '<b>Why it matters:</b> competition among European kingdoms for land and wealth in the Americas runs through Periods 1, 2, and 3.'
@@ -54,6 +55,7 @@ US.U[1] = {
       'Europeans often saw Native peoples as inferior and used religion to justify conquest. The <b>Requerimiento</b> (1513) was read to Native people (often in Spanish) demanding they accept Spanish rule and Christianity or face war.',
       '<b>Bartolomé de Las Casas</b>: a Spanish priest (and former encomienda holder) who wrote about Spanish cruelty and argued that Native people were fully human and should be converted peacefully.',
       '<b>Valladolid debate</b> (1550–1551): Las Casas argued against <b>Juan Ginés de Sepúlveda</b>, who claimed Native people were “natural slaves” who could be conquered by force.',
+      '<b>Conversion was not neutral</b>: both sides of the Valladolid debate agreed that Native people should become Christian. Las Casas wanted it done without force, but missionaries and colonial officials often forced Native people to give up their own religions.',
       '<b>Missions</b>: Spanish priests tried to convert Native people. Many Native people blended Christianity with their own beliefs and kept some traditions in secret.',
       'Native peoples were not passive. They chose which goods to trade for (metal tools, cloth, later guns), formed alliances against rivals, and resisted when they could.',
       'Native peoples adopted European horses over time, which changed life on the Great Plains. Europeans adopted Native crops such as maize and potatoes.',

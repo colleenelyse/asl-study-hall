@@ -130,7 +130,7 @@ HG.U[2] = {
     ] },
     { h: '2.11 Forced and Voluntary Migration', g: 'step-migration', b: [
       '<b>Forced migration</b>: people are made to move, by force or by threat to their lives. <b>Voluntary migration</b>: people choose to move, usually for jobs or a better life.',
-      'The <b>transatlantic slave trade</b> is the largest forced migration in history: roughly 12 million Africans were shipped to the Americas from the 1500s to the 1800s.',
+      'The <b>transatlantic slave trade</b> is the largest forced migration in history: roughly 12.5 million Africans were kidnapped, enslaved, and forcibly transported to the Americas from the 1500s to the 1800s, and about 1.8 million died on the voyage.',
       'A <b>refugee</b> has crossed an international border and cannot return home because of a well-founded fear of persecution (race, religion, nationality, political opinion, or membership in a social group) or war. Example: millions of Syrians fled to Turkey, Lebanon, Jordan, and Europe after 2011.',
       'An <b>internally displaced person (IDP)</b> has been forced from home but is still inside their own country (many Syrians, Sudanese, and Ukrainians). An <b>asylum seeker</b> has asked another country for protection and is waiting for a decision.',
       '<b>Internal</b> migration stays inside a country. <b>Interregional</b> = between regions (the <b>Great Migration</b> of African Americans from the rural South to Northern and Western cities, about 1910–1970; Rust Belt to Sun Belt). <b>Intraregional</b> = within a region (city to suburb, or rural to urban).',
@@ -653,7 +653,7 @@ HG.U[2] = {
           'A guest worker moves voluntarily for a job.'] },
     { t: '2.11', lvl: 1, q: 'Which is the largest forced migration in history?',
       c: ['The transatlantic slave trade', 'The Great Migration in the United States', 'Turkish guest workers moving to West Germany', 'The movement of retirees to the Sun Belt'],
-      w: ['Right. Roughly 12 million Africans were forcibly shipped to the Americas.',
+      w: ['Right. Roughly 12 million Africans were kidnapped and forcibly transported to the Americas.',
           'The Great Migration was voluntary, though pushed by discrimination and violence.',
           'Guest workers moved voluntarily.',
           'Retirees choose to move.'] },

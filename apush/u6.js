@@ -26,8 +26,10 @@ US.U[6] = {
       '<b>Nez Perce War</b> (1877): Chief Joseph’s people fled more than a thousand miles toward Canada before surrendering. <b>Geronimo</b> (Apache) surrendered in 1886.',
       '<b>Assimilation policy</b>: the Indian Appropriations Act (1871) ended treaty-making. Boarding schools such as the Carlisle Indian Industrial School (1879) cut children’s hair, banned Native languages, and tried to erase Native cultures.',
       '<b>Dawes Act</b> (1887): broke reservations into individual allotments (usually 160 acres per head of household) and sold the “surplus” to whites. Native nations lost about two-thirds of their land by 1934.',
+      '<b>Sand Creek massacre</b> (1864): Colorado soldiers under Colonel John Chivington attacked a Cheyenne and Arapaho camp that had been promised U.S. protection, killing about 150 people or more, mostly women, children, and elders.',
+      '<b>The Long Walk</b> (1864): the Army forced about 9,000 Navajo to walk about 300 miles to a prison camp at Bosque Redondo, New Mexico. Many died on the march and in the camp, and the Navajo were allowed to return home in 1868.',
       '<b>Wounded Knee</b> (1890): after the spread of the Ghost Dance religion, U.S. troops killed many Lakota men, women, and children at Wounded Knee Creek in South Dakota.',
-      '<b>Exodusters</b> (1879): thousands of African Americans left the South for Kansas to escape violence. Mexican Americans in the Southwest often lost land through courts and fraud.',
+      '<b>Exodusters</b> (1879): thousands of African Americans left the South for Kansas to escape violence. In the Southwest, courts and settlers took land from many Mexican Americans through fraud.',
       '<b>Frontier thesis</b> (1893): Frederick Jackson Turner argued the frontier shaped American democracy and individualism. The 1890 census had said a clear frontier line no longer existed. <b>Connects to:</b> later historians criticized Turner for leaving out Native people, Mexican Americans, women, and federal power.'
     ] },
     { h: '6.4 The “New South”', b: [
@@ -35,6 +37,7 @@ US.U[6] = {
       'Real growth: textile mills in the Carolinas and Georgia, tobacco (James B. Duke’s American Tobacco Company, 1890), and iron and steel in Birmingham, Alabama. But the South stayed poorer and more rural than the North and still depended on cotton.',
       '<b>Sharecropping and tenant farming</b>: most Black farmers and many poor white farmers worked land they did not own. The <b>crop-lien system</b> let stores lend supplies against the next crop, which trapped families in debt.',
       '<b>Redeemers</b>: after 1877, white Democrats who took back Southern governments, cut spending, and rolled back Reconstruction.',
+      '<b>Convict leasing</b>: Southern states used vagrancy laws and Black Codes to arrest Black men for minor or invented offenses and rented them to businesses and plantations. The work was brutal and deadly, and it kept slavery alive in practice.',
       '<b>Jim Crow laws</b>: state and local laws that required racial segregation in schools, trains, and public places.',
       '<b>Disenfranchisement</b>: poll taxes, literacy tests, white primaries, and grandfather clauses kept most Black men (and many poor white men) from voting. Mississippi’s 1890 constitution led the way; <b>Williams v. Mississippi</b> (1898) let poll taxes and literacy tests stand.',
       '<b>Plessy v. Ferguson</b> (1896): the Supreme Court upheld “separate but equal” segregated railroad cars. Justice John Marshall Harlan dissented alone.',

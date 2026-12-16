@@ -72,6 +72,7 @@ US.U[7] = {
       '<b>Immigration restriction</b>: the Emergency Quota Act (1921) and the Immigration Act of 1924 set national quotas favoring Northern and Western Europe and barred immigration from Japan and the rest of Asia.',
       '<b>Sacco and Vanzetti</b>: Italian immigrant anarchists convicted of murder in a trial many saw as biased; executed in 1927.',
       '<b>The second Ku Klux Klan</b> (refounded 1915): attacked African Americans, Catholics, Jews, and immigrants; it had millions of members by the mid-1920s, including in the North.',
+      '<b>Tulsa Race Massacre</b> (1921): a white mob, some of them deputized by city officials, killed as many as 300 Black residents of Tulsa, Oklahoma, burned about 1,200 homes in the Greenwood neighborhood, and left thousands homeless. No one was punished, and insurers refused most claims.',
       '<b>Harlem Renaissance</b>: a flowering of African American art, music, and writing (Langston Hughes, Zora Neale Hurston, jazz). Marcus Garvey led a Black pride and Back-to-Africa movement.',
       '<b>Politics</b>: Republican presidents Harding (“return to normalcy”), Coolidge, and Hoover favored business; the Teapot Dome scandal hit Harding’s administration.',
       '<b>Why it matters</b>: 1920s fights between rural/traditional and urban/modern America echo in later culture wars.'
@@ -84,7 +85,7 @@ US.U[7] = {
       '<b>Bonus Army</b> (1932): World War I veterans camped in Washington asking for early bonus payments; the army drove them out, hurting Hoover badly.',
       '<b>Unemployment</b> reached about 25 percent by 1933. Shantytowns were mockingly called “Hoovervilles.”',
       '<b>Dust Bowl</b>: drought and poor farming practices on the Great Plains caused huge dust storms; many “Okies” migrated to California.',
-      'Mexicans and Mexican Americans faced <b>repatriation</b> drives that pushed hundreds of thousands, including U.S. citizens, to Mexico.',
+      'Mexicans and Mexican Americans faced <b>repatriation</b> drives (1929–1939): local and federal officials pressured, threatened, or deported hundreds of thousands of people to Mexico, perhaps up to a million, and about 60 percent of them were U.S. citizens.',
       '<b>Why it matters</b>: the Depression convinced many Americans the federal government had to act directly, leading to the New Deal.'
     ] },
     { h: '7.10 The New Deal', b: [
@@ -112,7 +113,7 @@ US.U[7] = {
       '<b>Women</b>: millions took factory and military jobs (“Rosie the Riveter”), though most were pushed out of those jobs after the war.',
       '<b>African Americans</b>: A. Philip Randolph’s threatened march led to <b>Executive Order 8802</b> (1941), banning discrimination in defense industries. The <b>Double V campaign</b> called for victory over fascism abroad and racism at home.',
       '<b>Mexican Americans</b>: the <b>Bracero Program</b> (1942) brought Mexican workers to U.S. farms; the Zoot Suit Riots (1943) in Los Angeles showed hostility toward Mexican American youth.',
-      '<b>Japanese American incarceration (internment)</b>: <b>Executive Order 9066</b> (1942) led to the forced removal of about 120,000 people of Japanese ancestry, most of them U.S. citizens. <b>Korematsu v. United States</b> (1944) upheld it.',
+      '<b>Japanese American incarceration (internment)</b>: <b>Executive Order 9066</b> (1942) led to the forced removal of about 120,000 people of Japanese ancestry, most of them U.S. citizens, who were imprisoned in camps because of their race, not because of any proven crime. <b>Korematsu v. United States</b> (1944) upheld it. Congress apologized and paid survivors in 1988.',
       'American Indians served in large numbers; Navajo <b>code talkers</b> sent messages the enemy could not break.',
       '<b>Why it matters</b>: the war expanded the federal government, moved millions of people to new jobs and places, and pushed civil rights demands forward.'
     ] },
@@ -222,7 +223,7 @@ US.U[7] = {
     ['Double V campaign', '1942. African American campaign for victory over fascism abroad and racism at home.'],
     ['Bracero Program', '1942. Brought Mexican workers to U.S. farms during the wartime labor shortage; lasted until 1964.'],
     ['Executive Order 9066', 'February 1942. Allowed the military to remove people of Japanese ancestry from the West Coast; led to the incarceration of about 120,000 people.'],
-    ['Korematsu v. United States', '1944. Supreme Court upheld Japanese American incarceration as a wartime necessity. Widely condemned today.'],
+    ['Korematsu v. United States', '1944. Supreme Court upheld Japanese American incarceration as a wartime necessity. It was wrong, and the Court rejected it in 2018.'],
     ['D-Day', 'June 6, 1944. Allied invasion of Normandy, France. Opened the western front against Germany.'],
     ['Battle of Midway', 'June 1942. U.S. naval victory over Japan. Turning point of the Pacific war.'],
     ['Manhattan Project', 'Secret U.S. program that built the atomic bomb, used on Hiroshima and Nagasaki in August 1945.'],
