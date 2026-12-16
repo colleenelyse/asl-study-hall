@@ -214,14 +214,7 @@
       return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
         '<span class="k-status ' + (rd === L.length && L.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + L.length + ' lessons read</span>' + (best != null ? ' <span class="k-status k-done">Test best: ' + best + '%</span>' : '') + '</div></a>';
     }).join('') + '</div>';
-    h += '<div class="label sec">Games</div><div class="ways">' + way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board. Join with the code.') + way('#/solo', 'game', 'Play Solo', '5 games on your units, at your own pace') + way('#/classgames', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') + '</div>';
-    h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
-      way('#/cards', 'cards', 'Flashcards', 'Vocabulary, rules, and numbers to know') +
-      way('#/vocab', 'book', 'Vocabulary and Rules', 'Look up any word, rule, or formula') +
-      ((FS.cases || []).length && (!window.ASLF || window.ASLF.show('cases')) ? way('#/cases', 'book', 'Case Studies', 'The real cases from class, and the evidence that mattered') : '') +
-      (Object.keys(FS.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Try the tools and see what changes') : '') +
-      ((FS.files || []).some(fileOn) ? way('#/files', 'book', 'Practice Case Files', 'Made-up cases: you are the investigator') : '') +
-      arcadeTiles('').map(function (t) { return way(t.href, 'game', t.name, t.sub + ' (every open unit)'); }).join('') + '</div>';      // 2026-12-11 shared Arcade
+    h += KG.home();
     h += '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>';
     page(h);
   }
@@ -663,6 +656,7 @@
     if (fresh !== true && store.cur && !/^(p|test|missed|daily|freview|pfinal)$/.test(p[0])) { /* left an activity: keep its saved spot */ }
     if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
     switch (p[0]) {
+      case 'g': return groupPage(p[1]);
       case 'u': return unitPage(+p[1]);
       case 'l': return lessonPage(p[1]);
       case 'p': return practiceRoute(p[1]);
@@ -688,6 +682,52 @@
       default: return home([]);
     }
   }
+  /* ================= groups (kit/groups.js, 2026-12-15): "What do you want to do?" = Learn / Practice / Simulators / Games / Quiz ================= */
+  function kgActs() {
+    var L = [], seen = {};
+    function add(g, u, href, t, d) { var k = g + '|' + u + '|' + href; if (seen[k]) return; seen[k] = 1; L.push({ g: g, u: u, href: href, t: t, d: d || '' }); }
+    function txt(x) { return String(x || '').replace(/<[^>]*>/g, ''); }
+    var units = ALLU.filter(ready).filter(uOpen);
+    units.forEach(function (n) {
+      add('learn', n, '#/u/' + n, 'Unit ' + n + ' overview: ' + UNITS[n].name, 'Every part of the unit in one place.');
+      U(n).lessons.forEach(function (x) { add('learn', n, '#/l/' + x.id, 'Lesson ' + x.id + ': ' + txt(x.h), 'Read it, then practice it.'); add('practice', n, '#/p/' + x.id, 'Practice lesson ' + x.id, txt(x.h)); });
+      (FS.cases || []).filter(function (c) { return c.u === n && caseOpen(c); }).forEach(function (c) { add('learn', n, '#/case/' + c.id, txt(c.name), txt(c.short)); add('practice', n, '#/caseq/' + c.id, 'Case questions: ' + txt(c.name), 'A few questions on this real case.'); });
+      add('practice', n, '#/p/' + n, 'Mixed practice: Unit ' + n, '12 questions from the whole unit.');
+      add('practice', n, '#/cards/' + n, 'Flashcards: Unit ' + n, U(n).cards.length + ' cards.');
+      if (kitOn('present', 'KPRES')) add('practice', n, '#/present/' + n, 'Present the cards: Unit ' + n, 'For class: one big card at a time.');
+      add('practice', n, '#/missed/' + n, 'Practice missed questions: Unit ' + n, 'Questions you missed wait here.');
+      labsFor(n).forEach(function (id) { add('labs', n, '#/lab/' + id, txt(FS.labs[id].name), txt(FS.labs[id].blurb)); });
+      arcadeTiles('/' + n).forEach(function (t) { add('games', n, t.href, txt(t.name), txt(t.sub)); });
+      add('tests', n, '#/test/' + n, 'Unit ' + n + ' practice test', '20 questions. See your answers at the end.');
+    });
+    add('learn', 0, '#/vocab', 'Vocabulary and rules', 'Look up any word, rule, or formula.');
+    if ((FS.cases || []).some(caseOpen)) add('learn', 0, '#/cases', 'Case studies', 'The real cases from class, and the evidence that mattered.');
+    add('practice', 0, '#/daily', 'Daily 10', '10 questions picked for you, about 5 minutes.');
+    add('practice', 0, '#/missed', 'Practice missed questions', 'Get each one right twice to clear it.');
+    add('practice', 0, '#/cards', 'Flashcards', 'Vocabulary, rules, and numbers to know.');
+    if (Object.keys(FS.labs || {}).some(function (k) { return uOpen(FS.labs[k].u) && labOn(k); })) add('labs', 0, '#/labs', 'Hands-on labs', 'Try the tools and see what changes.');
+    var fl = (FS.files || []).filter(fileOn);
+    if (fl.length) { add('labs', 0, '#/files', 'Practice case files', 'Made-up cases: you are the investigator.'); fl.forEach(function (f) { add('labs', f.u || 0, '#/file/' + f.id, txt(f.name), txt(f.blurb)); }); }
+    arcadeTiles('').forEach(function (t) { add('games', 0, t.href, txt(t.name), txt(t.sub) + ' (every open unit)'); });
+    add('games', 0, '#/join', 'Join a class game', 'Type the code on the board.');
+    add('games', 0, '#/solo', 'Play solo', '5 games on your units, at your own pace.');
+    add('games', 0, '#/classgames', 'Run a class game', 'For teachers: put a game on the board.');
+    if (units.length && (!window.ASLF || window.ASLF.show('final'))) { add('tests', 0, '#/final', 'Semester 1 final review', 'A 25-question practice final, or just the units you pick.'); }
+    if (kitOn('printtest', 'KPRINT')) add('tests', 0, '#/printtest', 'Print a practice test', 'New questions each time, with an answer key.');
+    return L;
+  }
+  function groupOf(hash) {
+    var p = (hash || '#/').replace(/^#\/?/, '').split('/'), k = p[0];
+    if (k === 'g') return p[1];
+    return { u: 'learn', l: 'learn', vocab: 'learn', cases: 'learn', case: 'learn', credits: 'learn',
+      p: 'practice', cards: 'practice', present: 'practice', missed: 'practice', daily: 'practice', caseq: 'practice',
+      lab: 'labs', labs: 'labs', files: 'labs', file: 'labs',
+      arcade: 'games', join: 'games', solo: 'games', classgames: 'games',
+      test: 'tests', final: 'tests', freview: 'tests', pfinal: 'tests', printtest: 'tests' }[k] || null;
+  }
+  function groupPage(g) { var gg = KG.GROUPS.filter(function (x) { return x.id === g; })[0]; page(KG.hub(g), gg ? gg.name : 'Activities'); }
+  KG.init({ app: app, site: 'forensics', units: ALLU.filter(ready).map(function (n) { return { n: n, name: UNITS[n].name }; }), acts: kgActs, groupOf: groupOf, rerender: function () { route(); } });
+
   window.addEventListener('hashchange', function () { route(); var h = app.querySelector('h2,.k-q'); if (h && location.hash.length > 2) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });
-  route();
+  route(); KG.sync();
 })();
