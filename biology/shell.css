@@ -93,3 +93,10 @@ a{color:#8fe6dd}
 .race .sp{min-height:40px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--muted)}
 .race .sp.bonus{background:rgba(62,207,142,.18);color:#9ff0c9}.race .sp.back{background:rgba(242,102,139,.18);color:#ffc2d2}
 .race .sp.finish{background:rgba(245,197,55,.2);color:#ffe49a}.race .sp.me{background:var(--k-accent);color:var(--k-accent-ink);border-color:var(--k-accent);font-size:18px}
+/* lessons for Units 1 to 3 */
+.bigidea{font-size:19px;margin:0 0 8px;padding:10px 14px;border-left:6px solid var(--k-accent);background:var(--k-accent-soft);border-radius:0 8px 8px 0}
+.lesson-card h3{margin:18px 0 6px;font-size:19px}
+.lpic{max-width:320px;margin:8px 0}
+.lstages{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}
+.lstages figure{margin:0;text-align:center}.lstages figcaption{font-size:14px;font-weight:700;margin-top:4px}
+.lcheck{margin:0 0 14px}

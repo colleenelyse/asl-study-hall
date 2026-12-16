@@ -164,5 +164,5 @@
     }
     go();
   }
-  window.MeiosisLab = { render: render, _t: { st: st, STEPS: STEPS, STATEMENTS: STATEMENTS, countQ: countQ } };
+  window.MeiosisLab = { render: render, _t: { st: st, stepSvg: stepSvg, STEPS: STEPS, STATEMENTS: STATEMENTS, countQ: countQ } };
 })();

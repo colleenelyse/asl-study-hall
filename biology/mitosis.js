@@ -124,5 +124,5 @@
     }
     go();
   }
-  window.MitosisSorter = { render: render, _t: { STAGES: STAGES, st: st } };
+  window.MitosisSorter = { render: render, _t: { STAGES: STAGES, st: st, picture: picture } };
 })();

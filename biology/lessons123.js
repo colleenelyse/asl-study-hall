@@ -1,0 +1,65 @@
+/* Biology Study Lab: Lessons for Units 1 to 3. One page per topic: big idea, key ideas, key words, a picture where there is one,
+   a worked example, a quick check, and a button to practice. Original wording written from the course map. */
+(function () {
+  'use strict';
+  function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var X = {
+    cer: { big: 'Answer the question, back it up with data, and explain why the data works.', terms: [['Claim', 'A statement that answers the question.'], ['Evidence', 'Specific data or observations that support the claim.'], ['Reasoning', 'The science idea that explains why the evidence supports the claim.']], ex: ['Worked example', 'Question: Does light affect how tall bean plants grow? Claim: Bean plants that get more light grow taller. Evidence: After 14 days, plants in bright light averaged 18 cm and plants in dim light averaged 9 cm. Reasoning: Plants use light for photosynthesis to make the sugar they need to grow, so more light can mean more growth.'] },
+    qual: { big: 'Qualitative uses words. Quantitative uses numbers with units.', terms: [['Qualitative', 'Describes with words: color, shape, texture, smell.'], ['Quantitative', 'A measurement or count: 6.5 cm, 12 g, 8 seeds.'], ['Observation', 'Something you notice with your senses or measure with a tool.']], ex: ['Worked example', '“The leaf is bright green” is qualitative. “The leaf is 6.5 cm long” is quantitative because it has a number and a unit.'] },
+    vars: { big: 'Change one thing, measure one thing, keep everything else the same.', terms: [['Independent variable', 'What you change on purpose.'], ['Dependent variable', 'What you measure to see the effect.'], ['Controlled variable', 'Kept the same in every group so the test is fair.']], ex: ['Worked example', 'A student tests how fertilizer amount affects bean plant height. Independent: the amount of fertilizer. Dependent: the plant height. Controlled: the amount of water, the type of bean and the amount of light.'] },
+    scope: { big: 'Start low, focus carefully, and do the magnification math.', terms: [['Total magnification', 'Eyepiece power × objective power.'], ['Objective lenses', 'The lenses near the slide. They give different powers.'], ['Diaphragm', 'Controls how much light reaches the specimen.'], ['Fine focus', 'Sharpens the image on high power.']], pic: 'scope', ex: ['Worked example', 'A 10× eyepiece and a 40× objective give 10 × 40 = 400× total magnification.'] },
+    img: { big: 'Real size = size in the picture ÷ magnification.', terms: [['Magnification', 'How many times larger the image is than the real thing.'], ['Scale bar', 'A line on a picture that stands for a real length.'], ['Micrometer (µm)', 'One thousandth of a millimeter: 1 mm = 1000 µm.']], ex: ['Worked example', 'In a drawing magnified ×400, a cell is 2 mm long. Real size = 2 mm ÷ 400 = 0.005 mm, which is 5 µm.'] },
+    dna: { big: 'DNA is a twisted ladder made of nucleotides.', terms: [['Nucleotide', 'One building block of DNA: a phosphate, a deoxyribose sugar and a nitrogen base.'], ['Backbone', 'The sides of the ladder: phosphate and sugar, alternating.'], ['Base pairs', 'The rungs: A pairs with T, and C pairs with G.']], ex: ['Worked example', 'One strand reads A T G C C A. The matching strand is T A C G G T, because A pairs with T and C pairs with G.'] },
+    rep: { big: 'Replication copies the DNA before a cell divides.', terms: [['Replication', 'Copying DNA. It happens in the nucleus.'], ['Helicase', 'Unzips the double helix by breaking the bonds between bases.'], ['DNA polymerase', 'Adds new nucleotides to each separated strand.']], ex: ['Steps in order', '1. Helicase unzips the DNA. 2. DNA polymerase adds matching nucleotides to each strand. 3. Two identical DNA molecules result, each with one old strand and one new strand.'] },
+    rna: { big: 'RNA is a single-stranded working copy that can leave the nucleus.', terms: [['Ribose', 'The sugar in RNA.'], ['Uracil (U)', 'The base in RNA that replaces thymine.'], ['mRNA', 'Messenger RNA: carries a gene’s instructions out of the nucleus.']], ex: ['Compare', 'DNA: double-stranded, deoxyribose sugar, bases A T C G, stays in the nucleus, stores genetic information. RNA: single-stranded, ribose sugar, bases A U C G, travels to the cytoplasm, helps make proteins.'] },
+    prot: { big: 'Transcription copies the gene. Translation builds the protein.', terms: [['Transcription', 'DNA is copied into mRNA (in the nucleus).'], ['Translation', 'The ribosome reads mRNA and builds a chain of amino acids.'], ['Codon', 'Three mRNA bases that call for one amino acid.'], ['tRNA', 'Brings the correct amino acid to the ribosome.']], ex: ['Worked example', 'DNA template T A C  G C T  T G G → mRNA A U G  C G A  A C C → amino acids Met  Arg  Thr.'] },
+    mut: { big: 'A change in DNA can change the protein, and a changed protein can change the trait.', terms: [['Silent', 'The amino acid does not change.'], ['Missense', 'One amino acid changes.'], ['Nonsense', 'A stop signal appears early, so the protein is cut short.'], ['Frameshift', 'An insertion or deletion shifts the reading frame, so many amino acids can change.']], ex: ['Worked example', 'In a sickle cell model, the DNA triplet G A G changes to G T G. The mRNA changes from C U C to C A C, and the amino acid changes from Leu to His. One base changed and one amino acid changed, so it is a missense mutation.'] },
+    kary: { big: 'Count the chromosomes in each numbered group to spot an extra or missing one.', terms: [['Karyotype', 'A picture of chromosomes matched into pairs.'], ['Homologous pair', 'Two matching chromosomes, one from each parent.'], ['Autosomes', 'Pairs 1 to 22.'], ['Sex chromosomes', 'The last pair: XX or XY.']], ex: ['Worked example', 'Three copies of chromosome 21 is trisomy 21 (Down syndrome). A male with XXY has an extra X. A person with only one X has Turner syndrome. These are chromosome-number changes.'] },
+    gene: { big: 'You get one allele from each parent. Your alleles are your genotype, and the trait you see is your phenotype.', terms: [['Allele', 'One version of a gene.'], ['Genotype', 'The allele combination, such as Dd.'], ['Phenotype', 'The trait you can observe.'], ['Homozygous', 'Two of the same allele (DD or dd).'], ['Heterozygous', 'Two different alleles (Dd).']], ex: ['Worked example', 'Two parents are both Dd (dimples dominant). Their children can be DD (25%), Dd (50%) or dd (25%). Three out of four will show the dominant trait (dimples).'] },
+    cycle: { big: 'A cell spends most of its life in interphase, then divides.', terms: [['Interphase', 'Growth, then DNA copying (S phase), then more growth.'], ['M phase', 'Mitosis and cytokinesis.']], ex: ['Order', 'Interphase → prophase → metaphase → anaphase → telophase → cytokinesis.'], pic: 'stages' },
+    mito: { big: 'Mitosis makes two identical body cells for growth and repair.', terms: [['Sister chromatids', 'Two identical copies of a chromosome joined together.'], ['Spindle', 'Fibers that pull the chromosomes apart.']], ex: ['Worked example', 'A human body cell has 46 chromosomes. After mitosis and cytokinesis there are 2 cells, each with 46 chromosomes, identical to the original.'], pic: 'stages' },
+    meio: { big: 'Meiosis makes four different cells with half the chromosomes. Fertilization puts the number back.', terms: [['Gamete', 'An egg or sperm cell (haploid).'], ['Haploid (n)', 'One set of chromosomes.'], ['Diploid (2n)', 'Two sets of chromosomes.'], ['Crossing over', 'Homologous chromosomes swap pieces, which adds variety.']], ex: ['Worked example', 'A human body cell has 46 chromosomes. Meiosis makes 4 cells with 23 each. An egg (23) and a sperm (23) join to make a zygote with 46.'], pic: 'meio' }
+  };
+  var UN = { u1: 'Unit 1: science skills', u2: 'Unit 2: DNA and proteins', u3: 'Unit 3: cell division' };
+  var S = { u: 'u1', k: null };
+
+  function render(ctx) {
+    var esc = ctx.esc, setMain = ctx.setMain, head = ctx.pageHead;
+    var L = window.UnitsReview.lessons(), B = window.UnitsReview.bank('all');
+    function pic(kind) {
+      try {
+        if (kind === 'scope') return '<div class="lpic">' + window.UnitOneLab._t.scope(null) + '</div>';
+        if (kind === 'stages') { var M = window.MitosisSorter._t; return '<div class="lstages">' + M.STAGES.map(function (s) { return '<figure><div role="img" aria-label="' + esc(s.alt) + '">' + M.picture(s.id) + '</div><figcaption>' + esc(s.name) + '</figcaption></figure>'; }).join('') + '</div>'; }
+        if (kind === 'meio') { var T = window.MeiosisLab._t; return '<div class="lstages">' + [0, 2, 3, 4, 5].map(function (i) { return '<figure>' + T.stepSvg(i, 0) + '<figcaption>' + esc(T.STEPS[i].h) + '</figcaption></figure>'; }).join('') + '</div>'; }
+      } catch (e) {}
+      return '';
+    }
+    function go() {
+      var list = L.filter(function (l) { return l.u === S.u; });
+      if (!S.k || !list.some(function (l) { return l.k === S.k; })) S.k = list[0].k;
+      var l = list.filter(function (x) { return x.k === S.k; })[0], x = X[l.k] || {}, idx = list.indexOf(l);
+      var qs = shuffled(B.filter(function (q) { return q.k === l.k; })).slice(0, 3);
+      setMain(head('Learn', 'Lessons: Units 1 to 3', 'Short lessons with pictures and worked examples. Read a lesson, check yourself, then practice that topic.') +
+        '<div class="chips" role="group" aria-label="Unit">' + ['u1', 'u2', 'u3'].map(function (u) { return '<button type="button" class="chip" data-u="' + u + '" aria-pressed="' + (S.u === u) + '">' + UN[u].split(':')[0] + '</button>'; }).join('') + '<span class="muted small">' + UN[S.u] + '</span></div>' +
+        '<div class="tabs" role="tablist" aria-label="Topics">' + list.map(function (t) { return '<button role="tab" aria-selected="' + (t.k === S.k) + '" class="' + (t.k === S.k ? 'active' : '') + '" data-k="' + t.k + '">' + esc(t.h) + '</button>'; }).join('') + '</div>' +
+        '<section class="card lesson-card"><h2>' + esc(l.h) + '</h2>' + (x.big ? '<p class="bigidea"><strong>Big idea:</strong> ' + esc(x.big) + '</p>' : '') +
+        '<h3>What to know</h3><ul class="teach">' + l.p.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+        (x.pic ? '<h3>Picture it</h3>' + pic(x.pic) : '') +
+        (x.terms ? '<h3>Key words</h3><dl class="definition-list">' + x.terms.map(function (t) { return '<dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd>'; }).join('') + '</dl>' : '') +
+        (x.ex ? '<div class="callout info"><strong>' + esc(x.ex[0]) + '</strong>' + esc(x.ex[1]) + '</div>' : '') +
+        '<h3>Check yourself</h3><div id="l-checks">' + qs.map(function (q, n) { var opts = shuffled([q.a].concat(q.w)); return '<div class="lcheck" data-n="' + n + '"><p><strong>' + (n + 1) + '. ' + esc(q.p) + '</strong></p><div class="quiz-options" role="group">' + opts.map(function (o, k) { return '<button class="option" data-a="' + esc(o) + '"><span class="letter">' + 'ABCD'[k] + '</span>' + esc(o) + '</button>'; }).join('') + '</div><div class="lfb" aria-live="polite"></div></div>'; }).join('') + '</div>' +
+        '<div class="row" style="margin-top:12px">' + (idx > 0 ? '<button id="l-prev">← ' + esc(list[idx - 1].h) + '</button>' : '') + '<a class="btn primary" href="#units" data-preset="' + S.u + '">Practice ' + UN[S.u].split(':')[0] + ' questions</a>' + (idx < list.length - 1 ? '<button id="l-next">' + esc(list[idx + 1].h) + ' →</button>' : '') + '</div></section>');
+      Array.prototype.slice.call(document.querySelectorAll('[data-u]')).forEach(function (b) { b.onclick = function () { S.u = b.getAttribute('data-u'); S.k = null; go(); }; });
+      Array.prototype.slice.call(document.querySelectorAll('.tabs [data-k]')).forEach(function (b) { b.onclick = function () { S.k = b.getAttribute('data-k'); go(); window.scrollTo(0, 0); }; });
+      var p = document.getElementById('l-prev'), n = document.getElementById('l-next');
+      if (p) p.onclick = function () { S.k = list[idx - 1].k; go(); window.scrollTo(0, 0); };
+      if (n) n.onclick = function () { S.k = list[idx + 1].k; go(); window.scrollTo(0, 0); };
+      Array.prototype.slice.call(document.querySelectorAll('.lcheck')).forEach(function (box, qn) {
+        var q = qs[qn], btns = Array.prototype.slice.call(box.querySelectorAll('.option'));
+        btns.forEach(function (b) { b.onclick = function () { var ok = b.getAttribute('data-a') === q.a; btns.forEach(function (y) { y.disabled = true; if (y.getAttribute('data-a') === q.a) y.classList.add('correct'); else if (y === b) y.classList.add('wrong'); }); box.querySelector('.lfb').innerHTML = '<div role="status" class="callout ' + (ok ? '' : 'err') + '"><strong>' + (ok ? 'Correct.' : 'Not quite. The answer is: ' + esc(q.a)) + '</strong>' + esc(q.e) + '</div>'; ctx.announce.textContent = ok ? 'Correct' : 'Incorrect'; }; });
+      });
+    }
+    go();
+  }
+  window.Lessons123 = { render: render, _t: { X: X, S: S } };
+})();

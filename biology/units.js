@@ -185,5 +185,5 @@
     }
     home();
   }
-  window.UnitsReview = { render: render, count: Q.length, bank: function (unit) { return Q.filter(function (q) { return unit === 'all' || TOPICS[q[0]][0] === unit; }).map(function (q) { return { p: q[1], a: q[2], w: q[3], e: q[4], t: TOPICS[q[0]][1] }; }); } };
+  window.UnitsReview = { render: render, count: Q.length, bank: function (unit) { return Q.filter(function (q) { return unit === 'all' || TOPICS[q[0]][0] === unit; }).map(function (q) { return { p: q[1], a: q[2], w: q[3], e: q[4], t: TOPICS[q[0]][1], k: q[0] }; }); }, lessons: function () { return LESSONS.map(function (l) { return { k: l.t, h: l.h, p: l.p, u: TOPICS[l.t][0] }; }); } };
 })();

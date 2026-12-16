@@ -187,5 +187,5 @@
     }
     go();
   }
-  window.UnitOneLab = { render: render, _t: { st: st, STEPS: STEPS, CER: CER, VARS: VARS, PARTS: PARTS } };
+  window.UnitOneLab = { render: render, _t: { st: st, scope: scope, STEPS: STEPS, CER: CER, VARS: VARS, PARTS: PARTS } };
 })();

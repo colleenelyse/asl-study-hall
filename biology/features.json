@@ -503,6 +503,17 @@
    "match": [
     "games123"
    ]
+  },
+  {
+   "id": "u23.lessons123",
+   "name": "Lessons: Units 1 to 3",
+   "short": "Lessons 1-3",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "lessons123"
+   ]
   }
  ]
 }
