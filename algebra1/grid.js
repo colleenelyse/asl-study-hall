@@ -273,6 +273,8 @@
   function regionsOf(f) { var fns = [].concat(f.fn || []); return [].concat(f.sh || []).map(function (S) { var F = fns.filter(function (z) { return S.e && z.e === S.e; })[0]; return { e: S.e, x: S.x, side: S.side, dash: !!(F && F.dash) || (S.x != null && !!S.dash) }; }); }
   function relOf(R) { return R.x != null ? (R.side === 'left' ? (R.dash ? '<' : '≤') : (R.dash ? '>' : '≥')) : (R.side === 'above' ? (R.dash ? '>' : '≥') : (R.dash ? '<' : '≤')); }
   function a1Walk2(it, q, right, r) {
+    if (it.f && it.f.vx && it.f.vx.length === 1 && it.f.pt && it.f.pt.length === 1 && /axis of symmetry/.test(q) && /other point/.test(q)) { var ax0 = it.f.vx[0][0], p0 = it.f.pt[0], mp = pairs(right)[0], d0 = ax0 - p0[0]; if (!mp || !near(mp[0], ax0 + d0) || !near(mp[1], p0[1])) return null;
+      return { title: 'Mirror the Point', f: it.f, s: [{ h: 'The dashed line <b>x = ' + N(ax0) + '</b> is the mirror (axis of symmetry).', m: [['vl', ax0, 'look']] }, { h: 'The point <b>' + P(p0[0], p0[1]) + '</b> is <b>' + N(Math.abs(d0)) + '</b> ' + (d0 > 0 ? 'to the left of' : 'to the right of') + ' the mirror line.', m: [['seg', p0[0], p0[1], ax0, p0[1], 'b', N(Math.abs(d0))], ['ring', p0[0], p0[1]]] }, { h: 'A parabola is the same on both sides. Go the <b>same distance on the other side</b>: ' + N(Math.abs(d0)) + ' past the line, at the <b>same height</b>.', m: [['seg', ax0, p0[1], ax0 + d0, p0[1], 'good', N(Math.abs(d0))], ['dot', ax0 + d0, p0[1], P(ax0 + d0, p0[1]), 'good']] }, { h: '<b>' + right + '</b>', m: [['ring', ax0 + d0, p0[1], 'good']], end: 1 }] }; }
     var f = it.f, K = curve(f), g = K ? K.g : f.grid, m, s, x, i, done = function (t, s2, spec) { return s2 && s2.length ? { title: t, s: s2, f: spec || f } : null; }; if (!K && !(f.pt && f.pt.length >= 6)) return null;
     var pts = (f.pt || []).filter(function (z) { return z[2] === 'closed'; }), RG = regionsOf(f), rn = nums(right), qn = nums(q.replace(/\$/g, ''));
     /* ---- inequalities with shading ---- */
@@ -330,6 +332,42 @@
     if (K && /what does (the )?(x|y)-intercept/i.test(q) && K.fns.length >= 1) {
       var isY = /y-intercept/.test(q), pp2 = pairs(q)[0] || (isY ? [0, K.at(0)] : null); if (!pp2 || !isFinite(pp2[1])) return null; var ax = f.ax || ['x', 'y'];
       return done('What Is That Point Saying?', [{ h: 'Find the ' + (isY ? 'y' : 'x') + '-intercept: <b>' + P(pp2[0], pp2[1]) + '</b>.', m: [['axis', isY ? 'y' : 'x'], ['ring', pp2[0], pp2[1]], ['dot', pp2[0], pp2[1], P(pp2[0], pp2[1]), 'look']] }, { h: 'The first number is ' + (ax[0] ? '<b>' + ax[0] + '</b>' : 'x') + ': <b>' + N(pp2[0]) + '</b>. The second is ' + (ax[1] ? '<b>' + ax[1] + '</b>' : 'y') + ': <b>' + N(pp2[1]) + '</b>.', m: [['seg', pp2[0], 0, pp2[0], pp2[1], 'b'], ['seg', 0, pp2[1], pp2[0], pp2[1], 'bad']] }, { h: 'Put that in words: <b>' + right + '</b>', m: [['ring', pp2[0], pp2[1], 'good']], end: 1 }]);
+    }
+    return null;
+  }
+
+
+  /* ---------- Algebra 1 exponential and parabola words (2026-12-16) ---------- */
+  function a1Walk3(it, q, right, r) {
+    var f = it.f, K = curve(f), m, s, V, i; if (!K || K.fns.length !== 1) return null; var g = K.g, e = K.e, rc = nums(String(right).replace(/(\d),(?=\d{3})/g, '$1')), has = function (v) { return rc.some(function (z) { return near(z, v); }); }, done = function (t, s2) { return s2 && s2.length ? { title: t, s: s2, f: f } : null; }, ax = f.ax || ['x', 'y'];
+    var ex = e.match(/^(?:(-?[\d.]+)\*)?pow\(([\d.]+), ?x\)$/);
+    if (ex) {
+      var a = ex[1] == null ? 1 : +ex[1], b = +ex[2], y1 = a * b, pct = Math.round(Math.abs(1 - b) * 10000) / 100;
+      var rd = function () { return [{ h: 'Find where the graph crosses the <b>y-axis</b> (x = 0). That is the <b>starting amount</b>: <b>' + N(a) + '</b>.', m: [['axis', 'y'], ['ring', 0, a], ['dot', 0, a, P(0, a), 'look']] }, { h: 'Move <b>right 1</b>. The graph is now at y = <b>' + N(y1) + '</b>.', m: [['seg', 0, a, 1, a, 'b', 'right 1'], ['dot', 1, y1, P(1, y1), 'look']] }, { h: 'Divide the new y by the old y: ' + N(y1) + ' ÷ ' + N(a) + ' = <b>' + String(b) + '</b>. That is the <b>multiplier</b> each step.', m: [['ring', 0, a], ['ring', 1, y1]] }]; };
+      var okR = K.inY(a) && K.inY(y1) && g[1] >= 1 && g[0] <= 0;
+      if (okR && /growth or decay/.test(q)) { if (!new RegExp('^' + (b < 1 ? 'Decay' : 'Growth')).test(r)) return null; s = rd(); s.push({ h: 'The multiplier is <b>' + N(b) + '</b>, ' + (b < 1 ? 'between 0 and 1, so each step the amount gets <b>smaller</b>' : 'bigger than 1, so each step the amount gets <b>bigger</b>') + '. The graph ' + (b < 1 ? 'falls' : 'rises') + ' as you read to the right.', m: K.trace(g[0], g[1], b < 1 ? 'bad' : 'good') }, { h: '<b>' + right + '</b>', m: [], end: 1 }); return done(b < 1 ? 'Decay: The Multiplier Is Under 1' : 'Growth: The Multiplier Is Over 1', s); }
+      if (okR && /(what does the|tell you)/.test(q) && has(b) && r.indexOf('%') > -1 || okR && /what does the .* tell you/i.test(q)) { if (!(new RegExp(Math.round(b * 100) + '%').test(r) || new RegExp(pct + '%').test(r))) return null; s = rd(); s.push({ h: String(b) + ' is the multiplier. Each step the amount is multiplied by <b>' + String(b) + '</b>, which is <b>' + Math.round(b * 100) + '%</b> of what it was. It ' + (b < 1 ? 'loses <b>' + pct + '%</b>.' : 'grows <b>' + pct + '%</b>.'), m: [['ring', 1, y1, 'good']] }, { h: '<b>' + right + '</b>', m: [], end: 1 }); return done('What the Multiplier Means', s); }
+      if (okR && /Which function|models it|gives the|function gives/.test(q) && has(a) && has(b)) { s = rd(); s.push({ h: 'Write it as <b>y = start × multiplier<sup>x</sup></b>: <b>' + N(a) + '</b> × <b>' + String(b) + '</b><sup>x</sup>. (' + (b < 1 ? 'Losing ' + pct + '% means keeping ' + N(b) + ' = 1 − ' + N(1 - b) + '.' : 'Growing ' + pct + '% means 1 + ' + N(b - 1) + ' = ' + N(b) + '.') + ')', m: [['ring', 0, a, 'good'], ['ring', 1, y1, 'good']] }, { h: '<b>' + right + '</b>', m: [], end: 1 }); return done('Turn the Percent into a Multiplier', s); }
+      var af = q.match(/after (\d+)/);
+      if (af && /How many|How much|What is/.test(q) && !/Which function/.test(q)) { var n = +af[1], yn = a * Math.pow(b, n); if (!has(yn) && !has(Math.round(yn))) return null; if (!K.inX(n) || !K.inY(yn) || !isFinite(yn)) return null; var ev = evalSteps(K, n, 'the graph', { a: 'Find <b>' + N(n) + '</b> on the x-axis (' + ax[0] + ').', end: function () { return '<b>' + right + '</b>'; } }); return done('Read It off the Graph', ev.s); }
+      if (/range of y/.test(q) && a > 0 && /^y ?(&gt;|>) ?0/.test(r)) return done('How Low Does It Go?', [{ h: 'Look at the <b>left</b> side. The graph gets closer and closer to the x-axis (y = 0) but <b>never touches it</b>.', m: [['hl', 0, 'bad']].concat(K.trace(g[0], 0, 'look')) }, { h: 'Look to the right: it keeps climbing <b>forever</b>.', m: K.trace(0, g[1], 'good') }, { h: 'Every y is <b>above 0</b>, but never 0 itself. Range: <b>' + right + '</b>', m: [['hl', 0, 'bad']], end: 1 }]);
+      if (/What kind of function is graphed/.test(q) && /^Exponential/.test(r)) return done('Name the Curve', [{ h: 'Read from <b>left to right</b>. Does the graph ever turn around?', m: [['axis', 'x']] }, { h: 'No. It stays <b>almost flat</b> on the left, then gets <b>steeper and steeper</b>. It never turns back.', m: K.trace(g[0], g[1], 'look') }, { h: 'A curve that grows faster and faster without turning around is <b>exponential</b>.', m: [], end: 1 }]);
+      return null;
+    }
+    V = vertex(K);
+    if (V && /parabola|x\*x|x ?\* ?x/.test(e + ' parabola') && !/pow\(/.test(e)) {
+      var mx = V[2] < 0, vtxLab = '<b>' + P(V[0], V[1]) + '</b>';
+      var wantX = /axis of symmetry|how many seconds|how long after|At what (time|distance)/i.test(q), wantY = /greatest|maximum value|largest|how high|lowest|minimum value|greatest height|maximum height/i.test(q);
+      if ((wantX || wantY) && !/discriminant|Which (point|other)/.test(q)) {
+        if ((wantX && !has(V[0])) || (wantY && !has(V[1]))) return null; if (wantX && wantY && !(has(V[0]) && has(V[1]))) return null; if (!K.inY(V[1]) || !K.inX(V[0])) return null;
+        s = [{ h: 'The ' + (mx ? 'highest' : 'lowest') + ' point of a parabola is its <b>vertex</b>, the turning point.', m: [['ring', V[0], V[1]], ['dot', V[0], V[1], P(V[0], V[1]), 'good', mx ? 's' : 'n']] }];
+        if (wantX) s.push({ h: 'Go straight down to the <b>x-axis</b>: x = <b>' + N(V[0]) + '</b>. That is the <b>axis of symmetry</b> (' + (ax[0] || 'x') + ' where the vertex sits).', m: [['vl', V[0], 'look'], ['seg', V[0], V[1], V[0], 0, 'b'], ['dot', V[0], 0, 'x = ' + N(V[0]), 'b', 's']] });
+        if (wantY) s.push({ h: 'Go straight across to the <b>y-axis</b>: ' + (mx ? 'maximum' : 'minimum') + ' = <b>' + N(V[1]) + '</b>.', m: [['seg', V[0], V[1], 0, V[1], 'b'], ['dot', 0, V[1], 'y = ' + N(V[1]), 'b', 'e']] });
+        s.push({ h: '<b>' + right + '</b>', m: [['ring', V[0], V[1], 'good']], end: 1 }); return done('Read the Vertex', s);
+      }
+      if (/(No real solutions|solutions of .*= 0|discriminant)/i.test(q)) { var zs = K.hits(0), want = zs.length === 0 ? /No real|negative/i : zs.length === 2 ? /two|positive/i : /one|zero/i; if (!want.test(r)) return null; if (zs.length === 0 && (/positive|zero/i.test(r) && !/No real|negative/i.test(r))) return null;
+        s = [{ h: 'Solutions of the equation = 0 are the places where the graph meets the <b>x-axis</b> (y = 0).', m: [['hl', 0, 'look'], ['axis', 'x']] }, { h: zs.length ? 'The graph crosses the x-axis <b>' + (zs.length === 1 ? 'once' : zs.length + ' times') + '</b>, at x = <b>' + zs.map(N).join(' and ') + '</b>.' : 'Follow the whole curve. It stays <b>' + (V[2] > 0 ? 'above' : 'below') + '</b> the x-axis and <b>never touches it</b>.', m: zs.length ? zs.map(function (z) { return ['dot', z, 0, 'x = ' + N(z), 'good', 's']; }) : K.trace(g[0], g[1], 'bad') }, { h: zs.length === 0 ? 'No x-intercepts means <b>no real solutions</b>, and the discriminant is <b>negative</b>. <b>' + right + '</b>' : zs.length === 1 ? 'One touch point means one solution, and the discriminant is <b>0</b>. <b>' + right + '</b>' : 'Two crossings mean two solutions, and the discriminant is <b>positive</b>. <b>' + right + '</b>', m: [], end: 1 }]; return done(zs.length ? 'Count the x-Intercepts' : 'It Never Touches the x-Axis', s); }
+      if (/What kind of function is graphed|Which model fits/.test(q) && /^Quadratic/.test(r)) return done('Name the Curve', [{ h: 'Read from left to right. The graph goes ' + (mx ? 'up, then turns around and comes down' : 'down, then turns around and goes up') + ' at the <b>vertex</b>.', m: [['ring', V[0], V[1]], ['dot', V[0], V[1], P(V[0], V[1]), 'look']] }, { h: 'The two sides are <b>mirror images</b>. That <b>U shape</b> is a <b>parabola</b>.', m: [['vl', V[0], 'b']].concat(K.trace(g[0], g[1], 'good')) }, { h: 'A parabola is the graph of a <b>quadratic</b> function.', m: [], end: 1 }]);
     }
     return null;
   }
@@ -554,7 +592,7 @@
   }
   GEO.walk = function (it, pick, right) {
     var q = pl(String(it.q).replace(/<table.*?<\/table>/g, '')), r = pl(right), w = null;
-    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = a1Table(it, q, right, r) || tableWalk(it, q, right, r) || rateWalk(q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || a1Walk2(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
+    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = a1Table(it, q, right, r) || tableWalk(it, q, right, r) || rateWalk(q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || a1Walk2(it, q, right, r) || a1Walk3(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
     if (!w) return null;
     var L0 = (q.match(/\b([gh])\(x\)/) || [])[1], fx = !/f\(x\)/.test(q) && L0 ? function (t) { return t.replace(/\bf\(x\)/g, L0 + '(x)'); } : function (t) { return t; };
     var steps = w.s.map(function (s) { return { h: fx(s.h), m: (s.m || []).filter(Boolean), end: !!s.end, bad: false }; });
