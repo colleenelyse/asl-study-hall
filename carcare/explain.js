@@ -464,7 +464,7 @@ window.CC = window.CC || {};
     match: /\bVIN\b|17 characters|vehicle identification|check digit|model year|assembly plant|serial number|WMI|engine code/i,
     skip: /marked|\brims?\b|wheels/i,
     lesson: /VIN/i,
-    cap: 'Find the VIN on the dash at the bottom of the windshield (driver’s side) and on the driver’s door jamb sticker. It has 17 characters and never uses I, O, or Q. 1 to 3 = maker and country, 8 = engine, 9 = check digit, 10 = model year, 11 = plant, 12 to 17 = serial number.',
+    cap: 'Find the VIN on the dash at the bottom of the windshield (driver’s side) and on the driver’s door jamb sticker. It has 17 characters and never uses I, O, or Q. 1 to 3 = maker and country, 8 = very often the engine code, 9 = check digit, 10 = model year, 11 = plant, 12 to 17 = serial number.',
     art: function () {
       var s = '', V = '1HGCM82633A004352', C = ['#f2668b', '#f2668b', '#f2668b', '#a685f2', '#a685f2', '#a685f2', '#a685f2', '#f5c537', '#3ecf8e', '#4ab0f5', '#e0a21a', '#a4aaca', '#a4aaca', '#a4aaca', '#a4aaca', '#a4aaca', '#a4aaca'];
       s += '<rect x="10" y="10" width="300" height="176" rx="10" fill="#141833" stroke="#353a62"/>';
@@ -485,10 +485,10 @@ window.CC = window.CC || {};
         s += '<rect x="' + x + '" y="222" width="34" height="40" rx="5" fill="' + C[i] + '" fill-opacity=".3" stroke="' + C[i] + '" stroke-width="2"' + A('exFade', 0.25, 1.9 + i * 0.1) + '/>';
         s += tx(x + 17, 249, V[i], { a: 'middle', s: 20, w: 800, m: 1 });
       }
-      var G = [[0, 2, 1, 'Maker, country'], [3, 6, 2, 'Model details'], [7, 7, 1, 'Engine'], [8, 8, 2, 'Check digit'], [9, 9, 1, 'Year'], [10, 10, 2, 'Plant'], [11, 16, 1, 'Serial number']];
+      var G = [[0, 2, 1, 'Maker, country'], [3, 6, 2, 'Model details'], [7, 7, 1, 'Engine', 'often'], [8, 8, 2, 'Check digit'], [9, 9, 1, 'Year'], [10, 10, 2, 'Plant'], [11, 16, 1, 'Serial number']];
       G.forEach(function (q, j) {
         var x1 = 14 + 36 * q[0], x2 = 14 + 36 * q[1] + 34, cx = (x1 + x2) / 2, y = q[2] === 1 ? 290 : 318, col = C[q[0]];
-        s += g(A('exFade', 0.35, 3.9 + j * 0.12), '<path d="M' + (x1 + 2) + ' 266 V270 H' + (x2 - 2) + ' V266 M' + cx + ' 270 V' + (y - 14) + '" fill="none" stroke="' + col + '" stroke-width="2"/>' + tx(cx, y, q[3], { a: 'middle', s: 14, f: col, w: 800 }));
+        s += g(A('exFade', 0.35, 3.9 + j * 0.12), '<path d="M' + (x1 + 2) + ' 266 V270 H' + (x2 - 2) + ' V266 M' + cx + ' 270 V' + (y - 14) + '" fill="none" stroke="' + col + '" stroke-width="2"/>' + tx(cx, y, q[3], { a: 'middle', s: 14, f: col, w: 800 }) + (q[4] ? tx(cx, y + 13, '(' + q[4] + ')', { a: 'middle', s: 11, f: col, w: 700 }) : ''));
       });
       return s;
     } });
@@ -498,7 +498,7 @@ window.CC = window.CC || {};
     match: /dash(board)?|warning light|\blight\b|check engine|indicator/i,
     skip: /headlight|brake light|tail ?light|bulb/i,
     lesson: /Dashboard/i,
-    cap: 'Red means stop soon and safely: something serious, like low oil pressure or overheating. Yellow (amber) means check soon, like the check engine or low fuel light. Green or blue is just information, like your headlights or high beams being on.',
+    cap: 'Red means stop soon and safely: something serious, like low oil pressure or overheating. Yellow (amber) means check soon, like the check engine or low fuel light. A flashing check engine light is serious: stop driving. Green or blue is just information, like your headlights or high beams being on.',
     art: function () {
       var s = '<rect x="10" y="10" width="580" height="226" rx="18" fill="#07080f" stroke="#353a62" stroke-width="2"/>';
       var D = {}; (CC.dash || []).forEach(function (d) { D[d[0]] = d; });
@@ -1378,7 +1378,7 @@ window.CC = window.CC || {};
     match: /torque (wrench|stick|bar)|breaker bar|ratchet|universal joint|swivel|impact gun|exact spec|set number|final tightening|stretch studs|lug nuts go (back )?on|wheels back on/i,
     skip: /impact sockets|black, thick|star pattern|\bpressure\b/i,
     lesson: null,
-    cap: 'A breaker bar is a long handle with no ratchet, for breaking very tight bolts loose. A ratchet clicks, so you can turn a bolt without taking the tool off; an extension reaches farther, and a universal joint (swivel) lets the socket turn at an angle. An impact gun is fast; a torque stick on it limits how tight it can make a lug nut, but it does not set an exact number. A torque wrench tightens to an exact number, like 100 ft-lb. For your class: lug nuts go on with the impact gun on low (level 2), then the torque stick. On a real car: finish with a torque wrench in a star pattern. Full power can stretch studs and warp rotors.',
+    cap: 'A breaker bar is a long handle with no ratchet, for breaking very tight bolts loose. A ratchet clicks, so you can turn a bolt without taking the tool off; an extension reaches farther, and a universal joint (swivel) lets the socket turn at an angle. An impact gun is fast; a torque stick on it limits how tight it can make a lug nut, but it does not set an exact number. A torque wrench tightens to an exact number, like the 100 ft-lb your shop uses (on a real car, use the number in the owner’s manual). For your class: lug nuts go on with the impact gun on low (level 2), then the torque stick. On a real car: finish with a torque wrench in a star pattern. Full power can stretch studs and warp rotors.',
     art: function () {
       var s = '';
       [['Breaker bar', 'breaks tight bolts loose', '#ff9a5b'], ['Ratchet', 'turns, stays on', '#4ab0f5'], ['Impact gun', '+ torque stick: LIMITS', '#a685f2'], ['Torque wrench', 'an EXACT number', '#5fe0a0']].forEach(function (c, i) {
@@ -1881,7 +1881,7 @@ window.CC = window.CC || {};
     match: /DOT code/i,
     skip: null,
     lesson: null,
-    cap: 'The last 4 digits of the DOT code on the sidewall tell when the tire was made: the week first, then the year. 4523 means the 45th week of 2023 (early November). It is a week number, not a month and day, and it is when the tire was made, not sold. Tires get old even when they sit unused, so watch out for tires over about 5 to 6 years old.',
+    cap: 'The last 4 digits of the DOT code on the sidewall tell when the tire was made: the week first, then the year. 4523 means the 45th week of 2023 (early November). It is a week number, not a month and day, and it is when the tire was made, not sold. Tires get old even when they sit unused. For your class: watch out for tires over about 5 to 6 years old. On a real car: NHTSA says some carmakers recommend replacing tires at 6 years, and tire makers like Michelin say to have them checked every year after 5 and replace them by 10.',
     art: function () {
       var s = '', BL = '#4ab0f5';
       s += '<rect x="20" y="22" width="580" height="78" rx="14" fill="#23253a" stroke="#4a5080" stroke-width="2"/>' + tx(32, 40, 'tire sidewall', { s: 11, f: MUTE });
@@ -2574,6 +2574,53 @@ window.CC = window.CC || {};
       return s;
     } });
 
+  /* 66. Wiper blades get old (data1.js road quiz "What happens to windshield wipers as they get old?"; notes "Other roadside problems") */
+  X.push({ id: 'wipers', title: 'Wiper blades: new and old', units: ['road'], dur: 5.4, w: 640, h: 340,
+    match: /wipers?\b.{0,40}\bold\b|dry out and get stiff/i,
+    skip: null,
+    lesson: null,
+    cap: 'A new wiper blade is soft, flexible rubber, so it clears the water from the glass in one clean sweep. Wiper rubber dries out over time, in any season, and gets stiff. An old, stiff blade leaves streaks. Replace them: new wipers are cheap.',
+    art: function () {
+      var s = '', GL = '#16264f', DROP = '#5aa9ff';
+      s += panel(10, 10, 305, 238, '#5fe0a0') + panel(325, 10, 305, 238, '#ff8a4a') + panel(10, 256, 620, 74, YEL);
+      /* the same wet windshield in both panels: the drops, then the cleared fan, then the blade on top */
+      function drops(x0) {
+        var r = '', seed = 7, k, x, y, rad;
+        for (k = 0; k < 34; k++) {
+          seed = (seed * 37 + 11) % 101; x = x0 + 8 + (seed % 100) * 2.55;
+          seed = (seed * 37 + 11) % 101; y = 50 + (seed % 100) * 1.38;
+          seed = (seed * 37 + 11) % 101; rad = 2.5 + (seed % 4);
+          r += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad + '" fill="' + DROP + '" fill-opacity=".6"/>';
+        }
+        return r;
+      }
+      function fan(px) { return 'M' + px + ' 190 L' + (px + 118) + ' 190 A118 118 0 1 0 ' + (px - 116.2).toFixed(1) + ' 169.5 Z'; }
+      function arm(px, col, w) {
+        return '<line x1="' + px + '" y1="190" x2="' + (px + 118) + '" y2="190" stroke="#a4aaca" stroke-width="3" stroke-linecap="round"/><line x1="' + (px + 30) + '" y1="190" x2="' + (px + 118) + '" y2="190" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/><circle cx="' + px + '" cy="190" r="6" fill="#6b72a8"/>';
+      }
+      /* left: a new blade */
+      var L = 162, R = 477, j;
+      s += tx(24, 32, 'New blade', { s: 14, w: 800, f: '#5fe0a0' });
+      s += '<rect x="26" y="44" width="273" height="150" rx="10" fill="' + GL + '" stroke="#4a5080" stroke-width="2"/>' + drops(26);
+      s += g(A('exFade', 0.8, 1.2), '<path d="' + fan(L) + '" fill="' + GL + '"/>');
+      s += g(A('exPump', 1.3, 0.8, { n: 2, e: 'ease-in-out', v: '--r:-170deg;--tb:view-box;--o:' + L + 'px 190px' }), arm(L, '#d6d9e8', 8));
+      s += g(A('exPop', 0.4, 3.2), tx(58, 232, 'Soft and flexible: one clean sweep', { s: 13, w: 700 }) + check(40, 227, true));
+      /* right: an old, stiff blade */
+      s += tx(339, 32, 'Old blade', { s: 14, w: 800, f: '#ff8a4a' });
+      s += '<rect x="341" y="44" width="273" height="150" rx="10" fill="' + GL + '" stroke="#4a5080" stroke-width="2"/>' + drops(341);
+      s += g(A('exFade', 0.8, 1.2), '<path d="' + fan(R) + '" fill="' + GL + '"/>');
+      s += g(A('exFade', 0.6, 2.2), (function () {
+        var q = '';
+        for (j = 0; j < 4; j++) q += '<path d="M' + (R + 50 + j * 20) + ' 190 A' + (50 + j * 20) + ' ' + (50 + j * 20) + ' 0 0 0 ' + (R - (50 + j * 20) * 0.94).toFixed(1) + ' ' + (190 - (50 + j * 20) * 0.34).toFixed(1) + '" fill="none" stroke="' + DROP + '" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" stroke-dasharray="26 14"/>';
+        return q;
+      })());
+      s += g(A('exPump', 1.3, 0.8, { n: 2, e: 'ease-in-out', v: '--r:-170deg;--tb:view-box;--o:' + R + 'px 190px' }), arm(R, '#9a8f7a', 8) + '<path d="M' + (R + 56) + ' 186 l4 8 M' + (R + 84) + ' 186 l-3 8 M' + (R + 108) + ' 186 l4 8" stroke="#4a3f2e" stroke-width="2" stroke-linecap="round"/>');
+      s += g(A('exPop', 0.4, 3.6), tx(374, 232, 'Dried out and stiff: it leaves streaks', { s: 13, w: 700 }) + check(355, 227, false));
+      /* the lesson */
+      s += g(A('exPop', 0.45, 4.2), tx(24, 284, 'Wiper rubber dries out and gets stiff, in any season.', { s: 15, w: 700 }) + check(36, 308, true) + tx(56, 314, 'Replace them: new wipers are cheap.', { s: 16, w: 900, f: YEL }));
+      return s;
+    } });
+
   /* ---------- mistake marks (2026-12-13): when Show me opens from a wrong answer, the part she picked gets a pink ✗ box and the
      right part a green ✓ box, with one line on the difference. Only where a choice names exactly one part of the drawing.
      e.key(choiceText, ctx) → a spot name or null; e.spots[name] = [x, y, w, h, what that part is]. ctx = { pick, right, q }. ---------- */
@@ -2916,7 +2963,7 @@ window.CC = window.CC || {};
     'smoke', 'nostart', 'caliper', 'padwear', 'dotfluid', 'stickers', 'fluids', 'dipstick', 'donut', 'oiljobs', 'oilchange', 'wrenches', 'paintcare', 'prices',
     'groups', 'ppe', 'fireclass', 'toxic', 'utqg', 'pressure', 'tread', 'sockets', 'turners', 'handtools', 'titles', 'redflags', 'headlight', 'interior',
     'brakelevel', 'underhood', 'hardstop', 'brakesym', 'brakehist', 'rotation', 'dotdate', 'tirebuild', 'balancer', 'market', 'roadside', 'shoplift', 'oilwhen', 'shopgear',
-    'flat', 'tpms', 'vinparts', 'shopsafe', 'dipside', 'synthoil', 'brakeparts', 'tirefix', 'buyplan'];
+    'flat', 'tpms', 'vinparts', 'shopsafe', 'dipside', 'synthoil', 'brakeparts', 'tirefix', 'buyplan', 'wipers'];
   function find(text, unit) {
     text = String(text || '');
     for (var i = 0; i < FIRST.length; i++) {
