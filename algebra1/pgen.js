@@ -4877,6 +4877,131 @@
     return '<figure class="pgs"><div class="pgi"><img src="img/' + s.src + '" alt="' + escH(alt).replace(/"/g, '&quot;') + '" width="1200" height="800" loading="lazy" onerror="var f=this.closest(\'.pgs\');if(f)f.style.display=\'none\'">' + svg + '<div aria-hidden="true">' + h + '</div></div>' +
       (o.note && !(td && /not to scale/i.test(o.note)) ? '<figcaption class="pgn">' + o.note + '</figcaption>' : '') + '</figure>';
   }
+  /* ================= zip 47 (2026-12-16): ball-throw-up, ball-from-balcony, water-balloon-launcher. Idealized height models, a = 5 (about g/2 in m/s²). The other five zip-47 pictures duplicate scenes already here, so they were not swapped in. ================= */
+  (function () {
+    var IDEAL = 'Made-up numbers. The model ignores air, and the photo is not to scale.';
+    function pic(id, alt, R) { scene(id, 'real/' + id + '.jpg', alt, R); }
+    pic('ball-throw-up', 'A teen on a beach tosses an orange ball straight up into a clear sky.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('ball-from-balcony', 'A teen on an apartment balcony tosses an orange ball out over the lawn.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('water-balloon-launcher', 'Three students use a wooden launcher to send a blue water balloon into the air over a field.', { card: ['p', 50, 94, 84, 3.6] });
+    function sec(x) { return N(x) + (x === 1 ? ' second' : ' seconds'); }
+    function mt(x) { return N(x) + (x === 1 ? ' meter' : ' meters'); }
+    function hq(b, c) { return 'h = −5t² + ' + b + 't' + (c ? ' + ' + c : ''); }
+    function pick3(ans, pool, f) { var seen = {}, out = []; seen[f(ans)] = 1; pool.forEach(function (p) { var k = f(p[0]); if (!seen[k]) { seen[k] = 1; out.push([k, p[1]]); } }); return out.slice(0, 3); }
+    var BC = [[10, 1], [20, 1], [20, 2], [30, 1], [30, 2], [10, 2]];
+    function peak(b, c) { return c + b * b / 20; }
+    function hAt(b, c, t) { return c + b * t - 5 * t * t; }
+
+    T('b47-u1', ['ball-throw-up'], '8.1', 1, function (r) {
+      var k = r.p(BC), b = k[0], c = k[1], t = b / 10;
+      return { v: { b: b, c: c }, q: 'A ball is tossed straight up. Its height in meters after t seconds is ' + hq(b, c) + '. How many seconds until it is at its highest point?', ov: { card: hq(b, c) }, note: IDEAL,
+        a: sec(t), why: 'The top is at t = b ÷ (2 × 5) = ' + b + ' ÷ 10 = ' + t + '.',
+        w: pick3(t, [[b / 5, 'Divide by 2a = 10, not by 5.'], [peak(b, c), 'That is the height at the top, in meters.'], [b / 20, 'Divide by 10, not by 20.']], sec),
+        h: 'The top is at t = −b ÷ (2a), and a = −5.', sol: ['a = −5 and b = ' + b + '.', 't = −' + b + ' ÷ (2 × −5) = ' + b + ' ÷ 10.', 't = ' + t + ' seconds.'] };
+    });
+    T('b47-u2', ['ball-throw-up'], '8.1', 2, function (r) {
+      var k = r.p(BC), b = k[0], c = k[1], t = b / 10, H = peak(b, c);
+      return { v: { b: b, c: c }, q: 'A ball is tossed straight up. Its height in meters after t seconds is ' + hq(b, c) + '. How high does it go?', ov: { card: hq(b, c) }, note: IDEAL,
+        a: mt(H), why: 'The top is at t = ' + t + '. Then h = −5(' + N(t * t) + ') + ' + b + '(' + t + ')' + (c ? ' + ' + c : '') + ' = ' + N(H) + '.',
+        w: pick3(H, [[t, 'That is the time at the top, in seconds.'], [c + b * t, 'Don’t forget the −5t² part.'], [H - c, 'Add the starting height, ' + c + '.']], mt),
+        h: 'Find the time at the top first, then put it in the formula.', sol: ['Top at t = ' + b + ' ÷ 10 = ' + t + '.', 'h = −5(' + N(t * t) + ') + ' + b + '(' + t + ') + ' + c + '.', 'h = ' + N(H) + ' meters.'] };
+    });
+    T('b47-u3', ['ball-throw-up'], '8.2', 1, function (r) {
+      var k = r.p(BC), b = k[0], c = k[1], t = r.i(1, b / 5 - 1), h = hAt(b, c, t);
+      return { v: { b: b, c: c, t: t }, q: 'A ball follows ' + hq(b, c) + ' meters. How high is it after ' + t + (t === 1 ? ' second?' : ' seconds?'), ov: { card: hq(b, c) }, note: IDEAL,
+        a: mt(h), why: 'h = −5(' + t * t + ') + ' + b + '(' + t + ') + ' + c + ' = ' + N(h) + '.',
+        w: pick3(h, [[c + b * t - 5 * t, 'Square the ' + t + ' first: t² = ' + t * t + '.'], [25 * t * t + b * t + c, 'Square only the ' + t + '. The −5 is not squared.'], [h - c, 'Add the starting height, ' + c + '.'], [c + b * t + 5 * t * t, 'The t² term is negative.']], mt),
+        h: 'Put t = ' + t + ' into the formula. Square first.', sol: ['t² = ' + t * t + '.', '−5 × ' + t * t + ' = ' + -5 * t * t + '.', b + ' × ' + t + ' = ' + b * t + '.', -5 * t * t + ' + ' + b * t + ' + ' + c + ' = ' + N(h) + '.'] };
+    });
+    T('b47-u4', ['ball-throw-up'], '8.1', 2, function (r) {
+      var v = r.i(2, 4), d = r.i(1, v - 1), t = v - d;
+      return { v: { v: v, t: t }, q: 'A tossed ball reaches its highest point at ' + v + ' seconds. At ' + t + (t === 1 ? ' second' : ' seconds') + ' it is rising past a certain height. When is it at that same height on the way down?', ov: { card: 'Top at ' + v + ' s' }, note: IDEAL,
+        a: sec(2 * v - t), why: 'The path is a mirror image around the top. ' + t + ' is ' + d + ' before ' + v + ', so go ' + d + ' after: ' + (2 * v - t) + '.',
+        w: pick3(2 * v - t, [[t, 'That is the time it was there on the way up.'], [v + t, 'Count the distance from the top: ' + d + ' after ' + v + '.'], [2 * v, 'That is when it lands (if it started at the ground).'], [2 * t, 'Use the mirror around ' + v + '.']], sec),
+        h: 'How far before the top is ' + t + ' seconds?', sol: ['The top is at ' + v + ' seconds.', t + ' is ' + d + ' before the top.', 'The same height is ' + d + ' after it: ' + v + ' + ' + d + ' = ' + (2 * v - t) + '.'] };
+    });
+    T('b47-u5', ['ball-throw-up'], '8.3', 2, function (r) {
+      var T2 = r.i(2, 8);
+      return { v: { T: T2 }, q: 'A simplified model for a toss from the ground is h = −5t(t − ' + T2 + '). At what times is the ball at ground level?', ov: { card: 'h = −5t(t − ' + T2 + ')' }, note: IDEAL,
+        a: '0 and ' + sec(T2), why: 'h = 0 when t = 0 (the toss) or t − ' + T2 + ' = 0 (the landing, t = ' + T2 + ').',
+        w: [['0 and −' + sec(T2), 'Time can’t be negative. Solve t − ' + T2 + ' = 0.'], [sec(T2) + ' only', 'It is also at ground level at t = 0, the moment of the toss.'], ['0 and ' + sec(T2 / 2), 'That is the time at the top, halfway.']],
+        h: 'Set each factor equal to 0.', sol: ['−5t(t − ' + T2 + ') = 0.', 't = 0 or t − ' + T2 + ' = 0.', 't = 0 or t = ' + T2 + '.'] };
+    });
+    var BAL = [[2, 1], [3, 1], [3, 2], [4, 1], [4, 2], [5, 2]];
+    function balc(r) { var k = r.p(BAL), rr = k[0], s = k[1]; return { r: rr, s: s, b: 5 * (rr - s), c: 5 * rr * s }; }
+    T('b47-b1', ['ball-from-balcony'], '8.3', 2, function (r) {
+      var o = balc(r), b = o.b, c = o.c;
+      return { v: { r: o.r, s: o.s }, q: 'A ball is tossed from a balcony. Its height in meters after t seconds is ' + hq(b, c) + '. The roots are t = ' + o.r + ' and t = −' + o.s + '. When does the ball reach the ground?', ov: { card: hq(b, c) }, note: IDEAL,
+        a: sec(o.r), why: 'The ground is h = 0. The roots are ' + o.r + ' and −' + o.s + '. Time can’t be negative, so keep ' + o.r + '.',
+        w: pick3(o.r, [[-o.s, 'Time can’t be negative.'], [o.r + o.s, 'Use the root itself, not the sum.'], [c / 5, 'That is r × s, the roots multiplied.'], [o.s, 'That root is −' + o.s + ', and it isn’t a real time.']], sec),
+        h: 'Ground level means h = 0. Which root makes sense for time?', sol: ['Set h = 0: the roots are t = ' + o.r + ' and t = −' + o.s + '.', 'Negative time is before the toss.', 'The ball lands at t = ' + o.r + ' seconds.'] };
+    });
+    T('b47-b2', ['ball-from-balcony'], '8.4', 1, function (r) {
+      var t = r.i(1, 3), H = 5 * t * t;
+      return { v: { H: H }, q: 'A ball is dropped from rest at a height of ' + H + ' meters. Its height is h = ' + H + ' − 5t². When does it reach the ground?', ov: { card: 'h = ' + H + ' − 5t²' }, note: IDEAL,
+        a: sec(t), why: 'Set ' + H + ' − 5t² = 0, so t² = ' + H / 5 + ' and t = ' + t + '.',
+        w: pick3(t, [[H / 5, 'That is t². Take the square root.'], [H / 10, 'Divide by 5, then take the square root.'], [2 * t, 'The square root of ' + H / 5 + ' is ' + t + ', not ' + 2 * t + '.'], [H, 'That is the starting height.']], sec),
+        h: 'Set h = 0 and solve for t².', sol: [H + ' − 5t² = 0.', '5t² = ' + H + ', so t² = ' + H / 5 + '.', 't = ' + t + ' seconds.'] };
+    });
+    T('b47-b3', ['ball-from-balcony'], '8.2', 1, function (r) {
+      var o = balc(r), t = r.i(1, o.r - 1), h = hAt(o.b, o.c, t);
+      return { v: { b: o.b, c: o.c, t: t }, q: 'A ball is tossed from a balcony: ' + hq(o.b, o.c) + ' meters. How high is the ball above the ground after ' + t + (t === 1 ? ' second?' : ' seconds?'), ov: { card: hq(o.b, o.c) }, note: IDEAL,
+        a: mt(h), why: 'h = −5(' + t * t + ') + ' + o.b + '(' + t + ') + ' + o.c + ' = ' + N(h) + '.',
+        w: pick3(h, [[o.c + o.b * t + 5 * t * t, 'The t² term is negative.'], [h - o.c, 'Add the balcony height, ' + o.c + '.'], [o.c + o.b * t - 5 * t, 'Square the ' + t + ' first.'], [o.c, 'That is the height at t = 0.']], mt),
+        h: 'Put in t = ' + t + '. Square first.', sol: [-5 * t * t + ' + ' + o.b * t + ' + ' + o.c + '.', 'h = ' + N(h) + ' meters.'] };
+    });
+    T('b47-b4', ['ball-from-balcony'], '8.1', 3, function (r) {
+      var k = r.p([[3, 1], [4, 1], [4, 2], [5, 1], [5, 2]]), b = 5 * (k[0] - k[1]), c = 5 * k[0] * k[1], up = b * b / 20;
+      return { v: { b: b, c: c }, q: 'A ball is tossed up from a balcony: ' + hq(b, c) + ' meters. How many meters above the balcony does it rise?', ov: { card: hq(b, c) }, note: IDEAL,
+        a: mt(up), why: 'The top is at t = ' + b + ' ÷ 10 = ' + N(b / 10) + '. The rise above the start is b² ÷ 20 = ' + N(up) + '.',
+        w: pick3(up, [[c + up, 'That is the height above the ground. Subtract the balcony height, ' + c + '.'], [b / 10, 'That is the time at the top, in seconds.'], [b * b / 10, 'Divide by 20, not by 10.'], [b * b / 5, 'Divide by 20, not by 5.']], mt),
+        h: 'The top is at t = b ÷ 10. Find the height there, then subtract ' + c + '.', sol: ['Top at t = ' + b + ' ÷ 10 = ' + N(b / 10) + '.', 'h = ' + N(c + up) + ' meters above the ground.', N(c + up) + ' − ' + c + ' = ' + N(up) + ' meters above the balcony.'] };
+    });
+    T('b47-b5', ['ball-from-balcony'], '8.3', 2, function (r) {
+      var o = balc(r);
+      return { v: { r: o.r, s: o.s }, q: 'A ball is released from a balcony. Its height is h = −5(t − ' + o.r + ')(t + ' + o.s + ') meters. When does it hit the ground?', ov: { card: 'h = −5(t − ' + o.r + ')(t + ' + o.s + ')' }, note: IDEAL,
+        a: sec(o.r), why: 'h = 0 when t = ' + o.r + ' or t = −' + o.s + '. Keep the positive time: ' + o.r + '.',
+        w: pick3(o.r, [[-o.r, 'Time can’t be negative, and t − ' + o.r + ' = 0 gives t = ' + o.r + '.'], [o.s, 'The factor t + ' + o.s + ' gives t = −' + o.s + ', which isn’t a real time.'], [o.r + o.s, 'Each factor gives its own answer. Don’t add them.'], [5 * o.r, 'The −5 in front is not a time.']], sec),
+        h: 'Set each factor equal to 0.', sol: ['t − ' + o.r + ' = 0 gives t = ' + o.r + '.', 't + ' + o.s + ' = 0 gives t = −' + o.s + '.', 'Negative time is before the toss. Keep t = ' + o.r + ' seconds.'] };
+    });
+    T('b47-w1', ['water-balloon-launcher'], '8.1', 2, function (r) {
+      var k = r.p(BC), b = k[0], c = k[1], H = peak(b, c);
+      return { v: { b: b, c: c }, q: 'A water balloon follows ' + hq(b, c) + ' meters after launch. What is its greatest height?', ov: { card: hq(b, c) }, note: IDEAL,
+        a: mt(H), why: 'The top is at t = ' + b + ' ÷ 10 = ' + N(b / 10) + '. There h = ' + N(H) + '.',
+        w: pick3(H, [[b / 10, 'That is the time at the top, in seconds.'], [c + b * b / 10, 'The top is at t = ' + b + ' ÷ 10, not ' + b + ' ÷ 5.'], [H - c, 'Add the starting height, ' + c + '.']], mt),
+        h: 'Find t = −b ÷ (2a). Put it in the formula.', sol: ['t = ' + b + ' ÷ 10 = ' + N(b / 10) + '.', 'h = −5(' + N(b * b / 100) + ') + ' + b + '(' + N(b / 10) + ') + ' + c + '.', 'h = ' + N(H) + ' meters.'] };
+    });
+    T('b47-w2', ['water-balloon-launcher'], '8.3', 2, function (r) {
+      var T2 = r.i(2, 6);
+      return { v: { T: T2 }, q: 'A balloon launched from the ground has height h = −5t² + ' + 5 * T2 + 't meters. When does it come back down?', ov: { card: 'h = −5t² + ' + 5 * T2 + 't' }, note: IDEAL,
+        a: sec(T2), why: 'Factor: −5t(t − ' + T2 + ') = 0. So t = 0 (launch) or t = ' + T2 + ' (landing).',
+        w: pick3(T2, [[T2 / 2, 'That is the time at the top, halfway.'], [5 * T2, 'That is the number in front of t. Factor it out.'], [0, 'That is the launch.'], [T2 * T2, 'Factor out −5t: ' + 5 * T2 + ' ÷ 5 = ' + T2 + '.']], sec),
+        h: 'Factor out −5t.', sol: ['−5t² + ' + 5 * T2 + 't = 0.', '−5t(t − ' + T2 + ') = 0.', 't = 0 or t = ' + T2 + '.', 'It lands at ' + T2 + ' seconds.'] };
+    });
+    T('b47-w3', ['water-balloon-launcher'], '8.2', 2, function (r) {
+      var k = r.p([[0.5, 4, 8], [0.5, 6, 8], [0.25, 8, 6], [0.25, 4, 4]]), a = k[0], v = k[1], H = k[2], d = a === 0.5 ? r.p([2, 4]) : r.p([2, 4]), x = v - d, y = H - a * d * d;
+      if (y < 0) { d = 2; x = v - d; y = H - a * d * d; }
+      return { v: { a: a, v: v, H: H, x: x }, q: 'The balloon’s path is y = −' + a + '(x − ' + v + ')² + ' + H + ', with x and y in meters. How high is it when x = ' + x + '?', ov: { card: 'y = −' + a + '(x − ' + v + ')² + ' + H }, note: IDEAL,
+        a: mt(y), why: 'x − ' + v + ' = ' + (x - v) + ', and (' + (x - v) + ')² = ' + d * d + '. y = ' + H + ' − ' + a + ' × ' + d * d + ' = ' + N(y) + '.',
+        w: pick3(y, [[H, 'That is the highest point, at x = ' + v + '.'], [H + a * d * d, 'The negative sign in front makes it go down.'], [H - a * d, 'Square the ' + (x - v) + ' first.'], [H - a * (x + v) * (x + v), 'Use x − ' + v + ', not x + ' + v + '.']], mt),
+        h: 'Work out x − ' + v + ' first, then square it.', sol: ['x − ' + v + ' = ' + x + ' − ' + v + ' = ' + (x - v) + '.', '(' + (x - v) + ')² = ' + d * d + '.', 'y = −' + a + '(' + d * d + ') + ' + H + ' = ' + N(y) + ' meters.'] };
+    });
+    T('b47-w4', ['water-balloon-launcher'], '8.3', 2, function (r) {
+      var s = r.p([8, 12, 16, 20]);
+      return { v: { s: s }, q: 'A simplified balloon path is y = −0.25x(x − ' + s + '), with x and y in meters. How far from the launcher does it land?', ov: { card: 'y = −0.25x(x − ' + s + ')' }, note: IDEAL,
+        a: mt(s), why: 'It is on the ground when y = 0: x = 0 (the launch) or x − ' + s + ' = 0 (the landing, x = ' + s + ').',
+        w: pick3(s, [[s / 2, 'That is the distance to the highest point, halfway.'], [0.25 * s, 'That is the number multiplied in front. Set each factor to 0.'], [2 * s, 'The factor x − ' + s + ' gives x = ' + s + '.'], [0, 'That is the launch.']], mt),
+        h: 'Set y = 0. Each factor can be 0.', sol: ['−0.25x(x − ' + s + ') = 0.', 'x = 0 or x = ' + s + '.', 'It lands ' + s + ' meters away.'] };
+    });
+    T('b47-w5', ['water-balloon-launcher'], '8.2', 3, function (r) {
+      var k = r.p([[5, -2], [7, -2], [9, -2], [9, -4], [11, -4]]), h0 = r.i(1, 3), d1 = k[0], kk = k[1], h1 = h0 + d1, h2 = h1 + d1 + kk, h3 = h2 + d1 + 2 * kk;
+      return { v: { h0: h0, d1: d1, k: kk }, q: 'Heights of a balloon, measured at equal time steps, are ' + h0 + ', ' + h1 + ', and ' + h2 + ' meters. The second differences are constant at ' + N(kk) + '. What is the next height?', ov: { card: h0 + ', ' + h1 + ', ' + h2 + ' m' }, note: IDEAL,
+        a: mt(h3), why: 'First differences: ' + d1 + ', ' + (d1 + kk) + '. Each is ' + Math.abs(kk) + ' less than the one before, so the next is ' + (d1 + 2 * kk) + '. ' + h2 + ' + ' + (d1 + 2 * kk) + ' = ' + h3 + '.',
+        w: pick3(h3, [[h2 + d1 + kk, 'The first differences are not constant. Subtract ' + Math.abs(kk) + ' once more.'], [h2 + d1, 'That uses the first difference from the start.'], [h2 + d1 + 2 * kk + Math.abs(kk), 'The differences go down by ' + Math.abs(kk) + ' each time, not up.'], [h2 - (d1 + 2 * kk), 'Add the next first difference, don’t subtract it.']], mt),
+        h: 'Find the first differences, then continue their pattern.', sol: [h1 + ' − ' + h0 + ' = ' + d1 + '; ' + h2 + ' − ' + h1 + ' = ' + (d1 + kk) + '.', 'The next first difference is ' + (d1 + kk) + ' + (' + kk + ') = ' + (d1 + 2 * kk) + '.', h2 + ' + ' + (d1 + 2 * kk) + ' = ' + h3 + ' meters.'] };
+    });
+  })();
+
   G.scenes = SC;
   G.pgen = { list: TP, scenes: SC, active: active, inst: inst, html: sceneHTML, byLesson: function (t) { return TP.filter(function (tp) { return tp.t === t && active(tp); }); }, get: function (id) { return TP.filter(function (tp) { return tp.id === id; })[0]; }, _f: { M: M, N: N, lin: lin, poly: poly, rnd: rnd, rng: rng } };
 })();
