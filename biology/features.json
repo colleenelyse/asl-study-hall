@@ -514,6 +514,17 @@
    "match": [
     "lessons123"
    ]
+  },
+  {
+   "id": "u23.cards123",
+   "name": "Flashcards and Order the Steps: Units 1 to 3",
+   "short": "Cards 1-3",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "cards123"
+   ]
   }
  ]
 }
