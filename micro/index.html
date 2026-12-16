@@ -12,10 +12,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AP Micro">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="../kit/groups.css?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
 <style>
 
-:root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--good:#3ecf8e;--goodbg:rgba(62,207,142,.14);--goodink:#b6f5d6;--bad:#f2668b;--badbg:rgba(242,102,139,.14);--badink:#ffd0dc}
+:root{color-scheme:dark;--k-line:var(--line);--k-accent:var(--blue);--k-accent-ink:#06223a;--k-accent-soft:rgba(74,176,245,.16);--k-surface:var(--card);--k-surface2:var(--card2);--k-ink:var(--ink);--k-mute:var(--mute);--k-radius:14px;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--good:#3ecf8e;--goodbg:rgba(62,207,142,.14);--goodink:#b6f5d6;--bad:#f2668b;--badbg:rgba(242,102,139,.14);--badink:#ffd0dc}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -26,6 +27,7 @@ header img{width:58px;height:58px;border-radius:12px}
 header h1{font-size:26px;margin:0;line-height:1.1}
 header .sub{font-size:14px;color:var(--mute)}
 main{max-width:1040px;margin:0 auto;padding:16px}
+.label{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}.label.sec{margin:20px 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
 .card.inner{background:var(--card2);margin:12px 0}
 h2{margin:0;font-size:24px}h3{margin:14px 0 8px}
@@ -314,6 +316,7 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 <footer>Practice only: your answers and scores stay on this device. Questions are our own, written to match the AP Microeconomics course outline.</footer>
 <p class="for-teachers" style="text-align:center;margin:12px 16px 28px;font-size:15px;color:inherit;opacity:.9"><a href="teachers.html" style="color:inherit;text-decoration:underline">For teachers: a one-page guide to using this site in class</a></p>
 <script src="../kit/voice.js?v=1"></script>
+<script src="../kit/groups.js?v=2"></script>
 <script src="../podcast/player.js?v=2"></script>
 <script src="podcast.js"></script>
 <script src="graphs.js"></script>
@@ -342,7 +345,7 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 <script src="../kit/arcade.js?v=3"></script>
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/printtest.js?v=3"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 <script src="../kit/scratch.js?v=4"></script>
 <script src="../kit/contact.js?v=2" data-site="AP Microeconomics" defer></script>
 </body>
