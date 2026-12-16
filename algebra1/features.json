@@ -1150,6 +1150,17 @@
    ]
   },
   {
+   "id": "games.studio",
+   "name": "Game: Level Up Studio (class version)",
+   "short": "Level Up Studio (class)",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-15",
+   "match": [
+    "class/studio"
+   ]
+  },
+  {
    "id": "studio",
    "name": "Game: Level Up Studio (build a video game with math)",
    "short": "Level Up Studio",

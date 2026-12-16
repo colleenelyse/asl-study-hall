@@ -713,6 +713,50 @@
     showBoard: function (it, el, G) { mcShow(el, sOrder(it).indexOf(0)); },
     pad: function (q, el, send, mine) { q.pre = '<div class="small mute">' + esc(q.hd) + ' · ' + esc(q.st) + '</div>';
       mcPad(q, el, send, mine, q.last ? [{ key: 'b', title: '💡 Big idea (optional): right wins it, wrong loses it', def: 0, opts: [[0, 'Skip'], [100, '$100'], [200, '$200']] }] : null); } };
+  // =====================================================================================================
+  // 🎮 LEVEL UP STUDIO, class version (2026-12-15; rules in dev/level-up-studio-plan.html, "Class version (teams)"): every team is a
+  // studio building one game. Each round is one job (Map Maker, The Jump, XP Curve, Loot Drops, The Shop, Review Day, Speedrun).
+  // A team's job score is the SHARE of its members who get it right. One surprise "crunch time" round is worth double.
+  // After the last round, every game launches together: stars per job feed launch() in studio.js, and the event cards flip on the projector.
+  // Same decision as the other class games: everyone in the room sees the same task each round (not a different task per student).
+  // =====================================================================================================
+  var STUDIO_ADJ = ['Super', 'Pixel', 'Turbo', 'Mega', 'Cosmic', 'Neon', 'Tiny', 'Brave', 'Hyper', 'Lucky'], STUDIO_NOUN = ['Bit', 'Jump', 'Quest', 'Dash', 'Leap', 'Bounce', 'Run', 'Adventure', 'Escape', 'Climb'], STUDIO_TASKS = {};
+  function stTask(it) { var key = it.kid + ':' + it.seed; if (!STUDIO_TASKS[key]) { var S = window.A1STUDIO, r = S.R(it.seed), t = null, k = 0; while (!t && k++ < 400) t = S.KINDS[it.kid].gen(r); STUDIO_TASKS[key] = t; } return STUDIO_TASKS[key]; }
+  function stOrder(it) { return window.A1STUDIO.R(it.seed + 77).sh([0, 1, 2, 3]); }
+  function stJob(id) { return window.A1STUDIO.JOBS.filter(function (j) { return j.id === id; })[0]; }
+  function stStars(avg) { return avg >= 0.8 ? 3 : avg >= 0.5 ? 2 : avg >= 0.2 ? 1 : 0; }
+  GAMES.studio = { title: 'Level Up Studio', icon: '🎮', rounds: 7, secs: 60, roundsOpts: [7, 14], group: 'big', lib: 'A1STUDIO', libFile: 'studio.js?v=1',
+    blurb: 'Each team is a game studio. Every round is a job: coordinates, jumps, XP, loot odds, the shop, stats, speed. Then all the games launch together.',
+    how: ['Every team is a game studio building one platformer. Each round is one job on the game.', 'Solve the task on your device. Your team’s job score is the share of its members who get it right, so everybody answer.',
+      'One round is a surprise “crunch time” round that counts double.', 'After the last job, all the games launch at once. Your stars on each job decide the game’s rating, and the launch events can go well or badly.', 'The studio with the most points wins.'],
+    init: function (G) { G.gn = G.score.map(function () { return pick(STUDIO_ADJ) + ' ' + pick(STUDIO_NOUN); }); G.sj = G.score.map(function () { return {}; }); },
+    deck: function (n) { var S = window.A1STUDIO, out = [], dbl = n > 2 ? 1 + Math.floor(Math.random() * (n - 2)) : 0;
+      for (var i = 0; i < n; i++) { var J = S.JOBS[i % S.JOBS.length], kinds = Object.keys(S.KINDS).filter(function (k) { return S.KINDS[k].job === J.id; }), it = null, t = null, tries = 0;
+        while (!t && tries++ < 40) { it = { kid: pick(kinds), seed: 1 + Math.floor(Math.random() * 2000000000), job: J.id, dbl: i === dbl ? 1 : 0, last: i === n - 1 ? 1 : 0 }; t = stTask(it); }
+        out.push(it); }
+      return out; },
+    ask: function (it) { var t = stTask(it), o = stOrder(it), J = stJob(it.job); return { text: t.q, ch: o.map(function (k) { return t.ch[k].t; }), hd: J.icon + ' ' + J.name + ' · ' + J.skill, dbl: it.dbl }; },
+    right: function (it, v) { if (!v || v.a == null) return 0; return stTask(it).ch[stOrder(it)[v.a]].ok ? 1 : 0; },
+    label: function (it, v) { return v && v.a != null ? 'ABCD'[v.a] : ''; },
+    score: function (it, G, st) {
+      var mul = it.dbl ? 2 : 1, pts = st.map(function (s) { return Math.round(100 * s.mult * mul); }), notes = it.dbl ? ['⚡ Crunch time! This round counted double.'] : [];
+      G.sj = G.sj || G.score.map(function () { return {}; });
+      st.forEach(function (s, t) { var a = G.sj[t][it.job] || [0, 0]; G.sj[t][it.job] = [a[0] + s.mult, a[1] + 1]; });
+      if (it.last) {
+        var S = window.A1STUDIO, seed = 1 + Math.floor(Math.random() * 2000000000); G.launch = [];
+        G.score.forEach(function (x, t) { var stars = {}; S.JOBS.forEach(function (j) { var a = G.sj[t][j.id]; stars[j.id] = a && a[1] ? stStars(a[0] / a[1]) : 0; });
+          var L = S.launch(stars, seed + t), bonus = Math.round((L.rating - 1) * 100); pts[t] += bonus; G.launch.push({ r: L.rating, sc: L.score, ev: L.events.map(function (e) { return { i: e.e.icon, t: e.e.t, m: e.msg, d: e.d }; }) });
+          notes.push(TEAMS[t][2] + ' ' + esc(G.gn[t]) + ': ' + L.rating + '★ · ' + L.score + '/100 (+' + bonus + ')'); });
+      }
+      return { pts: pts, note: notes.join(' · ') };
+    },
+    reveal: function (it) { var t = stTask(it), J = stJob(it.job); return { ans: 'Answer ' + 'ABCD'[stOrder(it).indexOf(0)] + ': ' + strip(t.ch[0].t), rule: strip(t.ch[0].why || ''), src: 'Level Up Studio · ' + J.name + ' · ' + J.skill }; },
+    board: function (it, el, G) { var q = this.ask(it), t = stTask(it), sc = ''; try { sc = t.scene(null); } catch (e) {}
+      mcBoard(q, el, '<div class="small mute">' + esc(q.hd) + (it.dbl ? ' · ⚡ crunch time: double points' : '') + '</div><div class="cgsvg" style="max-width:520px;margin:6px auto">' + sc + '</div>'); },
+    showBoard: function (it, el, G) { mcShow(el, stOrder(it).indexOf(0));
+      if (it.last && G.launch) el.insertAdjacentHTML('beforeend', '<div class="cgbig" style="margin-top:10px"><b>🚀 Launch Day</b></div>' + G.launch.map(function (L, t) { return '<div class="fb ok" style="margin:6px 0"><b>' + teamChip(t) + ' · ' + esc(G.gn[t]) + '</b> · ' + L.r + '★ · ' + L.sc + ' / 100<br>' + L.ev.map(function (e) { return e.i + ' ' + esc(e.t) + ': ' + esc(strip(e.m)); }).join('<br>') + '</div>'; }).join('')); },
+    pad: function (q, el, send, mine) { q.pre = '<div class="small mute">' + esc(q.hd) + (q.dbl ? ' · ⚡ double points' : '') + '</div>'; mcPad(q, el, send, mine); } };
+
   function A_EVENT_NOTES(G, pts, notes) {      // one surprise per team after each show, bounded by season.js's list (−$150..+$300), scaled to the class money
     var E = window.A1SEASON.EVENTS;
     pts.forEach(function (p, t) { var e = pick(E), d = Math.round(e.d * 0.75 / 10) * 10; pts[t] += d; notes.push(e.icon + ' ' + TEAMS[t][2] + ' ' + e.t.toLowerCase() + ' ' + (d > 0 ? '+' : '') + sMoney(d)); });
@@ -723,7 +767,7 @@
   }
 
   function gOn(id) { try { return !window.ASLF || !window.ASLF.show || window.ASLF.show('games.' + id) !== false; } catch (e) { return true; } }      // Teacher Portal: a closed game leaves the menus
-  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['code', 'tug', 'match']], ['big', '🎲 Strategy games', ['cross', 'doctor', 'launch', 'season']], ['skill', '🧗 Skill game', ['climb']]];
+  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['code', 'tug', 'match']], ['big', '🎲 Strategy games', ['cross', 'doctor', 'launch', 'season', 'studio']], ['skill', '🧗 Skill game', ['climb']]];
 
 
 
@@ -1076,7 +1120,7 @@
   // no timer, no room and nothing sent anywhere. The player is a team of one, so team rules (bets, bids, claims) still work.
   // Best scores stay on this device (SOLOK).
   // =====================================================================================================
-  var SOLOK = 'aslcool-algebra1-solo', SOLO_SKIP = { season: 1 };
+  var SOLOK = 'aslcool-algebra1-solo', SOLO_SKIP = { season: 1, studio: 1 };
   var SOLO_NOTE = { tug: 'You pull for Red every round. Stretch rounds pull double.', launch: 'One ball each round. Exact markers score more; the big net is safer.', cross: 'Type the crossing point, then choose Safe or All in before you check.', climb: 'Bank often to keep your points safe, or keep climbing for bigger ones.', doctor: 'Find the first line that goes wrong, or say it has no mistake.' };
   function soloBest() { try { return JSON.parse(localStorage.getItem(SOLOK) || '{}'); } catch (e) { return {}; } }
   function soloIds() { var out = []; GROUPS.forEach(function (gr) { gr[2].forEach(function (id) { if (!SOLO_SKIP[id] && gOn(id)) out.push(id); }); }); return out; }
