@@ -7,6 +7,11 @@
   var K = KFORM.K, C = KFORM.C, num = KFORM.num, par = K.par, frac = K.frac, F = GEO.formulas, D = Math.PI / 180;
   function I(s) { return '<i>' + s + '</i>'; }
   function aLab(cx, cy, r, a1, a2, cap) { var ang = a2 - a1, dl = Math.min(cap || 999, Math.max(r + 14, 22 / Math.sin(ang * D / 2))); return K.at(cx, cy, dl, (a1 + a2) / 2); }
+  function fit(pts, W, H, pad) {
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var s = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - 2 * pad) / (y1 - y0 || 1));
+    return { s: s, P: function (p) { return [(W - (x1 - x0) * s) / 2 + (p[0] - x0) * s, (H - (y1 - y0) * s) / 2 + (y1 - p[1]) * s]; } };
+  }
   function planeBox(W, H, xs, ys, minSpan) {
     var x0 = Math.min.apply(null, xs.concat([0])) - 1, x1 = Math.max.apply(null, xs.concat([0])) + 1, y0 = Math.min.apply(null, ys.concat([0])) - 1, y1 = Math.max.apply(null, ys.concat([0])) + 1;
     while (x1 - x0 < minSpan) { x1++; if (x1 - x0 < minSpan) x0--; } while (y1 - y0 < minSpan) { y1++; if (y1 - y0 < minSpan) y0--; }
@@ -24,13 +29,14 @@
 
   /* ---------- Angle Addition ---------- */
   function addBuild(n) {
-    var W = 360, H = 290, O = [50, 262], L = 200, svg = '', t = n.A1 + n.B1, r = 38;
+    var W = 360, H = 300, svg = '', t = n.A1 + n.B1, r = 34, f = fit([[0, 0], [1, 0], [Math.cos(n.B1 * D), Math.sin(n.B1 * D)], [Math.cos(t * D), Math.sin(t * D)]], W, H, 40), O = f.P([0, 0]), L = f.s;
     [0, n.B1, t].forEach(function (a) { var q = K.at(O[0], O[1], L, a); svg += K.line(O[0], O[1], q[0], q[1], { stroke: K.INK, w: 3, d: 1 }); });
-    svg += K.wedge(O[0], O[1], r, n.B1, t, { v: 'A1', fop: 0.5 }) + K.wedge(O[0], O[1], r, 0, n.B1, { v: 'B1', fop: 0.5 }) + K.arc(O[0], O[1], 60, 0, t, { v: 'T', w: 3, d: 1 });
-    var q1 = aLab(O[0], O[1], r, n.B1, t, 150), q2 = aLab(O[0], O[1], r, 0, n.B1, 150), qt = K.at(O[0], O[1], 84, t / 2);
+    svg += K.wedge(O[0], O[1], r, n.B1, t, { v: 'A1', fop: 0.5 }) + K.wedge(O[0], O[1], r, 0, n.B1, { v: 'B1', fop: 0.5 });
+    var q1 = aLab(O[0], O[1], r, n.B1, t, L * 0.7), q2 = aLab(O[0], O[1], r, 0, n.B1, L * 0.7), R2 = Math.min(L * 0.78, Math.max(Math.hypot(q1[0] - O[0], q1[1] - O[1]), Math.hypot(q2[0] - O[0], q2[1] - O[1])) + 20), qt = K.at(O[0], O[1], R2 + 22, t / 2);
+    svg += K.arc(O[0], O[1], R2, 0, t, { v: 'T', w: 3, d: 1 });
     svg += K.text(q1[0], q1[1], K.ts(num(n.A1) + '°', { v: 'A1', src: 'A1' }), { size: 16, anchor: 'middle' }) + K.text(q2[0], q2[1], K.ts(num(n.B1) + '°', { v: 'B1', src: 'B1' }), { size: 16, anchor: 'middle' });
     svg += K.text(qt[0] + 6, qt[1], K.ts('', { ans: num(t) + '°', v: 'T', q: '?' }), { size: 17, anchor: 'start' });
-    [['A', t], ['D', n.B1], ['C', 0]].forEach(function (p) { var q = K.at(O[0], O[1], L + 16, p[1]); svg += K.text(q[0] + 2, q[1] + 5, p[0], { size: 18, italic: 1, anchor: 'middle' }); });
+    [['A', t], ['D', n.B1], ['C', 0]].forEach(function (p) { var q = K.at(O[0], O[1], L + 14, p[1]); svg += K.text(q[0] + 2, q[1] + 5, p[0], { size: 18, italic: 1, anchor: 'middle' }); });
     svg += K.text(O[0] - 14, O[1] + 18, 'B', { size: 18, italic: 1, anchor: 'middle' }) + K.dot(O[0], O[1], { r: 4 });
     var alt = 'Angle ABC is split by ray BD into angle ABD, ' + num(n.A1) + ' degrees, and angle DBC, ' + num(n.B1) + ' degrees. The whole angle ABC is unknown.';
     return { svg: K.svg(W, H, svg, alt), W: W, H: H, geo: { O: O, t: t, B1: n.B1 }, alt: alt };
