@@ -5002,6 +5002,271 @@
     });
   })();
 
+  /* ================= zip 48 (2026-12-16): keys-from-window, round-pizza, rooftop-throw, band-candle-sale, three-channels, skate-ramp-points. Photos are illustrations, never measurements. ================= */
+  (function () {
+    var FIC = 'Made-up numbers for practice. The photo is not to scale.';
+    function pic(id, alt, R) { scene(id, 'real/' + id + '.jpg', alt, R); }
+    var CARD = { card: ['p', 50, 94, 84, 3.6] };
+    pic('keys-from-window', 'A person stands on the sidewalk by a brick apartment building. A set of keys falls from an open upper window.', CARD);
+    pic('round-pizza', 'A round pepperoni pizza on a wooden board, seen from above.', CARD);
+    pic('rooftop-throw', 'A teen on a school rooftop throws an orange ball out over a grass field.', CARD);
+    pic('band-candle-sale', 'Two band students in uniforms sell jar candles at a booth. A shopper smells one. A blank white price sign stands at the left.', { plate: ['b', 6.6, 55.5, 16.8, 32, 'w'], card: ['p', 50, 94, 84, 3.6] });
+    pic('three-channels', 'Three teens film videos at home: cooking, painting, and playing guitar.', CARD);
+    pic('skate-ramp-points', 'A wooden half-pipe skate ramp on a park, with chalk dots along the curve.', CARD);
+    function sec(x) { return N(x) + (x === 1 ? ' second' : ' seconds'); }
+    function ft(x) { return N(x) + (x === 1 ? ' foot' : ' feet'); }
+    function p3(ans, pool, f) { var seen = {}, out = []; seen[f(ans)] = 1; pool.forEach(function (p) { var k = f(p[0]); if (!seen[k]) { seen[k] = 1; out.push([k, p[1]]); } }); return out.slice(0, 3); }
+    function sh(r, a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = r.i(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    var L3 = ['A', 'B', 'C'];
+
+    /* ---------- keys from a window: h = H − 16t² ---------- */
+    var KT = [1.5, 2, 2.5, 3, 3.5, 4];
+    T('b48-k1', ['keys-from-window'], '8.4', 1, function (r) {
+      var T2 = r.p(KT), H = 16 * T2 * T2;
+      return { v: { H: H }, q: 'A set of keys slips from a window ' + H + ' feet above the ground. The height model is h = ' + H + ' − 16t². How many seconds until the keys reach the ground?', ov: { card: 'h = ' + H + ' − 16t²' }, note: FIC,
+        a: sec(T2), why: 'Set h = 0: 16t² = ' + H + ', so t² = ' + N(H / 16) + ' and t = ' + T2 + '.',
+        w: p3(T2, [[H / 16, 'That is t². Take the square root.'], [H / 32, 'Divide by 16, then take the square root.'], [2 * T2, 'The square root of ' + N(H / 16) + ' is ' + T2 + '.'], [H, 'That is the starting height, in feet.']], sec),
+        h: 'Set h = 0 and solve for t².', sol: [H + ' − 16t² = 0.', '16t² = ' + H + ', so t² = ' + N(H / 16) + '.', 't = ' + T2 + ' seconds. (Time can’t be negative.)'] };
+    });
+    T('b48-k2', ['keys-from-window'], '8.4', 1, function (r) {
+      var T2 = r.p(KT), H = 16 * T2 * T2, t = r.i(1, Math.floor(T2) ), h = H - 16 * t * t;
+      return { v: { H: H, t: t }, q: 'The height of dropped keys is h = ' + H + ' − 16t² feet. How high are the keys after ' + t + (t === 1 ? ' second?' : ' seconds?'), ov: { card: 'h = ' + H + ' − 16t²' }, note: FIC,
+        a: ft(h), why: '16 × ' + t * t + ' = ' + 16 * t * t + ', and ' + H + ' − ' + 16 * t * t + ' = ' + N(h) + '.',
+        w: p3(h, [[H - 16 * t, 'Square the ' + t + ' first: t² = ' + t * t + '.'], [16 * t * t, 'That is how far they have fallen. Subtract it from ' + H + '.'], [H + 16 * t * t, 'The keys fall, so subtract.'], [(H - 16) * t * t, 'Only t is squared, and 16 is multiplied by it.']], ft),
+        h: 'Square t first, then multiply by 16.', sol: ['t² = ' + t * t + '.', '16 × ' + t * t + ' = ' + 16 * t * t + '.', H + ' − ' + 16 * t * t + ' = ' + N(h) + ' feet.'] };
+    });
+    T('b48-k3', ['keys-from-window'], '8.4', 2, function (r) {
+      var T2 = r.p(KT), H = 16 * T2 * T2, t = r.i(1, Math.floor(T2 - 0.01)), y = H - 16 * t * t;
+      return { v: { H: H, y: y }, q: 'Keys fall from ' + H + ' feet. Their height is h = ' + H + ' − 16t². After how many seconds are the keys ' + N(y) + ' feet above the ground?', ov: { card: 'h = ' + H + ' − 16t²' }, note: FIC,
+        a: sec(t), why: 'Set ' + N(y) + ' = ' + H + ' − 16t²: 16t² = ' + N(H - y) + ', t² = ' + t * t + ', t = ' + t + '.',
+        w: p3(t, [[t * t, 'That is t². Take the square root.'], [(H - y) / 32, 'Divide by 16, then take the square root.'], [2 * t, 'The square root of ' + t * t + ' is ' + t + '.'], [y / 16, 'Subtract from the starting height first: ' + H + ' − ' + N(y) + '.']], sec),
+        h: 'Subtract: ' + H + ' − ' + N(y) + ' tells how far they fell.', sol: [N(y) + ' = ' + H + ' − 16t².', '16t² = ' + N(H - y) + '.', 't² = ' + t * t + ', so t = ' + t + ' seconds.'] };
+    });
+    T('b48-k4', ['keys-from-window'], '8.2', 2, function (r) {
+      var T2 = r.p([3, 3.5, 4]), H = 16 * T2 * T2, a = r.i(0, 1), b = a + r.i(1, 2), rate = -16 * (a + b);
+      return { v: { H: H, a: a, b: b }, q: 'Keys fall with h = ' + H + ' − 16t² feet. What is the average rate of change of the height from ' + a + ' to ' + b + ' seconds?', ov: { card: 'h = ' + H + ' − 16t²' }, note: FIC,
+        a: N(rate) + ' feet per second', why: 'Height at ' + a + ' s: ' + N(H - 16 * a * a) + '. Height at ' + b + ' s: ' + N(H - 16 * b * b) + '. The change is ' + N(-16 * (b * b - a * a)) + ' feet in ' + (b - a) + (b - a === 1 ? ' second' : ' seconds') + '.',
+        w: p3(rate, [[-rate, 'The keys are going down, so the rate is negative.'], [-16 * (b - a), 'Use the heights at ' + a + ' and ' + b + ', then divide by the time.'], [-16 * b, 'Find both heights. Don’t use only the second time.'], [-16 * (b * b - a * a), 'Divide by the number of seconds, ' + (b - a) + '.']], function (x) { return N(x) + ' feet per second'; }),
+        h: 'Find the height at each time. Then change in height ÷ change in time.', sol: ['h(' + a + ') = ' + N(H - 16 * a * a) + '; h(' + b + ') = ' + N(H - 16 * b * b) + '.', 'Change in height: ' + N(-16 * (b * b - a * a)) + '.', N(-16 * (b * b - a * a)) + ' ÷ ' + (b - a) + ' = ' + N(rate) + ' feet per second.'] };
+    });
+    T('b48-k5', ['keys-from-window'], '8.1', 3, function (r) {
+      var T2 = r.p(KT), H = 16 * T2 * T2, A = '0 to ' + N(T2) + ' seconds; 0 to ' + H + ' feet';
+      return { v: { H: H }, q: 'Keys fall with h = ' + H + ' − 16t². From release until they land, what are the domain (time) and the range (height)?', ov: { card: 'h = ' + H + ' − 16t²' }, note: FIC,
+        a: A, why: 'They land when h = 0: t = ' + N(T2) + '. Time runs from 0 to ' + N(T2) + ', and the height goes from ' + H + ' down to 0.',
+        w: [['0 to ' + H + ' seconds; 0 to ' + N(T2) + ' feet', 'Domain is time, range is height. You swapped them.'], ['0 to ' + N(T2) + ' seconds; 0 to ' + N(T2) + ' feet', 'The height starts at ' + H + ', not ' + N(T2) + '.'], ['All real numbers; all real numbers', 'Time can’t be negative, and the keys stop at the ground.']],
+        h: 'Domain: from release to landing. Range: from the ground to the window.', sol: ['Landing: ' + H + ' − 16t² = 0, so t = ' + N(T2) + '.', 'Domain (time): 0 to ' + N(T2) + ' seconds.', 'Range (height): 0 to ' + H + ' feet.'] };
+    });
+
+    /* ---------- round pizza: A = πr² ---------- */
+    T('b48-z1', ['round-pizza'], '8.4', 1, function (r) {
+      var s = r.i(3, 12), k = s * s;
+      return { v: { k: k }, q: 'A round pizza has area ' + k + 'π square inches. Use A = πr² to find its radius and diameter.', ov: { card: 'A = ' + k + 'π in²' }, note: FIC,
+        a: 'Radius ' + s + ' in; diameter ' + 2 * s + ' in', why: 'r² = ' + k + ', so r = ' + s + '. The diameter is 2 × ' + s + ' = ' + 2 * s + '.',
+        w: [['Radius ' + k + ' in; diameter ' + 2 * k + ' in', 'Take the square root of ' + k + '.'], ['Radius ' + 2 * s + ' in; diameter ' + 4 * s + ' in', 'That is the diameter. The radius is half of it.'], ['Radius ' + 2 * s + ' in; diameter ' + s + ' in', 'The diameter is twice the radius.'], ['Radius ' + k / 2 + ' in; diameter ' + k + ' in', 'You have to take a square root.']],
+        h: 'A = πr², so r² = ' + k + '.', sol: ['πr² = ' + k + 'π, so r² = ' + k + '.', 'r = ' + s + ' inches.', 'Diameter = 2 × ' + s + ' = ' + 2 * s + ' inches.'] };
+    });
+    T('b48-z2', ['round-pizza'], '8.4', 2, function (r) {
+      var d = r.p([8, 10, 12, 14, 16, 18]), rr = d / 2, k = rr * rr, ap = rnd(k * Math.PI, 1);
+      return { v: { d: d }, q: 'A round pizza is ' + d + ' inches across (its diameter). What is its area exactly, and to the nearest tenth of a square inch?', ov: { card: d + ' in across' }, note: FIC,
+        a: k + 'π in² ≈ ' + N(ap) + ' in²', why: 'The radius is ' + d + ' ÷ 2 = ' + rr + '. A = π(' + rr + ')² = ' + k + 'π ≈ ' + N(ap) + '.',
+        w: [[d * d + 'π in² ≈ ' + N(rnd(d * d * Math.PI, 1)) + ' in²', 'Use the radius, ' + rr + ', not the diameter.'], [d + 'π in² ≈ ' + N(rnd(d * Math.PI, 1)) + ' in²', 'That is the distance around the edge. Area uses r².'], [rr + 'π in² ≈ ' + N(rnd(rr * Math.PI, 1)) + ' in²', 'Square the radius.'], [2 * k + 'π in² ≈ ' + N(rnd(2 * k * Math.PI, 1)) + ' in²', 'Square the radius. Don’t double it.']],
+        h: 'Find the radius first.', sol: ['r = ' + d + ' ÷ 2 = ' + rr + '.', 'A = π × ' + rr + '² = ' + k + 'π.', k + ' × 3.14159… ≈ ' + N(ap) + ' square inches.'] };
+    });
+    T('b48-z3', ['round-pizza'], '8.4', 2, function (r) {
+      var k = r.p([[10, 15], [10, 20], [6, 9], [8, 12], [8, 24], [12, 18], [5, 10], [10, 25]]), d1 = k[0], d2 = k[1], q = d2 * d2 / (d1 * d1);
+      var f = function (x) { return N(x) + ' times as much'; };
+      return { v: { d1: d1, d2: d2 }, q: 'One pizza is ' + d1 + ' inches across. Another is ' + d2 + ' inches across. How many times as much pizza (area) does the larger one have?', ov: { card: d1 + ' in and ' + d2 + ' in' }, note: FIC,
+        a: f(q), why: 'Area grows with the square of the size: (' + d2 + ' ÷ ' + d1 + ')² = ' + N(d2 / d1) + '² = ' + N(q) + '.',
+        w: p3(q, [[d2 / d1, 'That compares the widths. Area is squared.'], [(d2 / d1) * 2, 'Square the ratio, don’t double it.'], [Math.pow(d2 / d1, 3), 'That is cubed. Area is squared.'], [(d2 - d1), 'Divide, then square: area compares by ratio.']], f),
+        h: 'Divide the diameters, then square.', sol: [d2 + ' ÷ ' + d1 + ' = ' + N(d2 / d1) + '.', N(d2 / d1) + '² = ' + N(q) + '.'] };
+    });
+    T('b48-z4', ['round-pizza'], '8.4', 2, function (r) {
+      var s = r.i(4, 12), k = s * s;
+      return { v: { k: k }, q: 'A pizza board can hold a round pizza with an area of at most ' + k + 'π square inches. What is the greatest diameter the pizza can have?', ov: { card: 'A ≤ ' + k + 'π in²' }, note: FIC,
+        a: N(2 * s) + ' inches', why: 'πr² = ' + k + 'π gives r = ' + s + '. The diameter is 2r = ' + 2 * s + '.',
+        w: p3(2 * s, [[s, 'That is the radius. The diameter is twice as long.'], [k, 'Take the square root of ' + k + '.'], [2 * k, 'Take the square root first, then double.'], [k / 2, 'Take the square root of ' + k + ', then double.']], function (x) { return N(x) + ' inches'; }),
+        h: 'Find r first. Then double it.', sol: ['πr² = ' + k + 'π, so r² = ' + k + '.', 'r = ' + s + '.', 'd = 2 × ' + s + ' = ' + 2 * s + ' inches.'] };
+    });
+    T('b48-z5', ['round-pizza'], '8.4', 3, function (r) {
+      var d = r.p([10, 12, 14, 16, 18]), p = r.p([9, 12, 15, 18, 20]), rr = d / 2, c = rnd(p / (Math.PI * rr * rr), 2);
+      var f = function (x) { return M(rnd(x, 2)) + ' per square inch'; };
+      return { v: { d: d, p: p }, q: 'A ' + d + '-inch pizza costs $' + p + '. What is its price per square inch, to the nearest cent?', ov: { card: d + ' in pizza: $' + p }, note: FIC + ' Prices are made up.',
+        a: f(c), why: 'Area = π(' + rr + ')² ≈ ' + N(rnd(Math.PI * rr * rr, 1)) + ' in². $' + p + ' ÷ ' + N(rnd(Math.PI * rr * rr, 1)) + ' ≈ ' + M(c) + '.',
+        w: p3(c, [[p / (Math.PI * d * d), 'Use the radius, ' + rr + ', not the diameter.'], [p / (Math.PI * d), 'That is the distance around the edge. Use area, πr².'], [p / (rr * rr), 'Area has π in it: A = πr².'], [p / (2 * Math.PI * rr), 'That uses the circumference. Use area.']], f),
+        h: 'Find the area with the radius, then divide the price by it.', sol: ['r = ' + d + ' ÷ 2 = ' + rr + '.', 'A = π × ' + rr * rr + ' ≈ ' + N(rnd(Math.PI * rr * rr, 1)) + ' square inches.', '$' + p + ' ÷ ' + N(rnd(Math.PI * rr * rr, 1)) + ' ≈ ' + M(c) + ' per square inch.'] };
+    });
+
+    /* ---------- rooftop throw: h = −16t² + vt + H ---------- */
+    function hr(v, H) { return 'h = −16t² + ' + v + 't + ' + H; }
+    T('b48-r1', ['rooftop-throw'], '8.5', 2, function (r) {
+      var p = r.i(3, 5), q = r.i(1, 2), v = 16 * (p - q), H = 16 * p * q;
+      return { v: { v: v, H: H, p: p, q: q }, q: 'A ball is thrown up from a rooftop. Its height in feet is ' + hr(v, H) + '. Use the quadratic formula to find when it reaches the ground.', ov: { card: hr(v, H) }, note: FIC,
+        a: sec(p), why: 't = (' + v + ' ± √(' + v + '² + 64 × ' + H + ')) ÷ 32 = (' + v + ' ± ' + (16 * (p + q)) + ') ÷ 32. That gives ' + p + ' and −' + q + '. Time can’t be negative.',
+        w: p3(p, [[-q, 'Time can’t be negative.'], [p - q, 'That is v ÷ 16, not a root.'], [p + q, 'Each root is its own answer. Don’t add them.'], [p * q, 'Use the root, not the roots multiplied.']], sec),
+        h: 'Set h = 0. With a = −16, b = ' + v + ', c = ' + H + '.', sol: ['−16t² + ' + v + 't + ' + H + ' = 0.', 'b² − 4ac = ' + N(v * v) + ' + ' + N(64 * H) + ' = ' + N(v * v + 64 * H) + ', and its square root is ' + 16 * (p + q) + '.', 't = (−' + v + ' ± ' + 16 * (p + q) + ') ÷ (−32): ' + p + ' or −' + q + '.', 'Keep t = ' + p + ' seconds.'] };
+    });
+    T('b48-r2', ['rooftop-throw'], '8.5', 3, function (r) {
+      var v = r.p([20, 24, 36, 40]), H = r.p([30, 45, 50, 60]), D = v * v + 64 * H, s = Math.sqrt(D);
+      if (Math.abs(s - Math.round(s)) < 1e-9) return null;
+      var t = rnd((v + s) / 32, 2);
+      return { v: { v: v, H: H }, q: 'A ball is thrown up from a rooftop: ' + hr(v, H) + ' feet. Use the quadratic formula to find when it hits the ground. Round to the nearest hundredth of a second.', ov: { card: hr(v, H) }, note: FIC,
+        a: sec(t), why: 'b² − 4ac = ' + N(D) + ', and √' + N(D) + ' ≈ ' + N(rnd(s, 3)) + '. t = (' + v + ' + ' + N(rnd(s, 3)) + ') ÷ 32 ≈ ' + N(t) + '.',
+        w: p3(t, [[rnd((v + s) / 16, 2), 'Divide by 2a = 32, not by 16.'], [rnd((s - v) / 32, 2), 'Use the plus sign here: the other root is negative.'], [rnd(s / 32, 2), 'Add b = ' + v + ' first.'], [rnd((v + D) / 32, 2), 'Take the square root of ' + N(D) + ' first.']], sec),
+        h: 'Quadratic formula: a = −16, b = ' + v + ', c = ' + H + '. Keep full digits until the end.', sol: ['b² − 4ac = ' + v + '² + 64 × ' + H + ' = ' + N(D) + '.', '√' + N(D) + ' ≈ ' + N(rnd(s, 3)) + '.', 't = (' + v + ' + ' + N(rnd(s, 3)) + ') ÷ 32 ≈ ' + N(t) + ' seconds (the other root is negative).'] };
+    });
+    T('b48-r3', ['rooftop-throw'], '8.5', 2, function (r) {
+      var v = r.p([16, 32, 48, 64]), H = r.p([20, 48, 60]), top = H + v * v / 64, f = function (x) { return ft(x); };
+      return { v: { v: v, H: H }, q: 'A ball is thrown up from a rooftop: ' + hr(v, H) + ' feet. What is the highest point the ball reaches?', ov: { card: hr(v, H) }, note: FIC,
+        a: f(top), why: 'The top is at t = ' + v + ' ÷ 32 = ' + N(v / 32) + '. There h = ' + N(top) + '.',
+        w: p3(top, [[v / 32, 'That is the time at the top, in seconds.'], [H + v * v / 32, 'The top is at t = ' + v + ' ÷ 32. Put that in the formula.'], [H + v, 'Put the top’s time into the whole formula.'], [H, 'That is the height at release.']], f),
+        h: 'Find t = v ÷ 32. Then put it in the formula.', sol: ['t = ' + v + ' ÷ 32 = ' + N(v / 32) + '.', 'h = −16(' + N(v * v / 1024) + ') + ' + v + '(' + N(v / 32) + ') + ' + H + '.', 'h = ' + N(top) + ' feet.'] };
+    });
+    T('b48-r4', ['rooftop-throw'], '8.5', 3, function (r) {
+      var v = r.p([16, 32, 48, 64]), H = r.p([20, 48, 60]), t = v / 16;
+      return { v: { v: v, H: H }, q: 'A ball is thrown up from a rooftop that is ' + H + ' feet high: ' + hr(v, H) + '. Besides t = 0, when is the ball again at the height of the roof, ' + H + ' feet?', ov: { card: hr(v, H) }, note: FIC,
+        a: sec(t), why: 'Set h = ' + H + ': −16t² + ' + v + 't = 0, so −16t(t − ' + t + ') = 0. Then t = 0 or t = ' + t + '.',
+        w: p3(t, [[v / 32, 'That is the time at the top, halfway.'], [v / 8, 'Divide by 16, not 8.'], [v, 'Divide by 16: −16t(t − ?) = 0.'], [H / 16, 'That makes the ball land on the ground, not return to the roof.']], sec),
+        h: 'Subtract ' + H + ' from both sides. Then factor out −16t.', sol: ['−16t² + ' + v + 't + ' + H + ' = ' + H + '.', '−16t² + ' + v + 't = 0.', '−16t(t − ' + t + ') = 0.', 't = 0 or t = ' + t + ' seconds.'] };
+    });
+    T('b48-r5', ['rooftop-throw'], '8.5', 3, function (r) {
+      var v = r.p([16, 32, 48, 64]), H = r.p([20, 48, 60]), top = H + v * v / 64, hit = r.i(0, 1), tg = hit ? top - r.p([2, 4, 6]) : top + r.p([2, 4, 6]), wrongTop = H + v, f = function (yes, x) { return (yes ? 'Yes' : 'No') + ': the top is ' + N(x) + ' feet'; };
+      if (tg <= 0 || wrongTop === top) return null;
+      return { v: { v: v, H: H, tg: tg }, q: 'A ball is thrown up from a rooftop: ' + hr(v, H) + ' feet. Can the ball ever reach ' + tg + ' feet? Find its highest point to decide.', ov: { card: hr(v, H) }, note: FIC,
+        a: f(hit, top), why: 'The top is at t = ' + v + ' ÷ 32, where h = ' + N(top) + ' feet. ' + (hit ? tg + ' is below that, so yes.' : tg + ' is above that, so no.'),
+        w: [[f(!hit, top), 'Compare ' + tg + ' with ' + N(top) + ' again.'], [f(hit, wrongTop), 'Put t = ' + v + ' ÷ 32 into the formula to find the top.'], [f(!hit, wrongTop), 'Put t = ' + v + ' ÷ 32 into the formula to find the top.']],
+        h: 'Find the highest point: t = v ÷ 32, then h at that time.', sol: ['t = ' + v + ' ÷ 32 = ' + N(v / 32) + '.', 'h = ' + N(top) + ' feet at the top.', tg + (hit ? ' is less than ' : ' is more than ') + N(top) + ': ' + (hit ? 'yes' : 'no') + '.'] };
+    });
+
+    /* ---------- band candle sale ---------- */
+    T('b48-c1', ['band-candle-sale'], '1.1', 1, function (r) {
+      var n = r.i(20, 60), p = r.p([10, 12, 14, 15]), c = r.p([4, 5, 6]), f = r.p([30, 40, 60]), P = (p - c) * n - f;
+      return { v: { n: n, p: p, c: c, f: f }, q: 'The band sells ' + n + ' candles at $' + p + ' each. Each candle cost the band $' + c + ', and the booth fee is $' + f + '. What is the band’s profit?', ov: { plate: '$' + p + ' each' }, note: FIC,
+        a: M(P), why: 'Each candle earns $' + p + ' − $' + c + ' = $' + (p - c) + '. ' + n + ' × $' + (p - c) + ' = ' + M((p - c) * n) + '. Subtract the fee: ' + M(P) + '.',
+        w: p3(P, [[p * n - f, 'Subtract what the candles cost, too.'], [(p - c) * n, 'Subtract the booth fee, $' + f + '.'], [p * n, 'That is the money taken in. Profit subtracts the costs.'], [(p - c) * n + f, 'The fee is a cost. Subtract it.']], M),
+        h: 'Profit = money in − money out.', sol: ['Money in: ' + n + ' × $' + p + ' = ' + M(n * p) + '.', 'Candle cost: ' + n + ' × $' + c + ' = ' + M(n * c) + '. Booth fee: $' + f + '.', M(n * p) + ' − ' + M(n * c) + ' − $' + f + ' = ' + M(P) + '.'] };
+    });
+    T('b48-c2', ['band-candle-sale'], '6.3', 2, function (r) {
+      var p = r.p([10, 12, 14, 15]), c = r.p([4, 5, 6]), f = r.p([35, 50, 65, 75, 90]), m = p - c, n = Math.ceil(f / m), f2 = function (x) { return N(x) + ' candles'; };
+      if (f % m === 0) return null;
+      return { v: { p: p, c: c, f: f }, q: 'Candles cost the band $' + c + ' each and sell for $' + p + '. The booth costs $' + f + '. How many whole candles must the band sell to make a profit of at least $0?', ov: { plate: '$' + p + ' each' }, note: FIC,
+        a: f2(n), why: 'Each candle earns $' + m + '. ' + m + 'n ≥ ' + f + ' gives n ≥ ' + N(rnd(f / m, 2)) + ', so the band needs ' + n + ' candles.',
+        w: p3(n, [[n - 1, 'That is rounded down. ' + (n - 1) + ' candles still lose money.'], [n + 1, 'You can stop at the first whole number that works.'], [Math.ceil(f / p), 'Each candle earns $' + m + ', not $' + p + ', after its cost.'], [Math.ceil(f / c), 'Each candle earns $' + m + ', not its cost.']], f2),
+        h: 'Each candle adds $' + m + ' after its own cost. How many cover $' + f + '?', sol: [p + ' − ' + c + ' = $' + m + ' per candle.', m + 'n ≥ ' + f + '.', 'n ≥ ' + N(rnd(f / m, 2)) + ', so round up to ' + n + '.'] };
+    });
+    function twoPrice(a, b) { return '$' + a + ' or $' + b; }
+    T('b48-c3', ['band-candle-sale'], '8.5', 3, function (r) {
+      var b = r.p([2, 4]), p1 = r.i(3, 8), p2 = p1 + r.i(1, 6), a = b * (p1 + p2), R = b * p1 * p2;
+      return { v: { a: a, b: b, R: R }, q: 'A made-up model says that at a price of p dollars, the band sells q = ' + a + ' − ' + b + 'p candles. At which whole-dollar prices is the revenue exactly $' + R + '?', ov: { card: 'q = ' + a + ' − ' + b + 'p' }, note: FIC,
+        a: twoPrice(p1, p2), why: 'Revenue = p × q = p(' + a + ' − ' + b + 'p) = ' + R + '. This is ' + b + 'p² − ' + a + 'p + ' + R + ' = 0, and it factors as ' + b + '(p − ' + p1 + ')(p − ' + p2 + ') = 0.',
+        w: p3(twoPrice(p1, p2), [['$' + p1 + ' only', 'There are two prices. The other root is $' + p2 + '.'], ['$' + p2 + ' only', 'There are two prices. The other root is $' + p1 + '.'], [twoPrice(p1 - 1, p2 + 1), 'Check: ' + (p1 - 1) + ' × (' + a + ' − ' + b * (p1 - 1) + ') is not ' + R + '.'], ['$' + (p1 + p2) + ' only', 'That is the sum of the two prices.']], function (x) { return x; }),
+        h: 'Revenue is p × q. Set it equal to ' + R + '.', sol: ['p(' + a + ' − ' + b + 'p) = ' + R + '.', b + 'p² − ' + a + 'p + ' + R + ' = 0.', b + '(p − ' + p1 + ')(p − ' + p2 + ') = 0.', 'p = $' + p1 + ' or p = $' + p2 + '.'] };
+    });
+    T('b48-c4', ['band-candle-sale'], '8.5', 3, function (r) {
+      var b = r.p([2, 3, 4]), c = r.p([4, 5, 6]), ps = c + r.i(4, 9), a = b * (2 * ps - c), f = r.p([10, 20, 30]), P = b * (ps - c) * (ps - c) - f;
+      var prof = function (p) { return (p - c) * (a - b * p) - f; };
+      return { v: { a: a, b: b, c: c, f: f }, q: 'A made-up model says that at a price of p dollars, the band sells q = ' + a + ' − ' + b + 'p candles. Each costs the band $' + c + ', and the booth fee is $' + f + '. What is the greatest profit the band can make at a whole-dollar price?', ov: { card: 'q = ' + a + ' − ' + b + 'p' }, note: FIC,
+        a: M(P), why: 'Profit = (p − ' + c + ')(' + a + ' − ' + b + 'p) − ' + f + '. The best price is halfway between its zeros, ' + c + ' and ' + a / b + ': $' + ps + '. Profit there: ' + M(P) + '.',
+        w: p3(P, [[prof(ps + 1), 'That is the profit one dollar too high.'], [prof(ps - 1), 'That is the profit one dollar too low.'], [P + f, 'Subtract the booth fee, $' + f + '.'], [(ps - c) * (a - b * ps), 'Subtract the booth fee, $' + f + '.'], [prof(ps + 2), 'That is the profit two dollars too high.'], [prof(ps - 2), 'That is the profit two dollars too low.']], M),
+        h: 'The best price is halfway between the two prices that make sales or profit zero.', sol: ['Zeros of (p − ' + c + ')(' + a + ' − ' + b + 'p): p = ' + c + ' and p = ' + a / b + '.', 'Halfway: p = $' + ps + '.', 'Candles sold: ' + a + ' − ' + b + '(' + ps + ') = ' + (a - b * ps) + '.', 'Profit: (' + ps + ' − ' + c + ') × ' + (a - b * ps) + ' − ' + f + ' = ' + M(P) + '.'] };
+    });
+    T('b48-c5', ['band-candle-sale'], '8.5', 3, function (r) {
+      var b = r.p([2, 3]), c = r.i(3, 5), p1 = c + r.i(2, 6), p2 = p1 + r.i(2, 8), a = b * (p1 + p2 - c), f = b * (p1 - c) * (p2 - c);
+      return { v: { a: a, b: b, c: c, f: f, p1: p1, p2: p2 }, q: 'A made-up model says that at a price of p dollars, the band sells q = ' + a + ' − ' + b + 'p candles. Each costs the band $' + c + ', and the booth fee is $' + f + '. At which whole-dollar prices is the profit exactly $0?', ov: { card: 'q = ' + a + ' − ' + b + 'p' }, note: FIC,
+        a: twoPrice(p1, p2), why: 'Profit = (p − ' + c + ')(' + a + ' − ' + b + 'p) − ' + f + ' = −' + b + 'p² + ' + (a + b * c) + 'p − ' + (a * c + f) + '. It equals 0 at p = ' + p1 + ' and p = ' + p2 + '.',
+        w: p3(twoPrice(p1, p2), [['$' + p1 + ' only', 'There are two break-even prices. The other is $' + p2 + '.'], ['$' + p2 + ' only', 'There are two break-even prices. The other is $' + p1 + '.'], [twoPrice(p1 + 1, p2 - 1), 'Put the prices into the profit formula to check.'], [twoPrice(c, a / b), 'Those prices make the sales or the margin zero, not the profit.']], function (x) { return x; }),
+        h: 'Write profit as a quadratic and set it to 0.', sol: ['Profit = (p − ' + c + ')(' + a + ' − ' + b + 'p) − ' + f + '.', '= −' + b + 'p² + ' + (a + b * c) + 'p − ' + (a * c + f) + '.', 'Set it to 0 and solve: p = ' + p1 + ' or p = ' + p2 + '.'] };
+    });
+
+    /* ---------- three channels: the letters are shuffled every time ---------- */
+    function chan(r) { var o = sh(r, [0, 1, 2]); return { lin: L3[o[0]], quad: L3[o[1]], exp: L3[o[2]] }; }
+    T('b48-h1', ['three-channels'], '8.6', 2, function (r) {
+      var a = r.p([20, 30, 40, 50, 60, 100]), b = r.p([2, 3, 5, 10]), c = r.p([2, 3]), t = r.i(3, 10), vl = a * t, vq = b * t * t, ve = Math.pow(c, t), ch = chan(r);
+      var vals = [[ch.lin, vl], [ch.quad, vq], [ch.exp, ve]].sort(function (x, y) { return y[1] - x[1]; });
+      if (vals[0][1] === vals[1][1]) return null;
+      var L = function (x) { return 'Channel ' + x[0] + ': ' + N(x[1]); };
+      return { v: { a: a, b: b, c: c, t: t, ch: ch }, q: 'Three made-up channels have these viewers after t weeks: Channel ' + ch.lin + ' has ' + a + 't, Channel ' + ch.quad + ' has ' + b + 't², and Channel ' + ch.exp + ' has ' + c + '^t. Which has the most viewers at week ' + t + '?', ov: { card: 'Week ' + t }, note: FIC + ' Real channels don’t follow a formula forever.',
+        a: L(vals[0]), why: 'Week ' + t + ': ' + ch.lin + ' = ' + N(vl) + ', ' + ch.quad + ' = ' + N(vq) + ', ' + ch.exp + ' = ' + N(ve) + '. The most is ' + N(vals[0][1]) + '.',
+        w: [[L(vals[1]), 'Compare all three numbers again.'], [L(vals[2]), 'Compare all three numbers again.'], ['They are all tied', 'Work out each one: they are different.']],
+        h: 'Work out all three at week ' + t + ', then compare.', sol: [ch.lin + ': ' + a + ' × ' + t + ' = ' + N(vl) + '.', ch.quad + ': ' + b + ' × ' + t + '² = ' + N(vq) + '.', ch.exp + ': ' + c + '^' + t + ' = ' + N(ve) + '.', 'Greatest: Channel ' + vals[0][0] + ', ' + N(vals[0][1]) + '.'] };
+    });
+    T('b48-h2', ['three-channels'], '8.6', 3, function (r) {
+      var ch = chan(r), s = r.i(5, 40), d = r.i(10, 40), k = r.i(2, 10), s2 = r.i(3, 10), g = r.p([2, 3]), kind = r.p(['linear', 'quadratic', 'exponential']);
+      var lin = [], quad = [], ex = [];
+      for (var i = 0; i < 5; i++) { lin.push(s + d * i); quad.push(k * (i + 1) * (i + 1)); ex.push(s2 * Math.pow(g, i)); }
+      var rows = {}; rows[ch.lin] = lin; rows[ch.quad] = quad; rows[ch.exp] = ex;
+      var who = kind === 'linear' ? ch.lin : kind === 'quadratic' ? ch.quad : ch.exp, others = L3.filter(function (x) { return x !== who; });
+      return { v: { who: who, kind: kind, rows: rows }, q: 'Viewers at five equal time steps: Channel A: ' + rows.A.map(N).join(', ') + '. Channel B: ' + rows.B.map(N).join(', ') + '. Channel C: ' + rows.C.map(N).join(', ') + '. Which channel looks ' + kind + '?', ov: { card: 'Channels A, B, C' }, note: FIC,
+        a: 'Channel ' + who, why: (kind === 'linear' ? 'Its first differences are all the same.' : kind === 'quadratic' ? 'Its first differences change, but its second differences are all the same.' : 'Each number is ' + g + ' times the one before.') + ' That is Channel ' + who + '.',
+        w: [['Channel ' + others[0], 'Check its differences and its ratios.'], ['Channel ' + others[1], 'Check its differences and its ratios.'], ['None of them', 'One of the three is ' + kind + '.']],
+        h: kind === 'linear' ? 'Find the first differences.' : kind === 'quadratic' ? 'Find the first differences, then the differences of those.' : 'Divide each number by the one before it.', sol: ['Channel A: ' + rows.A.map(N).join(', ') + '.', 'Channel B: ' + rows.B.map(N).join(', ') + '.', 'Channel C: ' + rows.C.map(N).join(', ') + '.', 'The ' + kind + ' one is Channel ' + who + '.'] };
+    });
+    T('b48-h3', ['three-channels'], '8.6', 2, function (r) {
+      var a = r.p([50, 60, 80, 100]), b = r.p([5, 10, 20]), t1 = r.i(2, 7), t2 = t1 + 1, ch = chan(r), dl = a * (t2 - t1), dq = b * (t2 * t2 - t1 * t1);
+      if (dl === dq) return null;
+      var win = dq > dl ? ch.quad : ch.lin, lose = dq > dl ? ch.lin : ch.quad, dw = Math.max(dl, dq), dd = Math.min(dl, dq);
+      var tl = a * t2, tq = b * t2 * t2, bigT = tq > tl ? ch.quad : ch.lin;
+      var f = function (x, y, p, q) { return 'Channel ' + x + ' gains more (' + N(p) + ' to ' + N(q) + ')'; };
+      return { v: { a: a, b: b, t1: t1, t2: t2, ch: ch }, q: 'Channel ' + ch.lin + ' has ' + a + 't viewers after t weeks. Channel ' + ch.quad + ' has ' + b + 't². Which channel gains more viewers between week ' + t1 + ' and week ' + t2 + '?', ov: { card: 'Week ' + t1 + ' to ' + t2 }, note: FIC,
+        a: f(win, lose, dw, dd), why: ch.lin + ' gains ' + a + '(' + t2 + ') − ' + a + '(' + t1 + ') = ' + N(dl) + '. ' + ch.quad + ' gains ' + b + '(' + t2 * t2 + ') − ' + b + '(' + t1 * t1 + ') = ' + N(dq) + '.',
+        w: [[f(lose, win, dd, dw), 'Subtract the week-' + t1 + ' number from the week-' + t2 + ' number for each.'], ['They gain the same amount', 'Work out the gain for each: they differ.'], [f(bigT, bigT === win ? lose : win, Math.max(tl, tq), Math.min(tl, tq)), 'That compares totals at week ' + t2 + '. The question asks for the gain.']],
+        h: 'Gain = value at week ' + t2 + ' − value at week ' + t1 + ', for each channel.', sol: [ch.lin + ': ' + N(a * t2) + ' − ' + N(a * t1) + ' = ' + N(dl) + '.', ch.quad + ': ' + N(b * t2 * t2) + ' − ' + N(b * t1 * t1) + ' = ' + N(dq) + '.', 'Channel ' + win + ' gains more.'] };
+    });
+    T('b48-h4', ['three-channels'], '8.6', 3, function (r) {
+      var n0 = r.p([10, 15, 20, 25, 40]), t = r.i(3, 8), G = n0 * Math.pow(2, t) - r.i(0, n0 * Math.pow(2, t - 1) - 1);
+      var f = function (x) { return 'Week ' + N(x); };
+      return { v: { N: n0, G: G }, q: 'A made-up channel starts with ' + n0 + ' viewers and doubles every week. In which week does it first have at least ' + N(G) + ' viewers?', ov: { card: 'Starts at ' + n0 + ', doubles' }, note: FIC,
+        a: f(t), why: 'Week ' + (t - 1) + ': ' + N(n0 * Math.pow(2, t - 1)) + ' (not enough). Week ' + t + ': ' + N(n0 * Math.pow(2, t)) + ' (enough).',
+        w: p3(t, [[t - 1, 'Week ' + (t - 1) + ' has only ' + N(n0 * Math.pow(2, t - 1)) + '.'], [t + 1, 'Week ' + t + ' already has ' + N(n0 * Math.pow(2, t)) + '. Stop at the first one.'], [Math.ceil(G / n0), 'That divides, but the viewers double each week. Count the doublings.'], [t + 2, 'Week ' + t + ' already works.']], f),
+        h: 'Double ' + n0 + ' again and again until you reach ' + N(G) + '.', sol: (function () { var o = [], v = n0; for (var w = 0; w <= t; w++) { o.push('Week ' + w + ': ' + N(v) + '.'); v *= 2; } return o; })() };
+    });
+    T('b48-h5', ['three-channels'], '8.6', 3, function (r) {
+      var a = r.p([50, 100, 200]), b = r.p([5, 10, 20]), c = r.p([2, 3]), ch = chan(r);
+      return { v: { who: ch.exp, a: a, b: b, c: c, ch: ch }, q: 'Three made-up channels have these viewers after t weeks: Channel ' + ch.lin + ' has ' + a + 't, Channel ' + ch.quad + ' has ' + b + 't², and Channel ' + ch.exp + ' has ' + c + '^t. If the formulas kept going, which channel would eventually have the most viewers?', ov: { card: 'Weeks go on and on' }, note: 'Made-up formulas. Real audiences are limited, so real channels slow down.',
+        a: 'Channel ' + ch.exp, why: 'The ' + c + '^t channel multiplies by ' + c + ' every week. Sooner or later that beats adding the same amount (' + ch.lin + ') or squaring the weeks (' + ch.quad + ').',
+        w: [['Channel ' + ch.lin, 'It adds the same amount each week, which is slower than multiplying.'], ['Channel ' + ch.quad, 'Squaring the weeks grows fast, but repeated multiplying grows faster.'], ['They would stay equal', 'They start to differ right away.']],
+        h: 'Which one multiplies by the same number every week?', sol: [ch.lin + ' is linear: it adds ' + a + ' each week.', ch.quad + ' is quadratic.', ch.exp + ' is exponential: it multiplies by ' + c + ' each week.', 'Exponential growth eventually passes the other two.'] };
+    });
+
+    /* ---------- skate ramp: model choice and finite differences ---------- */
+    T('b48-s1', ['skate-ramp-points'], '8.6', 2, function (r) {
+      var a = r.i(1, 3), b = r.i(0, 3), c = r.i(0, 3), h = [];
+      for (var i = 0; i < 5; i++) h.push(a * i * i + b * i + c);
+      return { v: { a: a, b: b, c: c }, q: 'A ramp section is measured at equal steps across. The heights are ' + h.join(', ') + ' feet. What is the constant second difference?', ov: { card: h.join(', ') + ' ft' }, note: FIC + ' The chalk dots are not exact positions.',
+        a: String(2 * a), why: 'First differences: ' + [1, 2, 3, 4].map(function (i) { return h[i] - h[i - 1]; }).join(', ') + '. Second differences: ' + [2, 3, 4].map(function (i) { return (h[i] - h[i - 1]) - (h[i - 1] - h[i - 2]); }).join(', ') + '.',
+        w: p3(2 * a, [[a, 'That is a. The second difference is 2a.'], [4 * a, 'Subtract the first differences, don’t double them again.'], [h[1] - h[0], 'That is the first first-difference. Subtract the first differences from each other.'], [a + b, 'Take the differences of the first differences.']], function (x) { return String(x); }),
+        h: 'Subtract each height from the next. Then subtract those answers the same way.', sol: ['Heights: ' + h.join(', ') + '.', 'First differences: ' + [1, 2, 3, 4].map(function (i) { return h[i] - h[i - 1]; }).join(', ') + '.', 'Second differences: ' + [2, 3, 4].map(function (i) { return (h[i] - h[i - 1]) - (h[i - 1] - h[i - 2]); }).join(', ') + ' (constant, so quadratic).'] };
+    });
+    T('b48-s2', ['skate-ramp-points'], '8.6', 2, function (r) {
+      var a = r.p([0.25, 0.5]), x = r.p([2, 4, 6]), y = a * x * x, q = x + r.p([2, 4]), yq = a * q * q;
+      return { v: { a: a, x: x, y: y, q: q }, q: 'A ramp curve starts at the bottom (0, 0) and passes through (' + x + ', ' + N(y) + '). It fits y = ax². Find a, then predict the height at x = ' + q + '.', ov: { card: 'y = ax²' }, note: FIC,
+        a: N(yq), why: N(y) + ' = a(' + x + ')², so a = ' + N(y) + ' ÷ ' + x * x + ' = ' + a + '. Then y = ' + a + '(' + q + ')² = ' + N(yq) + '.',
+        w: p3(yq, [[a * q, 'Square the ' + q + ': y = a × ' + q * q + '.'], [y * q / x, 'The curve isn’t a straight line. Use y = ax².'], [y, 'That is the height at x = ' + x + ', not at x = ' + q + '.'], [y + (q - x), 'The curve is not a straight line.']], N),
+        h: 'Put the point into y = ax² to find a.', sol: [N(y) + ' = a × ' + x + '² = ' + x * x + 'a.', 'a = ' + a + '.', 'y = ' + a + ' × ' + q * q + ' = ' + N(yq) + '.'] };
+    });
+    T('b48-s3', ['skate-ramp-points'], '8.6', 3, function (r) {
+      var k = r.i(1, 3), kind = r.i(0, 2), vals = [], rules = ['y = ' + (k === 1 ? '' : k) + '(x + 1)', 'y = ' + (k === 1 ? '' : k) + '(x² + 1)', 'y = ' + (k === 1 ? '' : k + ' × ') + '2<sup>x</sup>'];
+      for (var x = 0; x < 4; x++) vals.push(k * (kind === 0 ? x + 1 : kind === 1 ? x * x + 1 : Math.pow(2, x)));
+      return { v: { k: k, kind: kind }, q: 'Sample heights at x = 0, 1, 2, 3 are ' + vals.join(', ') + '. Which rule fits all four?', ov: { card: vals.join(', ') }, note: FIC,
+        a: rules[kind], why: 'Try each rule at x = 0, 1, 2, 3. Only ' + rules[kind].replace(/<\/?sup>/g, '') + ' gives ' + vals.join(', ') + '.',
+        w: [[rules[(kind + 1) % 3], 'Check it at x = 2 and x = 3.'], [rules[(kind + 2) % 3], 'Check it at x = 2 and x = 3.'], ['None of these fit', 'One of them gives every number.']],
+        h: 'Put x = 0, 1, 2, 3 into each rule.', sol: ['Heights: ' + vals.join(', ') + '.', rules.map(function (z, i) { return z.replace(/<\/?sup>/g, '') + ' gives ' + [0, 1, 2, 3].map(function (x) { return k * (i === 0 ? x + 1 : i === 1 ? x * x + 1 : Math.pow(2, x)); }).join(', '); }).join('; ') + '.', 'The match is ' + rules[kind].replace(/<\/?sup>/g, '') + '.'] };
+    });
+    T('b48-s4', ['skate-ramp-points'], '8.4', 2, function (r) {
+      var a = r.p([0.25, 0.5, 1, 2]), rr = r.i(2, 6), H = a * rr * rr, two = function (x) { return 'x = −' + N(x) + ' or x = ' + N(x); };
+      return { v: { a: a, H: H }, q: 'A ramp profile is y = ' + a + 'x² (in feet). At which x-values is the ramp ' + N(H) + ' feet high?', ov: { card: 'y = ' + a + 'x²' }, note: FIC,
+        a: two(rr), why: N(H) + ' = ' + a + 'x², so x² = ' + N(rr * rr) + '. Both ' + rr + ' and −' + rr + ' work.',
+        w: p3(two(rr), [['x = ' + rr + ' only', 'The ramp is symmetric: x = −' + rr + ' works too.'], [two(rr * rr), 'That is x². Take the square root.'], [two(H), 'Divide by ' + a + ', then take the square root.'], [two(rr / 2), 'Divide ' + N(H) + ' by ' + a + ', then take the square root.']], function (x) { return x; }),
+        h: 'Divide by ' + a + ', then take the square root. Don’t forget the negative.', sol: [N(H) + ' = ' + a + 'x².', 'x² = ' + N(H) + ' ÷ ' + a + ' = ' + N(rr * rr) + '.', 'x = ' + rr + ' or x = −' + rr + '.'] };
+    });
+    T('b48-s5', ['skate-ramp-points'], '8.6', 3, function (r) {
+      var a = r.p([0.25, 0.5]), xs = sh(r, [2, 4, 6]).slice(0, 2), off = r.p([0.5, 1]), bad = r.i(0, 1), ys = xs.map(function (x, i) { return a * x * x + (i === bad ? off : 0); });
+      return { v: { a: a, xs: xs, ys: ys, bad: bad }, q: 'Measured points on a ramp are (0, 0), (' + xs[0] + ', ' + N(ys[0]) + '), and (' + xs[1] + ', ' + N(ys[1]) + '). The model is y = ' + a + 'x². At which x does the model not match the measurement?', ov: { card: 'y = ' + a + 'x²' }, note: FIC + ' The chalk dots are not exact positions.',
+        a: 'x = ' + xs[bad], why: 'At x = ' + xs[0] + ' the model gives ' + N(a * xs[0] * xs[0]) + ' (measured ' + N(ys[0]) + '). At x = ' + xs[1] + ' it gives ' + N(a * xs[1] * xs[1]) + ' (measured ' + N(ys[1]) + ').',
+        w: [['x = ' + xs[1 - bad], 'The model matches there. Compare ' + a + 'x² with the measured height.'], ['Both points', 'One of the two points matches the model exactly.'], ['Neither point', 'One of the two points is off.']],
+        h: 'Work out ' + a + 'x² at each x. Compare with the measured heights.', sol: ['x = ' + xs[0] + ': ' + a + ' × ' + xs[0] * xs[0] + ' = ' + N(a * xs[0] * xs[0]) + '; measured ' + N(ys[0]) + '.', 'x = ' + xs[1] + ': ' + a + ' × ' + xs[1] * xs[1] + ' = ' + N(a * xs[1] * xs[1]) + '; measured ' + N(ys[1]) + '.', 'The mismatch is at x = ' + xs[bad] + '.'] };
+    });
+  })();
+
   G.scenes = SC;
   G.pgen = { list: TP, scenes: SC, active: active, inst: inst, html: sceneHTML, byLesson: function (t) { return TP.filter(function (tp) { return tp.t === t && active(tp); }); }, get: function (id) { return TP.filter(function (tp) { return tp.id === id; })[0]; }, _f: { M: M, N: N, lin: lin, poly: poly, rnd: rnd, rng: rng } };
 })();
