@@ -498,6 +498,12 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="reciperush.js?v=1"></script>
 <script src="phslide.js?v=1"></script>
 <script src="electronhotel.js?v=1"></script>
+<script src="ionmatchup.js?v=1"></script>
+<script src="densitydive.js?v=1"></script>
+<script src="polaritytug.js?v=1"></script>
+<script src="namecompound.js?v=1"></script>
+<script src="activityseries.js?v=1"></script>
+<script src="rxndetective.js?v=1"></script>
 <script src="trendtournament.js?v=1"></script>
 <script src="syringeshowdown.js?v=1"></script>
 <script src="neutmixer.js?v=1"></script>
@@ -956,6 +962,12 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
         if (window.CHEM_NEUT && C.unitOpen(11) && (C.unitOpen('u11.acids') || C.unitOpen('u11.ph'))) add(window.CHEM_NEUT(api));
         if (window.CHEM_SYRINGE && C.unitOpen(1) && C.unitOpen('u1.gases')) add(window.CHEM_SYRINGE(api));
         if (window.CHEM_TREND && C.unitOpen(4) && C.unitOpen('u4.trends')) add(window.CHEM_TREND(api));
+        if (window.CHEM_RXN && C.unitOpen(8) && (C.unitOpen('u8.predict') || C.unitOpen('u8.balance'))) add(window.CHEM_RXN(api));
+        if (window.CHEM_ACTIVITY && C.unitOpen(8) && C.unitOpen('u8.predict')) add(window.CHEM_ACTIVITY(api));
+        if (window.CHEM_NAMEIT && C.unitOpen(6) && C.unitOpen('u6.names')) add(window.CHEM_NAMEIT(api));
+        if (window.CHEM_TUG && C.unitOpen(6) && (C.unitOpen('u6.lewis') || C.unitOpen('u6.imf'))) add(window.CHEM_TUG(api));
+        if (window.CHEM_DENSITY && C.unitOpen(5) && (C.unitOpen('u5.physchem') || C.unitOpen('u5.matter'))) add(window.CHEM_DENSITY(api));
+        if (window.CHEM_IONMATCH && C.unitOpen(4) && (C.unitOpen('u4.econfig') || C.unitOpen('u4.trends'))) add(window.CHEM_IONMATCH(api));
         if (window.CHEM_HOTEL && C.unitOpen(4) && C.unitOpen('u4.econfig')) add(window.CHEM_HOTEL(api));
         if (window.CHEM_PHSLIDE && C.unitOpen(11) && C.unitOpen('u11.ph')) add(window.CHEM_PHSLIDE(api));
         if (window.CHEM_RECIPE && C.unitOpen(10) && C.unitOpen('u10.stoich')) add(window.CHEM_RECIPE(api));
