@@ -1,0 +1,38 @@
+/* Case Files look: same colors as the forensics site. Loaded after each activity's own styles. */
+:root{color-scheme:dark;--bg:#12142a;--panel:#1d2040;--edge:#3b3f6b;--ink:#f3f3fb;--muted:#c3c5dc;--accent:#f5c537;--blue:#ffd96a}
+html{background:#12142a}
+body{background:#12142a!important;color:#f3f3fb!important;margin:0!important;max-width:none!important;padding:0!important;font-size:17px}
+main,body>.wrap{max-width:1060px!important;margin:0 auto!important;padding:4px!important}
+section,.panel,.setup,.work,.casehead,.result{background:#1d2040!important;border:1px solid #3b3f6b!important;color:#f3f3fb}
+.paper,.stage .pane{color:#20282d}
+.record,.record p,.record li{color:#f3f3fb}
+button.on{background:#3e4655!important;color:#fff!important;border:2px solid #f5c537!important}
+button.on small,button.on strong,button.on span{color:#fff!important}
+.on .doc-symbol,.on span{color:#fff!important}
+circle[fill="#ffda57"]+text{fill:#1a1500!important}
+main #result{background:#1d2040!important;color:#f3f3fb!important;border:1px solid #3b3f6b}
+.item span{background:#12142a!important;color:#f3f3fb!important}
+h1{font-size:clamp(1.5rem,4vw,2rem)!important;letter-spacing:0!important}
+p,li,label{max-width:75ch}
+button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:44px;border-radius:8px}
+button{background:#2c3060;color:#fff;border:2px solid #5b60a0;font-weight:700;cursor:pointer}
+button:hover{border-color:#f5c537}
+button.primary,#submit{background:#f5c537!important;color:#2a2000!important;border-color:#f5c537!important}
+select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]){background:#12142a;color:#f3f3fb;border:1px solid #7a7fb8;max-width:100%}
+input[type=range]{width:100%;min-height:32px;accent-color:#f5c537}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;vertical-align:middle;accent-color:#f5c537}
+:focus-visible{outline:3px solid #f5c537!important;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.hot,.marker,.scene button{background:#f5c537!important;color:#1a1500!important;min-width:44px;min-height:44px}
+img,svg,canvas{max-width:100%}
+small,.small,.muted,.hint{color:#c3c5dc!important;font-size:15px}
+[hidden]{display:none!important}
+.inv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.inv-note{background:#1d2040;border-left:6px solid #f5c537;border-radius:8px;padding:10px 14px;margin:8px 0 12px;max-width:none}
+.inv-sample{background:#17361f;border:1px solid #4fae6d;border-radius:10px;padding:12px 16px;margin:14px 0}
+.inv-sample h3{margin:0 0 6px}
+@media (max-width:640px){body{font-size:16px}.grid,.cols,.layout,.setup-content,.compare,.view{grid-template-columns:minmax(0,1fr)!important}section,.panel{padding:12px!important}main *{min-width:0}.layout nav{position:static!important}table{display:block;overflow-x:auto}h1,h2,h3,p,label{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body,html{background:#fff!important;color:#000!important}body>*:not(#invPrint){display:none!important}#invPrint{display:block!important;color:#000;font:14px/1.5 sans-serif;white-space:pre-wrap}}
+
+@media (max-width:640px){.hot,.marker,.scene button{min-width:30px!important;min-height:30px!important;width:30px;height:30px;padding:0!important;font-size:14px}input[type=range]{margin-left:0!important;margin-right:0!important}}

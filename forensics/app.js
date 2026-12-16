@@ -220,6 +220,7 @@
       way('#/vocab', 'book', 'Vocabulary and Rules', 'Look up any word, rule, or formula') +
       ((FS.cases || []).length && (!window.ASLF || window.ASLF.show('cases')) ? way('#/cases', 'book', 'Case Studies', 'The real cases from class, and the evidence that mattered') : '') +
       (Object.keys(FS.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Try the tools and see what changes') : '') +
+      ((FS.files || []).some(fileOn) ? way('#/files', 'book', 'Practice Case Files', 'Made-up cases: you are the investigator') : '') +
       arcadeTiles('').map(function (t) { return way(t.href, 'game', t.name, t.sub + ' (every open unit)'); }).join('') + '</div>';      // 2026-12-11 shared Arcade
     h += '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>';
     page(h);
@@ -559,6 +560,23 @@
     L.render(document.getElementById('labbox'));
   }
 
+  /* ================= PRACTICE CASE FILES (files.js, 2026-12-15) ================= */
+  function fileOn(f) { return !window.ASLF || (window.ASLF.show('files') && window.ASLF.show('file.' + f.id)); }
+  function filesPage() {
+    var L = (FS.files || []).filter(fileOn);
+    function tiles(g) { return '<div class="inv-grid">' + L.filter(function (f) { return f.g === g; }).map(function (f) { var d = FS.fileDone(f.id);
+      return '<a class="inv-tile" href="#/file/' + f.id + '">' + (f.img ? '<img src="img/files/' + f.img + '.jpg" alt="" loading="lazy">' : '') + '<span><b>' + f.name + '</b><small>' + f.blurb + '</small>' + (d || f.tag ? '<em>' + (d ? (d === 'Done' ? '✓ ' : '') + d : f.tag) + '</em>' : '') + '</span></a>'; }).join('') + '</div>'; }
+    page(back('#/', 'Home') + '<h2>' + I('book') + ' Practice Case Files</h2><p class="lead">Made-up cases where you are the investigator. Secure the scene, collect the evidence, test it, and decide what it really proves. Extra practice: some tests here (ink, glass, shoe prints, and tires) go past what is on the Semester 1 final.</p>' +
+      tiles('case') + (L.some(function (f) { return f.g === 'lab'; }) ? '<h3 class="sec">' + I('lab') + ' Skill labs</h3>' + tiles('lab') : ''), 'Practice Case Files');
+  }
+  function filePage(id) {
+    var f = (FS.files || []).filter(function (x) { return x.id === id && fileOn(x); })[0]; if (!f) return filesPage();
+    spot.save({ href: '#/file/' + id, label: f.name, where: 'Practice Case Files' });
+    page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/files">← All Case Files</a><span class="k-name"><b>' + f.name + '</b></span></div><div id="invbox"></div>' +
+      '<div class="k-next"><p class="k-why">Recommended next: try another case, or use what you practiced on real questions.</p><div class="row">' + btn('#/files', 'Choose Another Case', 'primary') + btn('#/u/2', 'Unit 2') + '</div></div>', f.name);
+    FS.fileFrame(document.getElementById('invbox'), f);
+  }
+
   /* ================= CASE STUDIES (cases.js) ================= */
   function caseOpen(c) { return uOpen(c.u) && (!window.ASLF || window.ASLF.show('case.' + c.id)); }
   function creditsPage() {
@@ -660,6 +678,8 @@
       case 'cases': return casesPage();
       case 'case': return casePage(p[1]);
       case 'caseq': return caseQuiz(p[1]);
+      case 'files': return filesPage();
+      case 'file': return filePage(p[1]);
       case 'labs': return labsPage();
       case 'lab': return labPage(p[1]);
       case 'arcade': case 'present': case 'printtest': return kitTool(p);

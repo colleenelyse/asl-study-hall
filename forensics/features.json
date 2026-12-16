@@ -625,6 +625,165 @@
    "match": [
     "lab/sketch"
    ]
+  },
+  {
+   "id": "files",
+   "name": "Practice Case Files page",
+   "kind": "section",
+   "added": "2026-12-15",
+   "match": [
+    "files"
+   ]
+  },
+  {
+   "id": "file.h1",
+   "name": "The Missing Trophy (case file)",
+   "short": "The Missing Trophy",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h1"
+   ]
+  },
+  {
+   "id": "file.h2",
+   "name": "The Anonymous Letter (case file)",
+   "short": "The Anonymous Letter",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h2"
+   ]
+  },
+  {
+   "id": "file.h3",
+   "name": "The Broken Window (case file)",
+   "short": "The Broken Window",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h3"
+   ]
+  },
+  {
+   "id": "file.h4",
+   "name": "The Parking Lot Collision (case file)",
+   "short": "The Parking Lot Collision",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h4"
+   ]
+  },
+  {
+   "id": "file.h5",
+   "name": "The Missing Exam (case file)",
+   "short": "The Missing Exam",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h5"
+   ]
+  },
+  {
+   "id": "file.h6",
+   "name": "The Museum Theft (case file)",
+   "short": "The Museum Theft",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h6"
+   ]
+  },
+  {
+   "id": "file.h7",
+   "name": "Evidence Contamination (case file)",
+   "short": "Evidence Contamination",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h7"
+   ]
+  },
+  {
+   "id": "file.h8",
+   "name": "The Unsolved Case (case file)",
+   "short": "The Unsolved Case",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/h8"
+   ]
+  },
+  {
+   "id": "file.board",
+   "name": "Evidence Board (case file)",
+   "short": "Evidence Board",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/board"
+   ]
+  },
+  {
+   "id": "file.mystery",
+   "name": "Mystery Case Files (case file)",
+   "short": "Mystery Case Files",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/mystery"
+   ]
+  },
+  {
+   "id": "file.camera",
+   "name": "Evidence Camera (case file)",
+   "short": "Evidence Camera",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/camera"
+   ]
+  },
+  {
+   "id": "file.custody",
+   "name": "Collect, Seal, Transfer (case file)",
+   "short": "Collect, Seal, Transfer",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/custody"
+   ]
+  },
+  {
+   "id": "file.transfer",
+   "name": "Evidence Transfer (case file)",
+   "short": "Evidence Transfer",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/transfer"
+   ]
+  },
+  {
+   "id": "file.footwear",
+   "name": "Shoe Print Match (case file)",
+   "short": "Shoe Print Match",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/footwear"
+   ]
+  },
+  {
+   "id": "file.tires",
+   "name": "Tire Track Match (case file)",
+   "short": "Tire Track Match",
+   "kind": "activity",
+   "added": "2026-12-15",
+   "match": [
+    "file/tires"
+   ]
   }
  ]
 }
