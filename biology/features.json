@@ -635,6 +635,17 @@
    "match": [
     "energy7"
    ]
+  },
+  {
+   "id": "u23.gen8",
+   "name": "Genetics Pictures Lab",
+   "short": "Genetics lab",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-16",
+   "match": [
+    "gen8"
+   ]
   }
  ]
 }
