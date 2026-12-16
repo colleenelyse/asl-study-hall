@@ -4163,6 +4163,39 @@
    "match": [
     "lab/find-u32"
    ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.bonefunc.lab-bonejobs",
+   "name": "Unit 3.2 · What bones do and their shapes: Bone Jobs",
+   "short": "Bone Jobs",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "lab/bonejobs"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.bonecells.lab-whocells",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Who Does the Job?",
+   "short": "Who Does the Job?",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "lab/whocells"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.bonegrow.lab-bonegrow",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Growth and Calcium Scenes",
+   "short": "Growth and Calcium Scenes",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "lab/bonegrow"
+   ]
   }
  ]
 }

@@ -335,4 +335,162 @@
       show();
     }
   };
+
+  /* ---------- Scene sorters for Unit 3.2 (2026-12-16): the same idea as What's Powering It?, built from each topic's own notes.
+       bonejobs  (bonefunc)  job of bone, bone shape, compact or spongy
+       whocells  (bonecells) which bone cell, and the two parts of bone
+       bonegrow  (bonegrow)  calcium hormones, ways bone grows, ossification, growth hormones ---------- */
+  function sceneLab(c) {
+    return {
+      name: c.name, emoji: c.emoji, sec: c.sec, sub: c.sub, lead: c.lead,
+      run: function (host, k) {
+        var qs = [];
+        Object.keys(c.plan).forEach(function (g) { qs = qs.concat(shuffle(c.items.filter(function (q) { return q[0] === g; })).slice(0, c.plan[g])); });
+        qs = shuffle(qs); var i = 0, right = 0, missed = [];
+        host.innerHTML = '<div class="qsplit" style="grid-template-columns:1fr"><div><div class="small" id="scn"></div><p class="dtq" id="scq"></p><div class="choices one" id="scc"></div><div class="labstep" id="scm" aria-live="polite"></div><div id="scx"></div></div></div>';
+        function show() {
+          if (i >= qs.length) {
+            $(host, '#scn').textContent = ''; $(host, '#scc').innerHTML = '';
+            $(host, '#scq').innerHTML = '<b>' + right + ' of ' + qs.length + ' right.</b>';
+            var seen = {}, rev = missed.filter(function (t) { if (seen[t]) return false; seen[t] = 1; return true; });
+            $(host, '#scm').innerHTML = rev.length ? 'Review these: ' + rev.map(function (t) { return '<br><b>' + t + '</b>: ' + c.def[t]; }).join('') : 'No misses. Nice work!';
+            $(host, '#scx').innerHTML = '<button type="button" class="btn primary" id="again">↻ New set of ' + qs.length + '</button>';
+            $(host, '#again').onclick = function () { run2(); };
+            return;
+          }
+          var q = qs[i], opts = c.groups[q[0]];
+          if (opts.length > 4) opts = shuffle(opts.filter(function (t) { return t !== q[2]; })).slice(0, 3).concat([q[2]]);
+          opts = shuffle(opts);
+          $(host, '#scn').textContent = 'Scene ' + (i + 1) + ' of ' + qs.length;
+          $(host, '#scq').innerHTML = k.esc(q[1]);
+          $(host, '#scm').innerHTML = ''; $(host, '#scx').innerHTML = '';
+          $(host, '#scc').innerHTML = opts.map(function (o) { return '<button type="button" class="choice" data-a="' + k.esc(o) + '">' + k.esc(o) + '</button>'; }).join('');
+          $(host, '#scc').querySelectorAll('.choice').forEach(function (b) {
+            b.onclick = function () {
+              var a = b.getAttribute('data-a'), ok = a === q[2], why;
+              if (ok) { right++; why = '✅ Yes: <b>' + q[2] + '</b>. ' + q[3]; }
+              else { missed.push(q[2]); why = '❌ <b>' + a + '</b>: ' + c.def[a] + ' This scene is <b>' + q[2] + '</b>. ' + q[3]; }
+              $(host, '#scc').querySelectorAll('.choice').forEach(function (x) { x.disabled = true; var v = x.getAttribute('data-a'); x.classList.add(v === q[2] ? 'right' : x === b ? 'wrong' : 'dim'); });
+              $(host, '#scm').innerHTML = why + ' ' + k.say(plain(why));
+              $(host, '#scx').innerHTML = '<button type="button" class="btn primary" id="scnext">Next ▶</button>';
+              var nb = $(host, '#scnext'); nb.onclick = function () { i++; show(); }; nb.focus();
+            };
+          });
+        }
+        function run2() { L[c.id].run(host, k); }
+        show();
+      }
+    };
+  }
+  L.bonejobs = sceneLab({
+    id: 'bonejobs', name: 'Bone Jobs', emoji: '🦴', sec: 'bonefunc', sub: '8 scenes: which job, which shape, compact or spongy?',
+    lead: 'Read the scene and pick what fits: one of the <b>jobs of bone</b>, a <b>bone shape</b>, or the type of <b>bone tissue</b>. Every answer tells you why.',
+    plan: { fn: 4, shape: 3, tis: 1 },
+    groups: {
+      fn: ['Support', 'Protection', 'Movement', 'Mineral storage', 'Energy storage', 'Blood cell formation'],
+      shape: ['Long bone', 'Short bone', 'Flat bone', 'Irregular bone', 'Sesamoid bone'],
+      tis: ['Compact bone', 'Spongy bone']
+    },
+    def: {
+      'Support': 'bones hold up the body. The legs and pelvis carry your weight, and the atlas holds up the skull.',
+      'Protection': 'the skull protects the brain, eyes, and ears. The rib cage and shoulder girdle protect the heart and lungs, and the pelvic girdle protects the lower belly organs.',
+      'Movement': 'skeletal muscles are attached to bones by tendons and pull on them, working in opposite pairs.',
+      'Mineral storage': 'bones store calcium salts and other minerals. The body pulls calcium out when the blood needs it and puts it back later.',
+      'Energy storage': 'yellow marrow in the shaft of long bones is mostly fat, stored chemical energy.',
+      'Blood cell formation': 'all blood cells are made in red marrow (hematopoiesis).',
+      'Long bone': 'longer than wide, a shaft with a head at each end, mostly compact bone. The femur and humerus are long bones.',
+      'Short bone': 'cube-shaped, mostly spongy bone. The carpals (wrist) and tarsals (ankle).',
+      'Flat bone': 'thin layers of compact bone around a layer of spongy bone, usually curved. Skull bones, ribs, sternum, and scapula.',
+      'Irregular bone': 'odd shapes that do not fit the other groups. Vertebrae, hip bones, and the tiny ear bones.',
+      'Sesamoid bone': 'a small, round bone that grows inside a tendon next to a joint. The patella is one.',
+      'Compact bone': 'solid, dense, and smooth, with no open spaces. It is built from tight circles of bone tissue.',
+      'Spongy bone': 'small needle-like pieces of bone with lots of open space. It makes bones lighter, and red marrow sits in the open spaces.'
+    },
+    items: [
+      ['fn', 'The atlas, the top vertebra, holds up the skull.', 'Support', 'Holding up the body is the support job.'],
+      ['fn', 'The legs and pelvis carry your body weight.', 'Support', 'Holding up the body is the support job.'],
+      ['fn', 'The rib cage covers the heart and lungs.', 'Protection', 'Bones that cover soft organs protect them.'],
+      ['fn', 'The skull covers the brain, eyes, and ears.', 'Protection', 'Bones that cover soft organs protect them.'],
+      ['fn', 'Skeletal muscles pull on bones through tendons, working in opposite pairs.', 'Movement', 'Muscles pull on bones to move them.'],
+      ['fn', 'When the blood needs calcium, the body pulls some out of bone and puts it back later.', 'Mineral storage', 'Bones store calcium salts and other minerals.'],
+      ['fn', 'Lead, radium, and strontium can build up in bone.', 'Mineral storage', 'Bones can store harmful minerals as well as useful ones.'],
+      ['fn', 'The yellow marrow in the shaft of a long bone is mostly fat.', 'Energy storage', 'That fat is stored chemical energy.'],
+      ['fn', 'In adults, the spongy bone of the skull, ribs, sternum, clavicles, vertebrae, and hip bones makes blood cells.', 'Blood cell formation', 'Making blood cells is called hematopoiesis, and it happens in red marrow.'],
+      ['fn', 'Red marrow makes all of the blood cells in your body.', 'Blood cell formation', 'Making blood cells is called hematopoiesis, and it happens in red marrow.'],
+      ['shape', 'The femur is longer than wide, with a shaft and a head at each end.', 'Long bone', 'Long bones have a shaft with a head at each end, mostly compact bone.'],
+      ['shape', 'The humerus is a limb bone with a long shaft.', 'Long bone', 'All the limb bones except the wrist and ankle bones are long bones.'],
+      ['shape', 'The carpals of the wrist are small, cube-shaped bones that are mostly spongy inside.', 'Short bone', 'Short bones are cube-shaped and mostly spongy bone.'],
+      ['shape', 'The tarsals of the ankle are cube-shaped bones.', 'Short bone', 'Short bones are cube-shaped and mostly spongy bone.'],
+      ['shape', 'The ribs, sternum, and scapula are thin, curved bones with compact bone around a layer of spongy bone.', 'Flat bone', 'Flat bones are thin layers of compact bone around spongy bone.'],
+      ['shape', 'A skull bone is a thin, curved plate of compact bone with spongy bone between.', 'Flat bone', 'Flat bones are thin layers of compact bone around spongy bone.'],
+      ['shape', 'The vertebrae and hip bones have odd shapes that do not fit the other groups.', 'Irregular bone', 'Irregular bones are the ones with odd shapes.'],
+      ['shape', 'The tiny ear bones (auditory ossicles) have odd shapes.', 'Irregular bone', 'Irregular bones are the ones with odd shapes.'],
+      ['shape', 'The patella (kneecap) grows inside a tendon next to the knee joint.', 'Sesamoid bone', 'Your class answer list puts the patella with the short bones, but it is a sesamoid bone because it forms inside a tendon.'],
+      ['tis', 'A bone has a solid, dense, smooth layer with no open spaces, built from tight circles of bone tissue.', 'Compact bone', 'No open spaces means compact bone.'],
+      ['tis', 'Inside the ends of a long bone are small needle-like pieces of bone with lots of open space for red marrow.', 'Spongy bone', 'Lots of open space means spongy bone. It also makes bones lighter.']
+    ]
+  });
+  L.whocells = sceneLab({
+    id: 'whocells', name: 'Who Does the Job?', emoji: '🧫', sec: 'bonecells', sub: '6 scenes: which bone cell, and which part of bone?',
+    lead: 'Read the scene and pick the <b>bone cell</b> that does the job, or the <b>part of bone</b> it describes. Every answer tells you why.',
+    plan: { cell: 4, part: 2 },
+    groups: { cell: ['Osteoprogenitor cell', 'Osteoblast', 'Osteocyte', 'Osteoclast'], part: ['Osteoid (collagen)', 'Hydroxyapatite (mineral salts)'] },
+    def: {
+      'Osteoprogenitor cell': 'a stem cell that can divide (mitosis) and become an osteoblast.',
+      'Osteoblast': 'a BUILDER. It makes bone matrix by putting out collagen. It cannot divide.',
+      'Osteocyte': 'a mature bone cell that comes from an osteoblast. It is the main bone cell and keeps up the bone\'s daily activities. It cannot divide.',
+      'Osteoclast': 'a large cell with many nuclei that breaks down bone (bone reabsorption). It is important in growth, upkeep, and repair.',
+      'Osteoid (collagen)': 'mostly collagen. It gives bone its tensile strength and flexibility. It is part of the organic 35%.',
+      'Hydroxyapatite (mineral salts)': 'mostly calcium phosphate. It gives bone its hardness and lets it hold up under squeezing (compression). It is the inorganic 65%.'
+    },
+    items: [
+      ['cell', 'This stem cell can divide by mitosis and become an osteoblast.', 'Osteoprogenitor cell', 'Stem cells that can divide are osteoprogenitor cells.'],
+      ['cell', 'This cell is a builder. It puts out collagen to make bone matrix, and it cannot divide.', 'Osteoblast', 'Osteoblasts are the builders.'],
+      ['cell', 'New bone matrix has to be made quickly. Which cell makes it?', 'Osteoblast', 'Osteoblasts build matrix by putting out collagen.'],
+      ['cell', 'This is the main bone cell. It came from an osteoblast and keeps up the bone\'s daily activities.', 'Osteocyte', 'Osteocytes are mature bone cells that come from osteoblasts.'],
+      ['cell', 'This large cell has many nuclei and breaks bone down.', 'Osteoclast', 'Osteoclasts do bone reabsorption.'],
+      ['cell', 'This cell releases enzymes that digest collagen and acids that dissolve calcium salts, so calcium goes into the blood.', 'Osteoclast', 'Enzymes and acids are how osteoclasts break down bone.'],
+      ['part', 'This part of bone is mostly collagen, and it gives bone its tensile strength and flexibility.', 'Osteoid (collagen)', 'Collagen is the flexible part.'],
+      ['part', 'This part of bone is mostly calcium phosphate, and it makes bone hard and strong under squeezing.', 'Hydroxyapatite (mineral salts)', 'The mineral salts make bone hard.']
+    ]
+  });
+  L.bonegrow = sceneLab({
+    id: 'bonegrow', name: 'Growth and Calcium Scenes', emoji: '📈', sec: 'bonegrow', sub: '10 scenes: calcium hormones, ways bone grows, and growth hormones',
+    lead: 'Read the scene and pick the <b>hormone</b>, the kind of <b>bone growth</b>, or the kind of <b>ossification</b>. Every answer tells you why.',
+    plan: { ca: 3, grow: 2, oss: 2, hmn: 3 },
+    groups: {
+      ca: ['PTH (parathyroid hormone)', 'Calcitonin'],
+      grow: ['Longitudinal growth (longer)', 'Appositional growth (thicker)'],
+      oss: ['Intramembranous ossification', 'Endochondral ossification'],
+      hmn: ['hGH (human growth hormone)', 'Sex hormones', 'Thyroid hormones (T3 and T4)']
+    },
+    def: {
+      'PTH (parathyroid hormone)': 'released by the parathyroid glands when blood calcium is LOW. It turns on osteoclasts, and the kidneys keep calcium in the blood.',
+      'Calcitonin': 'released by the thyroid gland when blood calcium is HIGH. It slows bone breakdown, turns on osteoblasts, and the kidneys send extra calcium out in urine.',
+      'Longitudinal growth (longer)': 'happens at the epiphyseal plate. New cartilage is made on the epiphysis side and replaced by bone on the diaphysis side.',
+      'Appositional growth (thicker)': 'osteoblasts in the periosteum add compact bone on the outside, while osteoclasts remove bone on the inside.',
+      'Intramembranous ossification': 'flat bones form between sheets of connective tissue.',
+      'Endochondral ossification': 'bones start as hyaline cartilage that gets replaced by bone. Most bones form this way.',
+      'hGH (human growth hormone)': 'from the pituitary. It makes cartilage cells multiply at the epiphyseal plate. Too much in adults causes acromegaly.',
+      'Sex hormones': 'estrogen and testosterone help osteoblasts build bone and eventually close the epiphyseal plate. Estrogen has the bigger effect.',
+      'Thyroid hormones (T3 and T4)': 'help replace cartilage with bone in the plate.'
+    },
+    items: [
+      ['ca', 'Blood calcium is LOW. Which hormone is released?', 'PTH (parathyroid hormone)', 'Low calcium makes the parathyroid glands release PTH, so osteoclasts break down bone and calcium goes up.'],
+      ['ca', 'Blood calcium is HIGH. Which hormone is released?', 'Calcitonin', 'High calcium makes the thyroid gland release calcitonin, so osteoblasts put calcium into bone and blood calcium goes down.'],
+      ['ca', 'This hormone turns on osteoclasts, and the kidneys keep calcium in the blood.', 'PTH (parathyroid hormone)', 'PTH raises blood calcium.'],
+      ['ca', 'This hormone slows bone breakdown and turns on osteoblasts, and the kidneys send extra calcium out in urine.', 'Calcitonin', 'Calcitonin lowers blood calcium.'],
+      ['grow', 'A child\'s thighbone gets longer at the epiphyseal plate.', 'Longitudinal growth (longer)', 'Growing longer happens at the epiphyseal plate.'],
+      ['grow', 'The bone gets longer, but the epiphyseal plate stays about the same thickness.', 'Longitudinal growth (longer)', 'New cartilage is made on one side while old cartilage is replaced by bone on the other.'],
+      ['grow', 'Osteoblasts in the periosteum add compact bone on the outside while osteoclasts remove bone on the inside.', 'Appositional growth (thicker)', 'Adding to the outside makes the bone thicker.'],
+      ['grow', 'A bone gets thicker as osteoblasts in the periosteum add new bone to its surface.', 'Appositional growth (thicker)', 'Adding to the outside makes the bone thicker.'],
+      ['oss', 'Flat bones form between sheets of connective tissue.', 'Intramembranous ossification', 'Between membranes means intramembranous.'],
+      ['oss', 'A bone starts as hyaline cartilage and the cartilage is replaced by bone.', 'Endochondral ossification', 'Chondral means cartilage.'],
+      ['oss', 'Most bones in the body form this way.', 'Endochondral ossification', 'Most bones start as hyaline cartilage.'],
+      ['hmn', 'This hormone from the pituitary makes cartilage cells multiply at the epiphyseal plate.', 'hGH (human growth hormone)', 'hGH makes all tissues grow.'],
+      ['hmn', 'Too much of this hormone in an adult causes acromegaly, extra growth of bone and soft tissue.', 'hGH (human growth hormone)', 'Acromegaly is too much hGH in adults.'],
+      ['hmn', 'Estrogen and testosterone help osteoblasts build bone and eventually close the epiphyseal plate.', 'Sex hormones', 'Estrogen has the bigger effect.'],
+      ['hmn', 'These hormones help replace cartilage with bone in the plate.', 'Thyroid hormones (T3 and T4)', 'T3 and T4 help turn the cartilage into bone.']
+    ]
+  });
 })();

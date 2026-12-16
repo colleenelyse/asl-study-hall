@@ -336,6 +336,12 @@
    "name": "How the exam works (pacing and a start plan for each part of the AP exam)",
    "kind": "section",
    "added": "2026-12-16"
+  },
+  {
+   "id": "plan",
+   "name": "Study plan to May 4 (learn, practice, polish, counted back from the AP exam)",
+   "kind": "section",
+   "added": "2026-12-16"
   }
  ]
 }
