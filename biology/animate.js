@@ -433,8 +433,67 @@
     return { id: 'heart', title: 'Blood flow', blurb: 'The path of blood through the heart and body. Blue means low in oxygen and red means high in oxygen. Right and left are the person’s right and left, so the right side of the heart is on your left.', ents: ents, stages: stages, note: 'A flow diagram, not a realistic drawing. Real hearts have valves between every chamber and the blood vessels do not look like this.' };
   }
 
+
+  /* ---------- negative feedback loops (blood glucose, body temperature) ---------- */
+  function loopProc(sp) {
+    var st = mk(7), S = setS(st), ents = [], i;
+    var B = [['stim', 145, 6, 110, 46, 'Stimulus'], ['sens', 268, 58, 126, 46, 'Sensor'], ['ctrl', 268, 140, 126, 46, 'Control center'], ['eff', 145, 206, 110, 46, 'Effector'], ['resp', 6, 100, 120, 46, 'Response']];
+    var cen = { stim: [200, 29], sens: [331, 81], ctrl: [331, 163], eff: [200, 229], resp: [66, 123] };
+    var P = [[138, 29], [331, 52], [331, 194], [262, 229], [66, 94], [66, 29], [138, 29]], cum = [0], tot = 0;
+    for (i = 1; i < P.length; i++) { tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); cum.push(tot); }
+    function pos(k) { return cum[k] / tot; }
+    var act = [['stim'], ['sens'], ['ctrl'], ['ctrl', 'eff'], ['eff'], ['resp'], ['stim']], ppos = [0, pos(1), pos(2), pos(3), pos(3), pos(4), 1];
+    var lvl = [78, 78, 78, 78, 98, 128, 130];
+    for (i = 0; i < P.length - 1; i++) ents.push({ id: 'g' + i, type: 'link', a: 'ga' + i, b: 'ga' + (i + 1), sw: 7, col: '#3a3f63', init: { op: 0.7 } });
+    for (i = 0; i < P.length; i++) ents.push({ id: 'ga' + i, type: 'dot', r: 0.1, init: { x: P[i][0], y: P[i][1], op: 0 } });
+    B.forEach(function (b) {
+      ents.push({ id: b[0], type: 'rect', top: 1, lab: b[5], fs: 11, base: [58, 63, 99], hi: [74, 123, 216], rx: 8, init: { x: b[1], y: b[2], w: b[3], h: b[4], op: 1, hl: 0 } });
+      for (var k = 0; k < 7; k++) S(k, b[0], { hl: act[k].indexOf(b[0]) >= 0 ? 1 : 0 });
+      ents.push({ id: 'd' + b[0], type: 'text', txt: sp.detail[b[0]], size: 9, col: '#dbeaf2', init: { x: b[1] + b[3] / 2, y: b[2] + 36, op: 1 } });
+    });
+    ents.push({ id: 'trk', type: 'rect', base: [31, 37, 71], rx: 6, init: { x: 186, y: 66, w: 28, h: 130, op: 1, hl: 0 } });
+    ents.push({ id: 'band', type: 'rect', base: [47, 125, 79], line: '#8ce9b4', lw: 1, rx: 3, init: { x: 186, y: 116, w: 28, h: 30, op: 1, hl: 0 } });
+    ents.push({ id: 'tLv', type: 'text', txt: sp.level, size: 9, col: '#9aa5d8', init: { x: 200, y: 62, op: 1 } });
+    ents.push({ id: 'tSp', type: 'text', txt: 'set range', size: 9, col: '#8ce9b4', anchor: 'start', init: { x: 218, y: 134, op: 1 } });
+    ents.push({ id: 'lv', type: 'dot', r: 8, col: '#ffd166', init: { x: 200, y: lvl[0], op: 1 } });
+    for (var k2 = 0; k2 < 7; k2++) S(k2, 'lv', { y: lvl[k2] });
+    for (i = 0; i < 3; i++) {
+      ents.push({ id: 'sg' + i, type: 'pdot', pts: P, cum: cum, total: tot, lag: i * 0.012, c0: [255, 209, 102], c1: [255, 209, 102], init: { pos: 0, mix: 0 } });
+      for (var k3 = 0; k3 < 7; k3++) S(k3, 'sg' + i, { pos: ppos[k3], mix: 0 });
+    }
+    var stages = sp.stages.map(function (t, k) { return { name: t[0], desc: t[1], alt: t[2], chr: t[3], cells: 'Loop step ' + (k + 1) + ' of 7' }; });
+    finish(stages, st);
+    return { id: sp.id, title: sp.title, blurb: sp.blurb, ents: ents, stages: stages, note: 'A simple model of a negative feedback loop. The yellow dots show the signal moving around the loop, and the yellow ball in the middle shows the level being regulated.' };
+  }
+  function glucoseLoop() {
+    return loopProc({ id: 'glucose', title: 'Blood glucose loop', level: 'blood glucose', blurb: 'How the body keeps blood glucose in a steady range after a meal. Watch the signal go around the loop and the glucose level come back down.',
+      detail: { stim: 'Blood glucose rises', sens: 'Beta cells detect it', ctrl: 'Releases insulin', eff: 'Cells take up glucose', resp: 'Glucose falls' },
+      stages: [
+        ['Something changes', 'After a meal, sugar from the food is absorbed and the level of glucose in the blood rises above its usual range. This change is the stimulus.', 'The yellow ball at the top of the gauge in the middle is above the green set range. The Stimulus box is lit up.', 'Blood glucose: high'],
+        ['The sensor detects it', 'Beta cells in the pancreas sense that the blood glucose is too high. They are the sensors in this loop.', 'The signal dots have moved to the Sensor box on the right, which is lit up. The ball is still high.', 'Blood glucose: still high'],
+        ['The control center responds', 'The same beta cells also act as the control center. They respond by releasing a hormone called insulin.', 'The dots are at the Control center box on the lower right, which is lit up.', 'Insulin is released'],
+        ['A signal is sent', 'Insulin travels through the bloodstream to cells around the body. The blood carries the message from the control center to the effectors.', 'The dots are moving from the lower right box toward the Effector box at the bottom.', 'Insulin travels in the blood'],
+        ['The effector acts', 'Insulin-responsive cells, such as muscle and liver cells, take glucose in from the blood and store it. These cells are the effectors. The ball starts to drop.', 'The Effector box at the bottom is lit up and the yellow ball has moved down a little.', 'Glucose is taken up and stored'],
+        ['The level comes back', 'As cells take up glucose, the level in the blood falls back toward its usual range. This is the response.', 'The Response box on the left is lit up and the yellow ball is now inside the green set range.', 'Blood glucose: back in range'],
+        ['The loop turns itself down', 'Now that the change has been reduced, the beta cells release less insulin. A response that cancels out the original change is called negative feedback. It keeps the level near a set range, which is homeostasis.', 'The dots have returned to the Stimulus box at the top. The ball rests in the green range.', 'Negative feedback: homeostasis']
+      ] });
+  }
+  function tempLoop() {
+    return loopProc({ id: 'temp', title: 'Body temperature loop', level: 'body temperature', blurb: 'How the body cools itself when it gets too warm. This one goes with the Accel course, but it shows the same loop idea.',
+      detail: { stim: 'Core temp rises', sens: 'Thermoreceptors', ctrl: 'Hypothalamus', eff: 'Sweat, wider vessels', resp: 'Heat loss rises' },
+      stages: [
+        ['Something changes', 'On a hot day or during exercise, the body gains heat and the core temperature rises above its usual range. This change is the stimulus.', 'The yellow ball at the top of the gauge is above the green set range. The Stimulus box is lit up.', 'Temperature: high'],
+        ['The sensor detects it', 'Thermoreceptors, which are temperature sensors in the skin and brain, detect the change.', 'The signal dots have moved to the Sensor box on the right, which is lit up.', 'Temperature: still high'],
+        ['The control center responds', 'The hypothalamus in the brain acts as the control center. It starts the responses that lose heat.', 'The dots are at the Control center box on the lower right, which is lit up.', 'Hypothalamus coordinates'],
+        ['A signal is sent', 'Nerve signals travel from the brain out to the skin and the sweat glands.', 'The dots are moving from the lower right box toward the Effector box at the bottom.', 'Nerve signals travel'],
+        ['The effector acts', 'Sweat glands make more sweat and blood vessels in the skin widen. These are the effectors. The ball starts to drop.', 'The Effector box at the bottom is lit up and the yellow ball has moved down a little.', 'Sweating, wider skin vessels'],
+        ['The level comes back', 'More heat leaves the body, so the temperature falls back toward its usual range. This is the response.', 'The Response box on the left is lit up and the yellow ball is now inside the green set range.', 'Temperature: back in range'],
+        ['The loop turns itself down', 'As the temperature returns to normal, the signals fade. A response that cancels out the original change is negative feedback. It keeps the temperature near a set range, which is homeostasis.', 'The dots have returned to the Stimulus box at the top. The ball rests in the green range.', 'Negative feedback: homeostasis']
+      ] });
+  }
+
   var PROCS = null;
-  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication()), build(protein()), build(cellcycle()), build(diffusion()), build(osmosis()), build(heart())]; return PROCS; }
+  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication()), build(protein()), build(cellcycle()), build(diffusion()), build(osmosis()), build(heart()), build(glucoseLoop()), build(tempLoop())]; return PROCS; }
 
   /* ---------- page ---------- */
   var cur = { p: 0, u: 0, play: false, speed: 1, raf: 0, last: 0, snapT: 0, done: {} };
@@ -442,7 +501,7 @@
     var esc = ctx.esc, setMain = ctx.setMain, P = procs()[cur.p], reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     cancelAnimationFrame(cur.raf); cur.play = false;
     function stageIndex() { return Math.min(P.K - 1, Math.round(cur.u)); }
-    setMain(ctx.pageHead('Learn', 'Animated Processes', 'Watch how cells divide, how DNA is copied, how a gene becomes a protein, and how substances and blood move. Press Play, or step through one stage at a time. Untimed, and every stage has a description.') +
+    setMain(ctx.pageHead('Learn', 'Animated Processes', 'Watch how cells divide, how DNA is copied, how a gene becomes a protein, how substances and blood move, and how feedback loops keep the body in balance. Press Play, or step through one stage at a time. Untimed, and every stage has a description.') +
       '<div class="tabs" role="tablist">' + procs().map(function (q, i) { return '<button role="tab" class="' + (i === cur.p ? 'active' : '') + '" aria-selected="' + (i === cur.p) + '" data-p="' + i + '">' + esc(q.title) + '</button>'; }).join('') + '</div>' +
       '<section class="card"><p class="small muted">' + esc(P.blurb) + '</p>' +
       '<svg id="an-svg" viewBox="0 0 400 260" role="img" aria-labelledby="an-alt" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;background:#12142a;border-radius:12px"></svg>' +
