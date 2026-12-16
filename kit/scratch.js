@@ -8,6 +8,10 @@
    2026-12-14 (Colleen): the problem is pre-printed on the paper. With a figure (geometry), the figure is centered on the page with its
    labels and the question sits small above it; without one (algebra), the problem is centered at the top. Printed, so Clear and the
    eraser never remove it. Writing panel and Blank page only (See-through and Grid lines already sit on top of the real question).
+   2026-12-15 (Colleen): the printed problem is LARGE, with its math on its own line, and students choose: just the problem, or
+   "Show Me How to Start", which prints a blank setup to fill in (the synthetic division frame, the slope formula with blanks, and so on).
+   A site supplies setups with window.KSCRATCH_START = function () { return { html } or null }; with none, the button does not show.
+   Setups use <span class="bl"> (a blank), <span class="fr"><span>top</span><span>bottom</span></span> (a fraction), table.syn, table.ar.
    Teacher Portal switch: 'scratch'. Plain ES5, no libraries. */
 (function () {
   var CSS = '#scrBtn{position:fixed;left:14px;bottom:14px;z-index:62;display:flex;align-items:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid var(--k-line,#3a3f6b);background:var(--k-surface2,#23264a);color:var(--k-ink,#fff);font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}#scrBtn:hover{border-color:var(--k-accent,#4fd1c5)}' +
@@ -23,13 +27,19 @@
     '#scrSide .hd{position:absolute;left:12px;top:8px;font-weight:800;font-size:14px;color:#aab0e8;pointer-events:none}body.scr-side #scrBar{left:auto;right:8px;width:auto;max-width:calc(var(--scrW) - 16px)}body.scr-side #scrTip{left:auto;right:12px;top:36px;max-width:calc(var(--scrW) - 24px)}body.scr-side [data-a="click"]{display:none!important}' +
     'body.scr-side.scr-narrow #scrSide{top:auto;left:0;width:auto;height:var(--scrH);border-left:0;border-top:3px solid var(--k-accent,#4fd1c5)}body.scr-side.scr-narrow #scrBar{left:8px;right:8px;max-width:calc(100vw - 16px)}body.scr-side.scr-narrow.scr-top #scrBar{top:calc(100vh - var(--scrH) + 8px)}body.scr-side.scr-narrow #scrTip{left:8px;right:8px;top:calc(100vh - var(--scrH) + 34px);max-width:none}' +
     '#scrBar .sz{width:44px;padding:0;justify-content:center}#scrBar .sz i{display:block;border-radius:50%;background:#fff}' +
-    '#scrPre{position:absolute;inset:34px 10px 84px;pointer-events:none;display:none;flex-direction:column;align-items:center;color:#eef0fa;z-index:0}#scrPre .pq{flex:0 0 auto;font-weight:800;text-align:center;max-width:94%;line-height:1.5;padding-top:4px}#scrPre.alg .pq{font-size:clamp(18px,1.9vw,24px)}#scrPre.geo .pq{font-size:17px;opacity:.95;max-height:6.2em;overflow:hidden}#scrPre .pf{flex:1 1 auto;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}#scrPre .pf svg,#scrPre .pf img{max-width:92%;max-height:min(52vh,100%);width:auto;height:auto;display:block}body.scr-side #scrPre.has{display:flex}body.scr-side.scr-narrow #scrPre .pf svg,body.scr-side.scr-narrow #scrPre .pf img{max-height:min(30vh,100%)}#scrSide canvas{position:absolute;z-index:1}' +
-    '#scrPin .pf{display:flex;justify-content:center;margin-top:8px}#scrPin .pf svg,#scrPin .pf img{max-width:90%;max-height:34vh;width:auto;height:auto}#scrPin.geo{max-height:48vh}' +
+    '#scrPre{position:absolute;inset:40px 14px 84px;pointer-events:none;display:none;flex-direction:column;align-items:flex-start;color:#eef0fa;z-index:0;overflow:hidden}body.scr-side #scrPre.has{display:flex}#scrPre .pq{flex:0 0 auto;font-weight:800;max-width:100%;line-height:1.35;font-size:var(--pq,32px);overflow-wrap:break-word}#scrPre .pl,#scrPin .pl{display:block;font-size:.62em;opacity:.85}#scrPre .pm,#scrPin .pm{display:block;font-size:1.15em}#scrPre table.dt{font-size:min(1em,24px)}' +
+    '#scrPre .pf{flex:0 1 auto;display:flex;width:100%;min-height:0;margin-top:8px}#scrPre .pf svg,#scrPre .pf img{max-width:100%;max-height:min(46vh,100%);width:auto;height:auto;display:block}body.scr-side.scr-narrow #scrPre .pf svg,body.scr-side.scr-narrow #scrPre .pf img{max-height:24vh}#scrPre.st .pf{display:none}#scrPre.geo:not(.st) .pf{justify-content:center}#scrSide canvas{position:absolute;z-index:1}' +
+    '#scrPre .ps,#scrPin .ps{flex:0 0 auto;width:100%;font-size:clamp(18px,1.7vw,23px);line-height:1.5;font-weight:700;margin-top:10px;padding-top:8px;border-top:2px dashed #5b63a8}.ps ol{margin:6px 0;padding-left:1.3em}.ps li{margin:8px 0}.ps p{margin:8px 0}.ps .big{font-size:1.2em;font-weight:800}' +
+    '.ps .bl{display:inline-block;min-width:2.1em;height:1.25em;border-bottom:3px solid #ffd166;vertical-align:baseline;margin:0 2px}.ps .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}.ps .fr>span:first-child{border-bottom:3px solid currentColor;padding:0 6px 3px}.ps .fr>span:last-child{padding:3px 6px 0}' +
+    '.ps table{border-collapse:separate;border-spacing:0;margin:4px 0 8px}.ps .syn td{width:clamp(46px,5vw,68px);height:clamp(42px,6.4vh,56px);text-align:center;border:0;background:none;padding:0}.ps .syn .pw td{height:auto;color:#ffd166;font-size:.85em}.ps .syn .bx{border:4px solid #eef0fa;border-radius:4px}.ps .syn .md td:not(:first-child){border-bottom:4px solid #eef0fa}.ps .syn td.u{border-bottom:2px dotted #5b63a8}.ps .ar td,.ps .ar th{width:96px;height:56px;border:2px solid #8b93d6;text-align:center;background:none;padding:0}.ps .ar tr:first-child td{border:0}' +
+    '#scrHow{position:absolute;right:10px;top:4px;z-index:3;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #ffd166;background:#2b2a3a;color:#ffe49a;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:none;pointer-events:auto}#scrHow.has{display:inline-block}#scrHow:focus-visible{outline:3px solid #fff;outline-offset:2px}#scrPin #scrHow{position:static;margin-top:8px}body.scr-side #scrSide .hd{top:14px}body.scr-side #scrPre{top:56px}body.scr-side #scrTip{top:52%}' +
+    '#scrPin .pf{display:flex;justify-content:center;margin-top:8px}#scrPin .pf svg,#scrPin .pf img{max-width:90%;max-height:34vh;width:auto;height:auto}#scrPin.geo,#scrPin.st{max-height:62vh}' +
+    'body.scr-side.scr-narrow{--scrH:60vh}body.scr-side.scr-narrow.scr-help{--scrH:82vh}body.scr-side.scr-narrow #scrBar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch}body.scr-side.scr-narrow #scrBar>*{flex:0 0 auto}body.scr-side.scr-narrow #scrBar .done{order:-1}body.scr-side.scr-narrow #scrSide .hd span{display:none}' +
     '@media (max-width:700px){#scrBar .lb{display:none}#scrBtn .lb{display:none}#scrBtn{padding:8px 13px}}';
   var SIZES = [[1, 'Extra fine'], [2, 'Fine'], [3.5, 'Medium'], [6, 'Thick']];
   var COLORS = [['#ffffff', 'White'], ['#ffe066', 'Yellow'], ['#ff8fb1', 'Pink'], ['#6ee7f2', 'Blue']];
   var on = false, tool = 'pen', color = COLORS[0][0], paper = mem('scrPaper', 'side'), pen = +mem('scrSize', 2) || 2, strokes = [], cur = null, penSeen = false, pageKey = '', dpr = 1, W = 0, H = 0;
-  var cv, lv, cx, lx, bar, btn, bg, pin, tip, side, pre;
+  var cv, lv, cx, lx, bar, btn, bg, pin, tip, side, pre, how, help = mem('scrHelp', '') === '1';
   function mem(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function narrow() { return window.innerWidth < 900; }
@@ -42,7 +52,7 @@
   function build() {
     var st = el('style', 'scrCss'); st.textContent = CSS; document.head.appendChild(st);
     btn = el('button', 'scrBtn', '✏️<span class="lb">Scratch Paper</span>'); btn.type = 'button'; btn.setAttribute('aria-label', 'Open scratch paper: write on the screen');
-    side = el('div', 'scrSide', '<div class="hd">✏️ Scratch paper · nothing is saved</div>'); pre = el('div', 'scrPre'); pre.setAttribute('aria-hidden', 'true'); side.appendChild(pre); bg = el('div', 'scrBg'); pin = el('div', 'scrPin'); tip = el('div', 'scrTip'); tip.setAttribute('role', 'status');
+    side = el('div', 'scrSide', '<div class="hd">✏️ Scratch paper<span> · nothing is saved</span></div>'); pre = el('div', 'scrPre'); pre.setAttribute('aria-hidden', 'true'); side.appendChild(pre); how = el('button', 'scrHow'); how.type = 'button'; how.onclick = function () { help = !help; keep('scrHelp', help ? '1' : ''); setPin(); size(); pad(hidden()); setPin(); how.focus(); }; side.appendChild(how); bg = el('div', 'scrBg'); pin = el('div', 'scrPin'); tip = el('div', 'scrTip'); tip.setAttribute('role', 'status');
     cv = el('canvas', 'scrCv'); lv = el('canvas', 'scrLive'); cv.setAttribute('aria-label', 'Scratch paper: draw here'); cv.setAttribute('role', 'img');
     bar = el('div', 'scrBar'); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Scratch paper tools');
     bar.innerHTML = b('pen', '✏️', 'Pen') + b('marker', '🖍️', 'Marker') + b('eraser', '🧽', 'Eraser') + '<span class="sep"></span>' +
@@ -68,19 +78,22 @@
     });
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
     document.addEventListener('keydown', function (e) { if (on && e.key === 'Escape') close(); });
-    window.addEventListener('resize', function () { if (on) { setPaper(); size(); pad(hidden()); } });
-    window.addEventListener('hashchange', check);
+    window.addEventListener('resize', function () { if (!on) check(); if (on) { setPaper(); size(); pad(hidden()); } });
+    window.addEventListener('hashchange', check); window.addEventListener('scroll', place, { passive: true });
     new MutationObserver(function () { clearTimeout(check.t); check.t = setTimeout(check, 120); }).observe(document.body, { childList: true, subtree: true, characterData: true });
     check();
   }
   function keyNow() { var q = document.querySelector('#ka-read .ka-qt') || document.querySelector('#qtext') || document.querySelector('.stp .prob') || document.querySelector('main h2, h2'); return location.hash + '|' + (q ? q.textContent : ''); }
   function check() {
     if (!btn) return;
-    var hide = hidden(), L = lift(); btn.style.display = hide || on ? 'none' : ''; btn.style.bottom = (14 + L) + 'px'; bar.style.bottom = L && !document.body.classList.contains('scr-top') && !(on && paper === 'side' && !narrow()) ? (10 + L) + 'px' : ''; pad(hide);
+    var hide = hidden(), L = lift(); btn.style.display = hide || on ? 'none' : ''; btn.style.bottom = (14 + L + (hide || on ? 0 : row())) + 'px'; bar.style.bottom = L && !document.body.classList.contains('scr-top') && !(on && paper === 'side' && !narrow()) ? (10 + L) + 'px' : ''; pad(hide);
     if (hide && on) close();
     var k = keyNow(); if (k !== pageKey) { pageKey = k; if (strokes.length) { strokes = []; redraw(); } if (on) { size(); setPin(); } }
   }
-  function lift() { var t = document.getElementById('aslf-bar'); return t && t.getClientRects().length ? t.offsetHeight + 10 : 0; }   /* the Teacher view bar sits in the same corner */
+  function lift() { var t = document.getElementById('aslf-bar'); return t && t.getClientRects().length ? t.offsetHeight + 10 : 0; }
+  /* the question's own button row sticks to the bottom: keep off its left-hand buttons (Show Hint) */
+  function row() { var r = !on && document.querySelector('.k-actions'); if (!r || !r.getClientRects().length) return 0; var f = r.querySelector('button, a'), b = f && f.getBoundingClientRect(), a = r.getBoundingClientRect(), z = innerHeight - 14 - lift(); return b && b.left < 14 + (btn.offsetWidth || 170) + 6 && a.bottom > z - 50 && a.top < z ? z - a.top + 6 : 0; }
+  function place() { if (btn && !on && btn.style.display !== 'none') btn.style.bottom = (14 + lift() + row()) + 'px'; }
   function pad(hide) {
     var sd = on && paper === 'side' && !hide, nw = narrow();
     document.body.style.paddingRight = sd && !nw ? side.offsetWidth + 'px' : '';
@@ -116,14 +129,28 @@
     c.removeAttribute('id'); c.removeAttribute('width'); c.removeAttribute('height'); if (c.tagName.toLowerCase() === 'svg' && !c.getAttribute('viewBox')) { var r = f.getBoundingClientRect(); c.setAttribute('viewBox', '0 0 ' + Math.round(r.width) + ' ' + Math.round(r.height)); }
     return c;
   }
+  /* "Solve: 2x² + 4 = 0" → a small direction and the math on its own big line; a sentence stays one large sentence */
+  function bigProblem(h) {
+    var m = String(h).match(/^\s*((?:Solve|Simplify|Factor|Multiply|Divide|Expand|Evaluate|Add|Subtract|Rewrite|Write|Find|Choose|Combine|Rationalize|Convert)[^<:.0-9=]*?)(?::\s*|\s+(?=[(\-−√∛|\d]|[a-z](?:[\s²³^(=<]|$)))([\s\S]+?)\.?\s*$/);
+    if (m && !/<(table|img|svg|div)/.test(m[2]) && !/[A-Za-z]{4,}/.test(m[2].replace(/<[^>]+>|&[a-z]+;/g, ''))) return '<span class="pl">' + m[1] + ':</span><span class="pm">' + m[2] + '</span>';
+    return h;
+  }
   function setPin() {
-    var pr = problem(), fc = pr ? figCopy(pr.fig) : null, h = pr ? '<div class="pq">' + pr.html + '</div>' : '';
-    pin.className = fc ? 'geo' : ''; pin.innerHTML = pr ? pr.html : ''; if (fc) { var pd = el('div', null); pd.className = 'pf'; pd.appendChild(fc); pin.appendChild(pd); }
-    if (!pre) return; pre.className = pr ? (fc ? 'geo has' : 'alg has') : ''; pre.innerHTML = h;
-    if (fc) { var pf = el('div', null); pf.className = 'pf'; pf.appendChild(figCopy(pr.fig)); pre.appendChild(pf); }
+    var pr = problem(), fc = pr ? figCopy(pr.fig) : null, st = null, big = pr ? bigProblem(pr.html) : '';
+    if (pr && window.KSCRATCH_START) { try { st = window.KSCRATCH_START(); } catch (e) {} }
+    var sup = st && help ? '<div class="ps">' + st.html + '</div>' : '';
+    function fig() { if (!fc) return null; var d = el('div', null); d.className = 'pf'; d.appendChild(figCopy(pr.fig)); return d; }
+    document.body.classList.toggle('scr-help', !!sup);
+    if (how) { how.className = st ? 'has' : ''; how.textContent = help ? 'Just the Problem' : '🧩 Show Me How to Start'; how.setAttribute('aria-pressed', String(help)); if (paper !== 'blank' && how.parentNode !== side) side.appendChild(how); }
+    pin.className = (fc ? 'geo' : '') + (sup ? ' st' : ''); if (how && paper === 'blank' && how.parentNode === pin) pin.removeChild(how);
+    pin.innerHTML = big; if (fc) pin.appendChild(fig()); if (sup) pin.insertAdjacentHTML('beforeend', sup); if (how && paper === 'blank') pin.appendChild(how);
+    if (!pre) return; pre.className = pr ? (fc ? 'geo has' : 'alg has') + (sup ? ' st' : '') : ''; pre.innerHTML = pr ? '<div class="pq">' + big + '</div>' : '';
+    if (fc) pre.appendChild(fig()); if (sup) pre.insertAdjacentHTML('beforeend', sup);
+    /* as large as it can be and still leave most of the paper for writing */
+    if (pr && side.clientHeight) { var q = pre.firstChild, room = side.clientHeight * (fc || sup ? 0.24 : 0.36), z = narrow() ? 28 : sup ? 32 : 38; do { pre.style.setProperty('--pq', z + 'px'); z -= 2; } while (z >= 20 && (q.offsetHeight > room || q.scrollWidth > q.clientWidth + 1)); }
   }
   function open() { on = true; document.body.classList.add('scr-on'); cv.style.display = lv.style.display = 'block'; setClick(false); setPaper(); size(); sync(); btn.style.display = 'none'; say(paper === 'side' ? 'Write here. The page still works.' : 'Write anywhere. Nothing is saved.'); var f = bar.querySelector('[data-a="pen"]'); if (f) f.focus(); }
-  function close() { on = false; document.body.classList.remove('scr-on', 'scr-click', 'scr-blank', 'scr-side'); document.body.style.paddingRight = ''; bg.className = ''; cv.style.display = lv.style.display = 'none'; check(); btn.focus(); }
+  function close() { on = false; document.body.classList.remove('scr-on', 'scr-click', 'scr-blank', 'scr-side', 'scr-help'); document.body.style.paddingRight = ''; bg.className = ''; cv.style.display = lv.style.display = 'none'; check(); btn.focus(); }
 
   function size() {
     var sd = cv.parentNode === side, w = sd ? side.clientWidth : document.documentElement.clientWidth, h = sd ? side.clientHeight : Math.max(document.documentElement.scrollHeight, window.innerHeight);

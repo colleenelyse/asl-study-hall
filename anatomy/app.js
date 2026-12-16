@@ -231,7 +231,10 @@
   var UNITS = [], UNIT = {}, MIX = [], MIXI = {}, PICSEC = {};
   var NEWSECS = [];
   (function () {
-    SECTIONS.forEach(function (s) { s.unit = 'u4'; });
+    SECTIONS.forEach(function (s) {
+      s.unit = 'u4';
+      Object.keys(AN.labs || {}).filter(function (id) { return AN.labs[id].sec === s.id; }).forEach(function (id) { var lb = AN.labs[id]; s.links.push(['#lab/' + id, lb.emoji, lb.name, lb.sub]); });   // 2026-12-15: Unit 4 pages were missing their labs
+    });
     var order = { u1: 1, u2: 2, u3: 3, u32: 4 };
     (AN.units || []).slice().sort(function (a, b) { return (order[a.id] || 9) - (order[b.id] || 9); }).forEach(function (u) {
       var U = { id: u.id, num: u.num, name: u.name, color: u.color, emoji: u.emoji, tile: u.tile, blurb: u.blurb, secs: [] };
@@ -1178,7 +1181,7 @@
     var pracLinks = links.filter(function (l) { return /^#cards\//.test(l[0]); }).concat(decks);
     var nDone = function (list) { return list.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length; };
     var hub = { base: '#s/' + s.id, sections: [
-      { key: 'sim', title: 'For class', blurb: 'Put it on the board: class games, and diagrams where you tap any part to see what it is.', items: [{ href: '#classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }].concat(links.filter(function (l) { return SIMLINK.test(l[0]); }).map(linkTile)) },
+      { key: 'sim', title: 'For class', blurb: 'Put it on the board: class games, and diagrams where you tap any part to see what it is.', items: [{ href: '#classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }].concat(links.filter(function (l) { return /^#lab\//.test(l[0]); }).concat(links.filter(function (l) { return SIMLINK.test(l[0]) && !/^#lab\//.test(l[0]); })).map(linkTile)) },      // labs first: the page shows only the first few tiles
       { key: 'learn', blurb: 'Notes with pictures. Tap 🔊 to hear any part.', note: (notes.length + (id === 'name' ? AN.clues.length : 0)) + ' topics', done: tried > 0,
         items: links.filter(function (l) { return !SIMLINK.test(l[0]) && !/^#cards\//.test(l[0]); }).map(linkTile),
         html: '<div class="card">' + h + '</div>' },

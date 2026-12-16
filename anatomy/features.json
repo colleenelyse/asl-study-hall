@@ -245,6 +245,17 @@
    ]
   },
   {
+   "added": "2026-12-15",
+   "id": "u2.lab-cases",
+   "name": "Major muscles: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "u2",
+   "match": [
+    "lab/cases-major"
+   ]
+  },
+  {
    "id": "u3",
    "name": "Muscle structure",
    "kind": "unit",
@@ -431,6 +442,17 @@
    ]
   },
   {
+   "added": "2026-12-15",
+   "id": "u4.lab-cases",
+   "name": "The sarcomere: Case File",
+   "short": "Case File",
+   "kind": "activity",
+   "parent": "u4",
+   "match": [
+    "lab/cases-sarc"
+   ]
+  },
+  {
    "id": "u5",
    "name": "Sliding filament",
    "kind": "unit",
@@ -563,6 +585,17 @@
    ]
   },
   {
+   "added": "2026-12-15",
+   "id": "u5.lab-cases",
+   "name": "Sliding filament: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "u5",
+   "match": [
+    "lab/cases-slide"
+   ]
+  },
+  {
    "id": "u6",
    "name": "Energy and muscle responses",
    "kind": "unit",
@@ -624,6 +657,17 @@
    "added": "2026-12-11",
    "match": [
     "cards/energy"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "u6.lab-cases",
+   "name": "Energy and muscle responses: Case File",
+   "short": "Case File",
+   "kind": "activity",
+   "parent": "u6",
+   "match": [
+    "lab/cases-energy"
    ]
   },
   {
@@ -3912,6 +3956,17 @@
    ]
   },
   {
+   "added": "2026-12-15",
+   "id": "c.skelmap.lab-detective",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Bone Detective",
+   "short": "Bone Detective",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "lab/detective"
+   ]
+  },
+  {
    "added": "2026-12-12",
    "id": "c.bonebreak.lab-fracid",
    "name": "Unit 3.2 · Fractures and repair: Fracture Identification",
@@ -3920,6 +3975,138 @@
    "parent": "c.bonebreak",
    "match": [
     "lab/fracid"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.levels.lab-cases-levels",
+   "name": "Unit 1 · Levels of organization and organ systems: Case File",
+   "short": "Case File",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "lab/cases-levels"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.orient.lab-cases-orient",
+   "name": "Unit 1 · Directions, planes, and sections: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "lab/cases-orient"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.regions.lab-layers",
+   "name": "Unit 1 · Body regions (landmarks): Layer Explorer",
+   "short": "Layer Explorer",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "lab/layers"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.cavity.lab-cases-cavity",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "lab/cases-cavity"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.homeo.lab-cases-homeo",
+   "name": "Unit 1 · Homeostasis and feedback: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.homeo",
+   "match": [
+    "lab/cases-homeo"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.skinfunc.lab-cases-skinfunc",
+   "name": "Unit 2 · Skin layers and functions: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "lab/cases-skinfunc"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.hairnail.lab-cases-hairnail",
+   "name": "Unit 2 · Hair, nails, and glands: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "lab/cases-hairnail"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.burncancer.lab-cases-burncancer",
+   "name": "Unit 2 · Burns and skin cancer: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "lab/cases-burncancer"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.skelmap.lab-cases-skelmap",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Case File",
+   "short": "Case File",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "lab/cases-skelmap"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.bonestruct.lab-cases-bonestruct",
+   "name": "Unit 3.2 · Parts of a long bone: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "lab/cases-bonestruct"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.boneosteon.lab-cases-boneosteon",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Case File",
+   "short": "Case File",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "lab/cases-boneosteon"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.bonebreak.lab-cases-bonebreak",
+   "name": "Unit 3.2 · Fractures and repair: Case Files",
+   "short": "Case Files",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "lab/cases-bonebreak"
    ]
   }
  ]

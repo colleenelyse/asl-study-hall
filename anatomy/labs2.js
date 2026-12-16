@@ -3,6 +3,8 @@
      skelbuild   Build a Skeleton (u3 skelmap): place 13 bones, then sort them axial / appendicular
      dirterms    Directional Terms Challenge (u1 orient): two regions glow, pick the term
      fracid      Fracture Identification (u32 bonebreak): name each break, then put repair in order
+     motion      Muscle in Motion (u4 major): tap the prime mover, then its antagonist
+     detective   Bone Detective (u3 skelmap): clues open one at a time, name the bone early for more points
    Every fact comes from the parts text in course-u1/u3/u32.js or the class notes (u1arena directional duels).
    Tap-tap play (tap a name, then a spot) so it works with a mouse, a finger, and the keyboard. */
 (function () {
@@ -328,6 +330,75 @@
         $(host, '#mmm').innerHTML = (step === 1 ? $(host, '#mmm').innerHTML.split('<br>❌')[0] + '<br>' : '') + '❌ ' + msg;
       }
       host.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.mus'); if (g) tap(g.getAttribute('data-p')); });
+      show();
+    }
+  };
+  /* ---------- 5. Bone Detective (u3 skelmap) ----------
+     [name, picture key, spots to light, what it is, four clues from vague to specific]; facts from the u3 / u32 parts text. */
+  var CASES = [
+    ['humerus', 'skeleton', ['humerus'], 'the one bone of the arm', ['I am part of the <b>appendicular</b> skeleton.', 'I am a <b>long bone</b>: a shaft with two ends.', 'My round head fits into the shallow <b>glenoid cavity</b>.', 'I have a <b>deltoid tuberosity</b>, a <b>capitulum</b>, and a <b>trochlea</b>.']],
+    ['radius', 'radiusulna', ['radius'], 'the forearm bone on the thumb side', ['I am part of the <b>appendicular</b> skeleton.', 'I am a <b>long bone</b> with a partner right beside me.', 'An <b>interosseous membrane</b> ties me to my partner. I am on the <b>thumb side</b>.', 'My head is shaped like a disc, and the <b>biceps</b> attaches to my tuberosity.']],
+    ['ulna', 'radiusulna', ['ulna'], 'the forearm bone on the little-finger side', ['I am part of the <b>appendicular</b> skeleton.', 'I am a <b>long bone</b> with a partner right beside me.', 'An <b>interosseous membrane</b> ties me to my partner. I am on the <b>little-finger side</b>.', 'My <b>olecranon</b> is the point of the elbow, and my <b>trochlear notch</b> grips the trochlea.']],
+    ['clavicle', 'skeleton', ['clavicle'], 'the collarbone', ['I am part of the <b>appendicular</b> skeleton.', 'I belong to the <b>pectoral girdle</b>.', 'I have a gentle <b>S shape</b>.', 'I run from the <b>manubrium</b> to the <b>acromion</b>.']],
+    ['scapula', 'skeletonback', ['scapula'], 'the shoulder blade', ['I am part of the <b>appendicular</b> skeleton.', 'I belong to the <b>pectoral girdle</b>.', 'You see me best from the <b>back</b>. A ridge called a spine crosses me.', 'I have an <b>acromion</b>, a <b>coracoid process</b>, and a <b>glenoid cavity</b>.']],
+    ['sternum', 'thorax', ['manubrium', 'body', 'xiphoid'], 'the breastbone', ['I am part of the <b>axial</b> skeleton.', 'I am in the <b>bony thorax</b>.', '<b>Costal cartilage</b> joins the true ribs to me.', 'My three parts are the <b>manubrium</b>, the body, and the <b>xiphoid process</b>.']],
+    ['sacrum', 'skeletonback', ['sacrum'], 'five fused vertebrae at the back of the pelvis', ['I am part of the <b>axial</b> skeleton.', 'I help form the <b>pelvis</b>.', 'I am made of <b>five fused vertebrae</b>.', 'I meet the ilium at the <b>sacroiliac joint</b>, and the coccyx is just below me.']],
+    ['hip bone (coxa)', 'skeletonback', ['hip'], 'the ilium, ischium, and pubis fused together', ['I am part of the <b>appendicular</b> skeleton.', 'I am an <b>irregular bone</b>: my odd shape fits no other group.', 'I formed when <b>three bones fused</b>.', 'I have the <b>acetabulum</b> and the <b>obturator foramen</b>, the largest foramen in the skeleton.']],
+    ['femur', 'skeleton', ['femur'], 'the one bone of the thigh', ['I am part of the <b>appendicular</b> skeleton.', 'I am a <b>long bone</b>: a shaft with two ends.', 'My ball-shaped head fits into the <b>acetabulum</b>.', 'I have a <b>greater</b> and a <b>lesser trochanter</b>.']],
+    ['patella', 'skeleton', ['patella'], 'the kneecap', ['I am part of the <b>appendicular</b> skeleton.', 'I am <b>small</b>.', 'I sit <b>inside a tendon</b>.', 'I am a <b>sesamoid bone</b> in front of the knee.']],
+    ['tibia', 'tibia', ['tibia'], 'the shinbone, the medial leg bone', ['I am part of the <b>appendicular</b> skeleton.', 'I am a <b>long bone</b> with a partner right beside me.', 'I am the <b>medial</b> one of the pair, and I meet the femur.', 'My <b>medial malleolus</b> is the inner ankle bump.']],
+    ['fibula', 'tibia', ['fibula'], 'the thin lateral leg bone', ['I am part of the <b>appendicular</b> skeleton.', 'I am a <b>long bone</b> with a partner right beside me.', 'I am thin, and I <b>carry no weight</b>.', 'My <b>lateral malleolus</b> is the outer ankle bump.']],
+    ['calcaneus', 'foot', ['calcaneus'], 'the heel bone', ['I am part of the <b>appendicular</b> skeleton.', 'I am a <b>short bone</b>, mostly spongy inside.', 'I am one of the <b>tarsals</b>.', 'I am the <b>heel bone</b>, below the talus.']]
+  ];
+  L.detective = {
+    name: 'Bone Detective', emoji: '🕵️', sec: 'skelmap', sub: 'Open clues one at a time and name the mystery bone',
+    lead: 'A mystery bone gives you up to four clues, from vague to specific. Name it early for more points: <b>4 points</b> with one clue open, down to <b>1 point</b> with all four. A wrong guess opens the next clue.',
+    run: function (host, k) {
+      var qs = shuffle(CASES).slice(0, 8), names = CASES.map(function (c) { return c[0]; }).sort(), i = 0, score = 0, open, out, done;
+      host.innerHTML = '<div class="labrow"><div class="labmain"><div class="small" id="bdn"></div><ol class="bdclues" id="bdc" aria-live="polite"></ol><div class="labctl" id="bdo"></div></div>' +
+        '<div class="actside"><div class="small"><b>The suspects</b></div><div class="actchips" id="bds"></div><div class="labstep" id="bdm" aria-live="polite"></div><div class="labctl" id="bdx"></div><div id="bdp"></div></div></div>';
+      function art(c) {
+        var p = pic(c[1]); if (!p) return '';
+        var b = [1e9, 1e9, -1e9, -1e9];
+        p.spots.forEach(function (z) { if (c[2].indexOf(z[0]) < 0) return; var t = bbox(z[1]); b = [Math.min(b[0], t[0]), Math.min(b[1], t[1]), Math.max(b[2], t[2]), Math.max(b[3], t[3])]; });
+        var pad = Math.max((b[2] - b[0]) * 0.35, (b[3] - b[1]) * 0.35, p.w * 0.12), x = Math.max(0, b[0] - pad), y = Math.max(0, b[1] - pad), w = Math.min(p.w, b[2] + pad) - x, h = Math.min(p.h, b[3] + pad) - y;
+        return '<svg class="labsvg bdpic" viewBox="' + [x, y, w, h].join(' ') + '" role="img" aria-label="' + k.esc(p.name + ': the ' + c[0] + ' is lit up') + '"><image href="' + p.img + '" width="' + p.w + '" height="' + p.h + '"/>' +
+          p.spots.filter(function (z) { return c[2].indexOf(z[0]) >= 0; }).map(function (z) { return '<path d="' + z[1] + '" fill="rgba(245,197,55,.5)" stroke="#f5c537" stroke-width="' + Math.max(1, w / 200) + '"/>'; }).join('') + '</svg>';
+      }
+      function clues() {
+        $(host, '#bdc').innerHTML = qs[i][4].map(function (t, n) { return n < open ? '<li>' + t + '</li>' : '<li class="shut">Clue ' + (n + 1) + ' is closed</li>'; }).join('');
+        $(host, '#bdo').innerHTML = !done && open < 4 ? '<button type="button" class="btn" id="bdmore">🔍 Open another clue (then worth ' + (4 - open) + ')</button>' : '';
+        if ($(host, '#bdmore')) $(host, '#bdmore').onclick = function () { open++; clues(); if ($(host, '#bdmore')) $(host, '#bdmore').focus(); };
+      }
+      function sus() {
+        $(host, '#bds').innerHTML = names.map(function (n) { var x = out.indexOf(n) >= 0; return '<button type="button" class="btn sm' + (done && n === qs[i][0] ? ' bdyes' : x ? ' bdno' : '') + '" data-n="' + k.esc(n) + '"' + (x || done ? ' disabled' : '') + '>' + k.esc(cap(n)) + '</button>'; }).join('');
+        host.querySelectorAll('#bds button').forEach(function (b) { b.onclick = function () { guess(b.getAttribute('data-n')); }; });
+      }
+      function show() { open = 1; out = []; done = false; $(host, '#bdn').textContent = 'Case ' + (i + 1) + ' of ' + qs.length + ' · ' + score + ' points'; $(host, '#bdp').innerHTML = ''; $(host, '#bdm').innerHTML = ''; $(host, '#bdx').innerHTML = ''; clues(); sus(); }
+      function finish(pts, lead) {
+        var c = qs[i], msg = lead + 'the <b>' + k.esc(c[0]) + '</b>, ' + c[3] + '.' + (pts ? ' <b>+' + pts + '</b>' : '');
+        done = true; score += pts; open = 4; clues(); sus();
+        $(host, '#bdn').textContent = 'Case ' + (i + 1) + ' of ' + qs.length + ' · ' + score + ' points';
+        if (window.innerWidth > 800) $(host, '.labmain').appendChild($(host, '#bdp'));   // under the clues; on a phone it stays under Next
+        $(host, '#bdp').innerHTML = art(c);
+        $(host, '#bdm').innerHTML = msg + ' ' + k.say(msg.replace(/<[^>]+>/g, '').replace(/[✅❌]/g, ''));
+        $(host, '#bdx').innerHTML = '<button type="button" class="btn primary" id="bdnext">' + (i + 1 < qs.length ? 'Next case ▶' : 'See my score ▶') + '</button>';
+        $(host, '#bdnext').onclick = function () { i++; if (i < qs.length) show(); else end(); };
+        $(host, '#bdnext').focus();
+      }
+      function guess(n) {
+        if (done) return;
+        if (n === qs[i][0]) return finish(5 - open, '✅ Case closed. It is ');
+        if (open === 4) return finish(0, '❌ Not the ' + k.esc(n) + '. The mystery bone is ');
+        var g = CASES.filter(function (c) { return c[0] === n; })[0];
+        out.push(n); open++; clues(); sus();
+        $(host, '#bdm').innerHTML = '❌ Not the <b>' + k.esc(n) + '</b>. That is ' + g[3] + '. Clue ' + open + ' just opened.';
+      }
+      function end() {
+        host.innerHTML = '<p class="dtq"><b>' + score + ' of ' + (qs.length * 4) + ' points.</b></p><p>Shape and location narrow the list. The <b>markings</b> settle it, so those are the best clues to memorize.</p><div class="labctl"><button type="button" class="btn primary" id="again">↻ New set of cases</button></div>';
+        $(host, '#again').onclick = function () { L.detective.run(host, k); };
+        $(host, '#again').focus();
+      }
       show();
     }
   };

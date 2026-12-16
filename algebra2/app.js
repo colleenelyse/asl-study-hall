@@ -125,6 +125,7 @@
   function page(html, title) {
     stopTalk(); FIGS = [];
     app.innerHTML = html; symFix(app); window.scrollTo(0, 0);
+    if (window.KGRID) KGRID.wire(app);
     if (window.KEXPL) { KEXPL.wire(app); KEXPL.drawIn(app, '.zoom svg'); }
     if (window.KMOVE) KMOVE.wire(app);      // 2026-12-12 animated steps + figures that draw themselves in
     document.title = (title ? title + ' · ' : '') + 'Algebra 2 Practice · asl.cool';
@@ -323,7 +324,7 @@
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
         (e.f ? '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
-        (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + gmove(id, e.q, e.a, false, e.f) + '</div></div></div>' :
+        (window.KEXPL ? walk({ q: e.q, f: e.f }, null, e.a) + KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + gmove(id, e.q, e.a, false, e.f) + '</div></div></div>' :
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
         '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>');
     });
@@ -368,7 +369,7 @@
       show(st);
     }
     function show(st) {
-      var it = Q[st.keys[st.i]]; it = Object.create(it); it.q = glue(it.q); var total;
+      var it = Q[st.keys[st.i]]; it = Object.create(it); it.q = glue(it.q); curQ = Q[st.keys[st.i]]; var total;
       total = st.keys.length; var ch = shuffle(it.ch.map(function (c) { return { t: glue(c.t), o: c.t, ok: c.ok, why: c.why }; })), pick = -1, checked = false;
       var hasF = !!it.f;
       var h = '<div class="k-bar"><a class="k-btn k-tertiary" href="' + o.back[0] + '">← Save and Exit</a><span class="k-name">' + esc(o.sub || '') + ' · <b>' + esc(o.title) + '</b></span><a class="k-btn k-tertiary dzlink" href="' + DESMOS + '" target="_blank" rel="noopener">Desmos ↗</a><span class="k-prog">Question ' + (st.i + 1) + ' of ' + total + '</span></div>' +
@@ -408,11 +409,14 @@
             : '<details' + (c.ok ? '' : ' open') + '><summary>Show the Steps</summary><ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>';
           var fb;
           var mx = c.ok ? { h: '', graph: false } : mistake(it, c.o, right.t);
-          steps = mx.h + steps + (mx.graph ? '' : gmove(it.t, it.q, right.t, !c.ok, it.f));      // mistake replay first, then the steps, then the moving graph
+          var gw = walk(curQ, c.ok ? null : c.o, right.o);
+          if (gw && c.ok) steps = fold(gw, '👀 See It on the ' + (it.f ? 'Graph' : 'Grid')) + steps + gmove(it.t, it.q, right.t, false, it.f);
+          else if (gw) steps = gw + fold(mx.h, mx.graph ? '📈 Compare Your Graph and the Right Graph' : '✏️ See the Written Math') + (it.sol.length && window.KEXPL ? fold(KEXPL.html({ steps: it.sol, answer: right.t }), '🎬 Watch the Steps Worked Out') : steps);
+          else steps = mx.h + steps + (mx.graph ? '' : gmove(it.t, it.q, right.t, !c.ok, it.f));      // mistake replay first, then the steps, then the moving graph
           if (c.ok) fb = '<div class="k-fb k-ok"><p class="k-head">✓ Correct!</p><p class="k-line">' + c.why + '</p>' + spk(c.why, 'Read Aloud') + steps + '</div>';
           else fb = '<div class="k-fb k-no"><p class="k-head">✗ Not quite.</p><p class="k-line"><b>You picked ' + 'ABCD'[pick] + ': ' + c.t + '.</b> ' + c.why + '</p>' +
             '<p class="k-line"><b>The correct answer is ' + 'ABCD'[ch.indexOf(right)] + ': ' + right.t + '.</b> ' + right.why + '</p>' + spk('You picked ' + plain(c.t) + '. ' + plain(c.why) + '. The correct answer is ' + plain(right.t) + '. ' + plain(right.why), 'Read Aloud') + steps + '</div>';
-          fbEl.innerHTML = fb; symFix(fbEl); if (window.KMOVE) KMOVE.wire(fbEl); if (window.KEXPL) { KEXPL.wire(fbEl); KEXPL.drawIn(fbEl, '.kmx-pt svg'); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
+          fbEl.innerHTML = fb; symFix(fbEl); if (window.KGRID) KGRID.wire(fbEl); if (window.KMOVE) KMOVE.wire(fbEl); if (window.KEXPL) { KEXPL.wire(fbEl); KEXPL.drawIn(fbEl, '.kmx-pt svg'); fbEl.querySelectorAll('details.kxd').forEach(function (dd) { dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"],[data-g="again"]'); if (b) b.click(); } }); }); }
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { var r = fbEl.getBoundingClientRect(), bar = app.querySelector('.k-actions'), bh = bar ? bar.offsetHeight : 0; if (r.top > innerHeight - bh - 120) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + bh + 16), behavior: rm ? 'auto' : 'smooth' }); }, 30);
           if (hb && hb.parentNode) hb.remove();
@@ -1382,6 +1386,11 @@
     else { var bad = pr.filter(function (z) { return ra.indexOf(z) < 0; })[0]; notes.push(bad != null ? '✗ ' + fs(bad) + ' is not a factor: f(' + rqNice(bad) + ') = ' + rqNice(synDiv(c, bad).rem) + ', not 0. Factor ' + Qs + ' carefully.' : '✗ Factor the bottom row ' + Qs + ' carefully, then list every factor.'); }
     return stepCard('🧮 Divide, Then Factor', 'Synthetic division takes out one factor. Factor the quadratic that is left.', steps, notes);
   }
+  /* 2026-12-15: walk through it on the question's own graph or table, one lit-up spot at a time (grid.js + kit/gridwalk.js). The written cards fold away under it. */
+  var curQ = null;
+  window.KSCRATCH_START = function () { var el = document.getElementById('qtext'); return el && curQ && GEO.start ? GEO.start(curQ) : null; };      // Scratch Paper: the blank setup for this question
+  function walk(it, pick, right) { var w = window.KGRID && GEO.walk && GEO.walk(it, pick, right); return w ? KGRID.html(w) : ''; }
+  function fold(h, label) { return h ? '<details class="kxd"><summary>' + label + '</summary>' + h + '</details>' : ''; }
   function mistake(it, pick, right) {
     var h = '', qp = String(it.q).replace(/<[^>]+>/g, '');
     if (window.KMIST && /^\s*Solve/i.test(qp)) h += KMIST.solve(it.q, right, pick);
@@ -1411,7 +1420,7 @@
       return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
         (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
           '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
-        (function () { var mx = x.ok ? { h: '', graph: false } : mistake(it, x.pick, right.t); return mx.h + (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + (mx.graph ? '' : gmove(it.t, it.q, right.t, false, it.f)); })() + '</details></li>';
+        (function () { var mx = x.ok ? { h: '', graph: false } : mistake(it, x.pick, right.t); var gw = walk(it, x.ok ? null : x.pick, right.t); return (gw ? (x.ok ? fold(gw, '👀 See It on the ' + (it.f ? 'Graph' : 'Grid')) : gw) + fold(mx.h, '✏️ See the Written Math') : mx.h) + (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + (mx.graph ? '' : gmove(it.t, it.q, right.t, false, it.f)); })() + '</details></li>';
     }).join('') + '</ul>';
   }
   function recommend(o, nWrong, total) {
