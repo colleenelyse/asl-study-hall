@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- 2026-12-15: from Colleen's ChatGPT lab, checked and fitted to asl.cool/apgov. Opens inside #lab/gerry (labs.js). -->
+<script>if(window.parent===window)location.replace("../#lab/gerry");</script>
+<link rel="icon" type="image/png" href="../../img/logo-512.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gerrymandering Lab | AP Gov</title>
+<style>
+:root{color-scheme:dark;--bg:#14162e;--panel:#1b2040;--panel2:#22294e;--line:#3b456b;--text:#f5f6fd;--muted:#b4bed9;--teal:#5ee0e0;--purple:#bca1ff;--gold:#f5c537;--green:#3ecf8e;--pink:#f2668b;--blue:#4ab0f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 0%,#22294c 0,transparent 42%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Arial,sans-serif;color:var(--text);line-height:1.5}
+button,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:var(--panel2);border-radius:10px;min-height:44px;padding:9px 14px;font-weight:650}button:hover:not(:disabled){border-color:var(--teal);background:#293359}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.45}a{color:var(--teal);overflow-wrap:anywhere}
+.page{max-width:1160px;margin:0 auto;padding:28px clamp(12px,3vw,32px) 36px}
+.topline{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}.eyebrow{margin:0;color:var(--teal);font-weight:750;font-size:.82rem;text-transform:uppercase;letter-spacing:.09em}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.035em;margin:10px 0 12px}h2{font-size:1.25rem;margin:0 0 8px;letter-spacing:-.015em}h3{font-size:1.05rem;margin:0 0 8px}p{margin:0 0 12px}.lede{max-width:720px;color:var(--muted);font-size:1.07rem}.small{font-size:.86rem;color:var(--muted)}.muted{color:var(--muted)}.read{display:inline-flex;gap:7px;align-items:center}
+.tabs{display:flex;gap:8px;margin:24px 0 18px;flex-wrap:wrap}.tabs button{flex:1;min-width:126px;text-align:center}.tabs button[aria-selected=true]{background:#394269;border-color:var(--teal);color:var(--teal);box-shadow:inset 0 -3px var(--teal)}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}.card{background:linear-gradient(150deg,#202647,#1b2040);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vw,22px);min-width:0}.stack{display:grid;gap:14px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.controlrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.controlrow button{flex:1}.selected{background:#354267;border-color:var(--gold);color:var(--gold)}.primary{background:var(--teal);color:#10233a;border:1px solid #9df3f0}.primary:hover:not(:disabled){background:#93f1ef;color:#172c44}.secondary{background:transparent}.progress-pill{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.86rem;border:1px solid var(--line);padding:7px 11px;border-radius:100px}.progress-pill b{color:var(--green)}
+.mapwrap{max-width:540px;margin:18px auto 12px}.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:3px solid #8b97b5;border-radius:10px;overflow:hidden;background:#10152c;touch-action:manipulation;aspect-ratio:1/1}
+.tile{position:relative;display:grid;place-items:center;min-width:0;min-height:0;border-radius:0;padding:0;aspect-ratio:1;border:1px solid rgba(179,194,221,.18);background:var(--district,#252c47)}
+.tile b{position:absolute;left:5px;top:3px;font-size:clamp(.56rem,1.7vw,.73rem);color:#e4e7f3;font-variant-numeric:tabular-nums}.tile .token{position:relative;display:grid;place-items:center;width:min(48%,38px);aspect-ratio:1;border-radius:50%;font-size:clamp(.84rem,2.7vw,1.12rem);font-weight:900;line-height:1;box-shadow:0 2px 5px #0c122a55}
+.token.T{background:var(--teal);color:#142b3a}.token.P{background:var(--purple);color:#221a3e;border-radius:24%}.tile.outlined{box-shadow:inset 0 0 0 2px #fff}.tile[data-edit=true]:hover{filter:brightness(1.25);z-index:1}.tile[data-edit=true]:focus-visible{outline:3px solid white;outline-offset:-5px;z-index:2}
+.tile.edge-top{border-top:3px solid var(--gold)}.tile.edge-bottom{border-bottom:3px solid var(--gold)}.tile.edge-left{border-left:3px solid var(--gold)}.tile.edge-right{border-right:3px solid var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.83rem;color:var(--muted);margin:6px 0 13px}.legtoken{display:inline-flex;align-items:center;gap:5px}.circle,.square{width:15px;height:15px;display:inline-grid;place-items:center;font-size:10px;font-weight:900;line-height:1}.circle{background:var(--teal);color:#10233a;border-radius:50%}.square{background:var(--purple);color:#221a3e;border-radius:3px}.boundary{width:19px;height:4px;background:var(--gold);border-radius:3px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:#131831;border:1px solid #364063;padding:13px 12px;border-radius:12px}.metric small{display:block;color:var(--muted);font-size:.78rem}.metric strong{font-size:1.4rem;line-height:1.3}.metric .t{color:var(--teal)}.metric .p{color:var(--purple)}.bar{height:11px;display:flex;overflow:hidden;background:#353d60;border-radius:100px;margin-top:8px}.bar span{height:100%;transition:width .18s}.bar .t{background:var(--teal)}.bar .p{background:var(--purple)}
+.seats{display:flex;gap:5px;margin-top:10px}.seat{flex:1;min-height:27px;border-radius:6px;display:grid;place-items:center;font-weight:850;font-size:.78rem;color:#18243c}.seat.T{background:var(--teal)}.seat.P{background:var(--purple)}.seat.none{background:#3d4669;color:#d0d6ee}
+.status{border:1px solid #4c5678;border-radius:12px;background:#17203b;padding:12px 14px;margin-top:12px;font-size:.9rem}.status.ok{border-color:#3c987b;background:#16332f;color:#d1fce8}.status.bad{border-color:#bd6a82;background:#3a2340;color:#fce1ec}.status.info{border-color:#73674c;background:#312d3b;color:#ffeab4}
+.district-list{display:grid;gap:7px;margin-top:12px}.district{display:grid;grid-template-columns:29px 1fr auto;align-items:center;gap:9px;padding:9px 10px;border:1px solid #3b456b;background:#18203b;border-radius:9px;min-width:0}.distnum{border-radius:6px;display:grid;place-items:center;height:27px;color:white;font-weight:800;border:1px solid #7781a0}.district .counts{min-width:0;font-size:.85rem;color:var(--muted)}.district .counts b{color:var(--text)}.winner{font-weight:800;font-size:.8rem;white-space:nowrap}.winner.T{color:var(--teal)}.winner.P{color:var(--purple)}.winner.invalid{color:var(--pink)}.district .reason{display:block;font-size:.76rem;color:#ffb6ca;line-height:1.3}
+.pal{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.brush{flex:1;min-width:42px;padding:8px;color:white;border:1px solid #93a0bd;font-weight:800;position:relative}.brush[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:2px}.brush[aria-pressed=true]::after{content:"✓";position:absolute;right:4px;top:2px;color:var(--gold);font-size:.75rem}
+.comparetable{width:100%;border-collapse:collapse;font-size:.86rem}.comparetable th,.comparetable td{text-align:left;border-bottom:1px solid var(--line);padding:9px 5px}.comparetable th{color:var(--muted);font-weight:600}.comparetable tr.current td{color:var(--gold);font-weight:750}.foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.foot summary{cursor:pointer;font-weight:700;color:var(--muted)}.foot ul{padding-left:20px;margin:10px 0}.explainer{border-left:3px solid var(--gold);padding-left:12px;margin-top:10px}.hint{margin-top:8px;color:#ffebab;font-size:.9rem}.hide{display:none!important}
+.challenge-select{display:flex;gap:8px;flex-wrap:wrap}.challenge-select button{flex:1;min-width:92px;font-size:.85rem}.challenge-select button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.challenge-select button.done::after{content:" ✓";color:var(--green)}
+.quiz{max-width:800px;margin:auto}.q-options{display:grid;gap:9px;margin-top:16px}.q-option{text-align:left;padding:13px 15px;font-weight:550;min-height:52px}.q-option.good{border-color:var(--green);background:#173c3a}.q-option.wrong{border-color:var(--pink);background:#3d2845}.q-option:disabled{opacity:1;cursor:default}.quiz-progress{height:6px;background:#333b60;border-radius:100px;overflow:hidden;margin-bottom:18px}.quiz-progress span{display:block;height:100%;background:var(--teal)}.quiz-bottom{margin:18px 0 0;display:flex;gap:10px;justify-content:space-between;align-items:center}.big-score{font-size:3.6rem;color:var(--teal);font-weight:850;line-height:1.15}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.hide-speak #read,.hide-speak #read-question{display:none}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.page{padding-top:18px}.tabs{gap:6px}.tabs button{font-size:.86rem;min-width:97px;padding:9px 7px}.card{border-radius:14px}.mapwrap{max-width:470px}.tile b{left:3px;top:2px}.legend{gap:9px}.controlrow button{font-size:.88rem;padding:8px 10px}.metric strong{font-size:1.28rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<style>html,body{background:transparent!important;min-height:0!important}body>main,.page{max-width:none!important;padding:0 2px 8px!important}header h1,header .eyebrow,header .lede,header>p{display:none}</style>
+</head>
+<body>
+<main class="page">
+<header>
+<div class="topline"><p class="eyebrow">AP Gov · Political representation</p><div class="progress-pill" id="progress">Compare 0/3 · Challenges 0/3 · Quiz not taken</div></div>
+<h1>Gerrymandering Lab</h1>
+<p class="lede">Same voters. Different boundaries. Explore how drawing congressional districts can change who wins representation.</p>
+<div class="controlrow" style="justify-content:flex-start"><button id="read" class="read secondary" style="flex:0 1 auto" type="button">🔊 Read instructions</button></div>
+</header>
+<nav class="tabs" aria-label="Lab sections" role="tablist">
+<button id="tab-compare" role="tab" aria-selected="true" aria-controls="compare" data-tab="compare">Compare maps</button>
+<button id="tab-draw" role="tab" aria-selected="false" aria-controls="draw" data-tab="draw" tabindex="-1">Draw districts</button>
+<button id="tab-quiz" role="tab" aria-selected="false" aria-controls="quiz" data-tab="quiz" tabindex="-1">Quick check</button>
+</nav>
+<section id="compare" role="tabpanel" aria-labelledby="tab-compare">
+<div class="layout">
+<div class="card">
+<div class="cardhead"><h2>Same population, three plans</h2><span class="small">25 residents · 5 seats</span></div>
+<p class="small">Each tile represents one resident who votes. The resident and their preference never move. Only the district boundaries change.</p>
+<div class="controlrow" id="plan-buttons" aria-label="Choose a district map"></div>
+<div class="mapwrap"><div class="map" id="compare-map" aria-label="Fictional state district map" role="group"></div></div>
+<div class="legend"><span class="legtoken"><span class="circle">T</span> Teal voter</span><span class="legtoken"><span class="square">P</span> Purple voter</span><span class="legtoken"><span class="boundary"></span> District border</span><span>Tile number = district</span></div>
+<p id="plan-description" class="explainer"></p>
+<button class="secondary" id="explain" type="button" aria-expanded="false" aria-controls="plan-explanation">Explain the outcome</button>
+<div id="plan-explanation" class="status info hide"></div>
+</div>
+<div class="stack"><div class="card"><h2>Election results</h2><div id="compare-results"></div><div id="compare-districts" class="district-list"></div></div>
+<div class="card"><h2>Compare all three</h2><table class="comparetable"><thead><tr><th>Plan</th><th>Teal seats</th><th>Purple seats</th></tr></thead><tbody id="comparison-rows"></tbody></table><p class="small" style="margin-top:10px;margin-bottom:0">All plans use exactly the same voters. Equal population does not guarantee a proportional seat result.</p><button class="primary" style="margin-top:16px;width:100%" data-open="draw">Try drawing your own districts</button></div></div>
+</div></section>
+<section id="draw" class="hide" role="tabpanel" aria-labelledby="tab-draw" hidden>
+<div class="card" style="margin-bottom:14px"><h2>Choose a challenge</h2><div class="challenge-select" id="challenges"></div><p id="challenge-goal" style="margin:12px 0 0"></p></div>
+<div class="layout">
+<div class="card">
+<div class="cardhead"><h2>District editor</h2><span class="small">Tap a district, then tap tiles</span></div>
+<p class="small">Reassign tiles without moving voters. Every district must contain exactly five tiles and be connected by shared edges.</p>
+<div class="pal" id="brushes" aria-label="Choose district"></div>
+<div class="mapwrap"><div class="map" id="edit-map" aria-label="Editable district map" role="group"></div></div>
+<div class="legend"><span class="legtoken"><span class="circle">T</span> Teal voter</span><span class="legtoken"><span class="square">P</span> Purple voter</span><span class="legtoken"><span class="boundary"></span> District border</span><span>Tile number = district</span></div>
+<div class="controlrow"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset map</button><button id="clear" type="button">Clear districts</button></div>
+<p class="small" style="margin:10px 0 0">Keyboard: use arrow keys to move between tiles, then Enter or Space to assign the selected district.</p>
+</div>
+<div class="stack"><div class="card"><h2>Live results</h2><div id="edit-results"></div><div id="edit-districts" class="district-list"></div><div id="validation" role="status" aria-live="polite" class="status"></div></div>
+<div class="card"><h2>Check your map</h2><p class="small">The lab counts seats only once all five districts meet the rules. The fictional winner is the group with more voters inside each district.</p><div class="controlrow"><button class="primary" id="check-map" type="button">Check challenge</button><button id="hint" type="button">Show hint</button></div><p id="hint-text" class="hint hide"></p><div id="goal-feedback" role="status" aria-live="polite" class="status hide"></div><button id="solution" class="secondary hide" style="width:100%;margin-top:10px" type="button">Study an example solution</button><p id="solution-notice" class="small hide" style="margin-top:8px">Example shown for learning. Make your own changes before submitting a challenge.</p></div></div>
+</div>
+</section>
+<section id="quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hide" hidden><div class="card quiz" id="quiz-card"></div></section>
+<footer class="foot"><details><summary>Model assumptions and real-world connection</summary><p class="small" style="margin-top:12px">This is a fictional classroom model, not an actual state or election prediction. It has five single-member districts, equal-population tiles, full voter participation, and two fixed voting preferences. Real congressional districts contain residents, including people who cannot vote; participation and preferences vary. Equal population, voting rights protections, and state-specific rules matter. Contiguity means connected geography; in this model, only a shared side counts. Compactness and communities of interest can also matter. Seat proportionality is a useful comparison here, not a legal test for whether a district map is fair or lawful.</p><p class="small">Apportionment distributes House seats among states based on the census. Redistricting draws boundaries for districts within a state. Gerrymandering is drawing boundaries to create an advantage; packing and cracking are two ways it can happen. Not every unusual-looking district proves gerrymandering or unlawful discrimination.</p><p class="small">Sources: <a href="https://www.census.gov/programs-surveys/geography/guidance/geo-areas/congressional-dist.html" target="_blank" rel="noopener noreferrer">U.S. Census Bureau: Congressional Districts</a> · <a href="https://www.ncsl.org/elections-and-campaigns/redistricting-criteria" target="_blank" rel="noopener noreferrer">NCSL: Redistricting Criteria</a> · <a href="https://www.ncsl.org/redistricting-and-census/redistricting-law-2020" target="_blank" rel="noopener noreferrer">NCSL: Redistricting Law</a></p></details></footer>
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const N=5, SIZE=25, TARGET=5, PREF="TTTTTTTTTTTPPPPPTTPPPPPTT".split("");
+const colors=["#334e68","#64466d","#53644d","#645136","#384368"];
+const rowPlan=Array.from({length:SIZE},(_,i)=>Math.floor(i/N)+1);
+const colPlan=Array.from({length:SIZE},(_,i)=>i%N+1);
+function fromGroups(groups){const map=Array(SIZE).fill(0);groups.forEach((g,i)=>g.forEach(cell=>map[cell]=i+1));return map;}
+const proportionalPlan=fromGroups([[0,1,2,3,4],[5,6,7,10,11],[8,9,12,13,14],[15,16,20,21,22],[17,18,19,23,24]]);
+const fourPlan=fromGroups([[0,1,2,3,4],[5,6,10,11,12],[7,8,9,13,14],[15,16,20,21,22],[17,18,19,23,24]]);
+const plans=[
+ {label:"A · Rows",short:"A · Rows",map:rowPlan,desc:"Five horizontal districts.",explanation:"Teal has all five voters in each of districts 1 and 2. Its remaining voters are spread across districts 3–5 and lose each one. Purple wins three seats despite having only 40% of all votes. This illustrates packing Teal voters into a few districts and cracking Teal voters across the others."},
+ {label:"B · Columns",short:"B · Columns",map:colPlan,desc:"Five vertical districts.",explanation:"Each district has three Teal voters and two Purple voters. Teal wins every seat, even though 40% of all votes go to Purple. This illustrates cracking: Purple voters are spread across districts where they consistently fall short of a majority."},
+ {label:"C · Mixed",short:"C · Mixed",map:proportionalPlan,desc:"Five connected districts with mixed shapes.",explanation:"Teal wins three districts and Purple wins two. That matches the overall 60%–40% vote split in this example. A proportional-looking outcome alone does not prove a map is fair, lawful, or free of gerrymandering."}
+];
+const challenges=[
+ {label:"Match vote share",goal:"Create a valid map where Teal wins 3 seats and Purple wins 2.",target:3,start:rowPlan,solution:proportionalPlan,hint:"Try moving a Teal voter from a district it wins comfortably into a district where Purple wins narrowly. Rebalance the district sizes and keep every district connected."},
+ {label:"Teal sweep",goal:"Create a valid map where Teal wins all 5 seats despite having only 60% of votes.",target:5,start:proportionalPlan,solution:colPlan,hint:"Look for a way to place exactly three Teal and two Purple voters in each district. Consider a vertical arrangement."},
+ {label:"Purple majority",goal:"Create a valid map where Purple wins 3 seats despite having only 40% of votes.",target:2,start:colPlan,solution:rowPlan,hint:"Concentrate many Teal voters into two districts where they win overwhelmingly; spread the remaining Teal voters into the other three."}
+];
+const questions=[
+ {q:"Plan A gives Teal 60% of the statewide votes. How many of the five seats does Teal win?",options:["Two seats","Three seats","Four seats","Five seats"],correct:0,explain:["Correct. Teal wins districts 1 and 2; Purple wins the other three.","Three would match Teal's overall vote share, but seats depend on district winners.","A four-seat outcome is possible with another map, not Plan A.","Plan B, with vertical districts, gives Teal all five seats."]},
+ {q:"Which action best illustrates packing?",options:["Distributing voters across districts so they lose narrowly","Concentrating many opposing voters into just a few districts","Giving every district the same population","Moving residents' homes to different locations"],correct:1,explain:["That describes cracking: spreading a voting group across districts.","Correct. Packing concentrates a voting group in a few districts where it wins by large margins, reducing its influence elsewhere.","Equal population is a redistricting principle, not the definition of packing.","Gerrymandering changes boundary lines, not where voters live."]},
+ {q:"In Plan B, Purple has two voters in each five-person district and wins no seats. What technique does this illustrate?",options:["Reapportionment","Packing","Cracking","Voter registration"],correct:2,explain:["Apportionment allocates House seats among states; it does not describe this distribution.","Packing concentrates voters rather than dispersing them.","Correct. Purple voters are distributed across districts so they consistently lose to a Teal majority.","Registration concerns eligibility and voter participation; the lab keeps voting participation fixed."]},
+ {q:"A district has five equal-population tiles, but two of its parts touch only at a corner. What does the classroom model say?",options:["The district is valid because it has five tiles","The district is valid if both parts favor the same group","The district is invalid because its tiles are not edge-connected","The district is valid because the map has five districts"],correct:2,explain:["Five tiles meets the population rule, but the connectivity rule still matters.","Voting preference does not determine whether the district is connected.","Correct. The lab requires a shared edge; touching only at a corner does not connect the parts.","The number of districts matters, but each district must also be connected."]},
+ {q:"Which statement about a map that produces a 60%–40% seat split and a 60%–40% vote split is most accurate?",options:["It proves that the map is lawful","It proves that every community is fairly represented","It proves that the district shapes are compact","The shares match, but other evidence is needed to evaluate fairness or legality"],correct:3,explain:["Matching vote and seat shares does not establish legal compliance.","A proportional result cannot tell us whether communities of interest are split or protected.","The seat split does not establish geographic compactness.","Correct. Vote and seat shares are useful evidence, but other criteria and voting rights protections matter too."]},
+ {q:"After a census, a state keeps the same number of House seats but draws new district boundaries. What is this process called?",options:["Redistricting","Apportionment","Selective incorporation","Judicial review"],correct:0,explain:["Correct. Redistricting draws district lines within a state.","Apportionment distributes House seats among states; the prompt says the number of seats stays the same.","Selective incorporation concerns applying Bill of Rights protections to states through the Fourteenth Amendment.","Judicial review concerns courts reviewing government actions for constitutionality."]},
+ {q:"What is one major simplification of this lab compared with real districting?",options:["In real elections, districts cannot have boundaries","Real districts are based on residents, not only on people who vote","In real elections, only one political group can participate","Real districts always produce proportional seat results"],correct:1,explain:["Real districts have geographic boundaries.","Correct. The lab treats each equal-population tile as one resident who votes. Real population includes nonvoters, and turnout and political preferences vary.","Multiple parties and independent candidates can participate in real elections.","Single-member districts do not guarantee proportional seat results."]}
+];
+function neighbors(i){const r=Math.floor(i/N),c=i%N;return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>a>=0&&a<N&&b>=0&&b<N).map(([a,b])=>a*N+b);}
+function analyze(map){
+ const districts=Array.from({length:5},(_,i)=>{
+  const district=i+1,cells=map.map((d,j)=>d===district?j:-1).filter(j=>j>=0);
+  const seen=new Set();if(cells.length){const stack=[cells[0]];seen.add(cells[0]);while(stack.length){const k=stack.pop();for(const n of neighbors(k))if(map[n]===district&&!seen.has(n)){seen.add(n);stack.push(n);}}}
+  const t=cells.filter(j=>PREF[j]==="T").length,p=cells.length-t,connected=cells.length>0&&seen.size===cells.length;
+  return {district,size:cells.length,t,p,connected,valid:cells.length===TARGET&&connected,winner:t>p?"T":p>t?"P":null};
+ });
+ const unassigned=map.filter(d=>!d).length;
+ const valid=!unassigned&&districts.every(d=>d.valid);
+ return {districts,unassigned,valid,tSeats:valid?districts.filter(d=>d.winner==="T").length:null,pSeats:valid?districts.filter(d=>d.winner==="P").length:null};
+}
+const defaultProgress={seen:[],solved:[],best:null};
+const key="apgov-gerrymandering-v1";
+let progress=structuredClone(defaultProgress);
+try {const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved){progress={seen:Array.isArray(saved.seen)?[...new Set(saved.seen.filter(n=>[0,1,2].includes(n)))]:[],solved:Array.isArray(saved.solved)?[...new Set(saved.solved.filter(n=>[0,1,2].includes(n)))]:[],best:Number.isInteger(saved.best)&&saved.best>=0&&saved.best<=questions.length?saved.best:null};}}catch(e){}
+function save(){try{localStorage.setItem(key,JSON.stringify(progress));}catch(e){}updateProgress();document.dispatchEvent(new CustomEvent("apgov:activity-progress",{detail:{activity:"gerrymandering-lab",mapsViewed:progress.seen.length,challengesSolved:progress.solved.length,quizBest:progress.best,quizTotal:questions.length}}));}
+function updateProgress(){$("#progress").textContent="Maps "+progress.seen.length+"/3 · Challenges "+progress.solved.length+"/3 · "+(progress.best===null?"Quiz not taken":"Quiz best "+progress.best+"/"+questions.length);}
+let activeTab="compare", planIndex=0, challengeIndex=0, brush=1, editMap=challenges[0].start.slice(), undoStack=[], showingExample=false;
+let quizIndex=0, quizScore=0, quizAnswered=false, quizAnswers=[], quizDone=false;
+function openTab(tab,focus=false){if(!["compare","draw","quiz"].includes(tab))return;activeTab=tab;$$("[role=tab]").forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus();});["compare","draw","quiz"].forEach(id=>{const el=$("#"+id);el.hidden=id!==tab;el.classList.toggle("hide",id!==tab);});if(tab==="draw")renderEditor();if(tab==="quiz")renderQuiz();}
+function renderMap(el,map,editable,restoreCell=null){
+ el.innerHTML="";
+ map.forEach((d,i)=>{
+  const tile=document.createElement(editable?"button":"div");tile.className="tile";tile.style.setProperty("--district",d?colors[d-1]:"#19223c");tile.dataset.cell=i;tile.dataset.edit=String(editable);
+  const r=Math.floor(i/N),c=i%N;
+  for(const [side,neighbor] of [["top",r>0?i-N:-1],["bottom",r<N-1?i+N:-1],["left",c>0?i-1:-1],["right",c<N-1?i+1:-1]])if(neighbor>=0&&map[neighbor]!==d)tile.classList.add("edge-"+side);
+  const desc="Row "+(r+1)+", column "+(c+1)+", "+(PREF[i]==="T"?"Teal":"Purple")+" voter, "+(d?"district "+d:"unassigned");
+  tile.setAttribute("aria-label",desc);tile.title=desc;if(editable){tile.type="button";tile.onclick=()=>paint(i);tile.onkeydown=e=>{const delta={ArrowUp:-N,ArrowDown:N,ArrowLeft:-1,ArrowRight:1}[e.key];if(delta!==undefined){e.preventDefault();const next=i+delta;if(next>=0&&next<SIZE&&!(e.key==="ArrowLeft"&&c===0)&&!(e.key==="ArrowRight"&&c===N-1))el.querySelector('[data-cell="'+next+'"]').focus({preventScroll:true});}};}
+  else tile.setAttribute("role","img");
+  tile.innerHTML='<b aria-hidden="true">'+(d||"–")+'</b><span class="token '+PREF[i]+'" aria-hidden="true">'+PREF[i]+'</span>';
+  el.appendChild(tile);
+ });
+ if(restoreCell!==null){const restored=el.querySelector('[data-cell="'+restoreCell+'"]');if(restored)restored.focus({preventScroll:true});}
+}
+function results(el,a){
+ const seats=a.valid?'<div class="seats" aria-label="Teal '+a.tSeats+' seats, Purple '+a.pSeats+' seats">'+Array.from({length:5},(_,i)=>'<span class="seat '+(i<a.tSeats?'T':'P')+'">'+(i<a.tSeats?'T':'P')+'</span>').join("")+'</div>':'<div class="seats" aria-label="No confirmed results">'+Array.from({length:5},()=>'<span class="seat none">–</span>').join("")+'</div>';
+ el.innerHTML='<div class="metrics"><div class="metric"><small>Statewide vote</small><strong><span class="t">60%</span> / <span class="p">40%</span></strong><div class="bar" aria-label="60 percent Teal, 40 percent Purple"><span class="t" style="width:60%"></span><span class="p" style="width:40%"></span></div><small>15 Teal · 10 Purple</small></div><div class="metric"><small>Seats won</small><strong>'+(a.valid?'<span class="t">'+a.tSeats+'</span> / <span class="p">'+a.pSeats+'</span>':'<span class="muted">Pending</span>')+'</strong>'+seats+'<small>'+(a.valid?(a.tSeats*20)+'% Teal · '+(a.pSeats*20)+'% Purple':'Map must meet all rules')+'</small></div></div>';
+}
+function districtResults(el,a){
+ el.innerHTML=a.districts.map(d=>{const reasons=[];if(d.size!==TARGET)reasons.push(d.size+" of 5 tiles");if(d.size>0&&!d.connected)reasons.push("Not connected");const w=d.valid?d.winner:null;return '<div class="district"><span class="distnum" style="background:'+colors[d.district-1]+'">'+d.district+'</span><span class="counts"><b>'+d.t+' T</b> · <b>'+d.p+' P</b> · '+d.size+'/5 tiles'+(reasons.length?'<span class="reason">'+reasons.join(" · ")+'</span>':'')+'</span><span class="winner '+(w||"invalid")+'">'+(w?(w==="T"?"Teal":"Purple")+" wins":"Not valid")+'</span></div>';}).join("");
+}
+function selectPlan(index){
+ planIndex=index;if(!progress.seen.includes(index)){progress.seen.push(index);save();}
+ $("#plan-buttons").innerHTML=plans.map((p,i)=>'<button type="button" data-plan="'+i+'" aria-pressed="'+(i===index)+'" class="'+(i===index?"selected":"")+'">'+p.label+'</button>').join("");
+ const p=plans[index],a=analyze(p.map);renderMap($("#compare-map"),p.map,false);results($("#compare-results"),a);districtResults($("#compare-districts"),a);
+ $("#plan-description").textContent=p.desc;$("#plan-explanation").textContent=p.explanation;$("#plan-explanation").classList.add("hide");$("#explain").setAttribute("aria-expanded","false");$("#explain").textContent="Explain the outcome";
+ $("#comparison-rows").innerHTML=plans.map((v,i)=>{const x=analyze(v.map);return '<tr class="'+(i===index?"current":"")+'"><td>'+v.short+'</td><td>'+x.tSeats+' / 5</td><td>'+x.pSeats+' / 5</td></tr>';}).join("");
+}
+function clearFeedback(){ $("#goal-feedback").className="status hide";$("#goal-feedback").textContent="";$("#solution").classList.add("hide"); }
+function chooseChallenge(i){challengeIndex=i;editMap=challenges[i].start.slice();undoStack=[];showingExample=false;$("#hint-text").classList.add("hide");$("#solution-notice").classList.add("hide");clearFeedback();renderEditor();}
+function updateChallengeButtons(){ $("#challenges").innerHTML=challenges.map((c,i)=>'<button type="button" data-challenge="'+i+'" aria-pressed="'+(i===challengeIndex)+'" class="'+(progress.solved.includes(i)?"done":"")+'">'+c.label+'</button>').join(""); }
+function renderEditor(restoreCell=null){
+ updateChallengeButtons();$("#challenge-goal").textContent=challenges[challengeIndex].goal;
+ $("#brushes").innerHTML=Array.from({length:5},(_,i)=>'<button type="button" class="brush" data-brush="'+(i+1)+'" aria-label="Assign district '+(i+1)+'" aria-pressed="'+(brush===i+1)+'" style="background:'+colors[i]+'">'+(i+1)+'</button>').join("");
+ renderMap($("#edit-map"),editMap,true,restoreCell);
+ const a=analyze(editMap);results($("#edit-results"),a);districtResults($("#edit-districts"),a);
+ const invalid=a.districts.filter(d=>!d.valid).map(d=>d.district);
+ $("#validation").className="status "+(a.valid?"ok":"bad");
+ $("#validation").textContent=a.valid?"✓ Valid map: all five districts have five connected tiles.":(a.unassigned?a.unassigned+" unassigned tile"+(a.unassigned===1?"":"s")+". ":"")+"Fix district"+(invalid.length===1?" ":"s ")+invalid.join(", ")+": check tile count and connectivity.";
+ $("#undo").disabled=undoStack.length===0;$("#check-map").disabled=showingExample;
+ $("#solution-notice").classList.toggle("hide",!showingExample);
+}
+function takeSnapshot(){undoStack.push({map:editMap.slice(),example:showingExample});if(undoStack.length>150)undoStack.shift();}
+function paint(i){if(editMap[i]===brush)return;takeSnapshot();editMap[i]=brush;showingExample=false;clearFeedback();renderEditor(i);}
+function replaceMap(newMap,example=false){takeSnapshot();editMap=newMap.slice();showingExample=example;clearFeedback();renderEditor();}
+function checkChallenge(){ const a=analyze(editMap),c=challenges[challengeIndex],f=$("#goal-feedback");f.classList.remove("hide");if(!a.valid){f.className="status bad";f.textContent="Your map needs more work: every tile must belong to a district of exactly five connected tiles. Look at the district cards for problems.";}
+ else if(showingExample){f.className="status info";f.textContent="This is an example solution. Reset or make your own map to earn completion.";}
+ else if(a.tSeats!==c.target){f.className="status info";f.textContent="Your map is valid, but Teal wins "+a.tSeats+" seat"+(a.tSeats===1?"":"s")+" rather than the target of "+c.target+". Keep experimenting.";$("#solution").classList.remove("hide");}
+ else {f.className="status ok";f.textContent="Challenge complete! You changed the seat outcome without changing the voters. Teal wins "+a.tSeats+" and Purple wins "+a.pSeats+".";if(!progress.solved.includes(challengeIndex)){progress.solved.push(challengeIndex);save();updateChallengeButtons();}} }
+function renderQuiz(){
+ const el=$("#quiz-card");
+ if(quizDone){el.innerHTML='<p class="eyebrow">Quick check complete</p><div class="big-score">'+quizScore+'/'+questions.length+'</div><h2>'+(quizScore===questions.length?"You mastered this round!":"Review your results")+'</h2><p class="muted">First-attempt score. Review the explanations below, then try again when you are ready.</p><div class="stack">'+questions.map((q,i)=>'<div class="status '+(quizAnswers[i]===q.correct?"ok":"info")+'"><strong>'+(i+1)+'. '+(quizAnswers[i]===q.correct?"Correct":"Review")+'</strong><p style="margin:5px 0">'+q.q+'</p><p style="margin:0">Answer: '+q.options[q.correct]+'. '+q.explain[q.correct]+'</p></div>').join("")+'</div><div class="quiz-bottom"><button id="quiz-again" class="primary" type="button">Try again</button><button data-open="compare" class="secondary" type="button">Return to maps</button></div>';return;}
+ const q=questions[quizIndex];el.innerHTML='<div class="topline"><p class="eyebrow">Question '+(quizIndex+1)+' of '+questions.length+'</p><span class="small" id="quiz-correct">Correct: '+quizScore+'</span></div><div class="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuenow="'+quizIndex+'" aria-valuemin="0" aria-valuemax="'+questions.length+'"><span style="width:'+(quizIndex/questions.length*100)+'%"></span></div><h2 id="question-heading" tabindex="-1">'+q.q+'</h2><div class="q-options" id="question-options">'+q.options.map((o,i)=>'<button type="button" class="q-option" data-answer="'+i+'">'+o+'</button>').join("")+'</div><div role="status" aria-live="polite" id="quiz-feedback" class="status hide"></div><div class="quiz-bottom"><button class="secondary" id="read-question" type="button">🔊 Read question</button><button class="primary hide" id="next-question" type="button">'+(quizIndex===questions.length-1?"See results":"Next question")+'</button></div>';
+ if(quizAnswered){showQuizAnswer(quizAnswers[quizIndex]);}
+}
+function showQuizAnswer(i){const q=questions[quizIndex];$$("[data-answer]").forEach(b=>{const v=Number(b.dataset.answer);b.disabled=true;if(v===q.correct)b.classList.add("good");else if(v===i)b.classList.add("wrong");});const f=$("#quiz-feedback");f.className="status "+(i===q.correct?"ok":"bad");f.textContent=(i===q.correct?"Correct! ":"Not quite. ")+q.explain[i]+(i!==q.correct?" Correct answer: "+q.options[q.correct]+".":"");$("#next-question").classList.remove("hide");}
+function answer(i){if(quizAnswered||quizDone)return;quizAnswered=true;quizAnswers[quizIndex]=i;if(i===questions[quizIndex].correct)quizScore++;$("#quiz-correct").textContent="Correct: "+quizScore;showQuizAnswer(i);$("#next-question").focus({preventScroll:true});}
+function advanceQuiz(){if(!quizAnswered)return;if(quizIndex===questions.length-1){quizDone=true;progress.best=Math.max(progress.best??0,quizScore);save();}else{quizIndex++;quizAnswered=false;}renderQuiz();$("#question-heading")?.focus({preventScroll:true});}
+function speak(str){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function")return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(str);u.rate=.91;window.speechSynthesis.speak(u);}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab)openTab(b.dataset.tab);else if(b.dataset.open)openTab(b.dataset.open,true);
+ else if(b.dataset.plan!==undefined){const i=Number(b.dataset.plan);selectPlan(i);$("#plan-buttons [data-plan='"+i+"']").focus({preventScroll:true});}
+ else if(b.dataset.challenge!==undefined){const i=Number(b.dataset.challenge);chooseChallenge(i);$("#challenges [data-challenge='"+i+"']").focus({preventScroll:true});}
+ else if(b.dataset.brush!==undefined){brush=Number(b.dataset.brush);$$("[data-brush]").forEach(v=>v.setAttribute("aria-pressed",String(Number(v.dataset.brush)===brush)));}
+ else if(b.dataset.answer!==undefined)answer(Number(b.dataset.answer));
+ else if(b.id==="explain"){const expanded=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!expanded));b.textContent=expanded?"Explain the outcome":"Hide explanation";$("#plan-explanation").classList.toggle("hide",expanded);}
+ else if(b.id==="undo"){if(undoStack.length){const snapshot=undoStack.pop();editMap=snapshot.map;showingExample=snapshot.example;clearFeedback();renderEditor();}}
+ else if(b.id==="reset")replaceMap(challenges[challengeIndex].start);
+ else if(b.id==="clear")replaceMap(Array(SIZE).fill(0));
+ else if(b.id==="hint"){$("#hint-text").textContent=challenges[challengeIndex].hint;$("#hint-text").classList.toggle("hide");$("#solution").classList.remove("hide");}
+ else if(b.id==="solution"){replaceMap(challenges[challengeIndex].solution,true);}
+ else if(b.id==="check-map")checkChallenge();
+ else if(b.id==="read")speak(activeTab==="compare"?"Compare three maps. Each tile is one resident who votes. The voters never move. Select a map, compare results, and choose Explain the outcome.":activeTab==="draw"?"Choose a challenge. Select a district, then select tiles. Every district needs five tiles connected by shared sides. Check your map when finished.":quizDone?"Quick check complete. Review the explanations and try again.":questions[quizIndex].q+" "+questions[quizIndex].options.join(". "));
+ else if(b.id==="read-question"&&!quizDone)speak(questions[quizIndex].q+" "+questions[quizIndex].options.join(". "));
+ else if(b.id==="next-question")advanceQuiz();
+ else if(b.id==="quiz-again"){quizIndex=0;quizScore=0;quizAnswered=false;quizAnswers=[];quizDone=false;renderQuiz();$("#question-heading").focus();}
+});
+$(".tabs").addEventListener("keydown",e=>{const tabs=["compare","draw","quiz"],i=tabs.indexOf(activeTab);if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();openTab(tabs[e.key==="Home"?0:e.key==="End"?2:(i+(e.key==="ArrowRight"?1:2))%3],true);}});
+if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function"){$("#read").hidden=true;document.body.classList.add("hide-speak");}
+window.APGovGerrymander={getProgress:()=>({activity:"gerrymandering-lab",mapsViewed:progress.seen.length,challengesSolved:progress.solved.length,quizBest:progress.best,quizTotal:questions.length}),analyze:(map)=>{if(!Array.isArray(map)||map.length!==SIZE||map.some(x=>!Number.isInteger(x)||x<0||x>5))throw new Error("Expected 25 district IDs from 0–5");return analyze(map);},version:"1.0.0"};
+selectPlan(0);renderEditor();renderQuiz();updateProgress();
+</script>
+</body>
+</html>

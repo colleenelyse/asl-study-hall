@@ -318,6 +318,12 @@
    "name": "There’s a musical for that! (small notes on lessons about musicals that show the same history)",
    "kind": "section",
    "added": "2026-12-14"
+  },
+  {
+   "id": "labs",
+   "name": "Hands-on labs (Gerrymandering, Get Your Bill Passed, Checks and Balances, Electoral College)",
+   "kind": "section",
+   "added": "2026-12-15"
   }
  ]
 }

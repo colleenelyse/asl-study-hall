@@ -383,6 +383,58 @@
       : 'The books show ' + k(ap) + ' of accounting profit, but the economist sees an economic LOSS of ' + k(-ep) + ': the owner could earn more in their next-best job. In the long run, they would leave.';
     return { svg: svg(p.html(), p.W, p.H, 'Accounting profit compared with economic profit'), r: r };
   }
+  /* ================= 2026-12-15: 1.5 sunk costs, 4.1 why MR < P, 6.3 free riders ================= */
+  function box(p, x, w, y0, y1, fill, lab, top) { if (y1 - y0 < 0.001) return; p.area([[x - w, y0], [x + w, y0], [x + w, y1], [x - w, y1]], fill, (y1 - y0) > top * 0.07 ? lab : '', x, (y0 + y1) / 2 - top * 0.015); }
+  function d0(x) { return (x < 0 ? '−$' : '$') + Math.abs(Math.round(x)); }
+  /* 1.5 the ticket is already paid for: only what happens NEXT counts */
+  function sunkf(v) {
+    var cost = v.ex + v.w, net = v.b - cost, top = Math.max(v.b, cost, v.t, 20) * 1.25, p = Plot({ w: 420, h: 340, xmax: 10, ymax: top });
+    p.axes('Dollars', '');
+    box(p, 1.8, 1.1, 0, v.t, 'rgba(139,145,184,.28)', 'Sunk', top);
+    p.raw('<path d="M' + p.X(0.7) + ' ' + p.Y(0) + ' V' + p.Y(v.t) + ' H' + p.X(2.9) + ' V' + p.Y(0) + '" fill="none" stroke="' + C.ax + '" stroke-width="1.6" stroke-dasharray="5 4"/>');
+    box(p, 5, 1.1, 0, v.b, F.profit, 'Benefit', top);
+    box(p, 8.2, 1.1, 0, v.ex, 'rgba(242,102,139,.55)', 'Ride, food', top); box(p, 8.2, 1.1, v.ex, cost, 'rgba(166,133,242,.6)', 'Lost pay', top);
+    p.text(1.8, -top * 0.05, 'Ticket (paid)', C.txt, 'middle', 11); p.text(5, -top * 0.05, 'If you go', C.txt, 'middle', 11); p.text(8.2, -top * 0.05, 'Costs from now on', C.txt, 'middle', 11);
+    p.line(3.7, v.b, 9.5, v.b, C.atc, '', { dash: true, w: 1.6 });
+    var r = { lines: [['Ticket, already paid (sunk)', d0(v.t)], ['Benefit of going tonight', d0(v.b)], ['Costs from now on', d0(cost)], ['Net benefit of going', d0(net)], ['Best choice', net > 0 ? 'Go' : net < 0 ? 'Stay home' : 'Either one']] };
+    r.note = (net > 0 ? 'Go. The benefit (' + d0(v.b) + ') is bigger than the costs you have not paid yet (' + d0(cost) + ').' : net < 0 ? 'Stay home. Going would cost ' + d0(cost) + ' more and give you only ' + d0(v.b) + ' of benefit.' : 'It is a tie: going and staying home leave you equally well off.')
+      + ' The ' + d0(v.t) + ' ticket is a sunk cost: you cannot get it back either way, so it does not belong in the decision. Slide the ticket price and watch: the net benefit never changes.';
+    return { svg: svg(p.html(), p.W, p.H, 'Sunk cost set aside; benefit compared with the costs from now on'), r: r };
+  }
+  /* 4.1 one more unit: gain its price, lose the price cut on all the others. Passes through the lesson's example: 10 at $8, 11 at $7.50 */
+  function mrf(v) {
+    var n = Math.round(v.n), sl = v.sl, P = function (q) { return 8 + sl * (10 - q); }, mr = P(n) - (n - 1) * sl, p = Plot({ w: 420, h: 340, xmax: 18, ymax: 14 });
+    p.axes('Price', 'Units sold');
+    if (n > 1 && sl) p.area([[0, P(n)], [n - 1, P(n)], [n - 1, P(n - 1)], [0, P(n - 1)]], 'rgba(242,102,139,.7)', '', 0, 0);
+    p.area([[n - 1, 0], [n, 0], [n, P(n)], [n - 1, P(n)]], 'rgba(62,207,142,.65)', '', 0, 0);
+    p.fn(P, 0, 16, C.d, sl ? 'D' : 'D = MR', { lx: 5, ly: sl ? 4 : -8, anchor: sl ? null : 'end' });
+    if (sl) for (var q = 1; q <= 16; q++) { var m = P(q) - (q - 1) * sl; if (m >= 0) p.dot(q - 0.5, m, '', q === n ? '#ffe14d' : C.mr); }
+    p.hguide(n, P(n), m2(P(n))); p.text(n - 0.5, -0.65, String(n), C.txt, 'middle', 11.5);
+    if (sl) { p.text(16.6, 12.9, '● MR of each unit', C.mr, 'end', 12); }
+    var r = { lines: [['Unit being sold', 'number ' + n], ['Price', m2(P(n))], ['Gained: the price of this unit', m2(P(n))], ['Lost: price cut on the other ' + (n - 1), m2((n - 1) * sl)], ['Marginal revenue', (mr < 0 ? '−' : '') + m2(Math.abs(mr))], ['Total revenue', m2(P(n) * n)]] };
+    r.note = !sl ? 'This firm is a price taker: it can sell more without cutting its price, so nothing is lost on the other units and MR equals the price.'
+      : n === 1 ? 'For the very first unit there are no other units to cut the price on, so MR equals the price. Slide to the right and watch MR fall below it.'
+      : 'Green is what unit ' + n + ' brings in (' + m2(P(n)) + '). Pink is what the firm loses by cutting the price ' + m2(sl) + ' on the other ' + (n - 1) + ' (' + m2((n - 1) * sl) + '). MR = green − pink = ' + (mr < 0 ? '−' : '') + m2(Math.abs(mr)) + ', less than the price.' + (mr < 0 ? ' MR is negative: selling this unit makes total revenue FALL.' : '');
+    return { svg: svg(p.html(), p.W, p.H, 'Marginal revenue: what one more unit gains and loses'), r: r };
+  }
+  /* 6.3 ten households, one fireworks show: add up the benefits, then see who actually pays */
+  function riderf(v) {
+    var N = 10, f = Math.round(v.f), tot = N * v.b, paid = (N - f) * v.b, top = Math.max(tot, v.C) * 1.25, p = Plot({ w: 420, h: 340, xmax: 10, ymax: top }), i;
+    p.axes('Dollars', '');
+    for (i = 0; i < N; i++) {
+      box(p, 2.2, 1.5, i * v.b + top * 0.004, (i + 1) * v.b - top * 0.004, 'rgba(74,176,245,.6)', '', top);
+      if (i < N - f) box(p, 6.4, 1.5, i * v.b + top * 0.004, (i + 1) * v.b - top * 0.004, 'rgba(62,207,142,.65)', '', top);
+      else p.raw('<rect x="' + p.X(4.9) + '" y="' + p.Y((i + 1) * v.b) + '" width="' + (p.X(7.9) - p.X(4.9)) + '" height="' + (p.Y(0) - p.Y(v.b)) + '" fill="none" stroke="' + C.s + '" stroke-width="1.2" stroke-dasharray="4 4"/>');
+    }
+    p.line(0.3, v.C, 9.9, v.C, '#ffe14d', '', { dash: true, w: 2.4 }); p.text(9.95, v.C + top * 0.02, 'Cost ' + d0(v.C), '#ffe14d', 'end', 12);
+    p.text(2.2, -top * 0.05, 'Total benefit', C.txt, 'middle', 11.5); p.text(6.4, -top * 0.05, 'Money chipped in', C.txt, 'middle', 11.5);
+    var worth = tot >= v.C, happens = paid >= v.C;
+    var r = { lines: [['Total benefit (10 households × ' + d0(v.b) + ')', d0(tot)], ['Cost of the show', d0(v.C)], ['Free riders', f + ' of 10'], ['Most the town can collect', d0(paid)], ['Worth having?', worth ? 'Yes' : 'No'], ['Happens if people pay by choice?', happens ? 'Yes' : 'No']] };
+    r.note = !worth ? 'The total benefit is less than the cost, so this show is not worth providing, even if everyone paid.'
+      : happens ? 'The show is worth it, and enough people chip in. But each household can watch without paying, so each one is tempted to stop. Add free riders and see when the show disappears.'
+      : 'This is the free-rider problem. The show is worth ' + d0(tot) + ' and costs only ' + d0(v.C) + ', but people who can watch for free do not pay, so only ' + d0(paid) + ' comes in and the show does not happen. A tax of ' + d0(v.C / N) + ' per household would pay for it, and every household would still come out ahead or even.';
+    return { svg: svg(p.html(), p.W, p.H, 'Total benefit of a public good compared with the money people chip in'), r: r };
+  }
   function mk(o) { return o; }
   var CONF = {
     sd: mk({ f: market, v: { dS: 0, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
@@ -425,6 +477,12 @@
   CONF['tp-mp'] = mk({ f: tp, v: { L: 4, k: 1 }, c: ['L', 'k'], ev: [['🍕 Add a second oven', { k: 1.5 }], ['👥 Hire up to 8 workers', { L: 8 }]], ctl: { L: R('L', 'Workers', 0, 10, 0.25, q1), k: R('k', 'Ovens (fixed capital)', 0.5, 1.5, 0.5, function (x) { return String(Math.round(x * 2)); }) } });
   CONF.lratc = mk({ f: lrc, v: { q: 2, s: 0, mes: 3.5 }, c: ['q', 'mes', 's'], ev: [['📈 The firm grows (output +2 thousand)', function (v) { v.q = Math.min(9.5, v.q + 2); }], ['📉 The firm shrinks (output −2 thousand)', function (v) { v.q = Math.max(0.5, v.q - 2); }], ['🔬 New technology cuts costs at every size', function (v) { v.s = Math.max(-1, v.s - 0.8); }], ['🏭 Scale economies last longer (MES moves right)', function (v) { v.mes = Math.min(5.5, v.mes + 1.5); }]],
     ctl: { q: R('q', 'Output (plant size)', 0.5, 9.5, 0.25, function (x) { return q1(x) + ' thousand'; }), mes: R('mes', 'Minimum efficient scale', 1.5, 5.5, 0.25, function (x) { return q1(x) + ' thousand'; }), s: R('s', 'Technology (cost shift)', -1, 1, 0.1, function (x) { return Math.abs(x) < 0.05 ? 'start' : x < 0 ? 'better' : 'worse'; }) } });
+  CONF.sunk = mk({ f: sunkf, v: { t: 60, b: 50, ex: 15, w: 20 }, c: ['t', 'b', 'ex', 'w'], ev: [['🤒 You feel sick (benefit drops to $20)', { b: 20 }], ['🎟️ The ticket had cost $100', { t: 100 }], ['💼 Your boss offers an $80 shift', { w: 80 }]],
+    ctl: { t: R('t', 'Ticket you already bought', 0, 120, 5, d0), b: R('b', 'What tonight is worth to you', 0, 120, 5, d0), ex: R('ex', 'Ride and food', 0, 60, 5, d0), w: R('w', 'Pay you give up by not working', 0, 100, 5, d0) } });
+  CONF.mrgap = mk({ f: mrf, v: { n: 11, sl: 0.5 }, c: ['n', 'sl'], ev: [['1️⃣ Sell only the first unit', { n: 1 }], ['📉 Sell a 15th unit', { n: 15 }], ['🌾 A price taker (flat demand)', { sl: 0 }]],
+    ctl: { n: R('n', 'Which unit is being sold?', 1, 16, 1, function (x) { return 'number ' + Math.round(x); }), sl: R('sl', 'Price cut needed to sell one more', 0, 0.5, 0.1, m2) } });
+  CONF.freeride = mk({ f: riderf, v: { b: 50, C: 300, f: 2 }, c: ['f', 'b', 'C'], ev: [['🙈 Six households stop paying', { f: 6 }], ['🤝 Everyone pays their share', { f: 0 }], ['🎆 A bigger show costs $600', { C: 600 }]],
+    ctl: { f: R('f', 'Free riders', 0, 10, 1, function (x) { return Math.round(x) + ' of 10'; }), b: R('b', 'Benefit to each household', 10, 100, 5, d0), C: R('C', 'Cost of the show', 100, 800, 50, d0) } });
   CONF.budget = mk({ f: budgetf, v: { a: 1, pa: 2, M: 12 }, c: ['a', 'pa', 'M'], ev: [['🍕 Pizza goes on sale ($1 a slice)', { pa: 1 }], ['💵 Your budget grows to $16', { M: 16 }], ['🎯 Find the best mix', function (v) { var best = 0, bt = -1; for (var a = 0; a <= Math.min(7, Math.floor(v.M / v.pa)); a++) { var b = Math.min(16, Math.floor(v.M - a * v.pa)), tu = 0, i; for (i = 0; i < a; i++) tu += MUA[i]; for (i = 0; i < b; i++) tu += MUB[i]; if (tu > bt) { bt = tu; best = a; } } v.a = best; }]],
     ctl: { a: R('a', 'Pizza slices you buy', 0, 7, 1, function (x) { return String(Math.round(x)); }), pa: R('pa', 'Price of a slice', 1, 3, 0.5, m2), M: R('M', 'Your budget', 6, 16, 1, m2) } });
   CONF.income = mk({ f: incomef, v: { e: 0.4, dI: 10 }, c: ['dI', 'e'], ev: [['🍜 Instant ramen', { e: -0.8 }], ['🍞 Bread', { e: 0.3 }], ['🛳️ Cruise vacations', { e: 2.2 }], ['📉 A recession: incomes fall 10%', { dI: -10 }]],
