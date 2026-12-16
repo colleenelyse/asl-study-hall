@@ -323,7 +323,7 @@
   function dia(id, cls) { return id ? '<div class="gwrap ' + (cls || '') + '"><button class="zoomable" data-dia="' + esc(id) + '" aria-label="Enlarge: ' + esc(HG.graphNames[id] || id) + '">' + HG.g(id) + '<span class="zbadge">🔍 Tap to enlarge</span></button></div>' : ''; }
   function termOf(x) { var m = /^\s*<b>([^<]{2,70})<\/b>\s*(?:\(([^)]{1,60})\))?\s*[:—–-]?\s*/.exec(x); return m ? { t: m[1], rest: x.slice(m[0].length), alt: m[2] } : null; }
   function boldTerms(list) { var out = []; list.forEach(function (x) { var re = /<b>([^<]{2,40})<\/b>/g, m; while ((m = re.exec(x))) { var t = m[1].replace(/[:.]$/, ''); if (out.indexOf(t) < 0 && !/^(NOT|ONE|ALL|BOTH|LESS|MORE|NO|YES)$/.test(t)) out.push(t); } }); return out; }
-  var TOPIC_PICS = ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.8', '2.9', '2.10', '2.11', '2.12', '3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '3.7', '3.8', '4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '5.1', '5.2', '5.3', '5.4', '5.5', '5.6', '5.7', '5.8', '5.9', '5.10', '5.11', '5.12', '6.1', '6.2', '6.3', '6.4', '6.5', '6.6', '6.7', '6.8', '6.9', '6.10', '6.11', '7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7', '7.8'];   // topic pictures in img/t<num>.jpg (2026-12-11)
+  var TOPIC_PICS = ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.8', '2.9', '2.10', '2.11', '2.12', '3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '3.7', '3.8', '4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '5.1', '5.2', '5.3', '5.4', '5.5', '5.6', '5.7', '5.8', '5.9', '5.10', '5.11', '5.12', '6.1', '6.2', '6.3', '6.4', '6.5', '6.6', '6.7', '6.8', '6.9', '6.10', '6.11', '7.1', '7.2', '7.4', '7.5', '7.6', '7.7', '7.8'];   // topic pictures in img/t<num>.jpg (2026-12-11)
   /* 2026-12-12: her model pictures inside the lesson (tap to open full size) */
   var MODEL_PICS = {
     '5.6': [['shifting-cultivation', 'Shifting cultivation (slash and burn), an extensive subsistence practice in tropical rain forests: farmers cut and burn a small patch of forest, the ash fertilizes the soil, they grow crops for a few years until the soil wears out, and then they move on and let the forest grow back (fallow).'],
@@ -367,7 +367,7 @@
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
     var read = store.seen['n' + u + ':' + i];
-    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.11', '3.1', '3.5', '5.7', '7.3'].indexOf(num) >= 0 ? 7 : ['2.3', '5.2'].indexOf(num) >= 0 ? 6 : num === '3.4' ? 5 : 4) : '';
+    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.11', '3.1', '3.5', '5.7', '7.5'].indexOf(num) >= 0 ? 7 : ['2.3', '5.2'].indexOf(num) >= 0 ? 6 : num === '3.4' ? 5 : 4) : '';
     var body = (window.KBWAY ? KBWAY.box(num) : '') + (pic ? '<img class="lpic" src="' + pic + '" alt="" loading="lazy">' : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       modelPics(num) +
       (n.g ? dia(n.g, 'big') : '') +
