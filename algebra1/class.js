@@ -669,8 +669,61 @@
       }
       draw(); } };
 
+  // =====================================================================================================
+  // 🎭 RUN THE SEASON (class version, 2026-12-15): every team runs its own theatre. The whole class sees the same decision
+  // (ticket price, set, costumes, ads, crew); the team's cash moves by the SHARE of its members who get it right.
+  // After each show a surprise (rain, a great review...) lands on every team and an optional "big idea" bet pays or costs
+  // the bettors' own share, capped so no one student can sink a team. The questions come from season.js (loaded the first time it is needed).
+  // =====================================================================================================
+  var SEASON_PAY = { play: 300, musical: 600, dance: 200 }, SEASON_START = 2000, SEASON_TASKS = {};
+  function sTask(it) { var key = it.kid + ':' + it.seed + ':' + it.slot; if (!SEASON_TASKS[key]) SEASON_TASKS[key] = window.A1SEASON.makeTask(it.kid, it.seed, it.slot); return SEASON_TASKS[key]; }
+  function sOrder(it) { return window.A1SEASON.R(it.seed + 77).sh([0, 1, 2, 3]); }
+  function sMoney(v) { v = Math.round(v); return (v < 0 ? '−' : '') + '$' + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function seasonDeck(n) {
+    var A = window.A1SEASON, out = [], shows = Math.ceil(n / 5), titles = [];
+    for (var s = 0; s < shows; s++) { var slot = s % 4, S = A.SLOTS[slot]; titles.push(pick(S.titles)); }
+    for (var i = 0; i < n; i++) { var show = Math.floor(i / 5), step = i % 5, slot = show % 4, S = A.STEPS[step], t = null, it = null, tries = 0;
+      while (!t && tries++ < 40) { it = { kid: pick(S.kinds), seed: 1 + Math.floor(Math.random() * 2000000000), slot: slot, show: show, step: step, title: titles[show], last: step === 4 || i === n - 1 }; t = A.makeTask(it.kid, it.seed, slot); }
+      out.push(it); }
+    return out;
+  }
+  GAMES.season = { title: 'Run the Season', icon: '🎭', rounds: 10, secs: 60, roundsOpts: [5, 10, 15, 20], group: 'big', lib: 'A1SEASON', libFile: 'season.js?v=1',
+    blurb: 'Each team runs a school theatre. Set the ticket price, plan the set, costumes, ads, and crew, then see what opening night brings.',
+    how: ['Every team runs its own theatre and starts with $2,000. Each round is a decision for the show: ticket price, set, costumes, advertising, or crew.', 'Solve it on your device. Your team earns box office money for each right answer, and pays a fine for each mistake. Everyone counts: it is the share of your team who got it right.',
+      'After every show, a surprise lands on each team: a sick lead, rain, or a great review. It is luck, so it can help or hurt.', '💡 On the last decision of a show you can put money into a big idea: right wins it, wrong loses it. Only the bettors’ own answers count, and a team can never lose more than $300 that way.', 'The team with the most cash at the end of the season wins.'],
+    init: function (G) { G.score = G.score.map(function () { return SEASON_START; }); },
+    deck: seasonDeck,
+    ask: function (it) { var t = sTask(it), o = sOrder(it); return { text: t.q, ch: o.map(function (k) { return t.ch[k].t; }), last: it.last ? 1 : 0, hd: window.A1SEASON.SLOTS[it.slot].icon + ' ' + it.title, st: window.A1SEASON.STEPS[it.step].name }; },
+    right: function (it, v) { if (!v || v.a == null) return 0; var t = sTask(it); return t.ch[sOrder(it)[v.a]].ok ? 1 : 0; },
+    label: function (it, v) { return v && v.a != null ? 'ABCD'[v.a] : ''; },
+    score: function (it, G, st) {
+      var A = window.A1SEASON, ty = A.SLOTS[it.slot].type, P = SEASON_PAY[ty], F = Math.round(P / 2), notes = [];
+      var pts = st.map(function (s) { return Math.round(s.mult * P) - Math.round((1 - s.mult) * F); });
+      if (it.last) {
+        var net = G.score.map(function () { return 0; });
+        Object.keys(G.ans || {}).forEach(function (id) { var v = G.ans[id], t = G.teamOf[id]; if (t == null || !v || !v.b) return; net[t] += (GAMES.season.right(it, v) ? 1 : -1) * Math.min(200, +v.b || 0) / 2; });
+        net.forEach(function (x, t) { x = Math.max(-300, Math.min(300, Math.round(x))); if (x) { pts[t] += x; notes.push('💡 ' + TEAMS[t][2] + ' big idea ' + (x > 0 ? '+' : '') + sMoney(x)); } });
+        A_EVENT_NOTES(G, pts, notes);
+      }
+      return { pts: pts, note: notes.join(' · ') };
+    },
+    reveal: function (it) { var t = sTask(it), A = window.A1SEASON; return { ans: 'Answer ' + 'ABCD'[sOrder(it).indexOf(0)] + ': ' + strip(t.ch[0].t), rule: strip(t.why || t.ch[0].why || ''), src: 'Run the Season · ' + A.STEPS[it.step].skill }; },
+    board: function (it, el, G) { var q = this.ask(it), t = sTask(it);
+      mcBoard(q, el, '<div class="small mute">' + esc(q.hd) + ' · ' + esc(q.st) + ' · decision ' + (it.step + 1) + ' of 5' + (it.last ? ' · 💡 big idea round' : '') + '</div><div class="cgsvg" style="max-width:520px;margin:6px auto">' + (function () { try { return t.scene(); } catch (e) { return ''; } })() + '</div>'); },
+    showBoard: function (it, el, G) { mcShow(el, sOrder(it).indexOf(0)); },
+    pad: function (q, el, send, mine) { q.pre = '<div class="small mute">' + esc(q.hd) + ' · ' + esc(q.st) + '</div>';
+      mcPad(q, el, send, mine, q.last ? [{ key: 'b', title: '💡 Big idea (optional): right wins it, wrong loses it', def: 0, opts: [[0, 'Skip'], [100, '$100'], [200, '$200']] }] : null); } };
+  function A_EVENT_NOTES(G, pts, notes) {      // one surprise per team after each show, bounded by season.js's list (−$150..+$300), scaled to the class money
+    var E = window.A1SEASON.EVENTS;
+    pts.forEach(function (p, t) { var e = pick(E), d = Math.round(e.d * 0.75 / 10) * 10; pts[t] += d; notes.push(e.icon + ' ' + TEAMS[t][2] + ' ' + e.t.toLowerCase() + ' ' + (d > 0 ? '+' : '') + sMoney(d)); });
+  }
+  function libReady(g, cb) {      // a game that needs another script (season.js) loads it first
+    if (!g.lib || window[g.lib]) return cb();
+    var sc = document.createElement('script'); sc.src = g.libFile; sc.onload = cb; sc.onerror = cb; document.body.appendChild(sc);
+  }
+
   function gOn(id) { try { return !window.ASLF || !window.ASLF.show || window.ASLF.show('games.' + id) !== false; } catch (e) { return true; } }      // Teacher Portal: a closed game leaves the menus
-  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['code', 'tug', 'match']], ['big', '🎲 Strategy games', ['cross', 'doctor', 'launch']], ['skill', '🧗 Skill game', ['climb']]];
+  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['code', 'tug', 'match']], ['big', '🎲 Strategy games', ['cross', 'doctor', 'launch', 'season']], ['skill', '🧗 Skill game', ['climb']]];
 
 
 
@@ -833,8 +886,8 @@
     (function attempt() {
       var code = String(10000 + Math.floor(Math.random() * 90000));
       api(code, 'setup', { k: k }).then(function (j) {
-        if (j.ok) { var G = { gid: gid, code: code, k: k, made: now(), nt: nt, secs: secs, teamOf: {}, score: [], phase: 'lobby', i: -1, deck: GAMES[gid].deck(nr), ans: {}, conf: conf !== false };
-          for (var t = 0; t < nt; t++) G.score.push(0); if (GAMES[gid].init) GAMES[gid].init(G); save(G); run(main, G); }
+        if (j.ok) { libReady(GAMES[gid], function () { var G = { gid: gid, code: code, k: k, made: now(), nt: nt, secs: secs, teamOf: {}, score: [], phase: 'lobby', i: -1, deck: GAMES[gid].deck(nr), ans: {}, conf: conf !== false };
+          for (var t = 0; t < nt; t++) G.score.push(0); if (GAMES[gid].init) GAMES[gid].init(G); save(G); run(main, G); }); }
         else if (j.status === 409 && ++tries < 6) attempt();
         else { err.textContent = '⚠ Could not open a game room (' + (j.error || j.status) + '). Check the internet and try again.'; btn.disabled = false; }
       }).catch(function () { err.textContent = '⚠ Could not reach asl.cool. Check the internet and try again.'; btn.disabled = false; });
@@ -842,6 +895,7 @@
   }
 
   function run(main, G) {
+    var g0 = GAMES[G.gid]; if (g0.lib && !window[g0.lib]) return libReady(g0, function () { run(main, G); });
     css(); stopHost(); wide(main, true);
     var g = GAMES[G.gid];
     H = { G: G, on: {} };
@@ -1022,7 +1076,7 @@
   // no timer, no room and nothing sent anywhere. The player is a team of one, so team rules (bets, bids, claims) still work.
   // Best scores stay on this device (SOLOK).
   // =====================================================================================================
-  var SOLOK = 'aslcool-algebra1-solo', SOLO_SKIP = {};
+  var SOLOK = 'aslcool-algebra1-solo', SOLO_SKIP = { season: 1 };
   var SOLO_NOTE = { tug: 'You pull for Red every round. Stretch rounds pull double.', launch: 'One ball each round. Exact markers score more; the big net is safer.', cross: 'Type the crossing point, then choose Safe or All in before you check.', climb: 'Bank often to keep your points safe, or keep climbing for bigger ones.', doctor: 'Find the first line that goes wrong, or say it has no mistake.' };
   function soloBest() { try { return JSON.parse(localStorage.getItem(SOLOK) || '{}'); } catch (e) { return {}; } }
   function soloIds() { var out = []; GROUPS.forEach(function (gr) { gr[2].forEach(function (id) { if (!SOLO_SKIP[id] && gOn(id)) out.push(id); }); }); return out; }

@@ -321,7 +321,7 @@
     function go() { if (window.ALG1GAMES) window.ALG1GAMES[which](app); else page('<div class="card">The class games could not load. Check the internet and try again.</div>', 'Games'); }
     if (window.ALG1GAMES) return go();
     app.innerHTML = '<div class="card">Loading the games…</div>';
-    var sc = document.createElement('script'); sc.src = 'class.js?v=3'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'class.js?v=4'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
   }
   function way(href, icon, b, small) { return '<a class="way" href="' + href + '"><span class="wi">' + I(icon) + '</span><span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
