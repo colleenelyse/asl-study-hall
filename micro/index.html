@@ -299,6 +299,11 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 .trapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 .trapc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .trx{font-weight:800;color:var(--badink);margin-bottom:6px}.trf{color:var(--goodink);font-size:15.5px;line-height:1.5}
+/* Where did the money go? (moneylab.js, 2026-12-16) */
+.mlo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mlo .btn{min-height:48px;text-align:left}.mlright{outline:3px solid var(--good)}.mlf{margin-top:10px}.mlf>.btn{margin-top:10px}.mlp{min-width:0}
+.mlk{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:7px;vertical-align:-1px}.ml-c{background:#4ab0f5}.ml-p{background:#3ecf8e}.ml-g{background:#f5c537}.ml-x{background:repeating-linear-gradient(45deg,#f2668b 0 4px,#7a2c42 4px 8px)}
+.mlr{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:center;margin:8px 0}.mlbar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:#12142a}.mls{display:block;height:100%;animation:mlgrow .9s ease-out}.mlt{width:100%}table.dt.mlt th,table.dt.mlt td{padding:7px 5px;font-size:15px}table.dt.mlt tr>th:first-child{text-align:left}.labgrid .mlg{width:100%;max-width:600px}@media (max-width:480px){table.dt.mlt th,table.dt.mlt td{padding:6px 3px;font-size:13px}.mlt .mlk{margin-right:4px}.mlo .btn{padding:8px 10px}}
+@keyframes mlgrow{from{width:0}}@keyframes mlpulse{50%{fill-opacity:.08}}@keyframes mlfade{from{fill-opacity:0}}.mlon{animation:mlpulse 1.3s ease-in-out infinite}.mlin{animation:mlfade .7s ease-out}@media (prefers-reduced-motion:reduce){.mls,.mlon,.mlin{animation:none}}
 /* tap-a-word (glossary.js, 2026-12-16) */
 .gw{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted #8fd0ff;padding:0;margin:0;cursor:pointer;display:inline;text-align:inherit;line-height:inherit}.gw:hover,.gw.on{background:rgba(74,176,245,.25);border-bottom-style:solid}.gw:focus-visible{outline:3px solid #ffe49a;outline-offset:2px;border-radius:3px}
 .gpop{position:fixed;z-index:150;width:360px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box;background:#262b55;color:var(--ink);border:2px solid var(--blue);border-radius:14px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.55);font-size:16px;line-height:1.5}.gpop:focus{outline:none}
@@ -343,6 +348,7 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 <script src="frq2.js"></script>
 <script src="q2.js"></script>
 <script src="labs.js"></script>
+<script src="moneylab.js?v=1"></script>
 <script src="tryit.js?v=4"></script>
 <script src="practice.js?v=2"></script>
 <script src="drills2.js"></script>
@@ -354,7 +360,7 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/printtest.js?v=3"></script>
 <script src="glossary.js?v=1"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script src="../kit/scratch.js?v=4"></script>
 <script src="../kit/contact.js?v=2" data-site="AP Microeconomics" defer></script>
 </body>

@@ -171,6 +171,17 @@
    ]
   },
   {
+   "id": "u2.lab-money",
+   "name": "Unit 2 Where did the money go?",
+   "short": "Where did the money go?",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-16",
+   "match": [
+    "lab/money"
+   ]
+  },
+  {
    "id": "u2.lab-elastic",
    "name": "Unit 2 Elasticity calculator",
    "short": "Elasticity calculator",

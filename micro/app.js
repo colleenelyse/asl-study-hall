@@ -401,7 +401,7 @@
   /* 2026-12-12 hands-on inside the lesson: "Move it yourself" turns the still graph into the moveable one (tryit.js) in place, and the matching lab (labs.js) opens inside the lesson */
   function labShut(id) { var F = window.ASLF; return !!(F && F.hit && !(F.teacher && !F.preview) && F.hit('#lab/' + id)); }   // Teacher Portal lab switches ('labs', 'u2.lab-shift') hide the in-lesson lab too
   var LESSON_TRY = { '1.5': 'sunk', '4.1': 'mrgap', '6.3': 'freeride', '1.6': 'budget', '2.5': 'income', '3.4': 'profittypes' };   // 2026-12-13 moveable graphs for lessons with no still graph (tryit.js)
-  var LESSON_LAB = { '1.4': 'trade', '2.3': 'elastic', '2.7': 'shift', '2.8': 'controls', '3.2': 'costs', '3.6': 'firm', '4.2': 'mono', '4.5': 'game', '5.3': 'hire', '6.2': 'ext', '6.5': 'pie' };
+  var LESSON_LAB = { '1.4': 'trade', '2.3': 'elastic', '2.7': 'shift', '2.8': 'controls', '2.9': 'money', '3.2': 'costs', '3.6': 'firm', '4.2': 'mono', '4.5': 'game', '5.3': 'hire', '6.2': 'ext', '6.5': 'pie' };
   function lessonCard(u, n, i, color) {
     var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || '', title = n.h.replace(/^\d+\.\d+\s*/, '');
     var terms = [], ideas = [], teacher = [];
