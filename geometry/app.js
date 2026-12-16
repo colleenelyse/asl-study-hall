@@ -461,6 +461,10 @@
     if (end && 'IntersectionObserver' in window) { var ob = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { store.read[id] = 1; save(); ob.disconnect(); } }); ob.observe(end); }
   }
 
+  /* 2026-12-15 Scratch Paper "Show Me How to Start": the blank setup for the question on screen (start.js) */
+  var curQ = null;
+  window.KSCRATCH_START = function () { return curQ && GEO.start ? GEO.start(curQ) : null; };
+
   /* ================= QUIZ RUNNER ================= */
   // o: { id, title, sub, items, back:[href,label], test, u, kind }
   /* 2026-12-12 mistake replays (kit/mistake.js, same as Algebra 2): "Put x back in" for find questions, "Where your answer lands" for points.
@@ -551,7 +555,7 @@
       show(st);
     }
     function show(st) {
-      var it = Q[st.keys[st.i]]; it = Object.create(it); it.q = glue(it.q); var total;
+      var it = Q[st.keys[st.i]]; it = Object.create(it); it.q = glue(it.q); curQ = it; var total;
       total = st.keys.length; var ch = shuffle(it.ch.map(function (c) { return { t: glue(c.t), o: c.t, ok: c.ok, why: c.why }; })), pick = -1, checked = false;
       var hasF = !!it.f;
       var h = '<div class="k-bar"><a class="k-btn k-tertiary" href="' + o.back[0] + '">← Save and Exit</a><span class="k-name">' + esc(o.sub || '') + ' · <b>' + esc(o.title) + '</b></span><span class="k-prog">Question ' + (st.i + 1) + ' of ' + total + '</span></div>' +

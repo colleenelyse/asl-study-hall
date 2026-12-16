@@ -186,14 +186,139 @@
       keys: ['What happens to a group’s voters'], items: [
         { n: 'Cracking', re: /^cracking|crack/, f: 'Splits a group’s voters across many districts so they are outvoted in each.', a: ['Spread thin across districts'] },
         { n: 'Packing', re: /^packing|pack/, f: 'Crowds a group’s voters into one district so they win it big but lose everywhere else.', a: ['Squeezed into one district'] },
-        { n: 'Stacking', re: /^stacking|stack/, f: 'Combines a group with a larger, opposing group in one district so they are outvoted.', a: ['Joined with a bigger opposing group'] }] }
+        { n: 'Stacking', re: /^stacking|stack/, f: 'Combines a group with a larger, opposing group in one district so they are outvoted.', a: ['Joined with a bigger opposing group'] }] },
+    /* 2026-12-15: Units 5-7 mix-ups for Semester 2. Each re is anchored so a two-part choice does not match by accident. */
+    { id: 'agrev', name: 'Agricultural revolutions', type: 'steps',
+      keys: ['When', 'What changed'], items: [
+        { n: 'First Agricultural Revolution', re: /^first agricultural revolution|^fertile crescent, about 10,000/, f: 'People began planting crops and raising animals in hearths such as the Fertile Crescent, so they could settle in one place.', a: ['About 10,000 years ago', 'Farming begins'] },
+        { n: 'Second Agricultural Revolution', re: /^second agricultural revolution|^britain and western europe, in the 1700s/, f: 'Crop rotation, enclosure, and new machines raised harvests in Britain and Western Europe, and fewer farm workers were needed.', a: ['1700s and 1800s', 'Machines and crop rotation'] },
+        { n: 'Green Revolution', re: /^green revolution$|^mexico and india, in the 1960s/, f: 'High-yield seeds, chemical fertilizer, pesticides, and irrigation raised harvests in much of Asia and Latin America.', a: ['Mid-1900s, especially the 1960s', 'High-yield seeds and chemicals'] }] },
+    { id: 'hearths', name: 'Where crops were first grown', type: 'set', ctx: /domesticat|hearth/i,
+      keys: ['First crops'], items: [
+        { n: 'Mesoamerica', re: /^maize, beans, and squash$/, f: 'In what is now Mexico and Central America, people first grew maize, beans, and squash.', a: ['Maize, beans, squash'] },
+        { n: 'Fertile Crescent (Southwest Asia)', re: /^wheat, barley, and lentils$/, f: 'In Southwest Asia, people first grew wheat, barley, and lentils.', a: ['Wheat, barley, lentils'] },
+        { n: 'East Asia', re: /^rice and millet$/, f: 'In what is now China, people first grew rice and millet.', a: ['Rice, millet'] },
+        { n: 'Andes', re: /^potatoes and quinoa$/, f: 'In the mountains of South America, people first grew potatoes and quinoa.', a: ['Potatoes, quinoa'] }] },
+    { id: 'columbian', name: 'The Columbian Exchange', type: 'set', ctx: /columbian/i,
+      keys: ['What moved'], items: [
+        { n: 'From the Americas', re: /^(potatoes|corn|maize|tomatoes|cacao)$/, f: 'Potatoes, corn, tomatoes, and cacao began in the Americas and were carried to Europe, Africa, and Asia.', a: ['Potatoes, corn, tomatoes, cacao'] },
+        { n: 'To the Americas', re: /^(horses|sugarcane|smallpox|cattle|wheat)$/, f: 'Horses, cattle, wheat, sugarcane, and diseases such as smallpox were carried to the Americas.', a: ['Horses, cattle, wheat, sugarcane, smallpox'] }] },
+    { id: 'intens', name: 'Four ways to describe a farm', type: 'set',
+      keys: ['Labor or money per acre', 'Who eats the food'], items: [
+        { n: 'Intensive subsistence', re: /^intensive subsistence$/, f: 'A lot of labor on a little land, to feed the family. Example: small rice farms in South and Southeast Asia.', a: ['A lot', 'Mostly the family'] },
+        { n: 'Extensive subsistence', re: /^extensive subsistence$/, f: 'Little labor spread over a lot of land, to feed the family or group. Examples: shifting cultivation and pastoral nomadism.', a: ['A little', 'Mostly the family'] },
+        { n: 'Intensive commercial', re: /^intensive commercial$/, f: 'A lot of labor or money on each acre, to sell the crop. Examples: market gardening and plantations.', a: ['A lot', 'Buyers'] },
+        { n: 'Extensive commercial', re: /^extensive commercial$/, f: 'Little labor on each acre of a very large farm, to sell the product. Examples: cattle ranching and wheat farming.', a: ['A little', 'Buyers'] }] },
+    { id: 'farmtype', name: 'Kinds of farming', type: 'set',
+      keys: ['What farmers do', 'Where it is common'], items: [
+        { n: 'Intensive rice farming', re: /^paddy rice farming in/, f: 'Families put a lot of work into small flooded fields and may get more than one harvest a year.', a: ['Grow rice on small plots with a lot of labor', 'South, Southeast, and East Asia'] },
+        { n: 'Shifting cultivation', re: /^shifting cultivation( in the amazon)?$/, f: 'Farmers clear and burn a small patch of forest, farm it for a few years, and then move on so the soil can recover.', a: ['Clear, burn, farm, and move on', 'Tropical rain forests'] },
+        { n: 'Pastoral nomadism', re: /^pastoral nomadism$|^nomadic herding in/, f: 'Herders move with their animals to find grass and water, and live on what the herd provides.', a: ['Move with herds', 'Dry lands of Africa and Asia'] },
+        { n: 'Transhumance', re: /^transhumance$/, f: 'Herders move animals up to mountain pastures in summer and down to valleys in winter.', a: ['Move herds up and down with the seasons', 'Mountain regions, like the Alps'] },
+        { n: 'Ranching', re: /^ranch(ing|es)$|^cattle ranching in/, f: 'Cattle or sheep graze over a huge area and are sold for meat or wool.', a: ['Graze animals on large areas to sell', 'Dry parts of North and South America and Australia'] },
+        { n: 'Plantation agriculture', re: /^plantations?( agriculture)?$/, f: 'Large tropical farms grow one or two crops, like bananas, coffee, or sugarcane, mostly for export.', a: ['Grow one or two export crops', 'Tropical Latin America, Africa, and Asia'] },
+        { n: 'Market gardening', re: /^market garden(s|ing)$/, f: 'Farms near cities grow fruits and vegetables to sell fresh.', a: ['Grow fresh produce to sell', 'Near cities'] },
+        { n: 'Mixed crop and livestock', re: /^mixed crop and livestock/, f: 'Farmers grow crops like corn and feed much of the harvest to their own animals, which they sell.', a: ['Grow crops to feed animals', 'The U.S. Midwest and Europe'] },
+        { n: 'Mediterranean agriculture', re: /^mediterranean agriculture$/, f: 'Farmers grow olives, grapes, and citrus where summers are dry and winters are mild.', a: ['Grow olives, grapes, and citrus', 'Mediterranean Sea, California, and Chile'] }] },
+    { id: 'integ', name: 'How farm companies grow', type: 'set',
+      keys: ['What the company buys'], items: [
+        { n: 'Vertical integration', re: /^vertical integration$/, f: 'One company controls several STEPS, such as the hatchery, the feed mill, and the processing plant.', a: ['Different steps of the same product'] },
+        { n: 'Horizontal integration', re: /^horizontal integration$/, f: 'One company buys others that do the SAME step, such as one processing plant buying other processing plants.', a: ['More companies at the same step'] }] },
+    { id: 'citykind', name: 'Kinds of cities and settlements', type: 'set',
+      keys: ['What earns the name'], items: [
+        { n: 'Megacity', re: /^megacity$/, f: 'A city with more than 10 million people.', a: ['Size: over 10 million people'] },
+        { n: 'Metacity', re: /^metacity$/, f: 'A city with more than 20 million people.', a: ['Size: over 20 million people'] },
+        { n: 'Megalopolis', re: /^megalopolis$/, f: 'Several large metro areas that have grown into one long chain, like Boston to Washington, D.C.', a: ['Several metro areas joined together'] },
+        { n: 'World city', re: /^world city$/, f: 'A city with great influence over global finance, business, and culture, like New York, London, and Tokyo.', a: ['Global influence, not size'] },
+        { n: 'Primate city', re: /^primate city$/, f: 'A country’s largest city when it has more than twice the people of the second-largest.', a: ['Over twice the size of the second city'] },
+        { n: 'Edge city', re: /^edge city$/, f: 'A large cluster of offices and stores outside the old downtown, usually near highways.', a: ['Offices and stores near a highway'] },
+        { n: 'Boomburb', re: /^boomburb$/, f: 'A large, fast-growing suburb with more than 100,000 people that is not the largest city in its metro area.', a: ['A large, fast-growing suburb'] },
+        { n: 'Exurb', re: /^exurb$/, f: 'A low-density area beyond the suburbs, among farms and open land.', a: ['Far out and spread out'] },
+        { n: 'Central business district (CBD)', re: /^central business district$/, f: 'The downtown, with the most offices, stores, and transportation, and the highest land values.', a: ['The downtown of the main city'] }] },
+    { id: 'cplace', name: 'Central place theory words', type: 'set',
+      keys: ['What it measures'], items: [
+        { n: 'Threshold', re: /^threshold$|^minimum number of people needed/, f: 'The smallest number of people needed to keep a business open.', a: ['How many people'] },
+        { n: 'Range', re: /^range$|^maximum distance people will travel/, f: 'The farthest people will travel for a good or service.', a: ['How far people will go'] },
+        { n: 'Hinterland (market area)', re: /^hinterland$|^market area drawn/, f: 'The area around a central place that it serves, drawn as a hexagon in Christaller’s model.', a: ['Which area is served'] }] },
+    { id: 'housing', name: 'How neighborhoods change', type: 'set', ctx: /neighborhood|homes?\b|mansion|lend|rent|housing/i,
+      keys: ['Who causes it', 'What happens'], items: [
+        { n: 'Redlining', re: /^redlining\b/, f: 'Banks refused home loans in certain areas, often where Black families and immigrants lived.', a: ['Banks and lending maps', 'Loans are refused'] },
+        { n: 'Blockbusting', re: /^blockbusting\b/, f: 'Real estate agents used racial fear to get white owners to sell cheaply, and then resold the homes at higher prices.', a: ['Real estate agents', 'Owners are scared into selling'] },
+        { n: 'Filtering', re: /^filtering\b/, f: 'As homes age, wealthier families move out and lower-income families move in, often into divided units.', a: ['Aging homes', 'Homes pass to lower-income families'] },
+        { n: 'Gentrification', re: /^gentrification\b/, f: 'Wealthier people move into a lower-income area and fix it up, so rents rise and longtime residents may be pushed out.', a: ['Wealthier newcomers and investors', 'Rents and incomes rise'] },
+        { n: 'Urban renewal', re: /^urban renewal\b/, f: 'Governments cleared whole neighborhoods, mostly in the 1950s and 1960s, for highways and new buildings.', a: ['Governments', 'Neighborhoods are torn down'] }] },
+    { id: 'growth', name: 'Ways cities grow', type: 'set',
+      keys: ['What it does to land'], items: [
+        { n: 'Urban sprawl', re: /^urban sprawl\b(?! and)/, f: 'Low-density, car-based growth that spreads out over more and more land.', a: ['Uses much more land'] },
+        { n: 'Infilling', re: /^infill(ing)?\b/, f: 'Building on empty or unused lots inside the area that is already built up.', a: ['Uses empty lots inside the city'] },
+        { n: 'Mixed-use zoning', re: /^mixed[- ]use/, f: 'Homes, stores, and offices are allowed in the same building or on the same block, so people can walk more.', a: ['Puts homes and stores together'] },
+        { n: 'New urbanism', re: /^new urbanism$/, f: 'A design style with walkable streets, many kinds of homes, and stores close by.', a: ['Designs walkable neighborhoods'] },
+        { n: 'Smart growth', re: /^smart growth$/, f: 'Policies that guide growth into built-up areas to slow sprawl and protect open land.', a: ['Guides growth inward'] }] },
+    { id: 'uplaces', name: 'Places with urban challenges', type: 'set',
+      keys: ['The main problem'], items: [
+        { n: 'Brownfield', re: /^brownfield$/, f: 'An abandoned industrial site that may be polluted and has to be cleaned up before new use.', a: ['Possible pollution in the soil'] },
+        { n: 'Food desert', re: /^food desert$/, f: 'An area where it is hard to buy fresh, affordable food.', a: ['No full grocery store close by'] },
+        { n: 'Urban heat island', re: /^urban heat island$/, f: 'A city area that is warmer than the land around it, because pavement and buildings hold heat.', a: ['Higher temperatures'] },
+        { n: 'Disamenity zone', re: /^disamenity (zone|sector)$/, f: 'A very poor area, often on steep or flood-prone land, with few city services like clean water and sewers.', a: ['Few or no city services'] }] },
+    { id: 'bulk', name: 'Weber: near the materials or near the market?', type: 'set', ctx: /weber|factory 2|smelter/i,
+      keys: ['What happens to the weight', 'Best location'], items: [
+        { n: 'Bulk-reducing', re: /^near its raw materials, because the product loses weight|^near the copper mine|^copper from ore|^lumber from logs|^steel from iron|^paper from trees/, f: 'The product weighs less than its raw materials, like copper from ore, so the plant goes near the materials.', a: ['The product is lighter', 'Near the raw materials'] },
+        { n: 'Bulk-gaining', re: /^near its market, because the product gains weight|^near the biggest city that buys|^bottled soft drinks/, f: 'The product weighs more than its raw materials, like bottled drinks, so the plant goes near the buyers.', a: ['The product is heavier', 'Near the market'] }] },
+    { id: 'tradeplace', name: 'Special places for industry and trade', type: 'set',
+      keys: ['What it is for'], items: [
+        { n: 'Break-of-bulk point', re: /^break-of-bulk point$/, f: 'A place, like a port, where goods move from one kind of transportation to another.', a: ['Moving goods from ship to train or truck'] },
+        { n: 'Growth pole', re: /^growth pole$/, f: 'A place where leading industries cluster and help the region around them grow.', a: ['Helping a whole region grow'] },
+        { n: 'Maquiladora', re: /^maquiladora$/, f: 'A factory in Mexico, often foreign-owned and near the U.S. border, that puts together goods for export.', a: ['Assembling goods for export from Mexico'] },
+        { n: 'Special economic zone (SEZ)', re: /^special economic zone$/, f: 'An area with its own business rules, such as lower taxes, to attract foreign companies. Example: Shenzhen, China.', a: ['Attracting foreign companies with special rules'] },
+        { n: 'Export processing zone (EPZ)', re: /^export processing zone$/, f: 'An area where companies make goods for export and pay few or no tariffs.', a: ['Making goods for export with few tariffs'] }] },
+    { id: 'movework', name: 'How companies cluster and move', type: 'set',
+      keys: ['What happens'], items: [
+        { n: 'Agglomeration', re: /^agglomeration$/, f: 'Companies cluster in one place to share workers, suppliers, and services.', a: ['Companies move close together'] },
+        { n: 'Deglomeration', re: /^deglomeration$/, f: 'Companies leave a cluster when crowding makes land, labor, or traffic cost too much.', a: ['Companies spread back out'] },
+        { n: 'Outsourcing', re: /^outsourcing\b/, f: 'A company pays ANOTHER company to do some of its work, in the same country or a different one.', a: ['Another company does the work'] },
+        { n: 'Offshoring', re: /^offshoring$/, f: 'A company moves work to a different country. It can still be the company’s own office or factory.', a: ['The work moves to another country'] },
+        { n: 'Deindustrialization', re: /^deindustrialization$/, f: 'A region loses many of its factories and factory jobs.', a: ['Factory jobs disappear'] }] },
+    { id: 'indust', name: 'Gaining or losing factories', type: 'set',
+      keys: ['Factory jobs'], items: [
+        { n: 'Industrialization', re: /^industrialization$/, f: 'A country builds factories, and the share of workers in manufacturing grows.', a: ['Rise'] },
+        { n: 'Deindustrialization', re: /^deindustrialization$/, f: 'Factories close or move away, and the share of workers in manufacturing shrinks.', a: ['Fall'] }] },
+    { id: 'tradeidea', name: 'Trade and economy words', type: 'set',
+      keys: ['The main idea'], items: [
+        { n: 'Complementarity', re: /^complementarity$/, f: 'One place has what another place needs, so they trade.', a: ['Each has what the other needs'] },
+        { n: 'Comparative advantage', re: /^comparative advantage\b/, f: 'A place does best by making what it can produce at the lowest opportunity cost and trading for the rest.', a: ['Make what you give up the least to make'] },
+        { n: 'Commodity dependence', re: /^commodity dependence$/, f: 'A country earns most of its export money from one or a few raw materials, so a price drop hurts.', a: ['Relying on one or a few raw materials'] },
+        { n: 'Global economic interdependence', re: /^global economic interdependence$/, f: 'Countries’ economies are so connected that trouble in one spreads to others.', a: ['Economies affect each other'] },
+        { n: 'Economies of scale', re: /^economies of scale$/, f: 'Making more of something lowers the cost of each one.', a: ['Making more lowers the cost of each'] },
+        { n: 'Multiplier effect', re: /^multiplier effect\b/, f: 'New jobs create more jobs at other local businesses. It also works in reverse when jobs are lost.', a: ['One job supports other jobs'] }] },
+    { id: 'measure', name: 'Measures of development', type: 'set', ctx: /\bgii\b|\bhdi\b|index/i,
+      keys: ['What goes into it'], items: [
+        { n: 'Human Development Index (HDI)', re: /^income, life expectancy, and schooling$/, f: 'Combines income, life expectancy, and education. A score closer to 1 means higher development.', a: ['Income, life expectancy, education'] },
+        { n: 'Gender Inequality Index (GII)', re: /^reproductive health, empowerment, and the labor market$/, f: 'Compares women and men in reproductive health, empowerment, and the labor market. A score closer to 1 means MORE inequality.', a: ['Reproductive health, empowerment, labor market'] }] },
+    { id: 'informal', name: 'Formal and informal work', type: 'set',
+      keys: ['Registered and taxed?'], items: [
+        { n: 'Formal sector', re: /^formal sector$/, f: 'Jobs and businesses that are registered, taxed, and covered by labor laws.', a: ['Yes'] },
+        { n: 'Informal sector', re: /^informal sector$/, f: 'Work that is not registered or taxed, such as many street vendors. It is usually left out of GDP.', a: ['No'] }] },
+    { id: 'orgs', name: 'Economic organizations', type: 'set',
+      keys: ['Its main job'], items: [
+        { n: 'World Trade Organization (WTO)', re: /^wto$/, f: 'Works to lower trade barriers and settles trade disputes between countries.', a: ['Trade rules and disputes'] },
+        { n: 'International Monetary Fund (IMF)', re: /^imf$/, f: 'Lends to countries in financial trouble, often with conditions.', a: ['Loans to countries in financial trouble'] },
+        { n: 'OPEC', re: /^opec$/, f: 'A group of oil-exporting countries that works together on how much oil to produce.', a: ['Oil production'] },
+        { n: 'Grameen Bank', re: /^grameen bank$/, f: 'A bank in Bangladesh known for very small loans, mostly to women.', a: ['Very small loans to people'] }] },
+    { id: 'blocs', name: 'Trade groups', type: 'set',
+      keys: ['Members'], items: [
+        { n: 'USMCA', re: /^usmca$/, f: 'The United States, Mexico, and Canada. It replaced NAFTA in 2020.', a: ['United States, Mexico, Canada'] },
+        { n: 'Mercosur', re: /^mercosur$/, f: 'A trade group in South America that includes Brazil and Argentina.', a: ['South American countries'] },
+        { n: 'ASEAN', re: /^asean$/, f: 'A group of Southeast Asian countries that works on trade and other shared goals.', a: ['Southeast Asian countries'] },
+        { n: 'European Union (EU)', re: /^european union$/, f: 'European countries that share a single market. Many, but not all, use the euro.', a: ['European countries'] },
+        { n: 'CAFTA', re: /^cafta$/, f: 'A trade agreement between the United States, five Central American countries, and the Dominican Republic.', a: ['United States, Central America, Dominican Republic'] }] }
   ];
   function which(model, t) { var hit = -1; for (var k = 0; k < model.items.length; k++) if (model.items[k].re.test(t)) { if (hit >= 0) return -1; hit = k; } return hit; }
   function find(it, pick, right) {
     var q = plain(it.q), p = plain(pick.t).trim().replace(/^(a|an|the)\s+/, ''), r = plain(right.t).trim().replace(/^(a|an|the)\s+/, '');
-    if (NEG.test(q)) return null;
+    if (NEG.test(q.replace(/\bat least\b|\bleast[- ]cost\b|\b(?:she|he|they) (?:does|do) not\b/g, ''))) return null;   // “least-cost” is Weber’s theory, not a “which is the least” question
     for (var m = 0; m < M.length; m++) {
-      var mo = M[m]; if (mo.ctx && !mo.ctx.test(q + ' ' + r)) continue;   // the question (or its right answer) must be about this model if (mo.not && mo.not.test(q)) continue;
+      var mo = M[m]; if (mo.ctx && !mo.ctx.test(q + ' ' + r)) continue;   // the question (or its right answer) must be about this model
+      if (mo.not && mo.not.test(q)) continue;
       if (mo.bad && (mo.bad.test(p) || mo.bad.test(r))) continue;   // a choice that names a different model's stage
       var a = which(mo, p), b = which(mo, r); if (a >= 0 && b >= 0 && a !== b) return { m: mo, p: a, r: b };
     }
@@ -234,7 +359,7 @@
     var h = find(it, pick, right); if (!h) return '';
     css();
     var P = h.m.items[h.p], Rr = h.m.items[h.r], gap = '';
-    if (h.m.type !== 'set') { var d = h.r - h.p, word = h.m.type === 'rings' ? (Math.abs(d) === 1 ? 'ring' : 'rings') : (Math.abs(d) === 1 ? 'stage' : 'stages'); if (h.m.id === 'burgess') word = Math.abs(d) === 1 ? 'zone' : 'zones'; if (h.m.id === 'sectors' || h.m.id === 'wallerstein') word = ''; gap = word ? ' The right answer is ' + Math.abs(d) + ' ' + word + ' ' + (h.m.type === 'rings' ? (d > 0 ? 'farther out' : 'closer in') : (d > 0 ? 'later' : 'earlier')) + '.' : ''; }
+    if (h.m.type !== 'set') { var d = h.r - h.p, word = h.m.type === 'rings' ? (Math.abs(d) === 1 ? 'ring' : 'rings') : (Math.abs(d) === 1 ? 'stage' : 'stages'); if (h.m.id === 'burgess') word = Math.abs(d) === 1 ? 'zone' : 'zones'; if (h.m.id === 'agrev') word = Math.abs(d) === 1 ? 'revolution' : 'revolutions'; if (h.m.id === 'sectors' || h.m.id === 'wallerstein') word = ''; gap = word ? ' The right answer is ' + Math.abs(d) + ' ' + word + ' ' + (h.m.type === 'rings' ? (d > 0 ? 'farther out' : 'closer in') : (d > 0 ? 'later' : 'earlier')) + '.' : ''; }
     var rows = h.m.keys.map(function (k, i) { var same = P.a[i] === Rr.a[i]; return '<tr' + (same ? ' class="same"' : '') + '><th>' + esc(k) + '</th><td class="y">' + esc(P.a[i]) + '</td><td class="g">' + esc(Rr.a[i]) + '</td></tr>'; }).join('');
     return '<div class="kmx rp"><h4>🔎 Your pick on the model</h4><p class="kmx-sub">' + esc(h.m.name) + ': ✗ is where your answer sits, ✓ is the right answer.' + gap + '</p>' +
       (h.m.type === 'rings' ? rings(h) : steps(h)) +
