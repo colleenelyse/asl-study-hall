@@ -53,6 +53,7 @@
       { k: '5', cov: 'parallel-lines-and-related-figures', name: 'Parallel Lines and Related Figures', les: ['3.1', '3.2', '3.3', '3.7', '3.4', '7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7', '5.8', '7.8'] }
     ] }
   };
+  GEO.myCourse = function () { return store.course; };      // 2026-12-16: the workshop lab shows only this course's stations
   function course() { return store.course && COURSES[store.course] && (!window.ASLF || window.ASLF.show('myclass') !== false) ? COURSES[store.course] : null; }      // Teacher Portal switch 'myclass'
   // drawn unit icons (24×24 line art, like the kit's activity icons)
   var UICON = {
