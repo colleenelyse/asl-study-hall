@@ -4390,6 +4390,338 @@
     });
   })();
 
+  /* ================= zips 28-34 and 36 (2026-12-15). Photos were measured: every size shown keeps the picture's own shape. ================= */
+  (function () {
+    var MOD = 'The equation is a model, used here for practice.', MADE = 'Made-up numbers for practice.', PATH = 'The formula uses time. The photo shows the path, not the measurements.';
+    function c1(n) { return n === 1 ? '' : n; }
+    function pic(id, alt, R) { scene(id, 'real/' + id + '.jpg', alt, R); }
+    pic('fountain-arc', 'A stream of water makes a tall, even arch over a round fountain.', { top: ['p', 50, 4.5, 30, 3.4], wide: ['p', 50, 82, 30, 3.4], card: ['p', 50, 93, 80, 3.8] });
+    pic('bridge-arch', 'A bridge over a river, held up by one wide arch.', { top: ['p', 50, 37, 30, 3.4], wide: ['p', 50, 77, 34, 3.4], card: ['p', 50, 91, 80, 3.8] });
+    pic('arch-entrance', 'A building entrance inside a tall curved concrete arch.', { top: ['p', 50, 5, 30, 3.4], wide: ['p', 50, 82, 34, 3.4], card: ['p', 50, 93, 80, 3.8] });
+    pic('half-pipe', 'A skateboarder in a helmet and pads rides a wooden half-pipe ramp.', { wide: ['p', 50, 27, 34, 3.4], card: ['p', 50, 12, 80, 3.8] });
+    pic('satellite-dish', 'A large satellite dish on a stand in a field, pointing at the sky.', { card: ['p', 74, 12, 44, 3.4] });
+    pic('ball-thrown', 'A teen throws a ball. A dashed arc shows it rise, peak, and land on the grass.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('water-balloon', 'A teen launches a water balloon that arcs across a backyard and splashes.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('model-rocket', 'A model rocket climbs into a blue sky, leaving a trail of smoke.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('firework-arc', 'A firework streaks up over a lake at night and bursts.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('platform-diver', 'A diver leaps from a platform, shown at several moments, and enters a pool.', { card: ['p', 50, 95, 84, 3.6] });
+    pic('dolphin-jump', 'A dolphin leaps out of the ocean.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('free-throw', 'A basketball player shoots a free throw. The ball is shown along its arc to the hoop.', { card: ['p', 50, 94, 84, 3.6] });
+    pic('hoodie-sale', 'Students sell hoodies at a student council table in a school hallway.', { card: ['p', 50, 93, 90, 3.6] });
+    pic('theater-tickets', 'Students buy tickets at a theater box office.', { card: ['p', 50, 93, 90, 3.6] });
+    pic('bake-sale-profit', 'Students in blue aprons sell cookies and muffins at a school bake sale.', { card: ['p', 50, 93, 90, 3.6] });
+    pic('open-top-box', 'A cardboard sheet with a square marked in each corner, then the sides folding up, then a finished box with no lid.', { L: ['p', 23.5, 3, 18, 3], W: ['p', 4.5, 26, 9, 3], x: ['p', 8, 10.5, 9, 2.8], card: ['p', 82, 91, 32, 3.2] });
+    pic('animal-pen', 'Two goats and a sheep in a rectangular fenced pen, seen from above.', { top: ['p', 50, 5, 40, 3.6], left: ['p', 8, 48, 15, 3.4], mid: ['p', 45, 70, 40, 3.8] });
+    pic('pool-walkway', 'A rectangular pool with a stone walkway of even width all the way around, seen from above.', { top: ['p', 50, 31, 30, 3.6], left: ['p', 22, 50, 12, 3.4], x: ['p', 90, 50, 9, 3.4], card: ['p', 50, 94, 80, 3.6] });
+    pic('divided-dog-run', 'A rectangular dog run seen from above. One fence down the middle splits it into two equal parts.', { top: ['p', 50, 6, 40, 3.6], left: ['p', 8, 48, 15, 3.4], card: ['p', 50, 94, 80, 3.6] });
+    pic('garden-shed', 'A rectangular garden seen from above, with a square shed in one corner.', { top: ['p', 42, 12, 40, 3.6], left: ['p', 8, 48, 15, 3.4], shed: ['p', 77.5, 32, 15, 3.4], card: ['p', 50, 89, 80, 3.6] });
+    pic('l-patio', 'An L-shaped stone patio seen from above.', { top: ['p', 31, 4, 24, 3.4], left: ['p', 10, 48, 16, 3.4], bot: ['p', 50, 95, 24, 3.4], right: ['p', 90, 69, 16, 3.4], card: ['p', 70, 25, 40, 3.6] });
+    pic('wood-frame', 'A wooden frame of even width around a blank rectangle.', { top: ['p', 50, 21, 30, 3.6], left: ['p', 25, 48, 12, 3.4], x: ['p', 13.7, 48, 8, 3.2], card: ['p', 50, 58, 50, 3.6] });
+    pic('triangle-flower-bed', 'A triangle flower bed seen from above, with its longest side along the bottom.', { base: ['p', 50, 91, 50, 3.6], card: ['p', 72, 20, 46, 3.6] });
+    pic('school-banner', 'A long blank white banner hangs on a brick wall.', { top: ['p', 50, 14, 40, 3.6], left: ['p', 8, 50, 13, 3.2], mid: ['p', 50, 50, 50, 4] });
+    pic('dog-run-house', 'A dog lies in a fenced yard. The house is one side, and fence makes the other three.', { card: ['p', 50, 92, 84, 3.6] });
+    pic('tiled-floor', 'A square patio of 36 square tiles, 6 across and 6 down. Each side is labeled x + 4.', { card: ['p', 53, 96, 60, 3.4] });
+    pic('pond-path', 'A round pond 12 feet across with a stone path x feet wide all the way around it.', { card: ['p', 86, 92, 26, 3.2] });
+    pic('four-part-garden', 'A rectangular garden bed split into four equal parts. The top is labeled 2x + 6 and the side is labeled x + 4.', { card: ['p', 50, 95, 60, 3.4] });
+    scene('bounce-decay', 'site/bounce-decay.svg', 'A ball bounces five times. Each peak is lower than the one before.', { card: ['p', 66, 12, 60, 3.8] });
+
+    /* ----- arches: the vertex is at the top ----- */
+    var F = [[0.1, 11, 12.1], [0.11, 10, 11], [0.2, 5.5, 6.05], [0.22, 5, 5.5]];
+    T('b28-f1', ['fountain-arc'], '8.3', 1, function (r) {
+      var f = r.p(F), a = f[0], z = 2 * f[1];
+      return { v: { a: a, z: z }, q: 'Water from a fountain follows h = −' + a + 'x(x − ' + z + '), where x is feet from the left nozzle. How far from the left nozzle does the water land?', ov: { card: 'h = −' + a + 'x(x − ' + z + ')' }, note: MOD,
+        a: z + ' feet', why: 'The height is 0 when x = 0 or x = ' + z + '. It starts at 0 and lands at ' + z + '.',
+        w: [[f[1] + ' feet', 'That is halfway, where the water is highest.'], ['−' + z + ' feet', 'x − ' + z + ' = 0 gives x = ' + z + ', not −' + z + '.'], ['0 feet', 'That is where the water starts.']],
+        h: 'Set each factor equal to 0.', sol: ['0 = −' + a + 'x(x − ' + z + ').', 'x = 0 or x − ' + z + ' = 0.', 'It starts at 0 and lands at x = ' + z + ' feet.'] };
+    });
+    T('b28-f2', ['fountain-arc'], '8.1', 2, function (r) {
+      var f = r.p(F), z = 2 * f[1], d = r.i(1, Math.ceil(f[1]) - 2);
+      return { v: { z: z, d: d }, q: 'A stream of water starts at x = 0 and lands at x = ' + z + ' feet. The arch is symmetric. The water at x = ' + d + ' is the same height as the water at what other x?', ov: { wide: z + ' ft wide' }, note: MOD,
+        a: 'x = ' + (z - d), why: 'The middle is x = ' + f[1] + '. ' + d + ' is ' + (f[1] - d) + ' to the left, so go ' + (f[1] - d) + ' to the right: ' + (z - d) + '.',
+        w: [['x = ' + f[1], 'That is the middle, where the water is highest.'], ['x = ' + (z + d), 'That is past where the water lands.'], ['x = −' + d, 'The middle is x = ' + f[1] + ', not x = 0.']],
+        h: 'Find the middle first.', sol: ['Middle: ' + z + ' ÷ 2 = ' + f[1] + '.', f[1] + ' − ' + d + ' = ' + (f[1] - d) + ' feet from the middle.', f[1] + ' + ' + (f[1] - d) + ' = ' + (z - d) + '.'] };
+    });
+    var B = [[0.011, 50, 27.5], [0.0275, 20, 11], [0.0055, 100, 55], [0.055, 10, 5.5]];
+    T('b29-b1', ['bridge-arch'], '8.4', 2, function (r) {
+      var b = r.p(B);
+      return { v: { a: b[0], H: b[2] }, q: 'A bridge arch follows y = −' + b[0] + 'x² + ' + b[2] + ' (in feet), with x = 0 in the middle. The arch meets its supports where y = 0. How wide is the arch?', ov: { wide: '?', card: 'y = −' + b[0] + 'x² + ' + b[2] }, note: MOD,
+        a: 2 * b[1] + ' feet', why: 'x² = ' + b[2] + ' ÷ ' + b[0] + ' = ' + N(b[1] * b[1]) + ', so x = ±' + b[1] + '. From −' + b[1] + ' to ' + b[1] + ' is ' + 2 * b[1] + ' feet.',
+        w: [[b[1] + ' feet', 'That is from the middle to one side. Double it.'], [N(b[1] * b[1]) + ' feet', 'That is x². Take the square root.'], [b[2] + ' feet', 'That is the height in the middle.']],
+        h: 'Set y = 0 and solve for x².', sol: [b[0] + 'x² = ' + b[2] + '.', 'x² = ' + N(b[1] * b[1]) + '.', 'x = ±' + b[1] + '.', 'Width: ' + 2 * b[1] + ' feet.'] };
+    });
+    T('b29-b2', ['bridge-arch'], '8.1', 1, function (r) {
+      var b = r.p(B);
+      return { v: { H: b[2] }, q: 'A bridge arch follows y = −' + b[0] + 'x² + ' + b[2] + ' (in feet). What does the ' + b[2] + ' tell you?', ov: { card: 'y = −' + b[0] + 'x² + ' + b[2] }, note: MOD,
+        a: 'The arch is ' + b[2] + ' feet tall in the middle', why: 'In the middle, x = 0, so y = ' + b[2] + '. That is the vertex.',
+        w: [['The arch is ' + b[2] + ' feet wide', 'Width comes from where y = 0.'], ['The arch opens up', 'The negative in front of x² makes it open down.'], ['The arch is ' + b[2] + ' feet from the middle to one side', 'That is an x-value. ' + b[2] + ' is the y-value when x = 0.']],
+        h: 'Put in x = 0.', sol: ['y = −' + b[0] + '(0)² + ' + b[2] + '.', 'y = ' + b[2] + '.', 'The top of the arch is ' + b[2] + ' feet up.'] };
+    });
+    var A = [[0.14, 10, 14], [0.07, 20, 28], [0.28, 5, 7]];
+    T('b30-a1', ['arch-entrance'], '8.2', 2, function (r) {
+      var k = r.p(A), d = r.i(1, k[1] - 1), y = rnd(k[2] - k[0] * d * d, 2);
+      return { v: { a: k[0], H: k[2], d: d }, q: 'An entrance arch follows y = −' + k[0] + 'x² + ' + k[2] + ' (in feet), with x = 0 in the middle. How tall is the arch ' + d + ' ' + (d === 1 ? 'foot' : 'feet') + ' from the middle?', ov: { card: 'y = −' + k[0] + 'x² + ' + k[2] }, note: MOD,
+        a: y + ' feet', why: '−' + k[0] + '(' + d * d + ') + ' + k[2] + ' = ' + y + '.',
+        w: [[rnd(k[2] + k[0] * d * d, 2) + ' feet', 'The x² term is negative, so subtract.'], [k[2] + ' feet', 'That is the height in the middle.'], [rnd(k[0] * d * d, 2) + ' feet', 'That is how far it drops from the top. Subtract it from ' + k[2] + '.']],
+        h: 'Square ' + d + ' first.', sol: [d + '² = ' + d * d + '.', k[0] + ' × ' + d * d + ' = ' + rnd(k[0] * d * d, 2) + '.', k[2] + ' − ' + rnd(k[0] * d * d, 2) + ' = ' + y + ' feet.'] };
+    });
+    T('b30-a2', ['arch-entrance'], '8.2', 2, function (r) {
+      var k = r.p(A);
+      return { v: { H: k[2], p: k[1] }, q: 'An entrance arch is ' + k[2] + ' feet tall in the middle and ' + 2 * k[1] + ' feet wide at the ground. With x = 0 in the middle, which equation fits?', ov: { top: k[2] + ' ft tall', wide: 2 * k[1] + ' ft wide' }, note: MOD,
+        a: 'y = −' + k[0] + 'x² + ' + k[2], why: 'At x = ' + k[1] + ', y is ' + k[2] + ' − ' + k[0] + '(' + k[1] * k[1] + ') = 0, so it meets the ground there.',
+        w: [['y = ' + k[0] + 'x² + ' + k[2], 'That opens up. An arch opens down.'], ['y = −' + k[0] + 'x² + ' + 2 * k[1], 'The number at the end is the height, not the width.'], ['y = −' + rnd(k[0] / 4, 4) + 'x² + ' + k[2], 'That reaches the ground at x = ' + 2 * k[1] + '. Each side is only ' + k[1] + ' feet from the middle.']],
+        h: 'Each side meets the ground ' + k[1] + ' feet from the middle.', sol: ['The top is ' + k[2] + ': y = −ax² + ' + k[2] + '.', 'At x = ' + k[1] + ', y = 0: ' + k[1] * k[1] + 'a = ' + k[2] + '.', 'a = ' + k[0] + '.', 'y = −' + k[0] + 'x² + ' + k[2] + '.'] };
+    });
+    var P = [[0.075, 10, 7.5], [0.0625, 12, 9], [0.0375, 20, 15]];
+    T('b28-p1', ['half-pipe'], '8.2', 2, function (r) {
+      var k = r.p(P);
+      return { v: { a: k[0], W: 2 * k[1] }, q: 'A ramp’s curve follows y = ' + k[0] + 'x² (in feet), with the bottom at x = 0. The ramp is ' + 2 * k[1] + ' feet wide from edge to edge. How tall are the edges?', ov: { wide: 2 * k[1] + ' ft wide', card: 'y = ' + k[0] + 'x²' }, note: MOD,
+        a: k[2] + ' feet', why: 'Each edge is ' + k[1] + ' feet from the middle: ' + k[0] + '(' + k[1] + ')² = ' + k[2] + '.',
+        w: [[k[2] * 4 + ' feet', 'Use half the width: each edge is ' + k[1] + ' feet from the middle.'], [rnd(k[0] * k[1], 3) + ' feet', 'Square the ' + k[1] + ' first.'], [rnd(k[0] * 2 * k[1], 3) + ' feet', 'Use half the width, then square it.']],
+        h: 'How far is each edge from the middle?', sol: [2 * k[1] + ' ÷ 2 = ' + k[1] + ' feet from the middle.', k[1] + '² = ' + k[1] * k[1] + '.', k[0] + ' × ' + k[1] * k[1] + ' = ' + k[2] + ' feet.'] };
+    });
+    T('b28-p2', ['half-pipe'], '8.1', 1, function (r) {
+      var k = r.p(P);
+      return { v: { a: k[0] }, q: 'A ramp’s curve follows y = ' + k[0] + 'x², with the bottom at x = 0. Is its vertex a maximum or a minimum, and where?', ov: { card: 'y = ' + k[0] + 'x²' }, note: MOD,
+        a: 'A minimum at (0, 0)', why: k[0] + ' is positive, so the curve opens up and the vertex is its lowest point.',
+        w: [['A maximum at (0, 0)', 'A maximum is the top of a curve that opens down.'], ['A minimum at (0, ' + k[0] + ')', 'When x = 0, y = ' + k[0] + '(0) = 0.'], ['A maximum at (' + k[0] + ', 0)', 'The curve opens up, so it has a lowest point, at x = 0.']],
+        h: 'Does it open up or down?', sol: [k[0] + ' is positive: opens up.', 'So the vertex is a minimum.', 'At x = 0, y = 0: (0, 0).'] };
+    });
+    T('b28-d1', ['satellite-dish'], '8.2', 3, function (r) {
+      var k = r.p([[5, 2], [10, 4], [4, 2], [10, 3], [5, 1]]), a = rnd(k[1] / (k[0] * k[0]), 4);
+      return { v: { p: k[0], d: k[1] }, q: 'A satellite dish is ' + 2 * k[0] + ' feet across and ' + k[1] + ' ' + (k[1] === 1 ? 'foot' : 'feet') + ' deep. Its curve follows y = ax² with the bottom at (0, 0). What is a?', ov: { card: [2 * k[0] + ' ft across', k[1] + ' ft deep'] }, note: 'Picture the dish turned to point straight up. The photo is not to scale.',
+        a: 'a = ' + a, why: 'The rim is at (' + k[0] + ', ' + k[1] + '): ' + k[1] + ' = a(' + k[0] + ')², so a = ' + k[1] + '/' + k[0] * k[0] + ' = ' + a + '.',
+        w: [['a = ' + rnd(a / 4, 5), 'Use half the distance across: the rim is ' + k[0] + ' feet from the middle.'], ['a = ' + rnd(k[1] / k[0], 4), 'Square the ' + k[0] + ' before you divide.'], ['a = ' + rnd(1 / a, 2), 'Divide the depth by x², not the other way around.']],
+        h: 'The rim is ' + k[0] + ' feet from the middle and ' + k[1] + ' up.', sol: ['Rim point: (' + k[0] + ', ' + k[1] + ').', k[1] + ' = a · ' + k[0] * k[0] + '.', 'a = ' + k[1] + ' ÷ ' + k[0] * k[0] + ' = ' + a + '.'] };
+    });
+
+    /* ----- things that fly: time in the air ----- */
+    T('b28-t1', ['ball-thrown', 'water-balloon'], '8.3', 3, function (r, sc) {
+      var k = r.i(5, 8), v = 4 * (k - 1);
+      return { v: { v: v, s: k }, q: 'Something is thrown from ' + k + ' feet up. Its height after t seconds is h = −16t² + ' + v + 't + ' + k + '. When does it hit the ground?', ov: { card: 'h = −16t² + ' + v + 't + ' + k }, note: PATH,
+        a: k / 4 + ' seconds', why: 'Set h = 0: 16t² − ' + v + 't − ' + k + ' = 0, so (4t − ' + k + ')(4t + 1) = 0. Time is positive: t = ' + k / 4 + '.',
+        w: [['0.25 seconds', '4t + 1 = 0 gives t = −0.25, and time can’t be negative.'], [v / 32 + ' seconds', 'That is when it is highest.'], [k + ' seconds', '4t = ' + k + ', so divide by 4.']],
+        h: 'Set h = 0. Try (4t − ' + k + ')(4t + 1).', sol: ['16t² − ' + v + 't − ' + k + ' = 0.', '(4t − ' + k + ')(4t + 1) = 0.', 't = ' + k / 4 + ' or t = −0.25.', 'Keep the positive time: ' + k / 4 + ' seconds.'] };
+    });
+    T('b28-t2', ['water-balloon', 'model-rocket'], '8.5', 2, function (r) {
+      var v = r.p([32, 40, 48, 64]), H = v * v / 64, hit = r.i(0, 1), g = hit ? H - r.p([1, 2, 4]) : H + r.p([2, 4, 6]);
+      return { v: { v: v, g: g }, q: 'An object goes up with height h = −16t² + ' + v + 't. Does it ever reach ' + g + ' feet? Use the discriminant of −16t² + ' + v + 't − ' + g + ' = 0.', ov: { card: ['h = −16t² + ' + v + 't', 'Reach ' + g + ' ft?'] }, note: PATH,
+        a: hit ? 'Yes, twice: the discriminant is positive' : 'No: the discriminant is negative', why: v + '² − 4(−16)(−' + g + ') = ' + N(v * v) + ' − ' + N(64 * g) + ' = ' + N(v * v - 64 * g) + '.',
+        w: [[hit ? 'No: the discriminant is negative' : 'Yes, twice: the discriminant is positive', 'Find ' + N(v * v) + ' − ' + N(64 * g) + ' again and check its sign.'], ['Yes, exactly once: the discriminant is 0', 'That happens only at the top, ' + H + ' feet.'], ['There is not enough information', 'You have a, b, and c, so you can find b² − 4ac.']],
+        h: 'Find b² − 4ac with a = −16, b = ' + v + ', c = −' + g + '.', sol: ['b² = ' + N(v * v) + '.', '4ac = 4(−16)(−' + g + ') = ' + N(64 * g) + '.', N(v * v) + ' − ' + N(64 * g) + ' = ' + N(v * v - 64 * g) + '.', hit ? 'Positive: two times, once going up and once coming down.' : 'Negative: it never gets that high.'] };
+    });
+    T('b30-r1', ['model-rocket', 'firework-arc'], '8.3', 2, function (r) {
+      var t = r.i(3, 9), v = 16 * t;
+      return { v: { v: v }, q: 'An object is launched from the ground. If it coasts the whole way, its height is h = −16t² + ' + v + 't. How long until it is back on the ground?', ov: { card: 'h = −16t² + ' + v + 't' }, note: PATH,
+        a: t + ' seconds', why: '−16t(t − ' + t + ') = 0, so t = 0 (launch) or t = ' + t + ' (landing).',
+        w: [[t / 2 + ' seconds', 'That is the time at the top, halfway through.'], ['0 seconds', 'That is the launch.'], [v + ' seconds', 'Factor out 16t: ' + v + ' ÷ 16 = ' + t + '.']],
+        h: 'Factor out −16t.', sol: ['−16t² + ' + v + 't = 0.', '−16t(t − ' + t + ') = 0.', 't = 0 or t = ' + t + '.', 'It lands at ' + t + ' seconds.'] };
+    });
+    T('b30-v1', ['platform-diver'], '8.3', 2, function (r) {
+      var k = r.p([[5, 3, 8], [6, 4, 8], [5, 4, 4], [6, 5, 4]]), s = k[0] * k[1], v = k[2], t = k[0] / 4;
+      return { v: { v: v, s: s }, q: 'A diver leaves a platform ' + s + ' feet above the water. The diver’s height is h = −16t² + ' + v + 't + ' + s + '. When does the diver reach the water?', ov: { card: 'h = −16t² + ' + v + 't + ' + s }, note: PATH,
+        a: t + ' seconds', why: 'Put in t = ' + t + ': −16(' + t * t + ') + ' + v * t + ' + ' + s + ' = 0.',
+        w: [[k[1] / 4 + ' seconds', 'That solution is −' + k[1] / 4 + ', and time can’t be negative.'], [v / 32 + ' seconds', 'That is when the diver is highest.'], [t * 2 + ' seconds', 'Check it: the height would be below 0 by then.']],
+        h: 'The water is h = 0.', sol: ['16t² − ' + v + 't − ' + s + ' = 0.', '(4t − ' + k[0] + ')(4t + ' + k[1] + ') = 0.', 't = ' + t + ' or t = −' + k[1] / 4 + '.', 'Keep the positive time: ' + t + ' seconds.'] };
+    });
+    T('b30-d1', ['dolphin-jump'], '8.2', 2, function (r) {
+      var v = r.p([16, 20, 24, 28]), H = v * v / 64;
+      return { v: { v: v }, q: 'A dolphin leaves the water at t = 0. Its height is h = −16t² + ' + v + 't feet. How high does it jump?', ov: { card: 'h = −16t² + ' + v + 't' }, note: PATH,
+        a: H + ' feet', why: 'It is highest at t = ' + v + '/32 = ' + v / 32 + '. Then h = −16(' + v / 32 + ')² + ' + v + '(' + v / 32 + ') = ' + H + '.',
+        w: [[v / 32 + ' feet', 'That is the time at the top, in seconds.'], [2 * H + ' feet', 'Include the −16t² part.'], [v + ' feet', 'That is the starting speed, in feet per second.']],
+        h: 'Find the time at the top first: t = −b/(2a).', sol: ['t = −' + v + '/(2 · −16) = ' + v / 32 + '.', '−16(' + v / 32 + ')² = −' + H + '.', v + '(' + v / 32 + ') = ' + 2 * H + '.', 'h = ' + H + ' feet.'] };
+    });
+    T('b29-k1', ['free-throw'], '8.2', 2, function (r) {
+      var k = r.p([8, 9, 10, 11]), y = rnd(11 - 0.04 * (15 - k) * (15 - k), 2), go = y === 10;
+      return { v: { k: k }, q: 'A practice shot follows y = −0.04(x − ' + k + ')² + 11, where x is feet from the shooter. The hoop is 15 feet away and 10 feet high. How high is the ball at x = 15?', ov: { card: 'y = −0.04(x − ' + k + ')² + 11' }, note: MOD,
+        a: y + ' feet' + (go ? ': it is right at the hoop' : y < 10 ? ': it is too low' : ': it is too high'), why: '−0.04(' + (15 - k) + ')² + 11 = −' + rnd(0.04 * (15 - k) * (15 - k), 2) + ' + 11 = ' + y + '.',
+        w: [['11 feet: it is too high', 'That is the top of the shot, at x = ' + k + '.'], [rnd(11 + 0.04 * (15 - k) * (15 - k), 2) + ' feet: it is too high', 'The −0.04 is negative, so subtract.'], [rnd(11 - 0.04 * (15 - k), 2) + ' feet: it is too high', 'Square ' + (15 - k) + ' before you multiply.']],
+        h: 'Put in x = 15. Square first.', sol: ['15 − ' + k + ' = ' + (15 - k) + '.', (15 - k) + '² = ' + (15 - k) * (15 - k) + '.', '−0.04 × ' + (15 - k) * (15 - k) + ' = −' + rnd(0.04 * (15 - k) * (15 - k), 2) + '.', '11 − ' + rnd(0.04 * (15 - k) * (15 - k), 2) + ' = ' + y + ' feet.'] };
+    });
+
+    /* ----- money ----- */
+    T('b28-h1', ['hoodie-sale'], '7.2', 2, function (r) {
+      var p = r.p([20, 24, 28, 30]), n = r.p([40, 60, 80]), s = r.p([2, 3]), m = n - p * s; if (m <= 0) return null;
+      return { v: { p: p, n: n, s: s }, q: 'A hoodie costs $' + p + ', and ' + n + ' sell. Each $1 increase means ' + s + ' fewer sell. After x increases, the money made is (' + p + ' + x)(' + n + ' − ' + s + 'x). Multiply it out.', ov: { card: 'Price: ' + p + ' + x   ·   Sold: ' + n + ' − ' + s + 'x' }, note: MADE,
+        a: '−' + s + 'x² + ' + m + 'x + ' + N(p * n), why: p + ' · ' + n + ' = ' + N(p * n) + ', the middle is ' + n + 'x − ' + p * s + 'x = ' + m + 'x, and x · (−' + s + 'x) = −' + s + 'x².',
+        w: [['−' + s + 'x² + ' + (n + p * s) + 'x + ' + N(p * n), p + ' · (−' + s + 'x) is negative, so subtract ' + p * s + 'x.'], ['−' + s + 'x² + ' + N(p * n), 'Do not skip the two middle products.'], [s + 'x² + ' + m + 'x + ' + N(p * n), 'x · (−' + s + 'x) is negative.']],
+        h: 'Multiply each part of the first by each part of the second.', sol: [p + ' · ' + n + ' = ' + N(p * n) + '.', p + ' · (−' + s + 'x) = −' + p * s + 'x.', 'x · ' + n + ' = ' + n + 'x.', 'x · (−' + s + 'x) = −' + s + 'x².', 'Add: −' + s + 'x² + ' + m + 'x + ' + N(p * n) + '.'] };
+    });
+    T('b29-t1', ['theater-tickets'], '8.2', 3, function (r) {
+      var p = r.p([8, 10, 12]), g = r.i(2, 5), s = 10, n = s * (p + 2 * g), R = (p + g) * (n - s * g);
+      return { v: { p: p, n: n }, q: 'Show tickets cost $' + p + ', and ' + n + ' people come. Each $1 increase means 10 fewer people. Ticket money is R = (' + p + ' + x)(' + n + ' − 10x). What ticket price brings in the most money?', ov: { card: 'R = (' + p + ' + x)(' + n + ' − 10x)' }, note: MADE,
+        a: '$' + (p + g), why: 'The zeros are x = −' + p + ' and x = ' + n / s + '. Halfway between is x = ' + g + ', so the price is ' + p + ' + ' + g + ' = $' + (p + g) + '.',
+        w: [['$' + g, 'That is how many $1 increases. Add it to $' + p + '.'], ['$' + (p + 2 * g), 'That is too far. The top is halfway between the zeros.'], ['$' + p, 'R grows from $' + N(p * n) + ' to $' + N(R) + ' after ' + g + ' increases.']],
+        h: 'The top of a parabola is halfway between its zeros.', sol: ['Zeros: x = −' + p + ' and x = ' + n / s + '.', 'Halfway: (−' + p + ' + ' + n / s + ') ÷ 2 = ' + g + '.', 'Price: ' + p + ' + ' + g + ' = $' + (p + g) + '.'] };
+    });
+    T('b30-m1', ['bake-sale-profit'], '8.3', 2, function (r) {
+      var a = r.i(2, 4), b = a + r.p([4, 5, 6, 7]);
+      return { v: { a: a, b: b }, q: 'A bake sale’s profit is P = −10(x − ' + a + ')(x − ' + b + '), where x is the price of a box of cookies in dollars. At which prices does the sale break even (make $0)?', ov: { card: 'P = −10(x − ' + a + ')(x − ' + b + ')' }, note: MADE,
+        a: '$' + a + ' and $' + b, why: 'P = 0 when either factor is 0: x = ' + a + ' or x = ' + b + '.',
+        w: [['$' + (a + b) / 2 + ' only', 'That price, halfway between, makes the most profit.'], ['−$' + a + ' and −$' + b, 'x − ' + a + ' = 0 gives x = ' + a + '. A price can’t be negative.'], ['$10 only', 'The −10 stretches the curve. It is not a zero.']],
+        h: 'Set each factor equal to 0.', sol: ['0 = −10(x − ' + a + ')(x − ' + b + ').', 'x − ' + a + ' = 0 or x − ' + b + ' = 0.', 'x = ' + a + ' or x = ' + b + '.'] };
+    });
+
+    /* ----- shapes seen from above ----- */
+    var BX = [[17, 12, 3], [23, 16, 4], [29, 20, 5]];
+    T('b29-o1', ['open-top-box'], '7.2', 2, function (r) {
+      var k = r.p(BX), L = k[0], W = k[1];
+      return { v: { L: L, W: W }, q: 'A cardboard sheet is ' + L + ' inches by ' + W + ' inches. A square x inches wide is cut from each corner, and the sides fold up. Which expression gives the area of the bottom of the box?', ov: { L: L + ' in', W: W + ' in', x: 'x' },
+        a: '4x² − ' + 2 * (L + W) + 'x + ' + L * W, why: 'x comes off both ends of each side: (' + L + ' − 2x)(' + W + ' − 2x).',
+        w: [['x² − ' + (L + W) + 'x + ' + L * W, 'That takes x off only one end. Take 2x off each side.'], ['4x² + ' + L * W, 'Do not skip the middle terms.'], [L * W + ' − 4x²', 'That is the whole sheet without its corners. The flaps are not part of the bottom.']],
+        h: 'Each side loses x at both ends.', sol: ['(' + L + ' − 2x)(' + W + ' − 2x).', L * W + ' − ' + 2 * L + 'x − ' + 2 * W + 'x + 4x².', '4x² − ' + 2 * (L + W) + 'x + ' + L * W + '.'] };
+    });
+    T('b29-o2', ['open-top-box'], '8.3', 3, function (r) {
+      var k = r.p(BX), L = k[0], W = k[1], x = k[2], S = (L - 2 * x) * (W - 2 * x);
+      return { v: { L: L, W: W, S: S }, q: 'A ' + L + '-inch by ' + W + '-inch sheet has an x-inch square cut from each corner. The bottom of the box must be ' + S + ' square inches. What is x?', ov: { L: L + ' in', W: W + ' in', x: 'x', card: 'Bottom: ' + S + ' in²' },
+        a: x + ' inches', why: '(' + L + ' − ' + 2 * x + ')(' + W + ' − ' + 2 * x + ') = ' + (L - 2 * x) + ' × ' + (W - 2 * x) + ' = ' + S + '.',
+        w: [[2 * x + ' inches', 'That is how much each side loses in all.'], [(L + W) / 2 - x + ' inches', 'That also solves the equation, but the sheet is not big enough to cut that.'], [(x - 1) + ' inches', 'Check: ' + (L - 2 * x + 2) + ' × ' + (W - 2 * x + 2) + ' = ' + (L - 2 * x + 2) * (W - 2 * x + 2) + ', which is too big.']],
+        h: 'Solve (' + L + ' − 2x)(' + W + ' − 2x) = ' + S + '.', sol: ['4x² − ' + 2 * (L + W) + 'x + ' + L * W + ' = ' + S + '.', '4x² − ' + 2 * (L + W) + 'x + ' + (L * W - S) + ' = 0.', 'x = ' + x + ' or x = ' + ((L + W) / 2 - x) + '.', 'Only ' + x + ' fits on the sheet.'] };
+    });
+    T('b29-e1', ['animal-pen'], '8.3', 2, function (r) {
+      var k = r.p([2, 4, 5, 6, 10]), w = 4 * k, Ar = 28 * k * k;
+      return { v: { d: 3 * k, A: Ar }, q: 'An animal pen is ' + 3 * k + ' feet longer than it is wide. Its area is ' + N(Ar) + ' square feet. How wide is it?', ov: { top: 'w + ' + 3 * k, left: 'w', mid: N(Ar) + ' ft²' },
+        a: w + ' feet', why: w + ' × ' + (w + 3 * k) + ' = ' + N(Ar) + '.',
+        w: [[7 * k + ' feet', 'That is the length.'], [(w - 1) + ' feet', 'Check: ' + (w - 1) + ' × ' + (w - 1 + 3 * k) + ' = ' + N((w - 1) * (w - 1 + 3 * k)) + ', which is too small.'], ['−' + 7 * k + ' feet', 'That solves the equation, but a width can’t be negative.']],
+        h: 'Solve w(w + ' + 3 * k + ') = ' + N(Ar) + '.', sol: ['w² + ' + 3 * k + 'w − ' + N(Ar) + ' = 0.', '(w + ' + 7 * k + ')(w − ' + w + ') = 0.', 'w = ' + w + ' feet.'] };
+    });
+    T('b29-e2', ['animal-pen'], '2.2', 1, function (r) {
+      var k = r.p([2, 4, 5, 6, 10]);
+      return { v: { d: 3 * k, P: 22 * k }, q: 'An animal pen is ' + 3 * k + ' feet longer than it is wide. The fence around it is ' + 22 * k + ' feet long. How wide is the pen?', ov: { top: 'w + ' + 3 * k, left: 'w', mid: 'Fence: ' + 22 * k + ' ft' },
+        a: 4 * k + ' feet', why: '4w + ' + 6 * k + ' = ' + 22 * k + ', so 4w = ' + 16 * k + ' and w = ' + 4 * k + '.',
+        w: [[7 * k + ' feet', 'That is the length.'], [rnd(19 * k / 4, 2) + ' feet', 'There are two long sides, so subtract ' + 3 * k + ' twice.'], [8 * k + ' feet', 'The fence has 4 sides, so divide by 4.']],
+        h: 'Add all four sides.', sol: ['w + w + (w + ' + 3 * k + ') + (w + ' + 3 * k + ') = ' + 22 * k + '.', '4w + ' + 6 * k + ' = ' + 22 * k + '.', '4w = ' + 16 * k + '.', 'w = ' + 4 * k + ' feet.'] };
+    });
+    T('b30-w1', ['pool-walkway'], '7.2', 2, function (r) {
+      var k = r.p([1, 2]), L = 20 * k, W = 9 * k;
+      return { v: { L: L, W: W }, q: 'A pool is ' + L + ' feet by ' + W + ' feet. A walkway x feet wide goes all the way around it. Which expression gives the area of the pool and walkway together?', ov: { top: L + ' ft', left: W + ' ft', x: 'x' },
+        a: '4x² + ' + 2 * (L + W) + 'x + ' + L * W, why: 'The walkway adds x on both sides: (' + L + ' + 2x)(' + W + ' + 2x).',
+        w: [['x² + ' + (L + W) + 'x + ' + L * W, 'That adds x on only one side. Add 2x to each length.'], ['4x² + ' + 2 * (L + W) + 'x', 'That is the walkway alone. The question asks for both.'], ['4x² + ' + L * W, 'Do not skip the middle terms.']],
+        h: 'The walkway is on both ends of each side.', sol: ['(' + L + ' + 2x)(' + W + ' + 2x).', L * W + ' + ' + 2 * L + 'x + ' + 2 * W + 'x + 4x².', '4x² + ' + 2 * (L + W) + 'x + ' + L * W + '.'] };
+    });
+    T('b30-w2', ['pool-walkway'], '8.3', 3, function (r) {
+      var k = r.p([1, 2]), L = 20 * k, W = 9 * k, x = 3 * k, S = 26 * 15 * k * k;
+      return { v: { L: L, W: W, S: S }, q: 'A ' + L + '-foot by ' + W + '-foot pool has a walkway x feet wide all the way around it. The pool and walkway cover ' + N(S) + ' square feet together. How wide is the walkway?', ov: { top: L + ' ft', left: W + ' ft', x: 'x', card: 'Pool + walkway: ' + N(S) + ' ft²' },
+        a: x + ' feet', why: '(' + L + ' + ' + 2 * x + ')(' + W + ' + ' + 2 * x + ') = ' + 26 * k + ' × ' + 15 * k + ' = ' + N(S) + '.',
+        w: [[2 * x + ' feet', 'That is both sides together.'], [(x + 1) + ' feet', 'Check: ' + (L + 2 * x + 2) + ' × ' + (W + 2 * x + 2) + ' = ' + N((L + 2 * x + 2) * (W + 2 * x + 2)) + ', which is too big.'], [N(S - L * W) + ' feet', 'That is the area of the walkway.']],
+        h: 'Solve (' + L + ' + 2x)(' + W + ' + 2x) = ' + N(S) + '.', sol: ['4x² + ' + 2 * (L + W) + 'x + ' + L * W + ' = ' + N(S) + '.', '4x² + ' + 2 * (L + W) + 'x − ' + (S - L * W) + ' = 0.', 'x = ' + x + ' or x = −' + ((L + W) / 2 + x) + '.', 'The walkway is ' + x + ' feet wide.'] };
+    });
+    T('b31-d1', ['divided-dog-run'], '2.2', 2, function (r) {
+      var k = r.p([2, 3, 4, 5]), w = 7 * k;
+      return { v: { d: 5 * k, F: 45 * k }, q: 'A dog run is ' + 5 * k + ' feet longer than it is wide. One more fence, as long as the width, splits it down the middle. It uses ' + 45 * k + ' feet of fence in all. How wide is it?', ov: { top: 'w + ' + 5 * k, left: 'w', card: 'All the fence: ' + 45 * k + ' ft' },
+        a: w + ' feet', why: '3w + 2(w + ' + 5 * k + ') = 5w + ' + 10 * k + ' = ' + 45 * k + ', so w = ' + w + '.',
+        w: [[rnd(35 * k / 4, 2) + ' feet', 'Count the middle fence too: there are 3 widths, not 2.'], [12 * k + ' feet', 'That is the length.'], [8 * k + ' feet', 'There are two long sides, so subtract ' + 5 * k + ' twice.']],
+        h: 'Count the fences: 3 widths and 2 lengths.', sol: ['3w + 2(w + ' + 5 * k + ') = ' + 45 * k + '.', '5w + ' + 10 * k + ' = ' + 45 * k + '.', '5w = ' + 35 * k + '.', 'w = ' + w + ' feet.'] };
+    });
+    T('b31-d2', ['divided-dog-run'], '2.4', 2, function (r) {
+      return { v: { z: r.i(1, 9) }, q: 'A dog run is L feet long and W feet wide, with one more fence W feet long down the middle. The total fence is F = 2L + 3W. Solve for L.', ov: { top: 'L', left: 'W', card: 'F = 2L + 3W' },
+        a: 'L = (F − 3W)/2', why: 'Subtract 3W from both sides, then divide everything by 2.',
+        w: [['L = F/2 − 3W', 'Divide the 3W by 2 as well.'], ['L = (F + 3W)/2', 'Subtract 3W to undo adding it.'], ['L = 2(F − 3W)', 'Divide by 2 to undo multiplying by 2.']],
+        h: 'Get 2L alone first.', sol: ['F − 3W = 2L.', '(F − 3W)/2 = L.'] };
+    });
+    T('b31-s1', ['garden-shed'], '7.2', 2, function (r) {
+      return { v: { z: r.i(1, 9) }, q: 'A garden is 4s feet long and s + 6 feet wide. A square shed in the corner is s feet on each side. Which expression gives the area left for plants?', ov: { top: '4s', left: 's + 6', shed: 's' }, note: 'The picture is drawn for s = 5.',
+        a: '3s² + 24s', why: 'Garden: 4s(s + 6) = 4s² + 24s. Take away the shed, s².',
+        w: [['4s² + 24s', 'That is the whole garden. Take away the shed.'], ['3s² + 6', 'Multiply 4s by the 6 too.'], ['5s² + 24s', 'Subtract the shed. Do not add it.']],
+        h: 'Whole garden minus the shed.', sol: ['4s(s + 6) = 4s² + 24s.', 'Shed: s².', '4s² + 24s − s² = 3s² + 24s.'] };
+    });
+    T('b31-s2', ['garden-shed'], '1.1', 1, function (r) {
+      var k = r.p([1, 2, 3, 4]);
+      return { v: { L: 20 * k, W: 11 * k, s: 5 * k }, q: 'A garden is ' + 20 * k + ' feet by ' + 11 * k + ' feet. A square shed, ' + 5 * k + ' feet on each side, sits in one corner. How much area is left for plants?', ov: { top: 20 * k + ' ft', left: 11 * k + ' ft', shed: 5 * k + ' ft' },
+        a: N(195 * k * k) + ' square feet', why: 20 * k + ' × ' + 11 * k + ' − ' + 5 * k + '² = ' + N(220 * k * k) + ' − ' + 25 * k * k + '.',
+        w: [[N(245 * k * k) + ' square feet', 'Subtract the shed. Do not add it.'], [N(220 * k * k) + ' square feet', 'That is the whole garden, shed included.'], [N(220 * k * k - 10 * k) + ' square feet', 5 * k + '² means ' + 5 * k + ' × ' + 5 * k + ', not ' + 5 * k + ' × 2.']],
+        h: 'Whole garden minus the shed.', sol: ['Garden: ' + N(220 * k * k) + '.', 'Shed: ' + 25 * k * k + '.', N(220 * k * k) + ' − ' + 25 * k * k + ' = ' + N(195 * k * k) + ' square feet.'] };
+    });
+    T('b31-l1', ['l-patio'], '2.2', 3, function (r) {
+      var k = r.p([1, 2]), S = 310 * k * k;
+      return { v: { W: 22 * k, H: 20 * k, b: 10 * k, S: S }, q: 'An L-shaped patio is ' + 22 * k + ' feet along the bottom and ' + 20 * k + ' feet tall. The bottom part is ' + 10 * k + ' feet tall, and the top part is x feet wide. The whole patio is ' + N(S) + ' square feet. What is x?', ov: { top: 'x', left: 20 * k + ' ft', bot: 22 * k + ' ft', right: 10 * k + ' ft', card: N(S) + ' ft²' },
+        a: 9 * k + ' feet', why: 'Bottom: ' + 22 * k + ' × ' + 10 * k + ' = ' + N(220 * k * k) + '. Top: ' + 10 * k + 'x = ' + 90 * k * k + ', so x = ' + 9 * k + '.',
+        w: [[rnd(4.5 * k, 1) + ' feet', 'The top part is ' + 20 * k + ' − ' + 10 * k + ' = ' + 10 * k + ' feet tall, not ' + 20 * k + '.'], [31 * k + ' feet', 'Take away the bottom part before you divide.'], [90 * k * k + ' feet', 'That is the area of the top part. Divide by its height.']],
+        h: 'Cut the L into two rectangles.', sol: ['Bottom: ' + 22 * k + ' × ' + 10 * k + ' = ' + N(220 * k * k) + '.', 'Top is ' + 20 * k + ' − ' + 10 * k + ' = ' + 10 * k + ' feet tall: area ' + 10 * k + 'x.', N(220 * k * k) + ' + ' + 10 * k + 'x = ' + N(S) + '.', 'x = ' + 9 * k + ' feet.'] };
+    });
+    T('b31-r1', ['wood-frame'], '8.3', 3, function (r) {
+      var x = r.p([1, 2, 3]), L = 8 * x, W = 5 * x, S = 70 * x * x;
+      return { v: { L: L, W: W, S: S }, q: 'A ' + L + '-inch by ' + W + '-inch picture goes in a frame x inches wide on every side. The frame and picture cover ' + S + ' square inches together. What is x?', ov: { top: L + ' in', left: W + ' in', x: 'x', card: 'Total: ' + S + ' in²' },
+        a: x + (x === 1 ? ' inch' : ' inches'), why: '(' + L + ' + ' + 2 * x + ')(' + W + ' + ' + 2 * x + ') = ' + 10 * x + ' × ' + 7 * x + ' = ' + S + '.',
+        w: [[2 * x + ' inches', 'That is both sides together. x is one side.'], [(x + 3) + ' inches', 'Check: ' + (L + 2 * x + 6) + ' × ' + (W + 2 * x + 6) + ' = ' + (L + 2 * x + 6) * (W + 2 * x + 6) + ', which is too big.'], [S - L * W + ' inches', 'That is the area of the frame.']],
+        h: 'Solve (' + L + ' + 2x)(' + W + ' + 2x) = ' + S + '.', sol: ['4x² + ' + 26 * x + 'x + ' + L * W + ' = ' + S + '.', '4x² + ' + 26 * x + 'x − ' + (S - L * W) + ' = 0.', 'x = ' + x + ' or x = −' + 7.5 * x + '.', 'A width can’t be negative: x = ' + x + '.'] };
+    });
+    T('b32-t1', ['tiled-floor'], '2.2', 1, function (r) {
+      var t = r.p([1, 1.5, 2, 2.5, 3]);
+      return { v: { t: t }, q: 'A square patio is 6 tiles across, and each side is x + 4 feet long. Each tile is ' + t + ' ' + (t === 1 ? 'foot' : 'feet') + ' wide. What is x?', ov: { card: 'Each tile: ' + t + ' ft wide' },
+        a: 'x = ' + (6 * t - 4), why: 'The side is 6 × ' + t + ' = ' + 6 * t + ' feet. x + 4 = ' + 6 * t + ', so x = ' + (6 * t - 4) + '.',
+        w: [['x = ' + 6 * t, 'That is the whole side, x + 4. Subtract 4.'], ['x = ' + (6 * t + 4), 'Subtract 4 to undo adding 4.'], ['x = ' + (36 * t - 4), 'A side is 6 tiles long. 36 is all the tiles.']],
+        h: 'How long is 6 tiles?', sol: ['Side: 6 × ' + t + ' = ' + 6 * t + '.', 'x + 4 = ' + 6 * t + '.', 'x = ' + (6 * t - 4) + '.'] };
+    });
+    T('b32-t2', ['tiled-floor'], '7.3', 1, function (r) {
+      return { v: { z: r.i(1, 9) }, q: 'A square patio is x + 4 feet on each side. Which expression gives its area?', ov: {},
+        a: 'x² + 8x + 16', why: '(x + 4)² = x² + 4x + 4x + 16.',
+        w: [['x² + 16', 'Do not skip the middle: 4x + 4x = 8x.'], ['x² + 4x + 16', 'There are two 4x terms, not one.'], ['4x + 16', 'That is the perimeter.']],
+        h: 'Multiply (x + 4)(x + 4).', sol: ['x · x = x².', '4x + 4x = 8x.', '4 · 4 = 16.', 'x² + 8x + 16.'] };
+    });
+    T('b32-p1', ['pond-path'], '8.3', 3, function (r) {
+      return { v: { z: r.i(1, 9) }, q: 'A round pond is 12 feet across. A path x feet wide goes all the way around it. The pond and path together cover 81π square feet. How wide is the path?', ov: { card: 'Total: 81π ft²' },
+        a: '3 feet', why: 'The big circle’s radius is 6 + x. π(6 + x)² = 81π, so 6 + x = 9 and x = 3.',
+        w: [['9 feet', 'That is the radius of the big circle. Subtract the pond’s radius, 6.'], ['6 feet', 'That is the radius of the pond.'], ['75 feet', 'Take the square root of 81 before you subtract 6.']],
+        h: 'The pond’s radius is 6. What is the big circle’s radius?', sol: ['π(6 + x)² = 81π.', '(6 + x)² = 81.', '6 + x = 9.', 'x = 3 feet.'] };
+    });
+    T('b32-g1', ['four-part-garden'], '8.3', 2, function (r) {
+      return { v: { z: r.i(1, 9) }, q: 'A garden bed is 2x + 6 feet long and x + 4 feet wide. Its area is 60 square feet. What is x?', ov: { card: 'Area: 60 ft²' },
+        a: 'x = 2', why: 'When x = 2 the bed is 10 by 6, and 10 × 6 = 60.',
+        w: [['x = −9', 'That solves the equation, but the sides would be negative.'], ['x = 6', 'That is the width. The question asks for x.'], ['x = 9', 'Check the signs: the factors are (x + 9)(x − 2).']],
+        h: 'Multiply, then set it equal to 0.', sol: ['2x² + 14x + 24 = 60.', '2x² + 14x − 36 = 0.', 'x² + 7x − 18 = 0.', '(x + 9)(x − 2) = 0.', 'x = 2 makes sense for a length.'] };
+    });
+    T('b32-g2', ['four-part-garden'], '7.2', 2, function (r) {
+      return { v: { z: r.i(1, 9) }, q: 'A garden bed is 2x + 6 feet by x + 4 feet. It is split into 4 equal parts. Which expression gives the area of ONE part?', ov: {},
+        a: '½x² + 3½x + 6', why: 'The whole bed is 2x² + 14x + 24. Divide each term by 4.',
+        w: [['2x² + 14x + 24', 'That is the whole bed. Divide by 4.'], ['½x² + 14x + 24', 'Divide every term by 4, not just the first.'], ['x² + 7x + 12', 'That is half of the bed. Divide by 4.']],
+        h: 'Find the whole area first.', sol: ['(2x + 6)(x + 4) = 2x² + 14x + 24.', '2 ÷ 4 = ½, 14 ÷ 4 = 3½, and 24 ÷ 4 = 6.', '½x² + 3½x + 6.'] };
+    });
+    T('b33-g1', ['triangle-flower-bed'], '8.3', 3, function (r) {
+      var h = r.i(9, 13), S = h * (h - 1);
+      return { v: { S: S }, q: 'A triangle flower bed has a base 2 feet less than twice its height. Its area is ' + S + ' square feet. What is its height?', ov: { base: 'base = 2h − 2', card: 'Area: ' + S + ' ft²' },
+        a: h + ' feet', why: '½(2h − 2)(h) = h² − h. ' + h + '² − ' + h + ' = ' + S + '.',
+        w: [[2 * h - 2 + ' feet', 'That is the base.'], [(h - 1) + ' feet', 'The factors are (h − ' + h + ')(h + ' + (h - 1) + '), so h = ' + h + '.'], [(h + 1) + ' feet', 'Check: ' + (h + 1) + '² − ' + (h + 1) + ' = ' + h * (h + 1) + ', which is too big.']],
+        h: 'Area = ½ × base × height.', sol: ['½(2h − 2)h = ' + S + '.', 'h² − h − ' + S + ' = 0.', '(h − ' + h + ')(h + ' + (h - 1) + ') = 0.', 'h = ' + h + ' feet.'] };
+    });
+    T('b33-b1', ['school-banner'], '2.2', 2, function (r) {
+      var w = r.i(3, 5), Pm = 8 * w + 2;
+      return { v: { P: Pm }, q: 'A banner is 1 foot longer than 3 times its height. Ribbon goes all the way around it and is ' + Pm + ' feet long. How tall is the banner?', ov: { top: '3h + 1', left: 'h', mid: 'Ribbon: ' + Pm + ' ft' },
+        a: w + ' feet', why: '2h + 2(3h + 1) = 8h + 2 = ' + Pm + ', so h = ' + w + '.',
+        w: [[3 * w + 1 + ' feet', 'That is the length.'], [2 * w + ' feet', 'Count all four sides, not just two.'], [8 * w + ' feet', 'That is 8h. Divide by 8.']],
+        h: 'Add all four sides.', sol: ['2h + 2(3h + 1) = ' + Pm + '.', '8h + 2 = ' + Pm + '.', '8h = ' + 8 * w + '.', 'h = ' + w + ' feet.'] };
+    });
+    T('b33-b2', ['school-banner'], '8.3', 3, function (r) {
+      var w = r.i(3, 5), S = w * (3 * w + 1);
+      return { v: { S: S }, q: 'A banner is 1 foot longer than 3 times its height. Its area is ' + S + ' square feet. How tall is it?', ov: { top: '3h + 1', left: 'h', mid: 'Area: ' + S + ' ft²' },
+        a: w + ' feet', why: w + ' × ' + (3 * w + 1) + ' = ' + S + '.',
+        w: [[3 * w + 1 + ' feet', 'That is the length.'], [(w - 1) + ' feet', 'Check: ' + (w - 1) + ' × ' + (3 * w - 2) + ' = ' + (w - 1) * (3 * w - 2) + ', which is too small.'], [(w + 1) + ' feet', 'Check: ' + (w + 1) + ' × ' + (3 * w + 4) + ' = ' + (w + 1) * (3 * w + 4) + ', which is too big.']],
+        h: 'Solve h(3h + 1) = ' + S + '.', sol: ['3h² + h − ' + S + ' = 0.', '(3h + ' + (3 * w + 1) + ')(h − ' + w + ') = 0.', 'h = ' + w + ' feet.'] };
+    });
+    T('b33-h1', ['dog-run-house'], '8.2', 3, function (r) {
+      var x = r.i(5, 12), Fz = 4 * x;
+      return { v: { F: Fz }, q: 'A dog run uses the house as one side, so ' + Fz + ' feet of fence makes only the other three sides. If each short side is x feet, the area is A = x(' + Fz + ' − 2x). What x gives the most area?', ov: { card: 'Fence: ' + Fz + ' ft for 3 sides' }, note: 'The photo is taken at an angle and is not to scale.',
+        a: x + ' feet', why: 'The zeros are x = 0 and x = ' + 2 * x + '. The top is halfway: x = ' + x + '.',
+        w: [[2 * x + ' feet', 'That leaves no fence for the long side, so the area is 0.'], [rnd(Fz / 3, 1) + ' feet', 'Three equal sides give less area than x = ' + x + '.'], [2 * x * x + ' feet', 'That is the greatest area, in square feet.']],
+        h: 'The top is halfway between the zeros.', sol: ['x = 0 or ' + Fz + ' − 2x = 0.', 'Zeros: 0 and ' + 2 * x + '.', 'Halfway: x = ' + x + ' feet.', 'The long side is ' + Fz + ' − ' + 2 * x + ' = ' + 2 * x + ' feet.'] };
+    });
+
+    /* ----- bouncing ball: each peak in the drawing is exactly 60% of the one before ----- */
+    T('b34-b1', ['bounce-decay'], '6.5', 2, function (r) {
+      var H = r.p([50, 100, 125, 200, 250]), n = r.i(2, 3), y = rnd(H * Math.pow(0.6, n), 2);
+      return { v: { H: H, n: n }, q: 'A ball is dropped from ' + H + ' centimeters. Each bounce reaches 60% of the height before it. How high is bounce ' + n + '?', ov: { card: ['Start: ' + H + ' cm', 'Each bounce: 60%'] },
+        a: y + ' cm', why: H + ' · 0.6' + sup(n) + ' = ' + y + '.',
+        w: [[rnd(H * Math.pow(0.6, n + 1), 3) + ' cm', 'That is one bounce too many.'], [rnd(H * Math.pow(0.4, n), 2) + ' cm', 'It keeps 60%. It loses 40%.'], [rnd(H * 0.6, 2) + ' cm', 'That is only the first bounce.']],
+        h: 'Multiply by 0.6 once for each bounce.', sol: ['h = ' + H + '(0.6)ⁿ.', '0.6' + sup(n) + ' = ' + rnd(Math.pow(0.6, n), 3) + '.', H + ' × ' + rnd(Math.pow(0.6, n), 3) + ' = ' + y + ' cm.'] };
+    });
+    T('b34-b2', ['bounce-decay'], '6.5', 1, function (r) {
+      var H = r.p([50, 80, 100, 125, 150, 200, 250]);
+      return { v: { H: H }, q: 'A ball is dropped from ' + H + ' centimeters. Each bounce loses 40% of the height before it. Which equation gives the height of bounce n?', ov: { card: ['Start: ' + H + ' cm', 'Loses 40% each bounce'] },
+        a: 'h = ' + H + '(0.6)ⁿ', why: 'Losing 40% means keeping 60%: 1 − 0.4 = 0.6.',
+        w: [['h = ' + H + '(0.4)ⁿ', '0.4 is the part it loses. Use the part it keeps.'], ['h = ' + H + '(1.4)ⁿ', 'That grows by 40% each time.'], ['h = ' + H + ' − 0.4n', 'That takes away 0.4 cm each time, not 40%.']],
+        h: 'What percent does it keep?', sol: ['100% − 40% = 60%.', '60% = 0.6.', 'h = ' + H + '(0.6)ⁿ.'] };
+    });
+  })();
+
   /* ================= ENGINE ================= */
   function sceneOk(id) { return SC[id] && !SC[id].missing; }
   function active(tp) { return tp.scenes.some(sceneOk); }

@@ -994,7 +994,7 @@
   function labsFor(n) { return Object.keys(GEO.labs || {}).filter(function (k) { return GEO.labs[k].u === n && ready(n); }); }
   function labsPage() {
     var h = back('#/', 'All Units') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Change the graph with sliders and buttons. Watch what changes and what stays the same.</p><div class="ways">' +
-      Object.keys(GEO.labs).filter(function (k) { return uOpen(GEO.labs[k].u); }).map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb); }).join('') + '</div>';
+      Object.keys(GEO.labs).filter(function (k) { return uOpen(GEO.labs[k].u); }).map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb).replace('<span class="wi">', '<span class="wi labpic" style="background-image:url(img/labs/' + k + '.svg)">'); }).join('') + '</div>';
     page(h, 'Labs');
   }
   function labPage(id) {
