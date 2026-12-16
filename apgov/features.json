@@ -330,6 +330,12 @@
    "name": "Night before the exam (an hour-long plan for the evening before a test)",
    "kind": "section",
    "added": "2026-12-16"
+  },
+  {
+   "id": "examday",
+   "name": "How the exam works (pacing and a start plan for each part of the AP exam)",
+   "kind": "section",
+   "added": "2026-12-16"
   }
  ]
 }

@@ -660,6 +660,17 @@
    ]
   },
   {
+   "added": "2026-12-16",
+   "id": "u6.lab-fuel",
+   "name": "Energy and muscle responses: What's Powering It?",
+   "short": "What's Powering It?",
+   "kind": "activity",
+   "parent": "u6",
+   "match": [
+    "lab/fuel"
+   ]
+  },
+  {
    "added": "2026-12-15",
    "id": "u6.lab-cases",
    "name": "Energy and muscle responses: Case File",

@@ -247,4 +247,92 @@
       }
     };
   });
+
+  /* ---------- What's Powering It? (2026-12-16, Unit 4 "Energy and responses"): scenarios sorted by ATP source, contraction type, fiber type, and term.
+     Every fact comes from the site's own Energy notes (AN.notes.energy). No pictures, so nothing waits on the replacement art. ---------- */
+  var FUEL_DEF = {
+    'Stored ATP': 'the ATP already in the fiber. It lasts only about 6 seconds.',
+    'Creatine phosphate': 'gives its energy straight to ADP to remake ATP (direct phosphorylation). It is fast but runs out in about 10 to 20 seconds.',
+    'Anaerobic respiration': 'makes a little ATP without oxygen during hard exercise: glucose to pyruvic acid to lactic acid.',
+    'Aerobic respiration': 'happens in the mitochondria with oxygen: glucose to carbon dioxide and water and lots of ATP. It is slow but can last for hours.',
+    'Isotonic': 'tension rises <b>and</b> the muscle shortens, like a biceps curl.',
+    'Isometric': 'tension rises but the muscle cannot shorten, like a plank or pushing on a wall.',
+    'Slow twitch (red)': 'lots of myoglobin, blood, and mitochondria. It resists fatigue and is for endurance, like running and swimming.',
+    'Fast twitch (white)': 'less myoglobin and fewer mitochondria, lots of SR. It is fast and powerful but tires quickly.',
+    'Oxygen debt': 'the extra oxygen you need <b>after</b> exercise to turn lactic acid back into glucose.',
+    'Muscle fatigue': 'the muscle cannot contract anymore (not enough ATP, and lactic acid builds up).',
+    'Hypertrophy': 'forceful exercise makes the fibers bigger (more actin and myosin, not more fibers).',
+    'Atrophy': 'unused muscle shrinks and weakens.',
+    'Recruitment': 'turning on more motor units for more force.',
+    'Muscle tone': 'even at rest, some fibers stay contracted. It keeps your posture.'
+  };
+  var FUEL_G = {
+    atp: ['Stored ATP', 'Creatine phosphate', 'Anaerobic respiration', 'Aerobic respiration'],
+    con: ['Isotonic', 'Isometric'],
+    fib: ['Slow twitch (red)', 'Fast twitch (white)'],
+    term: ['Oxygen debt', 'Muscle fatigue', 'Hypertrophy', 'Atrophy', 'Recruitment', 'Muscle tone']
+  };
+  var FUEL_Q = [
+    ['atp', 'A weightlifter finishes one explosive lift in about 3 seconds. Which source is used first?', 'Stored ATP', 'The fiber already holds some ATP, enough for only about 6 seconds.'],
+    ['atp', 'A sprinter has used up the stored ATP. Which source remakes ATP next by giving its energy straight to ADP?', 'Creatine phosphate', 'Creatine phosphate remakes ATP fast (direct phosphorylation), but it runs out in about 10 to 20 seconds.'],
+    ['atp', 'A runner goes all-out for a minute and cannot take in enough oxygen. Which pathway makes a little ATP and lactic acid?', 'Anaerobic respiration', 'Without oxygen, glucose becomes pyruvic acid and then lactic acid, and only a little ATP is made.'],
+    ['atp', 'A hiker walks steadily for three hours. Which pathway keeps making lots of ATP that long?', 'Aerobic respiration', 'Aerobic respiration uses oxygen in the mitochondria. It is slow, but it can last for hours.'],
+    ['atp', 'Which source happens in the mitochondria and needs oxygen?', 'Aerobic respiration', 'Aerobic means with oxygen. Glucose becomes carbon dioxide, water, and lots of ATP.'],
+    ['atp', 'Which source runs out in about 10 to 20 seconds?', 'Creatine phosphate', 'Creatine phosphate is fast, but the supply is small.'],
+    ['atp', 'Which pathway turns glucose into pyruvic acid and then lactic acid?', 'Anaerobic respiration', 'Anaerobic means without oxygen. It happens during hard exercise.'],
+    ['con', 'You do a biceps curl. The muscle gets shorter as the tension rises.', 'Isotonic', 'In an isotonic contraction the tension rises and the muscle shortens.'],
+    ['con', 'You hold a plank. The tension rises, but the muscles do not get shorter.', 'Isometric', 'In an isometric contraction the tension rises, but the muscle cannot shorten.'],
+    ['con', 'You push as hard as you can on a wall, and the wall does not move.', 'Isometric', 'The wall does not move, so the muscles cannot shorten. The tension rises anyway.'],
+    ['con', 'You kick a soccer ball. The muscles at the front of your thigh pull and get shorter.', 'Isotonic', 'The muscle shortens while the tension rises, so it is isotonic.'],
+    ['fib', 'Which fiber type fits a marathon runner: lots of myoglobin, blood, and mitochondria, and it resists fatigue?', 'Slow twitch (red)', 'Slow twitch fibers are red because of the myoglobin and blood. They are built for endurance.'],
+    ['fib', 'Which fiber type is fast and powerful but tires quickly, and makes lactic acid?', 'Fast twitch (white)', 'Fast twitch fibers have less myoglobin and fewer mitochondria, so they tire quickly.'],
+    ['fib', 'A swimmer swims a long, steady race. Which fibers do most of the work?', 'Slow twitch (red)', 'Endurance, like swimming and running, uses the slow twitch fibers that resist fatigue.'],
+    ['fib', 'A sprinter explodes out of the blocks. Which fibers give that fast, powerful push?', 'Fast twitch (white)', 'Fast twitch fibers are fast and powerful, but they tire quickly.'],
+    ['term', 'After a sprint you keep breathing hard for several minutes. What are you paying back?', 'Oxygen debt', 'You need extra oxygen after exercise to turn the lactic acid back into glucose.'],
+    ['term', 'On the last rep, the muscle cannot contract anymore. It is low on ATP, and lactic acid has built up.', 'Muscle fatigue', 'Fatigue means the muscle cannot contract anymore.'],
+    ['term', 'After months of forceful training, the biceps get bigger. The fibers have more actin and myosin.', 'Hypertrophy', 'Hypertrophy makes the fibers bigger. You do not get more fibers.'],
+    ['term', 'After six weeks in a cast, an arm is smaller and weaker.', 'Atrophy', 'Unused muscle shrinks and weakens.'],
+    ['term', 'To lift a heavier box, the nervous system switches on more motor units.', 'Recruitment', 'Turning on more motor units gives more force.'],
+    ['term', 'While you sit still, some of your muscle fibers stay contracted, which keeps your posture.', 'Muscle tone', 'Muscle tone is the small amount of contraction that is always going on, even at rest.']
+  ];
+  L.fuel = {
+    name: "What's Powering It?", emoji: '🔋', sec: 'energy', sub: '10 real-life scenes: which ATP source, contraction, fiber, or term?',
+    lead: 'Read the scene and pick what fits: the <b>ATP source</b> (stored ATP, creatine phosphate, anaerobic, or aerobic), the <b>contraction type</b>, the <b>fiber type</b>, or the right <b>term</b>. Every answer tells you why.',
+    run: function (host, k) {
+      var plan = { atp: 4, con: 2, fib: 2, term: 2 }, qs = [];
+      Object.keys(plan).forEach(function (g) { qs = qs.concat(shuffle(FUEL_Q.filter(function (q) { return q[0] === g; })).slice(0, plan[g])); });
+      qs = shuffle(qs); var i = 0, right = 0, missed = [];
+      host.innerHTML = '<div class="qsplit" style="grid-template-columns:1fr"><div><div class="small" id="fun"></div><p class="dtq" id="fuq"></p><div class="choices one" id="fuc"></div><div class="labstep" id="fum" aria-live="polite"></div><div id="fux"></div></div></div>';
+      function show() {
+        if (i >= qs.length) {
+          $(host, '#fun').textContent = ''; $(host, '#fuc').innerHTML = '';
+          $(host, '#fuq').innerHTML = '<b>' + right + ' of ' + qs.length + ' right.</b>';
+          var seen = {}, rev = missed.filter(function (t) { if (seen[t]) return false; seen[t] = 1; return true; });
+          $(host, '#fum').innerHTML = rev.length ? 'Review these: ' + rev.map(function (t) { return '<br><b>' + t + '</b>: ' + FUEL_DEF[t]; }).join('') : 'No misses. Nice work!';
+          $(host, '#fux').innerHTML = '<button type="button" class="btn primary" id="again">↻ New set of 10</button>';
+          $(host, '#again').onclick = function () { L.fuel.run(host, k); };
+          return;
+        }
+        var q = qs[i], opts = FUEL_G[q[0]];
+        if (q[0] === 'term') opts = shuffle(opts.filter(function (t) { return t !== q[2]; })).slice(0, 3).concat([q[2]]);
+        opts = shuffle(opts);
+        $(host, '#fun').textContent = 'Scene ' + (i + 1) + ' of ' + qs.length;
+        $(host, '#fuq').innerHTML = k.esc(q[1]);
+        $(host, '#fum').innerHTML = ''; $(host, '#fux').innerHTML = '';
+        $(host, '#fuc').innerHTML = opts.map(function (o) { return '<button type="button" class="choice" data-a="' + k.esc(o) + '">' + k.esc(o) + '</button>'; }).join('');
+        $(host, '#fuc').querySelectorAll('.choice').forEach(function (b) {
+          b.onclick = function () {
+            var c = b.getAttribute('data-a'), ok = c === q[2], why;
+            if (ok) { right++; why = '✅ Yes: <b>' + q[2] + '</b>. ' + q[3]; }
+            else { missed.push(q[2]); why = '❌ <b>' + c + '</b>: ' + FUEL_DEF[c] + ' This scene is <b>' + q[2] + '</b>. ' + q[3]; }
+            $(host, '#fuc').querySelectorAll('.choice').forEach(function (x) { x.disabled = true; var a = x.getAttribute('data-a'); x.classList.add(a === q[2] ? 'right' : x === b ? 'wrong' : 'dim'); });
+            $(host, '#fum').innerHTML = why + ' ' + k.say(plain(why));
+            $(host, '#fux').innerHTML = '<button type="button" class="btn primary" id="funext">Next ▶</button>';
+            var nb = $(host, '#funext'); nb.onclick = function () { i++; show(); }; nb.focus();
+          };
+        });
+      }
+      show();
+    }
+  };
 })();

@@ -41,7 +41,7 @@
       '<p id="nightleft" class="small" role="status"></p>' +
       '<div class="card" style="margin:10px 0"><h3 style="margin-top:0">🛏️ Then stop and rest</h3><ul class="small">' + rest.map(function (r) { return '<li>' + U.esc(r) + '</li>'; }).join('') + '</ul></div>' +
       '<p class="small">' + U.esc(facts) + '</p>' +
-      '<div class="actions"><a class="btn" href="#">← Home</a><button class="btn ghost" id="nightreset">Clear my ticks</button></div></div>');
+      '<div class="actions">' + (U.on('examday') ? '<a class="btn" href="#examday">🧭 How the exam works</a>' : '') + '<a class="btn" href="#">← Home</a><button class="btn ghost" id="nightreset">Clear my ticks</button></div></div>');
     function paint() { var l = 0, c = 0; list.forEach(function (x) { if (done[x.id]) c++; else l += x.min; }); document.getElementById('nightleft').textContent = c === list.length ? 'All done. You are ready. Now stop and rest. 🌙' : c + ' of ' + list.length + ' steps done, about ' + l + ' minutes left.'; }
     Array.prototype.forEach.call(document.querySelectorAll('.nightlist input[type=checkbox]'), function (b) { b.onchange = function () { done[b.dataset.n] = b.checked; put({ day: t, done: done }); paint(); b.closest('li').style.opacity = b.checked ? '.7' : ''; }; });
     document.getElementById('nightreset').onclick = function () { put({}); page(); };

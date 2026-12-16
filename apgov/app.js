@@ -225,7 +225,7 @@
       units.length ? { key: 'unit', icon: '📘', label: 'A unit test', sub: 'Pick the unit, then learn, practice, or quiz', next: { q: 'Which unit?', opts: units } } : null,
       { key: 'final', icon: '🎓', label: 'The final exam', sub: 'All 5 units, cases, and documents', next: { q: 'How do you want to study for the final?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheet, cases, documents, diagrams', title: 'Go over what you need to know', items: [L('sheet', '#sheet', '📄', 'Cheat sheet', 'Every unit on one page'), L('cases', '#cases', '⚖️', 'Required cases', 'All 14 Supreme Court cases'), L('docs', '#docs', '📜', 'Required documents', 'All 13 founding documents'), L('graphs', '#graphs', '📊', 'Diagrams', 'The pictures to know'), L('cardsall', '#cards/all', '🃏', 'All flashcards', 'Every unit together')] },
-        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [L('daily', '#daily', '📅', 'Daily 10', '10 questions a day, mistakes come back'), L('night', '#night', '🌙', 'Night before the exam', 'About an hour, then rest'), L('skills', '#skills', '📈', 'My AP skills', 'Practice the skill you miss most'), L('final', '#final', '🎓', 'Practice final', 'Learn mode shows why after each question', store.best.final), L('stim', '#stim', '📊', 'Charts, maps & cartoons', 'AP-style questions with a picture'), L('review', '#review', '🔁', 'Review my mistakes', bank ? bank + ' questions to fix' : 'Questions you missed come here')] },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [L('daily', '#daily', '📅', 'Daily 10', '10 questions a day, mistakes come back'), L('examday', '#examday', '🧭', 'How the exam works', 'Pacing and a start plan for each question'), L('night', '#night', '🌙', 'Night before the exam', 'About an hour, then rest'), L('skills', '#skills', '📈', 'My AP skills', 'Practice the skill you miss most'), L('final', '#final', '🎓', 'Practice final', 'Learn mode shows why after each question', store.best.final), L('stim', '#stim', '📊', 'Charts, maps & cartoons', 'AP-style questions with a picture'), L('review', '#review', '🔁', 'Review my mistakes', bank ? bank + ' questions to fix' : 'Questions you missed come here')] },
         { key: 'write', icon: '✍️', label: 'The writing part', sub: 'Free response and the argument essay', title: 'The writing part', items: [L('write', '#write', '✏️', 'Writing practice', 'Small steps: reps, task words, grade a sample answer'), L('frq', '#frq', '✍️', 'Free-response practice', 'Scored with the AP rubric'), L('essay', '#essay', '🗣️', 'Argument Essay builder', 'Plan and write it step by step')] },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Like the real thing, score at the end', title: 'Test yourself', items: [L('mock', '#mock', '📝', 'Full mock exam', 'AP length, with the timer'), L('final', '#final', '🎓', 'Practice final (test mode)', 'Pick Test mode on the next page', store.best.final), L('printtest', '#printtest', '🖨️', 'Print a practice test', 'On paper, with an answer key')] }
       ] } },
@@ -770,7 +770,7 @@
       if (F && (p[0] === 'solo' ? !on('solo') : (p[0] === 'class' || /^join/.test(p[0])) && !on('class'))) return page(['#', 'Home'], F.closed);      // Teacher Portal switches (2026-12-11)
       if (p[0] === 'class' || p[0] === 'solo' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : p[0] === 'solo' ? 'solo' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
-        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), arcade: 'arcade', present: 'present', printtest: 'printtest', cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay', mock: 'mock', daily: 'daily', skills: 'skills', write: 'write', night: 'night' }[p[0]];
+        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), arcade: 'arcade', present: 'present', printtest: 'printtest', cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay', mock: 'mock', daily: 'daily', skills: 'skills', write: 'write', night: 'night', examday: 'examday' }[p[0]];
       if (F && gid && !on(gid)) return page(['#', 'Home'], F.closed);      // a student following an old link to something that's off
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);
@@ -780,6 +780,7 @@
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
       if (p[0] === 'frq') return p.length >= 3 ? (GV.exam ? GV.exam.frq(+p[1], +p[2]) : frqPage(+p[1], +p[2])) : frqList(p[1] ? +p[1] : 0);
       if (p[0] === 'mock' && GV.mock) return GV.mock.route(p);
+      if (p[0] === 'examday' && GV.examday) return GV.examday.page();      // How the exam works (examday.js, 2026-12-16)
       if (p[0] === 'night' && GV.night) return GV.night.page();      // Night before the exam (night.js, 2026-12-16)
       if (p[0] === 'daily' && GV.skills) return GV.skills.page();      // Daily 10 + AP skills (daily.js, 2026-12-12)
       if (p[0] === 'skills' && GV.skills) return GV.skills.skillsPage(p);
@@ -822,7 +823,7 @@
     GV.labOrder.forEach(function (id) { if (!ready(GV.labs[id].unit)) add('labs', 0, '#lab/' + id, txt(GV.labs[id].name), 'Hands-on lab.'); });
     [['cases', '#cases', 'Required cases', 'The 14 Supreme Court cases you must know.'], ['docs', '#docs', 'Required documents', 'The 13 required documents.'], ['sheet', '#sheet', 'Cheat sheet', 'The key facts on one page.']].forEach(function (x) { if (on(x[0])) add('learn', 0, x[1], x[2], x[3]); });
     if (on('graphs')) add('labs', 0, '#graphs', 'Diagrams', 'Every diagram, ready to show and explain.');
-    [['daily', '#daily', 'Daily 10', '10 questions a day.'], ['night', '#night', 'Night before the exam', 'A short plan for the evening before.'], ['skills', '#skills', 'My AP skills', 'See which AP skills are strong.'], ['write', '#write', 'Writing practice', 'Build your writing step by step.'], ['frq', '#frq', 'Free-response practice', 'AP-style questions with the AP rubric.'],
+    [['daily', '#daily', 'Daily 10', '10 questions a day.'], ['examday', '#examday', 'How the exam works', 'Pacing and a start plan for every part.'], ['night', '#night', 'Night before the exam', 'A short plan for the evening before.'], ['skills', '#skills', 'My AP skills', 'See which AP skills are strong.'], ['write', '#write', 'Writing practice', 'Build your writing step by step.'], ['frq', '#frq', 'Free-response practice', 'AP-style questions with the AP rubric.'],
       ['stim', '#stim', 'Charts, maps & cartoons', 'AP-style stimulus questions.'], ['essay', '#essay', 'Argument Essay builder', 'Plan and write the argument essay.'], ['cardsall', '#cards/all', 'All flashcards', 'Every deck.'], ['review', '#review', 'Review my mistakes', 'Questions you missed wait here.']].forEach(function (x) { if (on(x[0])) add('practice', 0, x[1], x[2], x[3]); });
     if (GV.ra && on('ra')) add('practice', 0, '#ra', 'Rolling Assessments', 'Study what is coming up in your class.');
     add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
@@ -836,7 +837,7 @@
     if (k === 'g') return p[1];
     if (k === 'u') return { sim: 'labs', practice: 'practice', quiz: 'tests', games: 'games' }[p[2]] || 'learn';
     return { cases: 'learn', case: 'learn', docs: 'learn', doc: 'learn', sheet: 'learn', lab: 'labs', graphs: 'labs', graph: 'labs',
-      daily: 'practice', night: 'practice', skills: 'practice', write: 'practice', frq: 'practice', stim: 'practice', essay: 'practice', cards: 'practice', present: 'practice', review: 'practice', progress: 'practice', ra: 'practice', match: 'practice',
+      daily: 'practice', night: 'practice', examday: 'practice', skills: 'practice', write: 'practice', frq: 'practice', stim: 'practice', essay: 'practice', cards: 'practice', present: 'practice', review: 'practice', progress: 'practice', ra: 'practice', match: 'practice',
       solo: 'games', join: 'games', class: 'games', arcade: 'games', quiz: 'tests', final: 'tests', mock: 'tests', printtest: 'tests' }[k] || null;
   }
   function groupPage(g) { page(null, KG.hub(g)); document.title = (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name + ' · ' + document.title.replace(/^.* · /, ''); }
