@@ -72,7 +72,7 @@
   /* ---------- items ---------- */
   function item(u, i) {
     var x = U(u).q[i]; if (!x || qo(x.q)) return null;
-    return { key: u + ':' + i, u: u, t: x.t, lvl: x.lvl || 1, q: x.q, g: x.g, s: x.s, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
+    return { key: u + ':' + i, u: u, t: x.t, lvl: x.lvl || 1, q: x.q, g: x.g, s: x.s, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: noRight(x.w[j]) }; }) };
   }
   function unitItems(u, filt) { var out = []; U(u).q.forEach(function (x, i) { if ((!filt || filt(x)) && !qo(x.q)) out.push(item(u, i)); }); return out; }
   function topics(u) { var t = []; U(u).q.forEach(function (x) { if (x.t && t.indexOf(x.t) < 0) t.push(x.t); }); return t.sort(function (a, b) { return parseFloat(a.split('.')[1]) - parseFloat(b.split('.')[1]); }); }
@@ -106,8 +106,9 @@
       };
     });
   }
+  function noRight(w) { return String(w == null ? '' : w).replace(/^Right[.!] +(?=\S)/, ''); }   // 2026-12-15: the feedback box already says “Right!”
   function tally(k, ok) { var t = store.tally[k] || [0, 0]; t[1]++; if (ok) t[0]++; store.tally[k] = t; save(); }
-  HG.ui = { esc: esc, shuffle: shuffle, sayBtn: sayBtn, mc: function (el, x, done) { mc(el, { q: x.q, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }, done); }, tally: tally };
+  HG.ui = { esc: esc, shuffle: shuffle, sayBtn: sayBtn, mc: function (el, x, done) { mc(el, { q: x.q, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: noRight(x.w[j]) }; }) }, done); }, tally: tally };
 
   /* ---------- quiz runner ---------- */
   var timerId = null;

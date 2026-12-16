@@ -64,7 +64,7 @@
   }
   /* line chart: o.series [{name, c, pts:[[x,y]], dash}], o.xmin/xmax/xticks, o.ymax/ystep, o.bands [[x0,x1,label]] */
   function lineChart(o) {
-    var W = o.W || 640, H = o.H || 390, x0 = 64, x1 = W - 28, yb = H - 70, yt = 78, out = title(o.title, o.sub);
+    var W = o.W || 640, H = o.H || 390, x0 = 64, x1 = W - 28, yb = H - 70, yt = o.sub && o.ylab ? 94 : 78, out = title(o.title, o.sub);
     function X(v) { return x0 + (x1 - x0) * (v - o.xmin) / (o.xmax - o.xmin); }
     function Y(v) { return yb - (yb - yt) * v / o.ymax; }
     var i, k;
@@ -77,7 +77,7 @@
       for (i = 0; i < s.pts.length; i++) d += (i ? ' L' : 'M') + r1(X(s.pts[i][0])) + ' ' + r1(Y(s.pts[i][1]));
       out += Pa(d, { s: s.c, sw: 3.2, dash: s.dash });
       if (s.dots) for (i = 0; i < s.pts.length; i++) out += Ci(X(s.pts[i][0]), Y(s.pts[i][1]), 4.5, { f: s.c, s: C.ink, sw: 1.5 }) + (s.vals ? T(X(s.pts[i][0]), Y(s.pts[i][1]) - 10, s.vals(s.pts[i][1]), { s: 12, w: 800, c: C.white, halo: 1 }) : '');
-      out += R(x0 + 4 + k * 290, H - 34, 22, 5, { f: s.c, r: 2 }) + T(x0 + 32 + k * 290, H - 28, s.name, { a: 'start', s: 12.5, w: 700 });
+      out += R(x0 + 4 + k * (o.leg || 290), H - 34, 22, 5, { f: s.c, r: 2 }) + T(x0 + 32 + k * (o.leg || 290), H - 28, s.name, { a: 'start', s: 12.5, w: 700 });
     }
     return svg(W, H, o.label || o.title, out);
   }
@@ -367,6 +367,9 @@
     return lineChart({ title: 'Member countries of Trade Group T', sub: 'Members share one market, and some share one currency', xmin: 1960, xmax: 2020, xticks: [1960, 1975, 1990, 2005, 2020], ymax: 30, ystep: 10,
       series: [{ name: 'Member countries', c: C.pur, dots: 1, vals: String, pts: [[1960, 6], [1975, 9], [1990, 12], [2005, 25], [2020, 27]] }] });
   });
+
+  // drawing tools shared with stim2.js (Units 5 to 7)
+  HG.stimKit = { svg: svg, T: T, R: R, Ci: Ci, Pa: Pa, Po: Po, Ln: Ln, Ar: Ar, smooth: smooth, blob: blob, land: land, title: title, bars: bars, lineChart: lineChart, table: table, r1: r1 };
 
   /* ---------- hook the diagrams into HG.g ---------- */
   var base = HG.g;
