@@ -25,20 +25,25 @@
     { id: 'arm', name: 'Arm', where: 'The curved piece that connects the top of the microscope to the base.', does: 'Supports the top. Hold it with one hand when you carry the microscope.' },
     { id: 'base', name: 'Base', where: 'The flat bottom of the microscope.', does: 'Supports the microscope. Hold it with your other hand when you carry it.' }
   ];
+  /* The picture is a real-looking microscope (assets/microscope.png, 800 x 1000). Each part has an outline drawn over it in the same coordinates. */
+  var HOT = {
+    eyepiece: ['<rect x="230" y="26" width="104" height="116" rx="20"/>'],
+    nosepiece: ['<ellipse cx="262" cy="388" rx="110" ry="44" transform="rotate(-6 262 388)"/>'],
+    objective: ['<rect x="134" y="395" width="58" height="104" rx="14" transform="rotate(30 163 447)"/>', '<rect x="220" y="414" width="66" height="140" rx="12"/>', '<rect x="316" y="418" width="58" height="100" rx="14" transform="rotate(-28 345 468)"/>'],
+    stage: ['<rect x="74" y="562" width="430" height="86" rx="8"/>'],
+    clips: ['<ellipse cx="158" cy="572" rx="56" ry="30" transform="rotate(-28 158 572)"/>', '<ellipse cx="386" cy="573" rx="58" ry="30" transform="rotate(22 386 573)"/>'],
+    diaphragm: ['<ellipse cx="290" cy="706" rx="100" ry="34"/>', '<rect x="102" y="688" width="98" height="28" rx="8"/>'],
+    light: ['<rect x="205" y="738" width="176" height="82" rx="38"/>'],
+    coarse: ['<circle cx="618" cy="465" r="78"/>'],
+    fine: ['<circle cx="622" cy="641" r="52"/>'],
+    arm: ['<path d="M395 226 C560 226 668 330 672 440 L672 600 C672 700 640 790 596 846 L478 846 C494 780 514 700 518 640 L522 450 C522 360 470 336 395 336 Z"/>'],
+    base: ['<path d="M190 818 L736 880 Q744 886 744 900 L744 948 Q744 972 716 974 L112 974 Q90 972 88 950 L90 884 Q90 842 132 828 Z"/>']
+  };
   function scope(hl) {
-    var f = function (id) { return hl === id ? '#ffc83d' : '#aeb6dc'; }, s = function (id) { return hl === id ? '#fff3c4' : '#6f78a6'; }, b = '';
-    b += '<path d="M128 62 H176 V250" fill="none" stroke="' + f('arm') + '" stroke-width="12" stroke-linejoin="round"/>';
-    b += '<rect x="112" y="44" width="16" height="68" fill="#6f78a6"/>';
-    b += '<rect x="106" y="16" width="28" height="30" rx="5" fill="' + f('eyepiece') + '" stroke="' + s('eyepiece') + '"/>';
-    b += '<ellipse cx="120" cy="118" rx="28" ry="8" fill="' + f('nosepiece') + '" stroke="' + s('nosepiece') + '"/>';
-    b += '<rect x="96" y="124" width="9" height="26" rx="3" fill="' + f('objective') + '"/><rect x="115" y="124" width="9" height="34" rx="3" fill="' + f('objective') + '"/><rect x="135" y="124" width="9" height="22" rx="3" fill="' + f('objective') + '"/>';
-    b += '<rect x="68" y="170" width="104" height="9" rx="3" fill="' + f('stage') + '"/>';
-    b += '<rect x="90" y="164" width="12" height="7" fill="' + f('clips') + '"/><rect x="138" y="164" width="12" height="7" fill="' + f('clips') + '"/>';
-    b += '<circle cx="120" cy="196" r="8" fill="none" stroke="' + f('diaphragm') + '" stroke-width="4"/>';
-    b += '<circle cx="120" cy="244" r="11" fill="' + (hl === 'light' ? '#ffc83d' : '#f4e9a8') + '" opacity=".9"/><line x1="120" y1="232" x2="120" y2="206" stroke="#f4e9a8" stroke-width="2" stroke-dasharray="3 3" opacity=".6"/>';
-    b += '<circle cx="188" cy="196" r="14" fill="' + f('coarse') + '" stroke="' + s('coarse') + '" stroke-width="2"/><circle cx="188" cy="226" r="8" fill="' + f('fine') + '" stroke="' + s('fine') + '" stroke-width="2"/>';
-    b += '<rect x="56" y="262" width="144" height="22" rx="8" fill="' + f('base') + '"/>';
-    return '<svg viewBox="0 0 240 300" style="width:100%;max-width:300px;height:auto;display:block;margin:auto;background:#12142a;border-radius:10px" role="img" aria-label="A compound microscope with one part highlighted in amber. Use the text description under the picture to find out where it is.">' + b + '</svg>';
+    var over = hl && HOT[hl] ? '<g fill="rgba(255,200,61,.30)" stroke="#ffc83d" stroke-width="8" stroke-linejoin="round" filter="url(#glow)">' + HOT[hl].join('') + '</g>' : '';
+    return '<svg viewBox="0 0 800 1000" style="width:100%;max-width:340px;height:auto;display:block;margin:auto;background:#12142a;border-radius:10px" role="img" aria-label="A student compound microscope. Arm on the right, eyepiece on top, nosepiece with three objective lenses, stage with two clips, diaphragm, light source, two focus knobs and a base.">' +
+      '<defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+      '<image href="assets/microscope.png" x="0" y="0" width="800" height="1000"/>' + over + '</svg>';
   }
 
   /* ---------- steps in order ---------- */
