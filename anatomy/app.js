@@ -69,7 +69,7 @@
     ['energy', 'hypertrophy-atrophy', '<b>Left:</b> forceful exercise makes muscle fibers bigger (<b>hypertrophy</b>). <b>Right:</b> a cast keeps the arm still, so its muscles shrink (<b>atrophy</b>).'],
     ['major', 'antagonists', '<b>Left:</b> lifting bends the elbow. The <b>biceps brachii</b> is the prime mover, and its <b>antagonist</b>, the triceps brachii, relaxes. <b>Right:</b> the arm is straight (extended). To straighten the elbow, the <b>triceps brachii</b> is the prime mover, and the biceps brachii relaxes.']
 ,
-    ['major', 'muscle-origin-insertion', 'The biceps brachii runs from the <b>scapula</b> (its <b>origin</b>: the end that stays still) to the forearm (its <b>insertion</b>: the end that moves). When it contracts, the insertion is pulled toward the origin.'],
+    ['major', 'muscle-origin-insertion', 'The biceps brachii has two heads that start on the <b>scapula</b> (its <b>origin</b>, yellow: the end that stays still). Its tendon crosses the elbow joint and attaches to the <b>radius</b> in the forearm (its <b>insertion</b>, blue: the end that moves). When it contracts, the insertion is pulled toward the origin.'],
     ['major', 'agonist-antagonist', '<b>Red</b> = biceps brachii, <b>blue</b> = triceps brachii. <b>Left:</b> bending the elbow, the biceps is the prime mover and the triceps is the antagonist. <b>Right:</b> straightening the elbow, the jobs switch.'],
     ['layers', 'muscle-bone-attachment', 'The muscle fibers end in a white <b>tendon</b>, and the tendon is anchored into the bone. Muscles pull on bones through their tendons.'],
     ['layers', 'tendon-vs-ligament', '<b>Left:</b> a <b>tendon</b> connects muscle to bone. <b>Right:</b> <b>ligaments</b> connect bone to bone, like these crossing straps that hold the knee together.'],
@@ -80,7 +80,7 @@
     ['energy', 'creatine-phosphate', '<b>Creatine phosphate</b> (left) hands its phosphate to <b>ADP</b> (right, only two phosphates), which turns it back into ATP. Fast, but it runs out in about <b>10 to 20 seconds</b>.'],
     ['energy', 'aerobic-respiration', '<b>Aerobic respiration</b> needs a <b>mitochondrion</b>, <b>oxygen</b> (blue), and <b>glucose</b>. It makes lots of ATP, plus carbon dioxide and water. Slow, but it can last for hours.'],
     ['energy', 'mitochondrion', 'A <b>mitochondrion</b>: the folded inner membrane gives lots of room to make ATP. Slow-twitch (red) fibers are packed with them.'],
-    ['energy', 'anaerobic-glycolysis', '<b>Anaerobic respiration</b> (no oxygen): one <b>glucose</b> (left) is split into two small molecules (right) that become <b>lactic acid</b>. It makes only a little ATP (middle).'],
+    ['energy', 'anaerobic-glycolysis', '<b>Anaerobic respiration</b> (no oxygen) starts with <b>glycolysis</b>: one <b>glucose</b> (left, 6 carbons) is split into two <b>pyruvic acid</b> molecules (middle, 3 carbons each). That makes only a little ATP: a net of 2 (right). Without oxygen, the pyruvic acid then becomes <b>lactic acid</b> (not shown).'],
     ['slide', 'calcium-release', 'The <b>sarcoplasmic reticulum</b> (purple) releases <b>calcium</b> (gold) around the filaments. Calcium binds troponin, tropomyosin moves, and the myosin heads can grab actin.']
   ];
   var LIFEQ = [
@@ -207,7 +207,7 @@
         { id: 'cycle', icon: '🔁', name: 'Put the crossbridge cycle in order', p: 'ATP, cock, attach, powerstroke, let go', order: 'cycle' },
         { id: 'relax', icon: '🔢', name: 'Put relaxing in order', p: 'Tap the steps in order', order: 'relax' },
         { id: 'labnmj', icon: '👆', name: 'Label the nerve–muscle meeting', p: 'Neuromuscular junction parts', n: 10, gen: function () { return ids('lab:nmj:', Object.keys(AN.art.parts.nmj)); } },
-        { id: 'labmu', icon: '🌳', name: 'Label the motor unit', p: 'One neuron and all the fibers it controls', n: 5, gen: function () { return ids('lab:mu:', Object.keys(AN.art.parts.mu)); } },
+        { id: 'labmu', icon: '🌳', name: 'Label the motor unit', p: 'One neuron and all the fibers it controls', n: 4, gen: function () { return ids('lab:mu:', Object.keys(AN.art.parts.mu)); } },
         { id: 'labxb', icon: '👆', name: 'Label the crossbridge close-up', p: 'Actin, tropomyosin, troponin, myosin', n: 7, gen: function () { return ids('lab:xb:', Object.keys(AN.art.parts.xb)); } },
         { id: 'spell', icon: '⌨️', name: 'Type the part names', p: 'Nerve–muscle meeting and crossbridge parts', n: 10, gen: function () { return ids('spl:nmj:', Object.keys(AN.art.parts.nmj)).concat(ids('spl:xb:', Object.keys(AN.art.parts.xb))); } },
         { id: 'quiz', icon: '❓', name: 'Sliding filament quiz', p: 'ACh, sodium, calcium, troponin, ATP', n: 14, gen: function () { return ids('q:slide:', range(AN.q.slide.length)); } },
