@@ -129,9 +129,9 @@
     var bb = T.k >= 2 ? 8 : T.k >= 1.5 ? 6 : 5, g = r.p([1, 2]), p = bb - g, nn = p + 2 * g;           // markup in hundreds of dollars; profit = (p + x)(nn − x) hundred dollars
     function rev(c) { return 100 * c * (nn - (c - p)); }
     var cands = [[p, 'That is the markup you have now. A small raise earns more: at $' + p + '00 the profit is ' + $(rev(p)) + ', less than ' + $(rev(bb)) + '.'], [p + 2 * g, 'Too high. At $' + (p + 2 * g) + '00 only ' + (nn - 2 * g) + ' cars a week sell, so the profit is ' + $(rev(p + 2 * g)) + ', less than ' + $(rev(bb)) + '.'], [bb + 2, 'Close, but past the top. At $' + (bb + 2) + '00 the profit is ' + $(rev(bb + 2)) + ', less than ' + $(rev(bb)) + '.'], [bb - 2, 'Close, but not the top. At $' + (bb - 2) + '00 the profit is ' + $(rev(bb - 2)) + ', less than ' + $(rev(bb)) + '.'], [bb + 1, 'Close. At $' + (bb + 1) + '00 the profit is ' + $(rev(bb + 1)) + ', still less than ' + $(rev(bb)) + '.'], [bb - 1, 'Close. At $' + (bb - 1) + '00 the profit is ' + $(rev(bb - 1)) + ', still less than ' + $(rev(bb)) + '.']];
-    var w = pickW('$' + bb + '00', cands.map(function (c) { return ['$' + c[0] + '00', c[1], c[0]]; }), 3);
+    var w = pickW($(bb * 100), cands.map(function (c) { return [$(c[0] * 100), c[1], c[0]]; }), 3);
     return mk('price', 'The lot now adds a $' + p + '00 markup to this ' + T.t + ' and sells ' + nn + ' a week. Each extra $100 of markup loses 1 sale a week. After x extra hundreds, the weekly profit is P = (' + p + ' + x)(' + nn + ' − x) hundred dollars. Which markup earns the most?',
-      '$' + bb + '00', 'Halfway between the two “zero” spots is the top of the parabola: x = ' + g + ' extra hundreds, so the markup is $' + bb + '00 and the profit is ' + $(rev(bb)) + '.', w,
+      $(bb * 100), 'Halfway between the two “zero” spots is the top of the parabola: x = ' + g + ' extra hundreds, so the markup is ' + $(bb * 100) + ' and the profit is ' + $(rev(bb)) + '.', w,
       ['P = 0 when ' + p + ' + x = 0 or ' + nn + ' − x = 0.', 'So x = −' + p + ' or x = ' + nn + '.', 'The top is halfway: (−' + p + ' + ' + nn + ') ÷ 2 = ' + g + '.', 'Markup: ' + p + ' + ' + g + ' = ' + bb + ' hundred dollars.'],
       function () { return stage('Sticker price', ['Markup now: $' + p + '00 · ' + nn + ' sales', 'Each extra $100: −1 sale'], T); },
       0, 0, 'Sales profit', { rev: function (c) { return rev(c); }, best: bb, ansV: bb });
@@ -167,7 +167,7 @@
   /* ---- 4. fuel: rates and inequalities ---- */
   kind('u1', 'fuel', function (r, T) {
     var mpg = r.p([20, 25, 30, 50]), mi = r.p([300, 600]), gal = mi / mpg, pr = r.p([3, 3.5, 4]), cost = gal * pr, c = r10(100 * T.k + 80);
-    function d(v) { return '$' + rnd2(v).toFixed(2); }
+    function d(v) { var x = rnd2(v).toFixed(2).split('.'); return '$' + x[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + x[1]; }
     var w = pickW(d(cost), [[d(mpg * pr * mi / 100), 'Miles per gallon means divide: ' + mi + ' miles ÷ ' + mpg + ' mpg = ' + gal + ' gallons. Do not multiply.'], [d(gal), 'That is the gallons. Multiply by the price per gallon, ' + d(pr) + '.'], [d(mi * pr), 'That would be 1 mile per gallon. This car goes ' + mpg + ' miles on each gallon.'], [d(cost + pr), 'Use exactly ' + gal + ' gallons, no extra.']], 3);
     return mk('fuel', 'A car gets ' + mpg + ' miles per gallon, and gas is ' + d(pr) + ' a gallon. How much does the gas cost for a ' + mi + '-mile trip?', d(cost), mi + ' ÷ ' + mpg + ' = ' + gal + ' gallons, and ' + gal + ' × ' + d(pr) + ' = ' + d(cost) + '.', w,
       ['Gallons used = miles ÷ miles per gallon = ' + mi + ' ÷ ' + mpg + ' = ' + gal + '.', 'Cost = gallons × price = ' + gal + ' × ' + d(pr) + '.', '= ' + d(cost) + '.'],

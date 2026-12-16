@@ -728,7 +728,7 @@
   function stOrder(it) { return window.A1STUDIO.R(it.seed + 77).sh([0, 1, 2, 3]); }
   function stJob(id) { return window.A1STUDIO.JOBS.filter(function (j) { return j.id === id; })[0]; }
   function stStars(avg) { return avg >= 0.8 ? 3 : avg >= 0.5 ? 2 : avg >= 0.2 ? 1 : 0; }
-  GAMES.studio = { title: 'Level Up Studio', icon: '🎮', rounds: 7, secs: 60, roundsOpts: [7, 14], group: 'big', lib: 'A1STUDIO', libFile: 'studio.js?v=1',
+  GAMES.studio = { title: 'Level Up Studio', icon: '🎮', rounds: 7, secs: 60, roundsOpts: [7, 14], group: 'big', lib: 'A1STUDIO', libFile: 'studio.js?v=2',
     blurb: 'Each team is a game studio. Every round is a job: coordinates, jumps, XP, loot odds, the shop, stats, speed. Then all the games launch together.',
     how: ['Every team is a game studio building one platformer. Each round is one job on the game.', 'Solve the task on your device. Your team’s job score is the share of its members who get it right, so everybody answer.',
       'One round is a surprise “crunch time” round that counts double.', 'After the last job, all the games launch at once. Your stars on each job decide the game’s rating, and the launch events can go well or badly.', 'The studio with the most points wins.'],
@@ -778,7 +778,7 @@
       out.push(it); }
     return out;
   }
-  GAMES.carlot = { title: 'Car Lot', icon: '🚗', rounds: 10, secs: 60, roundsOpts: [5, 10, 15, 20], group: 'big', lib: 'A1CARLOT', libFile: 'carlot.js?v=1',
+  GAMES.carlot = { title: 'Car Lot', icon: '🚗', rounds: 10, secs: 60, roundsOpts: [5, 10, 15, 20], group: 'big', lib: 'A1CARLOT', libFile: 'carlot.js?v=2',
     blurb: 'Each team runs a used-car lot. Appraise the car, set the sticker price, work out the financing and the gas, and design the sign.',
     how: ['Every team runs its own used-car lot and starts with $2,000. Each round is a decision about one car: its value, the sticker price, the financing, the gas costs, or the sign.', 'Solve it on your device. Your team earns sale money for each right answer, and pays a fine for each mistake. Everyone counts: it is the share of your team who got it right.',
       'After every car, a surprise lands on each team: a haggling buyer, hail, or a great review. It is luck, so it can help or hurt.', '💡 On the last decision of a car you can put money into a mystery deal: right wins it, wrong loses it. Only the bettors’ own answers count, and a team can never lose more than $300 that way.', 'The team with the most cash at the end wins. Logos belong to their companies.'],
