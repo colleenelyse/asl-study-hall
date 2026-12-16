@@ -624,6 +624,17 @@
    "match": [
     "micro6"
    ]
+  },
+  {
+   "id": "u23.energy7",
+   "name": "Cell Energy Lab",
+   "short": "Cell energy",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-16",
+   "match": [
+    "energy7"
+   ]
   }
  ]
 }
