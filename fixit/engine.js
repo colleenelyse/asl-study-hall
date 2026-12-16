@@ -31,39 +31,40 @@
     o = o || {};
     return function () {
       var maxW = 380, maxH = 220, sc = Math.min(maxW / L, maxH / W), w = L * sc, h = W * sc, x = (520 - w) / 2, y = 40;
-      var b = DEFS + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (fill === 'tile' ? 'url(#fxTile)' : fill === 'wood' ? 'url(#fxWood)' : '#2a2f5c') + '" stroke="#eef0fa" stroke-width="5"/>';
+      var tp = (o.tileFt || 1) * sc, b = DEFS + (fill === 'tile' ? '<defs><pattern id="fxT2" x="' + x + '" y="' + y + '" width="' + tp + '" height="' + tp + '" patternUnits="userSpaceOnUse"><rect width="' + tp + '" height="' + tp + '" fill="#d9cbb3"/><path d="M' + tp + ' 0 V' + tp + ' H0" fill="none" stroke="#9c8b70" stroke-width="1.5"/></pattern></defs>' : '') + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (fill === 'tile' ? 'url(#fxT2)' : fill === 'wood' ? 'url(#fxWood)' : '#2a2f5c') + '" stroke="#eef0fa" stroke-width="5"/>';
       if (o.door) { var dw = o.door * sc; b += '<rect x="' + (x + w * 0.2) + '" y="' + (y + h - 4) + '" width="' + dw + '" height="8" fill="#171a36"/><path d="M' + (x + w * 0.2) + ' ' + (y + h) + ' a' + dw + ' ' + dw + ' 0 0 1 ' + dw + ' ' + (-dw) + '" fill="none" stroke="#b4b9d6" stroke-dasharray="4 3"/>' + lbl(x + w * 0.2 + dw / 2, y + h + 20, 'door', 'middle', 12, '#b4b9d6'); }
       for (var i = 0; i < (o.windows || 0); i++) { var wx = x + w * (i + 1) / ((o.windows || 0) + 1); b += '<rect x="' + (wx - 18) + '" y="' + (y - 4) + '" width="36" height="8" fill="#4ab0f5"/>'; }
-      b += dimH(x, x + w, y + h + (o.door ? 40 : 24), L + ' ft') + dimV(x - 40, y, y + h, W + ' ft');
+      if (!o.nodims) b += dimH(x, x + w, y + h + (o.door ? 40 : 24), L + ' ft') + dimV(x - 40, y, y + h, W + ' ft');
       if (o.note) b += lbl(260, 22, o.note, 'middle', 13, '#b4b9d6');
-      return svg(520, 320, b, 'Floor plan of a room ' + L + ' feet by ' + W + ' feet' + (o.door ? ' with a ' + o.door + '-foot door' : '') + (o.windows ? ' and ' + o.windows + ' window' + (o.windows > 1 ? 's' : '') : '') + '.');
+      return svg(520, 320, b, (o.nodims ? 'Floor plan of a room' : 'Floor plan of a room ' + L + ' feet by ' + W + ' feet') + (o.door ? ' with a ' + o.door + '-foot door' : '') + (o.windows ? ' and ' + o.windows + ' window' + (o.windows > 1 ? 's' : '') : '') + '.');
     };
   }
-  function bed(L, W, d, what) {      // a raised bed / patio slab in 3D
+  function bed(L, W, d, what, o) {      // a raised bed / patio slab in 3D
     return function () {
-      var x = 120, y = 120, w = 260, h = 70, dx = 70, dy = -45, th = Math.max(18, Math.min(60, d * 3));
+      var D = d / 12, sc = Math.min(300 / (L + W * 0.43), 130 / (W * 0.25 + D)), w = L * sc, dx = W * sc * 0.43, dy = -W * sc * 0.25, th = Math.max(3, D * sc), x = 60 + (330 - w - dx) / 2 + 40, y = 70 - dy + Math.max(0, (60 - th) / 2), h = 0;
       var top = what === 'concrete' ? '#b9bcc4' : '#5b3b22';
       var b = DEFS + '<path d="M' + x + ' ' + y + ' l' + w + ' 0 l' + dx + ' ' + dy + ' l' + (-w) + ' 0z" fill="' + top + '" stroke="#eef0fa" stroke-width="2"/>' +
         '<path d="M' + x + ' ' + y + ' l' + w + ' 0 l0 ' + th + ' l' + (-w) + ' 0z" fill="' + (what === 'concrete' ? '#8d9099' : '#9a6a3a') + '" stroke="#eef0fa" stroke-width="2"/>' +
         '<path d="M' + (x + w) + ' ' + y + ' l' + dx + ' ' + dy + ' l0 ' + th + ' l' + (-dx) + ' ' + (-dy) + 'z" fill="' + (what === 'concrete' ? '#a3a6ae' : '#7d5430') + '" stroke="#eef0fa" stroke-width="2"/>';
-      if (what !== 'concrete') for (var i = 0; i < 9; i++) b += '<circle cx="' + (x + 30 + (i % 3) * 90 + (i > 2 ? 25 : 0)) + '" cy="' + (y - 12 - Math.floor(i / 3) * 12) + '" r="7" fill="#3ecf8e"/>';
-      b += dimH(x, x + w, y + th + 30, L + ' ft') + lbl(x + w + dx / 2 + 40, y + dy / 2 - 2, W + ' ft', 'start', 14, '#ffe49a') + lbl(x - 14, y + th / 2 + 5, d + ' in deep', 'end', 14, '#ffe49a');
-      return svg(520, 260, b, (what === 'concrete' ? 'A concrete patio slab ' : 'A raised garden bed ') + L + ' feet long, ' + W + ' feet wide, ' + d + ' inches deep.');
+      if (what !== 'concrete') for (var i = 0; i < Math.max(2, Math.floor(L / 2)); i++) b += '<circle cx="' + (x + dx * 0.5 + (i + 0.5) * w / Math.max(2, Math.floor(L / 2)) + 0) + '" cy="' + (y - 6) + '" r="5" fill="#3ecf8e"/>';
+      if (o && o.note) b += lbl(260, 236, o.note, 'middle', 15, '#ffe49a');
+      else b += dimH(x, x + w, y + th + 30, L + ' ft') + lbl(x + w + dx + 10, y + dy + th / 2 + 5, W + ' ft', 'start', 14, '#ffe49a') + lbl(x - 10, y + th / 2 + 5, d + ' in deep', 'end', 14, '#ffe49a');
+      return svg(520, 260, b, o && o.note ? 'A raised garden bed. ' + o.note + '.' : (what === 'concrete' ? 'A concrete patio slab ' : 'A raised garden bed ') + L + ' feet long, ' + W + ' feet wide, ' + d + ' inches deep.');
     };
   }
   function wallTri(H, base, kind, opt) {      // ladder against a wall, or a ramp
     return function () {
       var b = DEFS, gx = 70, gy = 250;
       if (kind === 'ladder') {
-        var sc = 200 / H, bx = base * sc;
+        var sc = 200 / H, bx = (base == null ? H / 4 : base) * sc;
         b += '<rect x="' + gx + '" y="30" width="18" height="220" fill="#8a90c4"/><line x1="40" y1="' + gy + '" x2="500" y2="' + gy + '" stroke="#3ecf8e" stroke-width="4"/>';
-        b += '<line x1="' + (gx + 18) + '" y1="' + (gy - 200) + '" x2="' + (gx + 18 + Math.max(bx, 40)) + '" y2="' + gy + '" stroke="#f5c537" stroke-width="7" stroke-linecap="round"/>';
-        b += dimV(gx - 22, gy - 200, gy, H + ' ft') + (base != null && opt !== 'hide' ? dimH(gx + 18, gx + 18 + Math.max(bx, 40), gy + 22, n(base) + ' ft') : lbl(gx + 18 + Math.max(bx, 40) / 2, gy + 26, '? ft', 'middle', 15, '#f5c537'));
+        b += '<line x1="' + (gx + 18) + '" y1="' + (gy - 200) + '" x2="' + (gx + 18 + bx) + '" y2="' + gy + '" stroke="#f5c537" stroke-width="7" stroke-linecap="round"/>';
+        b += dimV(gx - 22, gy - 200, gy, H + ' ft') + (base != null && opt !== 'hide' ? dimH(gx + 18, gx + 18 + bx, gy + 22, n(base) + ' ft') : lbl(gx + 18 + bx / 2, gy + 26, '? ft', 'middle', 15, '#f5c537'));
         return svg(520, 290, b, 'A ladder leaning against a wall, reaching ' + H + ' feet up.');
       }
-      var Lft = opt, lenIn = Lft ? Lft * 12 : H * 12, sc2 = 400 / lenIn, rise = H * sc2 * 2;
-      b += '<line x1="30" y1="' + gy + '" x2="500" y2="' + gy + '" stroke="#3ecf8e" stroke-width="4"/><path d="M60 ' + gy + ' L460 ' + (gy - Math.max(rise, 12)) + ' L460 ' + gy + 'z" fill="#8d9099" stroke="#eef0fa" stroke-width="2"/><rect x="460" y="' + (gy - Math.max(rise, 12) - 4) + '" width="40" height="' + (Math.max(rise, 12) + 4) + '" fill="#5a4f9e"/>';
-      b += dimV(480, gy - Math.max(rise, 12), gy, H + ' in') + (Lft ? dimH(60, 460, gy + 22, Lft + ' ft') : lbl(260, gy + 26, 'length = ?', 'middle', 14, '#ffe49a')) + lbl(260, 24, 'Height drawn 2× taller so you can see it', 'middle', 12, '#b4b9d6');
+      var Lft = opt, lenIn = Lft ? Lft * 12 : H * 12, sc2 = 400 / lenIn, rise = H * sc2;
+      b += '<line x1="30" y1="' + gy + '" x2="500" y2="' + gy + '" stroke="#3ecf8e" stroke-width="4"/><path d="M60 ' + gy + ' L460 ' + (gy - Math.max(rise, 3)) + ' L460 ' + gy + 'z" fill="#8d9099" stroke="#eef0fa" stroke-width="2"/><rect x="460" y="' + (gy - Math.max(rise, 3) - 4) + '" width="40" height="' + (Math.max(rise, 3) + 4) + '" fill="#5a4f9e"/>';
+      b += dimV(480, gy - Math.max(rise, 3), gy, H + ' in') + (Lft ? dimH(60, 460, gy + 22, Lft + ' ft') : lbl(260, gy + 26, 'length = ?', 'middle', 14, '#ffe49a'));
       return svg(520, 290, b, 'A ramp up to a doorway step ' + H + ' inches high.');
     };
   }
@@ -93,11 +94,12 @@
       return svg(520, 290, b, 'A wall ' + Win + ' inches wide with ' + nF + ' frames, each ' + f + ' inches wide.');
     };
   }
-  function stairs(T) {
+  function stairs(T, k) {      // k steps drawn to scale (10-inch treads); no k = count unknown, so no steps are drawn
     return function () {
-      var b = DEFS, steps = 6;
-      for (var i = 0; i < steps; i++) b += '<rect x="' + (110 + i * 50) + '" y="' + (240 - (i + 1) * 30) + '" width="' + (50 * (steps - i)) + '" height="30" fill="#b5835a" stroke="#7a5236" stroke-width="2"/>';
-      b += '<line x1="60" y1="240" x2="500" y2="240" stroke="#3ecf8e" stroke-width="4"/>' + dimV(80, 60, 240, T + ' in');
+      var b = DEFS, run = (k || Math.ceil(T / 7.75)) * 10, sc = Math.min(180 / T, 380 / run), x0 = 110, y0 = 240, top = y0 - T * sc;
+      if (k) for (var i = 0; i < k; i++) b += '<rect x="' + (x0 + i * 10 * sc) + '" y="' + (y0 - (i + 1) * T / k * sc) + '" width="' + (10 * sc * (k - i)) + '" height="' + (T / k * sc) + '" fill="#b5835a" stroke="#7a5236" stroke-width="1.5"/>';
+      else b += '<path d="M' + x0 + ' ' + y0 + ' L' + (x0 + run * sc) + ' ' + top + ' L' + (x0 + run * sc) + ' ' + y0 + 'z" fill="rgba(181,131,90,.25)" stroke="#b5835a" stroke-width="2" stroke-dasharray="6 4"/>' + lbl(x0 + run * sc * 0.62, y0 - 12, '? steps', 'middle', 15, '#ffe49a');
+      b += '<rect x="' + (x0 + run * sc) + '" y="' + top + '" width="' + Math.max(20, 470 - x0 - run * sc) + '" height="6" fill="#8a90c4"/><line x1="60" y1="240" x2="500" y2="240" stroke="#3ecf8e" stroke-width="4"/>' + dimV(80, top, y0, T + ' in');
       return svg(520, 280, b, 'A staircase that must rise ' + T + ' inches in all.');
     };
   }
@@ -144,19 +146,19 @@
     var L = r.i(8, 16), W = r.i(6, 14), A = L * W, N = ceil(A * 1.1);
     return task('A bathroom floor is ' + L + ' ft by ' + W + ' ft. The tiles are 1 ft by 1 ft. How many tiles should you buy, including 10% extra for cuts and breaks?', N + ' tiles', 'Area ' + A + ' sq ft = ' + A + ' tiles. 10% extra: ' + A + ' × 1.1 = ' + n(A * 1.1) + ', rounded UP to ' + N + '.',
       pickW(N + ' tiles', [[A + ' tiles', 'That’s exactly the floor, with nothing extra for cuts and breaks.'], [ceil(A * 0.1) + ' tiles', 'That’s only the extra 10%. Add it to the ' + A + '.'], [2 * (L + W) + ' tiles', 'That’s the perimeter (the edge). Tile covers the whole area.'], [(A + 10) + ' tiles', '10% means 10 percent of ' + A + ', not 10 tiles.']]),
-      ['Area: ' + L + ' × ' + W + ' = ' + A + ' sq ft.', 'Each tile is 1 sq ft, so ' + A + ' tiles.', '10% extra: ' + A + ' × 1.1 = ' + n(A * 1.1) + '.', 'You can’t buy part of a tile: round up to ' + N + '.'], plan(L, W, 'tile'));
+      ['Area: ' + L + ' × ' + W + ' = ' + A + ' sq ft.', 'Each tile is 1 sq ft, so ' + A + ' tiles.', '10% extra: ' + A + ' × 1.1 = ' + n(A * 1.1) + '.', 'You can’t buy part of a tile: round up to ' + N + '.'], plan(L, W, 'tile', { tileFt: 1 }));
   });
   K('tile2', 'tile', function (r) {
     var L = r.p([9, 10.5, 12, 13.5, 15]), W = r.p([6, 7.5, 9, 10.5, 12]), a = L / 1.5, b = W / 1.5, N = a * b;
     return task('A kitchen is ' + L + ' ft by ' + W + ' ft. You’re using 18-inch square tiles. How many tiles cover the floor (before adding extra)?', N + ' tiles', '18 in = 1.5 ft. Across: ' + L + ' ÷ 1.5 = ' + a + '. Down: ' + W + ' ÷ 1.5 = ' + b + '. ' + a + ' × ' + b + ' = ' + N + '.',
       pickW(N + ' tiles', [[n(L * W / 1.5, 0) + ' tiles', 'Each tile covers 1.5 × 1.5 = 2.25 sq ft, not 1.5.'], [n(L * W / 18, 0) + ' tiles', 'Change 18 inches to feet first: 1.5 ft.'], [L * W + ' tiles', 'That’s the number of 1-ft tiles. These are bigger.'], [n(N * 2, 0) + ' tiles', 'Divide each side by 1.5, then multiply.']]),
-      ['18 inches ÷ 12 = 1.5 ft per tile.', 'Tiles across: ' + L + ' ÷ 1.5 = ' + a + '.', 'Tiles down: ' + W + ' ÷ 1.5 = ' + b + '.', 'Total: ' + a + ' × ' + b + ' = ' + N + ' tiles.'], plan(L, W, 'tile', { note: 'tiles: 18 in × 18 in' }));
+      ['18 inches ÷ 12 = 1.5 ft per tile.', 'Tiles across: ' + L + ' ÷ 1.5 = ' + a + '.', 'Tiles down: ' + W + ' ÷ 1.5 = ' + b + '.', 'Total: ' + a + ' × ' + b + ' = ' + N + ' tiles.'], plan(L, W, 'tile', { tileFt: 1.5, note: 'tiles: 18 in × 18 in' }));
   });
   K('tile3', 'tile', function (r) {
     var N = r.i(60, 180), b = r.p([8, 10, 12, 15]), p = r.p([24.98, 29.5, 34.75, 39.99]); if (N % b === 0) return null; var bx = ceil(N / b), c = bx * p;
     return task('You need ' + N + ' tiles. They come ' + b + ' to a box, and each box costs ' + $(p) + ' (made-up price). How much do the tiles cost?', $(c), N + ' ÷ ' + b + ' = ' + n(N / b) + ' → ' + bx + ' boxes (you can’t buy part of a box). ' + bx + ' × ' + $(p) + ' = ' + $(c) + '.',
       pickW($(c), [[$(N / b * p), 'Stores don’t sell part of a box: round up to ' + bx + ' boxes.'], [$(Math.floor(N / b) * p), 'Rounding down leaves you ' + (N - Math.floor(N / b) * b) + ' tiles short.'], [$(N * p), 'That’s the box price for every single tile.'], [$((bx + 1) * p), 'Check: ' + bx + ' boxes give ' + bx * b + ' tiles, enough already.']]),
-      ['Boxes: ' + N + ' ÷ ' + b + ' = ' + n(N / b) + '.', 'Round up: ' + bx + ' boxes (' + bx * b + ' tiles).', 'Cost: ' + bx + ' × ' + $(p) + ' = ' + $(c) + '.'], plan(12, 10, 'tile', { note: N + ' tiles needed' }));
+      ['Boxes: ' + N + ' ÷ ' + b + ' = ' + n(N / b) + '.', 'Round up: ' + bx + ' boxes (' + bx * b + ' tiles).', 'Cost: ' + bx + ' × ' + $(p) + ' = ' + $(c) + '.'], plan(12, 10, 'tile', { nodims: 1, note: N + ' tiles needed' }));
   });
 
   /* paint */
@@ -170,7 +172,7 @@
     var A = r.i(28, 60) * 10, cov = r.p([350, 400]), g = ceil(2 * A / cov); if ((2 * A) % cov === 0) return null;
     return task('You’re painting ' + A + ' sq ft of wall with 2 coats. The label says one gallon covers ' + cov + ' sq ft. How many gallons should you buy?', g + ' gallons', '2 coats: ' + A + ' × 2 = ' + 2 * A + ' sq ft. ' + 2 * A + ' ÷ ' + cov + ' = ' + n(2 * A / cov) + ' → buy ' + g + '.',
       pickW(g + ' gallons', [[ceil(A / cov) + ' gallons', 'That’s only one coat.'], [n(2 * A / cov) + ' gallons', 'Stores sell whole gallons: round up.'], [Math.floor(2 * A / cov) + ' gallons', 'Rounding down means you run out before the last wall.'], [ceil(2 * A / cov) * 2 + ' gallons', 'The 2 coats were already counted in ' + 2 * A + ' sq ft.']]),
-      ['Total to cover: ' + A + ' × 2 coats = ' + 2 * A + ' sq ft.', 'Gallons: ' + 2 * A + ' ÷ ' + cov + ' = ' + n(2 * A / cov) + '.', 'Round up: ' + g + ' gallons.'], plan(14, 12, 'plain', { door: 3, windows: 2, note: A + ' sq ft of wall · 2 coats' }));
+      ['Total to cover: ' + A + ' × 2 coats = ' + 2 * A + ' sq ft.', 'Gallons: ' + 2 * A + ' ÷ ' + cov + ' = ' + n(2 * A / cov) + '.', 'Round up: ' + g + ' gallons.'], plan(14, 12, 'plain', { nodims: 1, door: 3, windows: 2, note: A + ' sq ft of wall · 2 coats' }));
   });
   K('paint3', 'paint', function (r) {
     var G = r.i(3, 9), gal = r.p([32, 38, 42]), bk = r.p([135, 150, 165]); if (bk >= 5 * gal) return null;
@@ -178,7 +180,7 @@
     var allG = G * gal, allB = ceil(G / 5) * bk;
     return task('You need ' + G + ' gallons of paint. A 1-gallon can costs ' + $(gal) + ' and a 5-gallon bucket costs ' + $(bk) + ' (made-up prices). What is the lowest cost to get at least ' + G + ' gallons?', $(best), 'Cheapest: ' + how + ' = ' + $(best) + '.',
       pickW($(best), [[$(allG), 'All single gallons: ' + G + ' × ' + $(gal) + '. A bucket might be cheaper.'], [$(allB), 'All buckets: ' + ceil(G / 5) + ' × ' + $(bk) + '. Check mixing buckets and cans.'], [$(G / 5 * bk), 'You can’t buy part of a bucket.'], [$(best + gal), 'There’s a cheaper mix: ' + how + '.']]),
-      ['0 buckets: ' + G + ' × ' + $(gal) + ' = ' + $(allG) + '.', '1 bucket: ' + $(bk) + ' + ' + Math.max(0, G - 5) + ' × ' + $(gal) + ' = ' + $(bk + Math.max(0, G - 5) * gal) + '.', '2 buckets: ' + $(2 * bk) + '.', 'Cheapest: ' + how + ' = ' + $(best) + '.'], plan(14, 12, 'plain', { door: 3, windows: 2, note: G + ' gallons needed' }));
+      ['0 buckets: ' + G + ' × ' + $(gal) + ' = ' + $(allG) + '.', '1 bucket: ' + $(bk) + ' + ' + Math.max(0, G - 5) + ' × ' + $(gal) + ' = ' + $(bk + Math.max(0, G - 5) * gal) + '.', '2 buckets: ' + $(2 * bk) + '.', 'Cheapest: ' + how + ' = ' + $(best) + '.'], plan(14, 12, 'plain', { nodims: 1, door: 3, windows: 2, note: G + ' gallons needed' }));
   });
 
   /* trim */
@@ -192,7 +194,7 @@
     var T = r.i(34, 70), bl = r.p([8, 12, 16]); if (T % bl === 0) return null; var k = ceil(T / bl);
     return task('You need ' + T + ' ft of baseboard. It comes in ' + bl + '-ft boards. How many boards do you buy?', k + ' boards', T + ' ÷ ' + bl + ' = ' + n(T / bl) + ' → ' + k + ' boards. Leftover pieces cover the corners.',
       pickW(k + ' boards', [[Math.floor(T / bl) + ' boards', 'That leaves you ' + (T - Math.floor(T / bl) * bl) + ' ft short. Round up.'], [n(T / bl) + ' boards', 'You can only buy whole boards.'], [T * bl + ' boards', 'Divide the length by the board size.'], [(k + 2) + ' boards', 'Check: ' + k + ' boards = ' + k * bl + ' ft, already enough.']]),
-      [T + ' ÷ ' + bl + ' = ' + n(T / bl) + '.', 'Round up: ' + k + ' boards (' + k * bl + ' ft).'], plan(14, 12, 'wood', { door: 3, note: T + ' ft of trim needed' }));
+      [T + ' ÷ ' + bl + ' = ' + n(T / bl) + '.', 'Round up: ' + k + ' boards (' + k * bl + ' ft).'], plan(14, 12, 'wood', { nodims: 1, door: 3, note: T + ' ft of trim needed' }));
   });
   K('trim3', 'trim', function (r) {
     var L = r.i(10, 16), W = r.i(9, 14), T = 2 * (L + W) - 3, bl = 8, k = ceil(T / bl), p = r.p([9.48, 12.25, 14.98]), c = k * p;
@@ -233,7 +235,7 @@
     var yd = r.i(1, 6), extra = r.p([0, 9, 18]), V = yd * 27 + extra, Y = V / 27;
     return task('A garden project needs ' + V + ' cubic feet of mulch. A landscape yard sells it by the cubic yard. How many cubic yards is that? (1 cu yd = 27 cu ft)', n(Y, 2) + ' cu yd', V + ' ÷ 27 = ' + n(Y, 2) + '.',
       pickW(n(Y, 2) + ' cu yd', [[n(V / 9, 2) + ' cu yd', '9 sq ft make a square yard. For VOLUME it’s 27 cu ft per cubic yard.'], [n(V / 3, 2) + ' cu yd', 'A cubic yard is 3 × 3 × 3 = 27 cu ft, not 3.'], [V * 27 + ' cu yd', 'Yards are bigger than feet, so the number gets smaller: divide.'], [n(V / 12, 2) + ' cu yd', 'Use 27 cu ft per cu yd.']]),
-      ['1 cubic yard = 3 ft × 3 ft × 3 ft = 27 cu ft.', V + ' ÷ 27 = ' + n(Y, 2) + ' cu yd.'], bed(8, 4, 12));
+      ['1 cubic yard = 3 ft × 3 ft × 3 ft = 27 cu ft.', V + ' ÷ 27 = ' + n(Y, 2) + ' cu yd.'], bed(9, 3, 12, 'soil', { note: V + ' cubic feet of mulch' }));
   });
   K('soil3', 'soil', function (r) {
     var L = r.i(4, 10), W = r.p([2, 3, 4]), d = r.p([6, 9, 12]), V = L * W * d / 12, bag = r.p([1.5, 2]); if (Math.abs(V / bag - Math.round(V / bag)) < 1e-9) return null; var k = ceil(V / bag);
@@ -332,13 +334,13 @@
     var T = r.i(84, 124), k = ceil(T / 7.75); if (Math.abs(T / 7.75 - Math.round(T / 7.75)) < 1e-9) return null;
     return task('A staircase must climb ' + T + ' inches. Each step can rise at most 7¾ inches (7.75). What is the fewest number of steps (risers)?', k + ' steps', T + ' ÷ 7.75 = ' + n(T / 7.75) + '. Round UP so no step is too tall: ' + k + '.',
       pickW(k + ' steps', [[Math.floor(T / 7.75) + ' steps', 'Then each step would be ' + n(T / Math.floor(T / 7.75)) + ' in, taller than 7.75. Round up.'], [n(T / 7.75) + ' steps', 'You can’t build part of a step.'], [ceil(T / 12) + ' steps', 'Use the 7.75-inch limit, not 12 inches.'], [(k + 2) + ' steps', 'That works but isn’t the FEWEST: ' + k + ' steps are each ' + n(T / k) + ' in.']]),
-      [T + ' ÷ 7.75 = ' + n(T / 7.75) + '.', 'Round up: ' + k + ' steps.', 'Check: ' + T + ' ÷ ' + k + ' = ' + n(T / k) + ' in each, under 7.75 ✓'], stairs(T));
+      [T + ' ÷ 7.75 = ' + n(T / 7.75) + '.', 'Round up: ' + k + ' steps.', 'Check: ' + T + ' ÷ ' + k + ' = ' + n(T / k) + ' in each, under 7.75 ✓'], stairs(T, 0));
   });
   K('st2', 'stairs', function (r) {
     var k = r.i(12, 16), T = r.i(84, 124), h = T / k; if (h > 7.75 || h < 6) return null;
     return task('A staircase climbs ' + T + ' inches with ' + k + ' equal steps. How tall is each step, to the nearest hundredth of an inch?', n(h) + ' in', T + ' ÷ ' + k + ' = ' + n(h) + ' in.',
       pickW(n(h) + ' in', [[n(T / (k - 1)) + ' in', 'Divide by the number of steps (' + k + ').'], [n(k / T, 3) + ' in', 'Divide the total height BY the steps.'], ['7.75 in', '7.75 is the most allowed; these steps share ' + T + ' in equally.'], [n(T / (k + 1)) + ' in', 'Divide by ' + k + ', the number of risers.']]),
-      ['Equal steps: total ÷ number of steps.', T + ' ÷ ' + k + ' = ' + n(h) + ' in.'], stairs(T));
+      ['Equal steps: total ÷ number of steps.', T + ' ÷ ' + k + ' = ' + n(h) + ' in.'], stairs(T, k));
   });
 
   /* budget */

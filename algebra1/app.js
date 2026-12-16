@@ -299,7 +299,7 @@
     function go() { if (window.A1STUDIO) { page('<div id="lsbox"></div>', 'Level Up Studio'); window.A1STUDIO.mount(document.getElementById('lsbox'), { save: function (o) { spot.save(o); } }); } else page('<div class="card">Level Up Studio could not load. Check the internet and try again.</div>', 'Games'); }
     if (window.A1STUDIO) return go();
     app.innerHTML = '<div class="card">Loading Level Up Studio…</div>';
-    var sc = document.createElement('script'); sc.src = 'studio.js?v=1'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'studio.js?v=2'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
   }
   function gameOn(id) { return !window.ASLF || window.ASLF.show(id) !== false; }
   function gamesBox() {

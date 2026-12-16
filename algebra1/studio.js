@@ -1,5 +1,5 @@
 /* 🎮 Level Up Studio (Colleen 2026-12-14: student-interest math games; rules approved in dev/level-up-studio-plan.html).
-   Solo, Platformer genre first. Six jobs (one skill each), five tasks per job, numbers change every play.
+   Solo, Platformer genre first. Seven jobs (one skill each; Speedrun added 2026-12-15), five tasks per job, numbers change every play.
    Launch Day draws 3 events; job stars bound the result (all 3★ → never below 4★; nothing done → never above 3★).
    Loaded only when #/studio opens (app.js). Plain ES5. Everything is drawn in code: our own hero (Bit) and studio lead (Dev).
    window.A1STUDIO.mount(el, ctx)   ctx = { save(spot), voice: bool }
@@ -187,14 +187,15 @@
     };
   }
 
-  /* ---------- the six jobs ---------- */
+  /* ---------- the jobs ---------- */
   var JOBS = [
     { id: 'map', icon: '🗺️', name: 'Map Maker', skill: 'Coordinates and transformations', lesson: 'Geometry + Algebra 1', dev: 'Our level is a grid. Put things where they belong, or Bit falls.' },
     { id: 'jump', icon: '🦘', name: 'The Jump', skill: 'Quadratics: h(t) = −16t² + vt', lesson: '8.1–8.4', dev: 'Bit’s jump is a parabola. Get the physics right so the jumps feel fair.' },
     { id: 'xp', icon: '⭐', name: 'XP Curve', skill: 'Linear vs. exponential', lesson: '4.x and 6.4', dev: 'How much XP each level needs decides if the game feels fast or grindy.' },
     { id: 'loot', icon: '💎', name: 'Loot Drops', skill: 'Probability', lesson: 'Statistics', dev: 'Players love rare drops, but only if the chances are honest.' },
     { id: 'shop', icon: '🛒', name: 'The Shop', skill: 'Systems and inequalities', lesson: 'Units 3 and 5', dev: 'Price the shop so players can afford things and we still pay the bills.' },
-    { id: 'review', icon: '📊', name: 'Review Day', skill: 'Statistics: mean, median, range, best fit', lesson: 'Statistics', dev: 'Play-testers scored the game. Read the numbers like a pro.' }
+    { id: 'review', icon: '📊', name: 'Review Day', skill: 'Statistics: mean, median, range, best fit', lesson: 'Statistics', dev: 'Play-testers scored the game. Read the numbers like a pro.' },
+    { id: 'speed', icon: '⏱️', name: 'Speedrun', skill: 'Rates: d = rt, slope as speed', lesson: 'Units 1, 4, and 5', dev: 'Speedrunners race our levels for world records. Make sure the timer math is right.' }
   ];
   var KINDS = {};
   function K(id, job, gen) { KINDS[id] = { id: id, job: job, gen: gen }; }
@@ -450,6 +451,72 @@
     { id: 'price', job: 'shop', good: false, icon: '💸', t: '“The shop is too expensive” complaints', hi: 'Your prices are fair. The complaints fade fast.', lo: 'Players think the shop is a rip-off.' },
     { id: 'press', job: 'review', good: true, icon: '📰', t: 'A review site picks it up', hi: 'You read the play-test data well and fixed the right things first.', lo: 'The reviewer finds problems your play-testers already pointed out.' }
   ];
+  /* Speedrun (2026-12-15: the job Colleen okayed "for later"): rates, d = rt, slope as speed, catching up, splits */
+  function track(len, o) {      // a level drawn to scale: len tiles across 440 px; o.ghost = head start (tiles), o.label
+    o = o || {};
+    return function () {
+      var x0 = 40, W = 440, sc = W / len, gy = 190, step = len <= 60 ? 1 : len <= 150 ? 5 : 10;
+      var b = SKY + '<rect width="520" height="260" rx="10" fill="url(#lsSky)"/><rect x="0" y="' + gy + '" width="520" height="70" fill="#2f7a4f"/>';
+      for (var i = 0; i <= len; i += step) b += '<line x1="' + (x0 + i * sc) + '" y1="' + gy + '" x2="' + (x0 + i * sc) + '" y2="' + (gy + (i % (step * 5) ? 6 : 12)) + '" stroke="#bfe8cf" stroke-width="1.5"/>';
+      b += '<line x1="' + (x0 + W) + '" y1="' + (gy - 60) + '" x2="' + (x0 + W) + '" y2="' + gy + '" stroke="#eef0fa" stroke-width="3"/><path d="M' + (x0 + W) + ' ' + (gy - 60) + ' l26 9 l-26 9z" fill="#f2668b"/>';
+      if (o.ghost != null) b += '<g opacity=".45">' + bit(x0 + o.ghost * sc, gy, 1) + '</g>' + lbl(x0 + o.ghost * sc, gy - 46, 'ghost', 'middle', 12, '#d8dbf0');
+      b += bit(x0, gy, 1) + lbl(x0, gy - 46, 'Bit', 'middle', 12);
+      if (o.label) b += lbl(260, 30, o.label, 'middle', 15);
+      b += lbl(x0 + W / 2, gy + 40, o.lenLabel || len + ' tiles', 'middle', 14, '#ffe49a');
+      return svg(520, 260, b, 'A speedrun level ' + (o.lenLabel || len + ' tiles') + ' long' + (o.ghost != null ? ', with the record ghost ' + o.ghost + ' tiles ahead' : '') + '.');
+    };
+  }
+  function dtGraph(v, t1) {      // distance-time line through the origin with speed v, checkpoint at t1
+    return function () {
+      var tM = Math.ceil(t1 * 1.5), dM = v * tM, X = function (t) { return 70 + t / tM * 410; }, Y = function (d) { return 230 - d / dM * 190; };
+      var b = '<rect width="520" height="270" rx="10" fill="#171a36"/><g stroke="#2e3366">';
+      for (var i = 1; i <= 5; i++) b += '<line x1="70" x2="480" y1="' + Y(dM * i / 5) + '" y2="' + Y(dM * i / 5) + '"/>';
+      b += '</g><line x1="70" y1="230" x2="485" y2="230" stroke="#eef0fa" stroke-width="2"/><line x1="70" y1="235" x2="70" y2="35" stroke="#eef0fa" stroke-width="2"/>';
+      b += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(tM) + '" y2="' + Y(dM) + '" stroke="#4ab0f5" stroke-width="4"/><circle cx="' + X(t1) + '" cy="' + Y(v * t1) + '" r="7" fill="#f5c537"/>';
+      b += '<line x1="' + X(t1) + '" y1="' + Y(v * t1) + '" x2="' + X(t1) + '" y2="230" stroke="#f5c537" stroke-dasharray="4 4"/><line x1="70" y1="' + Y(v * t1) + '" x2="' + X(t1) + '" y2="' + Y(v * t1) + '" stroke="#f5c537" stroke-dasharray="4 4"/>';
+      b += lbl(X(t1), 250, t1 + ' s', 'middle', 13, '#ffe49a') + lbl(62, Y(v * t1) + 5, String(v * t1), 'end', 13, '#ffe49a') + lbl(480, 262, 'time (seconds)', 'end', 12, '#b4b9d6') + lbl(78, 28, 'distance (tiles)', 'start', 12, '#b4b9d6') + lbl(X(t1) + 10, Y(v * t1) - 10, 'checkpoint', 'start', 13);
+      return svg(520, 270, b, 'A distance-time graph: a straight line from the origin through the checkpoint at ' + t1 + ' seconds and ' + v * t1 + ' tiles.');
+    };
+  }
+  function splits(rows, alt) {
+    return function () {
+      var b = '<rect width="520" height="' + (70 + rows.length * 34) + '" rx="10" fill="#0d0f24"/>' + lbl(260, 36, '⏱ SPLITS', 'middle', 16, '#3ecf8e');
+      rows.forEach(function (rw, i) { b += lbl(130, 72 + i * 34, rw[0], 'start', 16, '#eef0fa') + lbl(390, 72 + i * 34, rw[1], 'end', 16, rw[2] || '#3ecf8e'); });
+      return svg(520, 70 + rows.length * 34, b, alt);
+    };
+  }
+  K('v1', 'speed', function (r) {
+    var v = r.p([4, 5, 6, 8, 10]), t = r.i(8, 30), d = v * t;
+    return task('Bit runs ' + v + ' tiles per second. The level is ' + d + ' tiles long. How many seconds does a full run take?', { t: t + ' s' }, 'time = distance ÷ speed = ' + d + ' ÷ ' + v + ' = ' + t + ' s.',
+      pickW(t + ' s', [[d * v + ' s', 'Time = distance ÷ speed. Multiplying gives a much bigger number than makes sense.'], [n(v / d) + ' s', 'That is speed ÷ distance. Flip it: distance ÷ speed.'], [(d - v) + ' s', 'Subtracting doesn’t find time. Divide distance by speed.'], [(t + v) + ' s', d + ' ÷ ' + v + ' = ' + t + '.']]),
+      ['d = rt, so t = d ÷ r.', 't = ' + d + ' ÷ ' + v + '.', 't = ' + t + ' seconds.'], track(d, { label: 'Speed: ' + v + ' tiles per second' }));
+  });
+  K('v2', 'speed', function (r) {
+    var v = r.i(3, 12), t = r.i(10, 40), d = v * t; if (v === t) return null;
+    return task('The world record run clears a ' + d + '-tile level in ' + t + ' seconds. What was the runner’s average speed?', { t: v + ' tiles/s' }, 'speed = distance ÷ time = ' + d + ' ÷ ' + t + ' = ' + v + ' tiles per second.',
+      pickW(v + ' tiles/s', [[n(t / d) + ' tiles/s', 'That is time ÷ distance (seconds per tile). Speed is distance ÷ time.'], [d * t + ' tiles/s', 'Divide, don’t multiply: r = d ÷ t.'], [Math.abs(d - t) + ' tiles/s', 'Subtracting doesn’t give a rate. Divide.'], [v * 2 + ' tiles/s', d + ' ÷ ' + t + ' = ' + v + '.']]),
+      ['d = rt, so r = d ÷ t.', 'r = ' + d + ' ÷ ' + t + '.', 'r = ' + v + ' tiles per second.'], track(d, { label: 'Record: ' + t + ' seconds' }));
+  });
+  K('v3', 'speed', function (r) {
+    var v = r.i(3, 9), t1 = r.i(4, 12), d1 = v * t1; if (v === t1) return null;
+    return task('The graph shows Bit’s run: distance in tiles against time in seconds. Bit reaches the checkpoint at ' + t1 + ' seconds and ' + d1 + ' tiles. What is the slope, which is Bit’s speed?', { t: v + ' tiles/s' }, 'slope = rise ÷ run = ' + d1 + ' tiles ÷ ' + t1 + ' s = ' + v + ' tiles per second.',
+      pickW(v + ' tiles/s', [[n(t1 / d1) + ' tiles/s', 'That is run ÷ rise. Slope is rise (distance) ÷ run (time).'], [d1 + ' tiles/s', 'That is the distance at the checkpoint, not the speed.'], [(d1 - t1) + ' tiles/s', 'Slope divides: rise ÷ run.'], [(v + 1) + ' tiles/s', d1 + ' ÷ ' + t1 + ' = ' + v + '.']]),
+      ['The line starts at (0, 0).', 'Rise = ' + d1 + ' tiles, run = ' + t1 + ' s.', 'Slope = ' + d1 + ' ÷ ' + t1 + ' = ' + v + ': the speed in tiles per second.'], dtGraph(v, t1));
+  });
+  K('v4', 'speed', function (r) {
+    var b = r.i(4, 9), g = r.i(1, 4), a = b + g, t = r.i(3, 15), h = g * t;
+    return task('The ghost of the record run starts ' + h + ' tiles ahead and runs ' + b + ' tiles per second. Bit runs ' + a + ' tiles per second. After how many seconds does Bit catch the ghost?', { t: t + ' s' }, 'Bit gains ' + a + ' − ' + b + ' = ' + g + ' tile' + (g > 1 ? 's' : '') + ' per second. ' + h + ' ÷ ' + g + ' = ' + t + ' s.',
+      pickW(t + ' s', [[n(h / a) + ' s', 'That treats the ghost as standing still. It keeps running, so Bit only gains ' + g + ' per second.'], [n(h / (a + b)) + ' s', 'Add speeds only when two runners move toward each other. Here Bit chases the ghost.'], [n(h / b) + ' s', 'Use how fast Bit GAINS: ' + a + ' − ' + b + ' = ' + g + '.'], [(t + 2) + ' s', h + ' ÷ ' + g + ' = ' + t + '.']]),
+      ['Bit: d = ' + a + 't. Ghost: d = ' + h + ' + ' + b + 't.', 'Set equal: ' + a + 't = ' + h + ' + ' + b + 't.', g + 't = ' + h + ', so t = ' + t + ' s.', 'Check: ' + a + ' × ' + t + ' = ' + a * t + ' and ' + h + ' + ' + b + ' × ' + t + ' = ' + (h + b * t) + ' ✓'], track(Math.ceil(a * t * 1.25), { ghost: h, label: 'Ghost: ' + b + ' tiles/s · Bit: ' + a + ' tiles/s' }));
+  });
+  K('v5', 'speed', function (r) {
+    var s1 = r.i(150, 260), s2 = r.i(150, 260), s3 = r.i(120, 260), R0 = s1 + s2 + s3, X = s3 / 10, f = function (x) { return n(x / 10) + ' s'; };
+    return task('The world record for all three levels is ' + f(R0) + '. Your splits so far: Level 1 took ' + f(s1) + ' and Level 2 took ' + f(s2) + '. How fast must Level 3 be to BEAT the record?', { t: 'less than ' + n(X) + ' s' }, f(R0) + ' − ' + f(s1) + ' − ' + f(s2) + ' = ' + n(X) + ' s. Beat means strictly faster: t < ' + n(X) + '.',
+      pickW('less than ' + n(X) + ' s', [['more than ' + n(X) + ' s', 'More time makes the run SLOWER. To beat a record, the time must be less.'], ['less than ' + n((R0 - s1) / 10) + ' s', 'Subtract BOTH splits, not just Level 1.'], ['less than ' + n(Math.round(R0 / 3) / 10) + ' s', 'Equal thirds ignores your real splits.'], ['exactly ' + n(X) + ' s', 'Exactly that ties the record. Beating it needs less.']]),
+      ['Let t = Level 3 time.', n(s1 / 10) + ' + ' + n(s2 / 10) + ' + t < ' + n(R0 / 10) + '.', n((s1 + s2) / 10) + ' + t < ' + n(R0 / 10) + '.', 't < ' + n(X) + ' seconds.'],
+      splits([['Level 1', f(s1)], ['Level 2', f(s2)], ['Level 3', '?', '#f5c537'], ['World record', f(R0), '#f2668b']], 'Speedrun splits: Level 1 ' + f(s1) + ', Level 2 ' + f(s2) + ', Level 3 unknown, world record ' + f(R0) + '.'));
+  });
+
   function launch(stars, seed) {      // stars: {jobId: 0..3}
     var r = R(seed), Q = 0; JOBS.forEach(function (j) { Q += stars[j.id] || 0; }); Q /= JOBS.length;
     var ev = r.sh(EVENTS).slice(0, 3), luck = 0;
@@ -499,13 +566,13 @@
     function saveSpot(where) { if (ctx.save) ctx.save({ href: '#/studio', label: 'Level Up Studio', where: where, u: 1 }); }
 
     function studio() {
-      saveSpot(gameName() + ' · ' + totalStars() + ' of 18 stars');
+      saveSpot(gameName() + ' · ' + totalStars() + ' of ' + JOBS.length * 3 + ' stars');
       var canLaunch = jobsWithStar() >= 4, last = st.launches[st.launches.length - 1];
       var h = '<div class="ls-wrap"><div class="k-bar"><a class="k-btn k-tertiary" href="#/">← All Units</a><span class="k-name"><b>Level Up Studio</b> · Platformer</span></div>' +
         '<h2>🎮 Level Up Studio</h2><div class="ls-dev">' + DEVSVG + '<div class="ls-bub"><b>Dev, your studio lead:</b> ' + (st.name ? 'Welcome back! ' + (canLaunch ? 'We have enough to launch. Or polish a job first: more stars, better launch.' : 'Finish at least 4 jobs with a star each, then we launch.') : 'Welcome to the team! First, name our game. Then each job below is one part of building it.') + '</div></div>';
       h += '<div class="card ls-name"><div class="label">Your game</div><div class="ls-top"><label>Name: <select id="lsA" aria-label="First word">' + ADJ.map(function (a, i) { return '<option value="' + i + '"' + (st.name && st.name[0] === i ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>' +
         '<select id="lsB" aria-label="Second word">' + NOUN.map(function (a, i) { return '<option value="' + i + '"' + (st.name && st.name[1] === i ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select>' +
-        '<span class="ls-meter" role="img" aria-label="Quality: ' + totalStars() + ' of 18 stars"><i style="width:' + Math.round(totalStars() / 18 * 100) + '%"></i></span><b>Quality ' + totalStars() + ' / 18 ★</b></div>' +
+        '<span class="ls-meter" role="img" aria-label="Quality: ' + totalStars() + ' of ' + JOBS.length * 3 + ' stars"><i style="width:' + Math.round(totalStars() / (JOBS.length * 3) * 100) + '%"></i></span><b>Quality ' + totalStars() + ' / ' + JOBS.length * 3 + ' ★</b></div>' +
         (last ? '<p class="mute" style="margin:8px 0 0">Last launch (Version ' + last.ver + '): ' + bigStars(last.rating) + ' · review score ' + last.score + '/100</p>' : '') + '</div>';
       h += '<div class="label sec">Jobs</div><div class="ls-jobs">' + JOBS.map(function (j) {
         var cur = st.cur && st.cur.job === j.id;
@@ -567,7 +634,7 @@
     function results(J) {
       var c = st.cur, k = c.right >= 5 ? 3 : c.right === 4 ? 2 : c.right === 3 ? 1 : 0, old = st.stars[J.id] || 0;
       if (k > old) st.stars[J.id] = k; st.cur = null; store(st);
-      saveSpot(gameName() + ' · ' + totalStars() + ' of 18 stars');
+      saveSpot(gameName() + ' · ' + totalStars() + ' of ' + JOBS.length * 3 + ' stars');
       var canLaunch = jobsWithStar() >= 4;
       el.innerHTML = '<div class="ls-wrap"><div class="k-bar"><a class="k-btn k-tertiary" href="#/studio">← Studio</a><span class="k-name">Level Up Studio · <b>' + J.name + '</b></span></div>' +
         '<div class="card k-results"><p class="k-score">' + c.right + ' of 5 right · ' + starHTML(k) + '</p><p class="k-sub">' + (k > old ? 'New best for ' + J.name + '!' : old ? 'Your best is still ' + old + ' ★.' : '') + ' ' + (k === 3 ? 'Dev: “That’s launch-ready work.”' : k ? 'Dev: “Good progress. Replay it to polish.”' : 'Dev: “Let’s try that job again. Read the steps on the ones you missed.”') + '</p></div>' +
