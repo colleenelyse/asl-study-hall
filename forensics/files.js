@@ -14,6 +14,7 @@
     { id: 'h8', g: 'case', name: 'The Unsolved Case', blurb: 'Not every case gets solved. Show what the evidence can and cannot say.', tag: 'Challenge', img: 'workshop' },
     { id: 'board', g: 'case', name: 'Evidence Board', blurb: 'Link each claim to its evidence for two cases, then write the reports.', tag: 'After the Museum and Unsolved cases' },
     { id: 'mystery', g: 'case', name: 'Mystery Case Files', blurb: 'Twelve different cases. Play again for new evidence.', tag: 'Play again' },
+    { id: 'scene', g: 'lab', name: 'Scene Search and Sketch', blurb: 'Search a grid, measure from fixed points, and sketch where the evidence was.', img: 'classroom' },
     { id: 'camera', g: 'lab', name: 'Evidence Camera', blurb: 'Line up the camera, add the scale, and measure the evidence.' },
     { id: 'custody', g: 'lab', name: 'Collect, Seal, Transfer', blurb: 'Keep the chain of custody unbroken from the scene to the lab.' },
     { id: 'transfer', g: 'lab', name: 'Evidence Transfer', blurb: 'See how traces move between gloves, tools, and evidence.' },

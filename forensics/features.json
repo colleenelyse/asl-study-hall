@@ -736,6 +736,16 @@
    ]
   },
   {
+   "id": "file.scene",
+   "name": "Scene Search and Sketch (case file)",
+   "short": "Scene Search and Sketch",
+   "kind": "activity",
+   "added": "2026-12-16",
+   "match": [
+    "file/scene"
+   ]
+  },
+  {
    "id": "file.camera",
    "name": "Evidence Camera (case file)",
    "short": "Evidence Camera",
