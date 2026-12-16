@@ -3,7 +3,7 @@
    Controls: Play/Pause, Back/Next stage, a slider, stage buttons, speed. Untimed. Plain-words description for every stage. */
 (function () {
   'use strict';
-  var PINK = '#ff8fb1', BLUE = '#7fb7ff', COLB = { A: '#3ecf8e', T: '#f2668b', C: '#4ab0f5', G: '#f5c537' };
+  var PINK = '#ff8fb1', BLUE = '#7fb7ff', COLB = { A: '#3ecf8e', T: '#f2668b', C: '#4ab0f5', G: '#f5c537', U: '#f5923a' };
   var CELLF = '#3a3f63', CELLS = '#8d96c4', NUCF = '#4b4f7d';
 
   /* ---------- engine ---------- */
@@ -43,6 +43,7 @@
     ids.filter(function (e) { return e.type === 'cell'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.cx) + '" cy="' + n(s.cy) + '" rx="' + n(s.rx) + '" ry="' + n(s.ry) + '" fill="none" stroke="' + CELLS + '" stroke-width="4" opacity="' + n(s.op) + '"/>'; });
     ids.filter(function (e) { return e.type === 'cell'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.cx) + '" cy="' + n(s.cy) + '" rx="' + n(s.rx) + '" ry="' + n(s.ry) + '" fill="' + CELLF + '" opacity="' + n(s.op) + '"/>'; });
     ids.filter(function (e) { return e.type === 'nuc'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.cx) + '" cy="' + n(s.cy) + '" rx="' + n(s.rx) + '" ry="' + n(s.ry) + '" fill="' + NUCF + '" stroke="#b9c0e8" stroke-width="1.5" stroke-dasharray="' + (s.op < 0.9 ? '4 3' : '0') + '" opacity="' + n(s.op) + '"/>'; });
+    ids.filter(function (e) { return e.type === 'ribo'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.x) + '" cy="190" rx="80" ry="48" fill="#c9a7ff" fill-opacity="0.28" stroke="#c9a7ff" stroke-width="2" opacity="' + n(s.op) + '"/><text x="' + n(s.x) + '" y="231" text-anchor="middle" font-size="10" fill="#e6d6ff" opacity="' + n(s.op) + '">ribosome</text>'; });
     ids.filter(function (e) { return e.type === 'link'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) { var a = S[e.a], b = S[e.b]; out += '<line x1="' + n(a.x) + '" y1="' + n(a.y) + '" x2="' + n(b.x) + '" y2="' + n(b.y) + '" stroke="' + (e.col || '#b9c0e8') + '" stroke-width="' + (e.sw || 1.2) + '" opacity="' + n(s.op * (e.mx || 0.6)) + '"/>'; } });
     ids.filter(function (e) { return e.type === 'chr'; }).forEach(function (e) {
       var s = S[e.id]; if (s.op < 0.01) return;
@@ -52,8 +53,10 @@
     });
     ids.filter(function (e) { return e.type === 'bead'; }).forEach(function (e) {
       var s = S[e.id]; if (s.op < 0.01) return;
-      out += '<g opacity="' + n(s.op) + '"><circle cx="' + n(s.x) + '" cy="' + n(s.y) + '" r="' + (e.r || 11) + '" fill="' + COLB[e.ch] + '" stroke="' + (s.ring > 0.5 ? '#fff' : '#12142a') + '" stroke-width="' + (s.ring > 0.5 ? 3 : 1.5) + '"/><text x="' + n(s.x) + '" y="' + n(s.y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#12142a">' + e.ch + '</text></g>';
+      out += '<g opacity="' + n(s.op) + '"><circle cx="' + n(s.x) + '" cy="' + n(s.y) + '" r="' + (e.r || 11) + '" fill="' + COLB[e.ch] + '" stroke="' + (s.ring > 0.5 ? '#fff' : '#12142a') + '" stroke-width="' + (s.ring > 0.5 ? 3 : 1.5) + '"/><text x="' + n(s.x) + '" y="' + n(s.y + ((e.r || 11) > 9 ? 4.5 : 3.5)) + '" text-anchor="middle" font-size="' + ((e.r || 11) > 9 ? 13 : 10) + '" font-weight="800" fill="#12142a">' + e.ch + '</text></g>';
     });
+    ids.filter(function (e) { return e.type === 'trna'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<g opacity="' + n(s.op) + '"><line x1="' + n(s.x) + '" y1="' + n(s.y - 11) + '" x2="' + n(s.x) + '" y2="' + n(s.y - 18) + '" stroke="#7fe0d0" stroke-width="3"/><rect x="' + n(s.x - 18) + '" y="' + n(s.y - 11) + '" width="36" height="22" rx="7" fill="#2f6f6f" stroke="#7fe0d0" stroke-width="2"/><text x="' + n(s.x) + '" y="' + n(s.y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#e8fffb">' + e.anti + '</text></g>'; });
+    ids.filter(function (e) { return e.type === 'aa'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<g opacity="' + n(s.op) + '"><circle cx="' + n(s.x) + '" cy="' + n(s.y) + '" r="12" fill="' + e.col + '" stroke="#12142a" stroke-width="1.5"/><text x="' + n(s.x) + '" y="' + n(s.y + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#12142a">' + e.lab + '</text></g>'; });
     ids.filter(function (e) { return e.type === 'dot'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<circle cx="' + n(s.x) + '" cy="' + n(s.y) + '" r="' + (e.r || 4) + '" fill="' + (e.col || '#ffd36e') + '" opacity="' + n(s.op) + '"/>'; });
     ids.filter(function (e) { return e.type === 'text'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<text x="' + n(s.x) + '" y="' + n(s.y) + '" text-anchor="' + (e.anchor || 'middle') + '" font-size="' + (e.size || 13) + '" font-weight="700" fill="' + (e.col || '#e8f0f6') + '" opacity="' + n(s.op) + '">' + e.txt + '</text>'; });
     return out;
@@ -219,8 +222,68 @@
     return { id: 'replication', title: 'DNA replication', blurb: 'How one DNA molecule becomes two identical ones before a cell divides.', ents: ents, stages: stages, note: 'Simplified. Real replication builds the new strands in one direction at a time and has more enzymes. Only eight base pairs are shown.' };
   }
 
+  /* ---------- protein synthesis: transcription then translation ---------- */
+  function protein() {
+    var ents = [], st = [], K = 8, i, k;
+    for (k = 0; k < K; k++) st.push({});
+    function S(k, id, o) { var q = st[k][id] || (st[k][id] = {}), p; for (p in o) q[p] = o[p]; }
+    var X = function (i) { return 22 + 24 * i; }, CX = function (c) { return X(3 * c + 1); };
+    var code = 'ATGGCTAAACGGTAA', tmpl = 'TACCGATTTGCCATT', mrna = 'AUGGCUAAACGGUAA';
+    ents.push({ id: 'cell', type: 'cell', init: { cx: 200, cy: 128, rx: 196, ry: 122, op: 1 } });
+    ents.push({ id: 'nuc', type: 'nuc', init: { cx: 200, cy: 72, rx: 190, ry: 60, op: 1 } });
+    ents.push({ id: 'tNuc', type: 'text', txt: 'Nucleus', size: 11, col: '#9aa5d8', init: { x: 200, y: 24, op: 1 } });
+    ents.push({ id: 'tCyt', type: 'text', txt: 'Cytoplasm', size: 11, col: '#9aa5d8', anchor: 'end', init: { x: 390, y: 247, op: 1 } });
+    var labs = [[1, 'RNA polymerase builds the mRNA'], [2, 'mRNA leaves through the nuclear pore'], [3, 'Start codon AUG: first amino acid is Met'], [4, 'A bond joins the amino acids'], [5, 'The chain gets longer'], [6, 'UAA is a stop codon'], [7, 'Finished protein released']];
+    labs.forEach(function (l) { ents.push({ id: 'lab' + l[0], type: 'text', txt: l[1], size: 12, col: '#ffd36e', init: { x: 200, y: l[0] === 1 ? 134 : (l[0] === 2 ? 165 : 108), op: 0 } }); S(l[0], 'lab' + l[0], { op: 1 }); if (l[0] < 7) S(l[0] + 1, 'lab' + l[0], { op: 0 }); });
+    for (i = 0; i < 15; i++) {
+      ents.push({ id: 'dc' + i, type: 'bead', r: 8, ch: code[i], init: { x: X(i), y: 50, op: 1, ring: 0 } });
+      ents.push({ id: 'dt' + i, type: 'bead', r: 8, ch: tmpl[i], init: { x: X(i), y: 78, op: 1, ring: 0 } });
+      ents.push({ id: 'm' + i, type: 'bead', r: 8, ch: mrna[i], init: { x: X(i), y: 108, op: 0, ring: 0 } });
+      ents.push({ id: 'dr' + i, type: 'link', a: 'dc' + i, b: 'dt' + i, sw: 3, col: '#e8f0f6', mx: 0.55, init: { op: 1 } });
+      ents.push({ id: 'mr' + i, type: 'link', a: 'dt' + i, b: 'm' + i, sw: 3, col: '#e8f0f6', mx: 0.55, init: { op: 0 } });
+      S(1, 'dc' + i, { y: 36 }); S(1, 'dt' + i, { y: 72 }); S(2, 'dc' + i, { y: 50 }); S(2, 'dt' + i, { y: 78 });
+      S(1, 'dr' + i, { op: 0 }); S(2, 'dr' + i, { op: 1 });
+      S(1, 'm' + i, { op: 1 }); S(2, 'm' + i, { y: 200 });
+      S(1, 'mr' + i, { op: 1 }); S(2, 'mr' + i, { op: 0 });
+      if (i < 14) {
+        ['dc', 'dt', 'm'].forEach(function (p) { ents.push({ id: 'b' + p + i, type: 'link', a: p + i, b: p + (i + 1), sw: 4, col: '#8d96c4', mx: 0.55, init: { op: p === 'm' ? 0 : 1 } }); });
+        S(1, 'bm' + i, { op: 1 });
+      }
+    }
+    // ribosome + tRNAs + amino acids
+    ents.push({ id: 'ribo', type: 'ribo', init: { x: (CX(0) + CX(1)) / 2, op: 0 } });
+    var rx = [(CX(0) + CX(1)) / 2, (CX(1) + CX(2)) / 2, (CX(2) + CX(3)) / 2, (CX(3) + CX(4)) / 2];
+    S(3, 'ribo', { x: rx[0], op: 1 }); S(4, 'ribo', { x: rx[1] }); S(5, 'ribo', { x: rx[2] }); S(6, 'ribo', { x: rx[3] }); S(7, 'ribo', { op: 0 });
+    var aas = [['Met', '#ffb84d', 'UAC'], ['Ala', '#8ee08e', 'CGA'], ['Lys', '#9ad0ff', 'UUU'], ['Arg', '#e6a1ff', 'GCC']];
+    aas.forEach(function (a, c) {
+      var arrive = c === 0 ? 3 : c + 2, leave = c + 4;
+      ents.push({ id: 'aa' + c, type: 'aa', lab: a[0], col: a[1], init: { x: CX(c), y: 90, op: 0 } });
+      ents.push({ id: 'tr' + c, type: 'trna', anti: a[2], init: { x: CX(c), y: 112, op: 0 } });
+      S(arrive, 'aa' + c, { y: 140, op: 1 }); S(arrive, 'tr' + c, { y: 168, op: 1 });
+      if (c === 0) { S(3, 'aa0', { y: 140, op: 1 }); }
+      S(leave, 'tr' + c, { y: 112, op: 0 });
+    });
+    // chain links (peptide bonds)
+    for (i = 0; i < 3; i++) { ents.push({ id: 'ch' + i, type: 'link', a: 'aa' + i, b: 'aa' + (i + 1), sw: 5, col: '#ffffff', mx: 1, init: { op: 0 } }); S(i + 4, 'ch' + i, { op: 1 }); }
+    // finished protein floats free and folds a little
+    var fold = [[150, 156], [180, 140], [212, 156], [242, 140]];
+    for (i = 0; i < 4; i++) S(7, 'aa' + i, { x: fold[i][0], y: fold[i][1] });
+    var stages = [
+      { name: 'The gene (DNA)', desc: 'A gene is a stretch of DNA in the nucleus. The DNA cannot leave the nucleus, so the cell copies the gene into a message made of RNA. This gene is 15 bases long, which is five groups of three.', alt: 'Inside the nucleus there are two rows of colored beads joined in pairs: the top row reads A T G G C T A A A C G G T A A and the bottom row is its matching partner strand.', chr: 'Template strand: TAC CGA TTT GCC ATT', cells: 'Where: nucleus' },
+      { name: 'Transcription', desc: 'The enzyme RNA polymerase opens the gene and builds a strand of mRNA that matches one DNA strand, the template. The pairing rules are the same, except RNA uses U (uracil) instead of T. So A in the template pairs with U in the mRNA.', alt: 'The two DNA strands have moved apart. A new row of beads, the mRNA, sits under the lower DNA strand: A U G G C U A A A C G G U A A. Each bead matches the DNA bead above it.', chr: 'mRNA: AUG GCU AAA CGG UAA', cells: 'Where: nucleus' },
+      { name: 'mRNA leaves the nucleus', desc: 'The DNA zips back up. The mRNA is a small, portable copy of the gene. It leaves the nucleus through a pore and travels into the cytoplasm.', alt: 'The DNA rows are joined again inside the nucleus. The row of mRNA beads has moved down into the cytoplasm below the nucleus.', chr: 'mRNA is a copy of the gene', cells: 'Where: nucleus to cytoplasm' },
+      { name: 'Translation begins', desc: 'A ribosome grabs the mRNA and reads it three bases at a time. Each group of three is a codon. The first codon, AUG, is the start codon. A tRNA with the matching anticodon UAC brings the amino acid Met. A second tRNA arrives for the next codon, GCU: its amino acid is Ala.', alt: 'A purple oval, the ribosome, sits over the first six bases of the mRNA. Two small tRNA molecules sit in it, labeled UAC and CGA, each holding an amino acid circle, Met and Ala.', chr: 'Codon AUG = Met, codon GCU = Ala', cells: 'Where: ribosome in the cytoplasm' },
+      { name: 'Joining amino acids', desc: 'The ribosome joins Met and Ala with a bond and slides one codon along. The first tRNA lets go and leaves. The next codon, AAA, is matched by a tRNA with anticodon UUU, which brings Lys.', alt: 'The ribosome has moved one codon to the right. Met and Ala are now joined by a white bond. The first tRNA is gone and a new tRNA labeled UUU holding Lys has arrived.', chr: 'Codon AAA = Lys', cells: 'Where: ribosome' },
+      { name: 'The chain grows', desc: 'The same steps repeat. Each new amino acid is added to the end of the chain. The next codon, CGG, brings Arg on a tRNA with anticodon GCC. The order of the codons decides the order of the amino acids.', alt: 'The ribosome has moved another codon. Met, Ala and Lys are joined in a chain. A tRNA labeled GCC holding Arg has arrived.', chr: 'Codon CGG = Arg', cells: 'Where: ribosome' },
+      { name: 'Stop codon', desc: 'The ribosome reaches the codon UAA. It is a stop codon, and no tRNA matches it. Instead the ribosome gets the signal that the protein is finished. The chain is now Met, Ala, Lys, Arg.', alt: 'The ribosome sits over the last two codons. Four amino acids Met, Ala, Lys and Arg are joined in a chain. No tRNA is at the last codon, UAA.', chr: 'Codon UAA = stop', cells: 'Where: ribosome' },
+      { name: 'Protein released', desc: 'The chain of amino acids is released and folds into its 3D shape. That makes a protein. Real proteins are hundreds of amino acids long. The same mRNA can be read again by another ribosome.', alt: 'The ribosome has gone. The four amino acids, Met, Ala, Lys and Arg, float together as a short folded chain above the mRNA.', chr: 'Protein: Met-Ala-Lys-Arg', cells: 'Where: cytoplasm' }
+    ];
+    stages.forEach(function (s, k) { s.s = st[k]; });
+    return { id: 'protein', title: 'Protein synthesis', blurb: 'How a gene in DNA becomes a protein: transcription in the nucleus, then translation at a ribosome.', ents: ents, stages: stages, note: 'Simplified: a 5-codon gene, and the whole gene is shown open at once. Real genes are thousands of bases long, and real ribosomes hold more than two tRNAs.' };
+  }
+
   var PROCS = null;
-  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication())]; return PROCS; }
+  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication()), build(protein())]; return PROCS; }
 
   /* ---------- page ---------- */
   var cur = { p: 0, u: 0, play: false, speed: 1, raf: 0, last: 0, snapT: 0, done: {} };
@@ -228,7 +291,7 @@
     var esc = ctx.esc, setMain = ctx.setMain, P = procs()[cur.p], reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     cancelAnimationFrame(cur.raf); cur.play = false;
     function stageIndex() { return Math.min(P.K - 1, Math.round(cur.u)); }
-    setMain(ctx.pageHead('Learn', 'Animated Processes', 'Watch how cells divide and how DNA is copied. Press Play, or step through one stage at a time. Untimed, and every stage has a description.') +
+    setMain(ctx.pageHead('Learn', 'Animated Processes', 'Watch how cells divide, how DNA is copied and how a gene becomes a protein. Press Play, or step through one stage at a time. Untimed, and every stage has a description.') +
       '<div class="tabs" role="tablist">' + procs().map(function (q, i) { return '<button role="tab" class="' + (i === cur.p ? 'active' : '') + '" aria-selected="' + (i === cur.p) + '" data-p="' + i + '">' + esc(q.title) + '</button>'; }).join('') + '</div>' +
       '<section class="card"><p class="small muted">' + esc(P.blurb) + '</p>' +
       '<svg id="an-svg" viewBox="0 0 400 260" role="img" aria-labelledby="an-alt" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;background:#12142a;border-radius:12px"></svg>' +
