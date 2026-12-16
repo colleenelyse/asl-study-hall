@@ -1,0 +1,661 @@
+<!doctype html><html lang="en"><head>
+<!-- 2026-12-16: from Colleen's ChatGPT lab 09, checked and fitted to asl.cool/apgov. Opens inside #lab/federalism (labs.js). -->
+<script>if(window.parent===window)location.replace("../#lab/federalism");</script>
+<link rel="icon" type="image/png" href="../../img/logo-512.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Federalism Challenge | AP Gov</title><style>
+:root{--bg:#14162e;--surface:#1c203d;--panel:#222746;--line:#38415e;--text:#f5f5fb;--muted:#b5bdd8;--blue:#4ab0f5;--teal:#5ee0e0;--gold:#f5c537;--pink:#f2668b;--green:#3ecf8e;--purple:#a685f2;--orange:#ff9f43}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1d284b 0,#14162e 50%);color:var(--text);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1160px;margin:auto;padding:28px 20px 60px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,4.5vw,2.75rem);line-height:1.12;letter-spacing:-.04em}h2{font-size:1.3rem;letter-spacing:-.02em}h3{font-size:1rem}button,select,input{font:inherit}button,select{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}button:hover,select:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button.primary{background:var(--teal);color:#12243a;border-color:var(--teal);font-weight:750}button.secondary{background:transparent}button[disabled]{cursor:default;opacity:.6}button[aria-selected="true"]{border-color:var(--teal);background:#263e53;color:#a3f7f1}a{color:var(--teal)}.muted{color:var(--muted)}.small{font-size:.88rem}.eyebrow{color:var(--teal);font-weight:750;font-size:.77rem;text-transform:uppercase;letter-spacing:.12em}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}.top p{margin-top:10px;max-width:700px}.badge{border:1px solid #3f526b;background:#202f49;color:var(--teal);padding:8px 12px;border-radius:99px;font-weight:700;white-space:nowrap;font-size:.86rem}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.nav button{flex:1;min-width:140px}.banner{display:flex;gap:12px;align-items:flex-start;background:#212644;border:1px solid var(--line);border-left:3px solid var(--teal);padding:14px 16px;border-radius:11px;margin:16px 0}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0;box-shadow:0 12px 32px #080c2020}.stack{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.stat{padding:12px 14px;background:#1e2442;border:1px solid var(--line);border-radius:12px;min-width:0}.stat span{display:block}.caption{color:var(--muted);font-size:.8rem}.big{font-size:clamp(1.1rem,2.7vw,1.55rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.positive{color:var(--green)}.negative{color:var(--pink)}.neutral{color:var(--gold)}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-weight:700}.field select{width:100%}.section{padding:14px 0;border-bottom:1px solid var(--line)}.section:last-child{border:0;padding-bottom:0}.section h3{margin-bottom:6px}.policy{padding:12px 0;border-bottom:1px solid #333d59}.policy:last-child{border:0}.policy .labelrow{display:flex;align-items:start;justify-content:space-between;gap:8px}.policy .amount{color:var(--text);font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}.sliderline{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-top:8px}.sliderline button{padding:0;height:44px;font-weight:bold;font-size:1.25rem}.sliderline input{width:100%;accent-color:var(--teal);cursor:pointer}.range-labels{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}.note{border-radius:9px;background:#252d4c;padding:10px 12px;margin-top:8px}.note strong{color:var(--gold)}.grouphead{display:flex;justify-content:space-between;align-items:center;gap:10px}.grouphead h3{margin:0}.barlabel{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;font-size:.9rem}.bar{height:24px;border-radius:8px;background:#28334e;overflow:hidden;display:flex;margin-top:5px}.seg{min-width:0;height:100%;transition:width .16s}.barlegend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.82rem;margin-top:10px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}.compare{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#171d35}.compare p+p{margin-top:6px}.projection{display:grid;gap:7px;margin-top:14px}.projrow{display:grid;grid-template-columns:68px 1fr 84px;gap:8px;align-items:center;font-size:.82rem}.projtrack{height:17px;background:#28334e;border-radius:5px;overflow:hidden}.projfill{height:100%;background:linear-gradient(90deg,#a685f2,#4ab0f5);border-radius:4px;min-width:0}.projnum{font-variant-numeric:tabular-nums;text-align:right}.datawrap{overflow:auto;margin-top:14px}table{border-collapse:collapse;width:100%;min-width:430px;font-size:.84rem;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--muted)}th:first-child,td:first-child{text-align:left}details{margin-top:12px}summary{cursor:pointer;color:var(--teal);font-weight:650}details p{margin:8px 0}.challenge{background:#202743;border:1px solid #47516e;border-radius:12px;padding:14px;margin-top:13px}.criteria{display:grid;gap:6px;margin-top:10px}.criterion{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#182038;padding:9px 10px;border-radius:8px;font-size:.88rem}.criterion .status{font-weight:800;white-space:nowrap}.checkrow{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--text);font-size:.92rem}.checkrow input{width:20px;height:20px;accent-color:var(--teal);flex:none}.prompt{font-size:1.25rem;font-weight:700}.answers{display:grid;gap:10px;margin-top:16px}.choice{text-align:left;width:100%;background:#252d4d;display:flex;gap:12px;align-items:center}.choice b{font-size:.86rem;display:grid;place-items:center;background:#171c35;border-radius:6px;width:30px;height:30px;flex:none}.choice.correct{border-color:var(--green);background:#1a3a39;opacity:1}.choice.wrong{border-color:var(--pink);background:#42243a;opacity:1}.choice[disabled]{opacity:1}.feedback{margin-top:16px;background:#212a46;padding:14px;border-radius:10px}.feedback p+p{margin-top:8px}.progress{height:7px;background:#34405e;border-radius:99px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--teal)}.learn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.term{border-top:3px solid var(--purple)}.term h3{color:#d4c3ff;margin-bottom:8px}.footer{margin-top:24px;color:var(--muted)}.sr{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}[hidden]{display:none!important}.error{color:#ffb4c8}.chip{font-size:.78rem;border-radius:999px;background:#302c4d;padding:4px 9px;color:#d9c5ff}.spaced{margin-top:12px}.controltitle{margin-bottom:8px}.read{font-size:.85rem;padding:8px 12px}.viztitle{font-weight:700}.rules-note{margin-top:9px}
+@media(max-width:800px){.grid,.learn-grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.top{flex-direction:column;gap:10px}.nav button{min-width:100px}.card{padding:16px}.projection{gap:9px}}@media(max-width:380px){main{padding:16px 10px 36px}.stat{padding:10px}.projrow{grid-template-columns:54px 1fr 76px}.nav button{min-width:90px;padding:8px}.criterion{align-items:flex-start}.big{font-size:1.1rem}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.level{display:flex;flex-direction:column;text-align:left;font-size:.87rem;gap:6px;min-height:122px;align-items:flex-start;border:1px solid var(--line);border-top:3px solid var(--accent);background:#202945;padding:11px}.level strong{line-height:1.25}.level small{font-size:.77rem;line-height:1.35;color:var(--muted)}.level[aria-pressed="true"]{background:#30435a;outline:2px solid var(--accent);outline-offset:-2px}.level .dot{background:var(--accent);display:inline-block;width:10px;height:10px}.level.correct{border-color:var(--green);background:#233b3b;opacity:1}.level.wrong{border-color:var(--pink);background:#452a43;opacity:1}.level:disabled{opacity:1}.case-shell{max-width:900px;margin:auto}.quizhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}.case-context{border-left:3px solid var(--teal);padding:16px;background:#202b49;border-radius:12px;margin-top:14px}.case-context p{margin-top:4px;font-size:1.08rem}.subhead{font-weight:750;margin-top:18px}.reason-grid{display:grid;gap:9px;margin:10px 0}.reason{width:100%;text-align:left;display:flex;gap:10px;align-items:center;background:#242d49}.reason[aria-pressed="true"]{background:#2b4555;border-color:var(--teal)}.reason .letter{width:27px;height:27px;display:grid;place-items:center;flex:none;border-radius:6px;background:#151d36}.reason.correct{border-color:var(--green);background:#1f3939;opacity:1}.reason.wrong{border-color:var(--pink);background:#42243a;opacity:1}.reason:disabled{opacity:1}.grant-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}.sourcegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.source{border:1px solid var(--line);border-radius:12px;background:#202846;padding:12px;border-top:3px solid var(--accent)}.source p{font-size:.8rem}.source .big{margin-top:4px}.project{border:1px solid var(--line);border-radius:12px;padding:14px;background:#1f2643}.project h3{font-size:1.07rem}.project .fundbar{height:16px;border-radius:7px;overflow:hidden;background:#313e5c;display:flex;margin:9px 0}.fundbar span{height:100%;transition:width .15s}.alloc-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 45px 44px;gap:5px;align-items:center;padding:7px 0;border-bottom:1px solid #35405d}.alloc-row:last-child{border-bottom:0}.alloc-row button{padding:0;font-weight:750;font-size:1.3rem}.alloc-row .n{text-align:center;font-weight:750;font-variant-numeric:tabular-nums}.restricted{font-size:.83rem;color:var(--muted)}.condition{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px;background:#182038;border-radius:10px;font-size:.88rem}.condition strong{white-space:nowrap}.guide-level{border-top:3px solid var(--accent)}.model-diagram{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.model-diagram .box{padding:14px;border-radius:11px;border:1px solid var(--line);background:#222b47}.model-diagram .segment{padding:10px;border-radius:8px;text-align:center;font-size:.85rem;font-weight:700}.model-diagram .layers{display:grid;gap:4px;margin-top:10px}.model-diagram .overlap{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}.model-diagram .overlap .both{grid-column:1 / 3}.fed{background:#254d57;color:#a7fffb}.state{background:#51452b;color:#ffe098}.joint{background:#21493f;color:#9df9c6}.guide-sources a{overflow-wrap:anywhere}.cardtitle{display:flex;align-items:center;gap:8px}.statusline{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.read{white-space:nowrap}.chip{white-space:normal}
+@media(max-width:800px){.level-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grant-layout{grid-template-columns:1fr}.sourcegrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:500px){.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sourcegrid{grid-template-columns:1fr}.source{display:grid;grid-template-columns:1fr auto;gap:4px}.source .big{grid-column:2;grid-row:1/3;align-self:center}.source .desc{grid-column:1/3}.model-diagram{grid-template-columns:1fr}.level{min-height:112px}.alloc-row{grid-template-columns:minmax(0,1fr) 40px 34px 40px}.summary{grid-template-columns:1fr 1fr}}
+</style><style>html,body{background:transparent!important;min-height:0!important}body>main,.page{max-width:none!important;padding:0 2px 8px!important}header h1,header .eyebrow,header .lede,header>p{display:none}</style>
+</head><body><main>
+<header class="top"><div><div class="eyebrow">AP U.S. Government · Interactive lab 09</div><h1>Federalism Challenge</h1><p class="muted">Identify who has authority, resolve constitutional disputes, and put federal grants to work.</p></div><span class="badge" id="completion"></span></header>
+<nav class="nav" role="tablist" aria-label="Activity sections"><button role="tab" id="tab-authority" aria-controls="view-authority" data-tab="authority" aria-selected="true">Authority desk</button><button role="tab" id="tab-disputes" aria-controls="view-disputes" data-tab="disputes" aria-selected="false">Constitutional disputes</button><button role="tab" id="tab-grants" aria-controls="view-grants" data-tab="grants" aria-selected="false">Grant workshop</button><button role="tab" id="tab-guide" aria-controls="view-guide" data-tab="guide" aria-selected="false">Concept guide</button></nav>
+<section id="view-authority" role="tabpanel" aria-labelledby="tab-authority"><div class="banner"><div><strong>Choose the authority described, not every government with a possible role.</strong><p class="small muted">Local governments receive their powers through state law. Federal + state can describe either a concurrent power or an explicitly shared responsibility. Tribal governments have distinct inherent sovereignty.</p></div></div><section class="card case-shell" id="authority-shell"></section></section>
+<section id="view-disputes" role="tabpanel" aria-labelledby="tab-disputes" hidden><div class="banner"><div><strong>Constitutional limits apply to every government.</strong><p class="small muted">Historical case holdings and simplified hypothetical facts are distinguished. No question is legal advice about a real dispute.</p></div></div><section class="card case-shell" id="dispute-shell"></section></section>
+<section id="view-grants" role="tabpanel" aria-labelledby="tab-grants" hidden><div class="banner"><div><strong>Allocate fictional funding credits.</strong><p class="small muted">Categorical grants restrict spending to narrower purposes. Block grants allow broader uses within a program. Matching grants require a qualifying contribution. The credits and restrictions in these missions are invented for learning.</p></div></div><section class="card"><div class="row between"><div class="field" style="flex:1;margin:0;min-width:180px"><label for="mission">Select a grant mission</label><select id="mission"></select></div><button class="secondary" id="reset-grant">Reset allocation</button></div><p class="muted spaced" id="mission-desc"></p><div class="sourcegrid" id="source-summary"></div><div class="grant-layout"><div class="stack" id="projects"></div><div class="stack"><section class="card"><h2>Check your plan</h2><div class="criteria" id="conditions"></div><button id="submit-grant" class="primary spaced">Submit plan</button><p id="grant-feedback" class="small muted spaced" role="status"></p></section><section class="card"><h2>Why the conditions matter</h2><div id="grant-explain" class="stack spaced small"></div></section></div></div></section></section>
+<section id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden><div class="row between"><h2>Federalism reference</h2><button class="read" id="read-guide">Read aloud</button></div><div class="learn-grid spaced" id="guide-levels"></div><section class="card spaced"><h2>Two models of federalism</h2><div class="model-diagram"><div class="box"><strong>Dual federalism</strong><p class="small muted">Emphasizes distinct spheres of responsibility.</p><div class="layers"><div class="segment fed">Federal sphere</div><div class="segment state">State sphere</div></div></div><div class="box"><strong>Cooperative federalism</strong><p class="small muted">Emphasizes overlapping roles and joint action.</p><div class="overlap"><div class="segment fed">Federal</div><div class="segment state">State</div><div class="segment joint both">Shared program responsibilities</div></div></div></div><p class="small muted spaced">These are descriptive models, not two completely separate constitutional systems. Actual authority depends on the legal subject and circumstances.</p></section><div class="learn-grid spaced" id="terms"></div><section class="card spaced guide-sources"><h2>Public concept sources</h2><div class="stack spaced"><a href="https://constitution.congress.gov/" target="_blank" rel="noopener">Congress: Constitution Annotated</a><a href="https://www.archives.gov/founding-docs/constitution-transcript" target="_blank" rel="noopener">National Archives: Constitution transcript</a><a href="https://www.archives.gov/milestone-documents/mcculloch-v-maryland" target="_blank" rel="noopener">National Archives: McCulloch v. Maryland</a><a href="https://www.oyez.org/cases/1994/93-1260" target="_blank" rel="noopener">Oyez: United States v. Lopez</a><a href="https://www.grants.gov/learn-grants/grant-terminology" target="_blank" rel="noopener">Grants.gov: Grant terminology</a><a href="https://www.bia.gov/faqs/what-federally-recognized-tribe" target="_blank" rel="noopener">Bureau of Indian Affairs: Federally recognized tribes</a></div></section></section>
+<footer class="footer small row between"><span>Progress stays on this device. No sign-in needed.</span><button id="clear-progress" class="secondary">Clear lab progress</button></footer><div id="announce" class="sr" aria-live="polite"></div>
+</main><script id="authority-data" type="application/json">{
+  "levels": [
+    {
+      "id": "federal",
+      "name": "Federal government",
+      "desc": "National authority based on constitutional powers.",
+      "color": "#5ee0e0"
+    },
+    {
+      "id": "state",
+      "name": "State government",
+      "desc": "State authority, including reserved powers, subject to constitutional limits.",
+      "color": "#f5c537"
+    },
+    {
+      "id": "local",
+      "name": "Local government",
+      "desc": "City, county or school district authority under state law.",
+      "color": "#a685f2"
+    },
+    {
+      "id": "shared",
+      "name": "Federal + state",
+      "desc": "Concurrent powers or specified shared responsibilities.",
+      "color": "#3ecf8e"
+    },
+    {
+      "id": "tribal",
+      "name": "Tribal government",
+      "desc": "Inherent self-government of a tribal nation, subject to applicable law.",
+      "color": "#f2668b"
+    }
+  ],
+  "cards": [
+    {
+      "id": "a01",
+      "title": "Nationwide postal system",
+      "prompt": "Congress establishes a national mail service. Which level has the expressly delegated constitutional power to establish post offices?",
+      "level": "federal",
+      "reasons": [
+        "Article I, Section 8 grants Congress this power.",
+        "The national mail service is created under the Full Faith and Credit Clause.",
+        "Congress receives this particular authority only through state delegation."
+      ],
+      "correct": 0,
+      "detail": "Congress has the enumerated postal power. State and local governments may have related activities, but do not control the national postal system."
+    },
+    {
+      "id": "a02",
+      "title": "Public school standards",
+      "prompt": "A legislature adopts statewide graduation requirements for its public high schools. Which level principally adopts these standards in this scenario?",
+      "level": "state",
+      "reasons": [
+        "States generally establish their own education systems, subject to valid federal law.",
+        "States have education authority because the Constitution expressly lists a state education clause.",
+        "The spending power makes all public schools exclusively federal institutions."
+      ],
+      "correct": 0,
+      "detail": "Education is a traditional state responsibility. Federal civil rights, funding conditions, and other valid laws may also apply."
+    },
+    {
+      "id": "a03",
+      "title": "City park maintenance",
+      "prompt": "A city council uses its lawfully delegated authority to maintain city playgrounds and parks. Who makes the described maintenance decision?",
+      "level": "local",
+      "reasons": [
+        "Municipal governments exercise powers granted or recognized by state law.",
+        "Local power is delegated directly by the U.S. Constitution rather than state law.",
+        "City parks are shared sovereign powers established by the Commerce Clause."
+      ],
+      "correct": 0,
+      "detail": "A city is the direct actor in this example, but its legal powers derive from the state framework."
+    },
+    {
+      "id": "a04",
+      "title": "Income tax",
+      "prompt": "The federal government levies an individual income tax; a state also levies its own general income tax. Which category describes taxation in this example?",
+      "level": "shared",
+      "reasons": [
+        "Federal and state governments both possess taxing authority, within constitutional limits.",
+        "The Tenth Amendment reserves all taxing power to states.",
+        "Federal income-tax authority preempts all state income-tax authority."
+      ],
+      "correct": 0,
+      "detail": "Taxation is a concurrent power. Specific taxes can be subject to different constitutional restrictions."
+    },
+    {
+      "id": "a05",
+      "title": "National currency",
+      "prompt": "Congress provides for a national currency and determines the value of money. Which level has the constitutional authority described?",
+      "level": "federal",
+      "reasons": [
+        "Article I grants Congress the power to coin money; states cannot coin money.",
+        "The Necessary and Proper Clause is the only source because no express coinage power exists.",
+        "The Constitution reserves coinage to states unless they opt into a national currency."
+      ],
+      "correct": 0,
+      "detail": "The Constitution assigns Congress the coinage power and prohibits states from coining money."
+    },
+    {
+      "id": "a06",
+      "title": "Driver licensing",
+      "prompt": "A state motor-vehicle agency sets the qualifications for an ordinary state driver's license, within applicable federal law. Who administers the licensing system described?",
+      "level": "state",
+      "reasons": [
+        "Licensing is generally administered by state governments under state law.",
+        "The Commerce Clause makes ordinary driver licensing exclusively federal.",
+        "Driver licensing is an inherently municipal matter, independent of state authority."
+      ],
+      "correct": 0,
+      "detail": "States administer ordinary driver's licensing; federal standards may affect certain aspects."
+    },
+    {
+      "id": "a07",
+      "title": "Local building permit",
+      "prompt": "A city inspector issues a building permit under a municipal zoning and building ordinance authorized by state law. Who administers this permit?",
+      "level": "local",
+      "reasons": [
+        "Municipal officers apply delegated local rules.",
+        "State governments must directly administer every local building permit.",
+        "Municipal powers are expressly enumerated in Article I of the U.S. Constitution."
+      ],
+      "correct": 0,
+      "detail": "The local office administers the permit. State and federal laws can constrain local regulations."
+    },
+    {
+      "id": "a08",
+      "title": "Courts in both systems",
+      "prompt": "Congress establishes lower federal courts; a state constitution and statutes establish state courts. Which describes the power to establish court systems here?",
+      "level": "shared",
+      "reasons": [
+        "Both federal and state systems establish courts within their constitutional authority.",
+        "The Supremacy Clause prevents states from establishing their own courts.",
+        "The Tenth Amendment reserves all court creation to states."
+      ],
+      "correct": 0,
+      "detail": "Both levels have their own courts. Their jurisdiction differs and some matters can be heard in either system."
+    },
+    {
+      "id": "a09",
+      "title": "Trade across state borders",
+      "prompt": "Congress regulates commercial freight moving between states. Which level has the expressly enumerated power to regulate interstate commerce?",
+      "level": "federal",
+      "reasons": [
+        "The Commerce Clause gives Congress authority over interstate commerce.",
+        "Regulation of interstate commerce is a general police power reserved solely to the states.",
+        "The Commerce Clause applies only to international trade, not trade among states."
+      ],
+      "correct": 0,
+      "detail": "Congress has interstate commerce power; states may also regulate in areas not preempted or otherwise prohibited."
+    },
+    {
+      "id": "a10",
+      "title": "Marriage licenses",
+      "prompt": "A state sets requirements for civil marriage licenses consistent with constitutional rights and valid federal law. Which level principally creates those state licensing rules?",
+      "level": "state",
+      "reasons": [
+        "Domestic relations and licensing are generally matters of state law, subject to constitutional constraints.",
+        "The Tenth Amendment allows a state to disregard federal constitutional rights in domestic relations.",
+        "The Full Faith and Credit Clause gives Congress exclusive control over state marriage licensing."
+      ],
+      "correct": 0,
+      "detail": "State rules cannot violate the federal Constitution. The question asks who establishes the state licensing rules."
+    },
+    {
+      "id": "a11",
+      "title": "Local library schedule",
+      "prompt": "A county library board, authorized by state law, sets its branch opening hours. Who makes the described operational choice?",
+      "level": "local",
+      "reasons": [
+        "The local body manages the service under state authority.",
+        "Local boards are separate sovereigns whose powers do not depend on state law.",
+        "A federal grant to a library would necessarily transfer all operational control to Congress."
+      ],
+      "correct": 0,
+      "detail": "This is an operational local-government decision, not an independent constitutional power."
+    },
+    {
+      "id": "a12",
+      "title": "Road safety partnership",
+      "prompt": "Congress funds a transportation program and a state agency designs a qualifying state highway project. Which category best describes the described partnership?",
+      "level": "shared",
+      "reasons": [
+        "Both levels have roles: federal funding and state implementation.",
+        "The Tenth Amendment prevents federal funds from being used in state projects.",
+        "The Supremacy Clause requires federal officials themselves to implement every federally funded project."
+      ],
+      "correct": 0,
+      "detail": "This is cooperative federalism: a stated division of responsibilities, not necessarily a single shared legal power."
+    },
+    {
+      "id": "a13",
+      "title": "Treaty negotiation",
+      "prompt": "The President negotiates an international treaty and seeks the constitutionally required Senate consent. What level acts?",
+      "level": "federal",
+      "reasons": [
+        "The treaty power is federal; the Constitution limits states' treaty authority.",
+        "Treaty negotiation is a concurrent power of federal and state governments.",
+        "The House and Senate negotiate treaties without any executive role."
+      ],
+      "correct": 0,
+      "detail": "Article II assigns treaty making to the President with the advice and consent of two-thirds of Senators present."
+    },
+    {
+      "id": "a14",
+      "title": "State elections",
+      "prompt": "A state sets ordinary registration procedures for its elections, consistent with federal statutes and constitutional protections. Which level makes the described procedures?",
+      "level": "state",
+      "reasons": [
+        "States administer elections, but constitutional and federal protections constrain them.",
+        "State authority over elections is absolute and cannot be constrained by federal voting rights protections.",
+        "The Constitution gives the federal government exclusive responsibility to administer all elections."
+      ],
+      "correct": 0,
+      "detail": "Federal constitutional provisions and federal statutes govern important aspects of elections. The state performs the described role."
+    },
+    {
+      "id": "a15",
+      "title": "Fire station location",
+      "prompt": "A municipality authorized by state law chooses where to construct a city fire station. Which level makes the stated facility decision?",
+      "level": "local",
+      "reasons": [
+        "The city directly manages its authorized local fire service.",
+        "Fire protection is an expressly enumerated federal power.",
+        "Because a city has elected officials, it has constitutional sovereignty separate from the state."
+      ],
+      "correct": 0,
+      "detail": "Municipal administration is nested within state authority. Other governments may provide funding or assistance."
+    },
+    {
+      "id": "a16",
+      "title": "Borrowing money",
+      "prompt": "Congress authorizes federal borrowing, and a state borrows for a lawful infrastructure project. Which classification applies to the power to borrow in the described example?",
+      "level": "shared",
+      "reasons": [
+        "Both federal and state governments can borrow, subject to applicable restrictions.",
+        "Borrowing is reserved exclusively to states under the Tenth Amendment.",
+        "Congressional borrowing power prohibits all state borrowing."
+      ],
+      "correct": 0,
+      "detail": "Borrowing is generally a concurrent power, with different laws and constraints for each government."
+    },
+    {
+      "id": "a17",
+      "title": "Naturalization",
+      "prompt": "Congress establishes a uniform rule for obtaining U.S. citizenship through naturalization. Which level has the expressly listed authority?",
+      "level": "federal",
+      "reasons": [
+        "Article I gives Congress the naturalization power.",
+        "Naturalization is a concurrent power because states can create separate rules for U.S. citizenship.",
+        "Congress can create naturalization rules only after each state grants permission."
+      ],
+      "correct": 0,
+      "detail": "This enumerated power is federal. Citizenship is also governed by constitutional provisions and federal law."
+    },
+    {
+      "id": "a18",
+      "title": "Occupational licensing",
+      "prompt": "A state agency issues a license for a regulated profession pursuant to state law. Which level administers the described licensing program?",
+      "level": "state",
+      "reasons": [
+        "States commonly regulate professions under their reserved powers, within legal limits.",
+        "The Commerce Clause preempts every statewide occupational license.",
+        "States have a plenary power to license professions without any federal constitutional constraints."
+      ],
+      "correct": 0,
+      "detail": "State licensing is a traditional state role. Some professions have federal or overlapping regulations."
+    },
+    {
+      "id": "a19",
+      "title": "Intergovernmental emergency response",
+      "prompt": "A federal emergency program supplies assistance, while the state coordinates response and directs its own resources. Which classification describes the stated federal-state cooperation?",
+      "level": "shared",
+      "reasons": [
+        "Different governments coordinate within their respective legal roles.",
+        "Receiving federal assistance eliminates the need for state decision-making authority.",
+        "The Tenth Amendment requires emergency management to be entirely separate at each governmental level."
+      ],
+      "correct": 0,
+      "detail": "Shared responsibility is not the same as identical legal authority. Local and tribal governments may also have distinct roles."
+    },
+    {
+      "id": "a20",
+      "title": "Tribal nation governance",
+      "prompt": "A federally recognized tribal nation establishes internal governance procedures within its lawful authority. Which government exercises the described inherent self-government?",
+      "level": "tribal",
+      "reasons": [
+        "Federally recognized tribes retain inherent powers of self-government, subject to applicable law.",
+        "Tribal self-government is delegated solely by the state where tribal territory is located.",
+        "Federally recognized tribes have the same legal status as counties and municipalities."
+      ],
+      "correct": 0,
+      "detail": "Tribal nations are distinct political sovereigns with a government-to-government relationship with the United States. Jurisdiction is complex and can overlap."
+    }
+  ],
+  "cases": [
+    {
+      "id": "d01",
+      "title": "McCulloch v. Maryland (1819)",
+      "prompt": "Congress establishes a national bank as a means of carrying out fiscal powers. Which principle explains why Congress can charter it even though the Constitution does not expressly list a bank?",
+      "options": [
+        "Necessary and Proper Clause",
+        "Commerce Clause alone expressly lists a national bank",
+        "Tenth Amendment creates an independent federal bank power",
+        "The Establishment Clause"
+      ],
+      "correct": 0,
+      "why": [
+        "The Necessary and Proper Clause permits appropriate means of executing enumerated powers.",
+        "Commerce is one enumerated power, but the Constitution does not expressly list a national bank. The question asks about implied means.",
+        "The Tenth Amendment reserves powers, rather than independently establishing a federal bank.",
+        "The Establishment Clause concerns religion, not national banks."
+      ]
+    },
+    {
+      "id": "d02",
+      "title": "McCulloch v. Maryland (1819)",
+      "prompt": "Maryland imposes a tax on the federally chartered national bank. Which principle supports the Court's rejection of that tax?",
+      "options": [
+        "Federal supremacy protects a valid federal instrument from the challenged state tax",
+        "The Tenth Amendment allows states to tax any federal instrument without restriction",
+        "The bank is an independent state institution and not connected to national powers",
+        "The federal government is superior even when acting unconstitutionally"
+      ],
+      "correct": 0,
+      "why": [
+        "Valid federal action is supreme in its sphere; Maryland could not tax the federal bank as it did.",
+        "Reserved powers remain subject to the Constitution and valid federal authority.",
+        "The bank in the case was federally chartered.",
+        "Federal supremacy applies to constitutionally valid federal action, not every federal claim."
+      ]
+    },
+    {
+      "id": "d03",
+      "title": "United States v. Lopez (1995)",
+      "prompt": "The Court reviewed the original federal Gun-Free School Zones Act of 1990. What was the federalism issue?",
+      "options": [
+        "Whether Congress exceeded its Commerce Clause authority for the non-economic activity regulated by that version of the law",
+        "Whether Congress may impose reasonable conditions on state education grants",
+        "Whether the Necessary and Proper Clause permits all federal criminal laws",
+        "Whether the Supremacy Clause permits any federal law simply because Congress enacted it"
+      ],
+      "correct": 0,
+      "why": [
+        "The Court held that the original law exceeded Congress's Commerce Clause power; it did not establish a general federal ban on school-related legislation.",
+        "That involves conditional spending, not the Commerce Clause issue in Lopez.",
+        "The Court did not rule that Congress has a general criminal police power.",
+        "Supremacy applies to constitutionally valid federal laws; Lopez examined the constitutional basis for the statute."
+      ]
+    },
+    {
+      "id": "d04",
+      "title": "Valid federal law versus state law",
+      "prompt": "Assume a valid federal law prohibits a specified commercial practice, expressly preempts contrary state law, and a state law expressly permits that practice. What rule resolves the stated conflict?",
+      "options": [
+        "Supremacy Clause and federal preemption",
+        "Tenth Amendment automatically preserves the conflicting state rule",
+        "Full Faith and Credit determines the validity of competing federal laws",
+        "Necessary and Proper Clause requires state approval before federal laws apply"
+      ],
+      "correct": 0,
+      "why": [
+        "Article VI makes valid federal law supreme; the hypothetical explicitly establishes preemption.",
+        "Reserved state powers are subject to valid federal law.",
+        "Full Faith and Credit concerns recognition among states, not this federal-state conflict.",
+        "That clause authorizes appropriate federal legislative means; it does not impose a state-approval requirement."
+      ]
+    },
+    {
+      "id": "d05",
+      "title": "Federal command to state officers",
+      "prompt": "Congress directs state officers to administer a new federal regulatory program, with no relevant exception assumed. Which doctrine is most directly implicated?",
+      "options": [
+        "Anti-commandeering",
+        "Federal preemption automatically allows Congress to require state officials to implement a program",
+        "Conditional spending applies even though no voluntary funds are offered",
+        "Concurrent power always means both governments must enforce a federal program"
+      ],
+      "correct": 0,
+      "why": [
+        "The anti-commandeering doctrine generally restricts federal commands to state legislatures and executive officers to administer federal programs.",
+        "Preemption of state law and commandeering state officials are distinct questions.",
+        "The hypothetical is a direct command, not a voluntary funding offer.",
+        "Concurrent authority does not itself impose an enforcement duty."
+      ]
+    },
+    {
+      "id": "d06",
+      "title": "Conditional federal funds",
+      "prompt": "Congress offers states new highway funds with a clearly stated, related condition. States may decline without losing existing funding. Which principle is most directly illustrated?",
+      "options": [
+        "Congress may use its spending power to offer conditional grants, subject to constitutional limits",
+        "Every federal grant removes state sovereignty",
+        "A federal grant must be accepted by each state",
+        "States never accept conditions on federal money"
+      ],
+      "correct": 0,
+      "why": [
+        "Voluntary conditional spending may influence state policy; conditions must satisfy applicable legal limits.",
+        "Accepting funding does not abolish state sovereignty.",
+        "The hypothetical specifies that states can decline.",
+        "States can accept federal assistance subject to lawful conditions."
+      ]
+    },
+    {
+      "id": "d07",
+      "title": "Coercion concern",
+      "prompt": "A federal program threatens the loss of a very large amount of existing funding if a state refuses a substantially new program. What is the strongest federalism question?",
+      "options": [
+        "Whether the threatened funding loss is unconstitutionally coercive",
+        "No constitutional issue arises because every grant condition is necessarily voluntary",
+        "Whether the federal government must fund all state programs equally",
+        "Whether the Supremacy Clause automatically makes every condition constitutional"
+      ],
+      "correct": 0,
+      "why": [
+        "Conditional federal spending is not unlimited; coercion may undermine the state's genuine choice. Actual outcomes depend on facts and doctrine.",
+        "Threats to existing funding may make the choice coercive depending on context.",
+        "The concern is coercion, not a general requirement of equal grants.",
+        "A funding condition remains subject to constitutional limits."
+      ]
+    },
+    {
+      "id": "d08",
+      "title": "Full Faith and Credit",
+      "prompt": "A valid final civil money judgment issued by a state court with jurisdiction is presented for recognition in another state. Which constitutional clause is most relevant?",
+      "options": [
+        "Full Faith and Credit Clause",
+        "Commerce Clause",
+        "Establishment Clause",
+        "Commander-in-Chief Clause"
+      ],
+      "correct": 0,
+      "why": [
+        "Article IV generally requires states to recognize other states' final judgments, subject to applicable rules and exceptions.",
+        "Interstate commerce is not the primary issue.",
+        "Religion is not the issue.",
+        "Military command does not resolve recognition of a state judgment."
+      ]
+    },
+    {
+      "id": "d09",
+      "title": "Fourteenth Amendment limits",
+      "prompt": "A state law denies equal protection in violation of the Fourteenth Amendment as determined by a court. The state argues the Tenth Amendment insulates it from review. Which response is correct?",
+      "options": [
+        "Reserved state powers remain subject to the federal Constitution, including the Fourteenth Amendment",
+        "The Tenth Amendment shields reserved powers whenever a state law conflicts with an individual right",
+        "Only Congress may decide whether the Fourteenth Amendment applies to a state law",
+        "The Fourteenth Amendment governs only federal government action"
+      ],
+      "correct": 0,
+      "why": [
+        "State authority is limited by constitutional guarantees. The Tenth Amendment does not authorize constitutional violations.",
+        "State powers remain constrained by constitutional rights.",
+        "Courts can adjudicate constitutional challenges.",
+        "The amendment expressly constrains states."
+      ]
+    },
+    {
+      "id": "d10",
+      "title": "Categorical versus block grants",
+      "prompt": "A federal program provides funds only for a specific type of bridge repair. A different program allows spending on a broad set of infrastructure purposes within program rules. Which describes the two grants?",
+      "options": [
+        "The first is categorical; the second is a block grant",
+        "Both are categorical because both grants have any restrictions",
+        "The broader grant is categorical and the narrower grant is a block grant",
+        "The first is necessarily competitive and the second necessarily formula-based"
+      ],
+      "correct": 0,
+      "why": [
+        "Categorical grants typically have a narrower allowed purpose; block grants allow broader discretion within a policy area.",
+        "Block grants still have restrictions but typically allow wider discretion.",
+        "The categories are reversed.",
+        "Purpose restrictions do not tell us the method of allocation."
+      ]
+    },
+    {
+      "id": "d11",
+      "title": "Formula versus competitive grants",
+      "prompt": "One grant distributes funds to states using a statutory population-based formula; another selects applications through competitive review. What distinction is illustrated?",
+      "options": [
+        "Method of allocation, not necessarily breadth of eligible use",
+        "Whether federal law can be ignored",
+        "Whether the money is a tax",
+        "Whether the federal government can force a state to accept a grant"
+      ],
+      "correct": 0,
+      "why": [
+        "Formula and competitive describe how funding is distributed; categorical and block describe scope more directly.",
+        "Allocation methods do not waive federal conditions.",
+        "Grants are assistance, not the recipient's tax.",
+        "Both may be offered subject to conditions."
+      ]
+    },
+    {
+      "id": "d12",
+      "title": "Cooperative and dual federalism",
+      "prompt": "Which comparison best describes the two concepts?",
+      "options": [
+        "Dual emphasizes distinct federal and state spheres; cooperative emphasizes overlapping roles and joint action",
+        "Dual emphasizes joint implementation and cooperative emphasizes separate spheres",
+        "Cooperative means the states surrender all independent constitutional authority",
+        "Dual federalism means federal law cannot ever preempt conflicting state law"
+      ],
+      "correct": 0,
+      "why": [
+        "These are descriptive models of federal-state relations; U.S. practice contains features of both.",
+        "These labels have been reversed.",
+        "Cooperation can involve retained state authority and discretion.",
+        "Even distinct areas of authority operate under constitutional supremacy."
+      ]
+    },
+    {
+      "id": "d13",
+      "title": "Devolution",
+      "prompt": "A federal program shifts discretion over policy design and implementation to state governments while retaining some federal funding conditions. What concept best describes this shift?",
+      "options": [
+        "Devolution",
+        "Federal preemption, because the national government is increasing control",
+        "Categorical grant, because discretion is necessarily narrowed",
+        "Judicial incorporation, because federal rights are being applied to the states"
+      ],
+      "correct": 0,
+      "why": [
+        "Devolution shifts responsibilities or decision-making discretion toward state or local governments; conditions may remain.",
+        "The scenario shifts discretion toward states rather than displacing state policies.",
+        "A shift toward more state discretion is devolution; a categorical grant concerns a narrow purpose.",
+        "Incorporation involves constitutional rights, not shifting program administration."
+      ]
+    },
+    {
+      "id": "d14",
+      "title": "Mandate versus grant",
+      "prompt": "A valid federal statute imposes an enforceable requirement on covered entities and provides no new funding for their compliance. What term describes the requirement as presented?",
+      "options": [
+        "Unfunded mandate",
+        "Unrestricted block grant",
+        "Competitive grant award",
+        "Concurrent judicial appointment"
+      ],
+      "correct": 0,
+      "why": [
+        "An unfunded mandate is a requirement for which sufficient implementation funding is not supplied; the hypothetical assumes the law is valid.",
+        "A block grant supplies money.",
+        "A competitive award distributes funds.",
+        "Judicial appointments are unrelated."
+      ]
+    }
+  ]
+}</script><script id="grant-data" type="application/json">{
+ "missions":[
+  {"id":"roads","name":"Transportation network","description":"The federal government offers one narrow bridge grant and one broader transportation block grant. Meet all public project needs while keeping at least 2 state credits unspent.","reserve":2,"projects":[{"id":"bridge","name":"Bridge repair","need":8},{"id":"bus","name":"Bus accessibility","need":4},{"id":"road","name":"Road repair","need":5}],"sources":[{"id":"state","name":"State funding","type":"State funds","amount":8,"eligible":["bridge","bus","road"]},{"id":"categorical","name":"Bridge grant","type":"Categorical","amount":6,"eligible":["bridge"]},{"id":"block","name":"Transportation grant","type":"Block","amount":5,"eligible":["bridge","bus","road"]}]},
+  {"id":"health","name":"Health access partnership","description":"A federal matching grant pays up to one credit for every state credit spent on clinic upgrades. Meet every project need without overspending any source.","reserve":0,"projects":[{"id":"clinic","name":"Clinic upgrades","need":8},{"id":"outreach","name":"Community health outreach","need":5},{"id":"mobile","name":"Mobile health services","need":2}],"sources":[{"id":"state","name":"State funding","type":"State funds","amount":8,"eligible":["clinic","outreach","mobile"]},{"id":"match","name":"Clinic matching grant","type":"Categorical + 1:1 match","amount":6,"eligible":["clinic"],"matchSource":"state"},{"id":"block","name":"Health services grant","type":"Block","amount":4,"eligible":["clinic","outreach","mobile"]}]},
+  {"id":"community","name":"Community infrastructure","description":"Use a narrow water grant, a broader community grant and state funds. Meet all three needs and leave at least 2 state credits for another program.","reserve":2,"projects":[{"id":"water","name":"Water system","need":7},{"id":"housing","name":"Housing accessibility","need":4},{"id":"roads","name":"Local road repairs","need":4}],"sources":[{"id":"state","name":"State funding","type":"State funds","amount":6,"eligible":["water","housing","roads"]},{"id":"categorical","name":"Water grant","type":"Categorical","amount":5,"eligible":["water"]},{"id":"block","name":"Community grant","type":"Block","amount":6,"eligible":["water","housing","roads"]}]},
+  {"id":"disaster","name":"Recovery and resilience","description":"A narrow federal recovery grant covers immediate repairs, while a broader resilience block grant may also fund flood prevention. Meet all needs and reserve at least one state credit.","reserve":1,"projects":[{"id":"repair","name":"Public building repairs","need":6},{"id":"flood","name":"Flood prevention","need":5},{"id":"warning","name":"Emergency communication","need":3}],"sources":[{"id":"state","name":"State funding","type":"State funds","amount":7,"eligible":["repair","flood","warning"]},{"id":"categorical","name":"Recovery grant","type":"Categorical","amount":4,"eligible":["repair"]},{"id":"block","name":"Resilience grant","type":"Block","amount":4,"eligible":["repair","flood","warning"]}]}
+ ]
+}
+</script><script>(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.FederalismCore=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
+"use strict";
+function blank(m){return Object.fromEntries(m.sources.map(s=>[s.id,Object.fromEntries(m.projects.map(p=>[p.id,0]))]))}
+function normalize(m,plan){const a=blank(m);for(const s of m.sources)for(const p of m.projects){const v=plan?.[s.id]?.[p.id];if(s.eligible.includes(p.id)&&Number.isFinite(Number(v)))a[s.id][p.id]=Math.max(0,Math.min(Math.min(s.amount,p.need),Math.trunc(Number(v))))}return a}
+function assess(m,input){
+ const a=normalize(m,input),sourceTotals={},projects={},matches=[];
+ for(const s of m.sources){const used=Object.values(a[s.id]).reduce((x,v)=>x+v,0);sourceTotals[s.id]={used,remaining:s.amount-used,pass:used<=s.amount};
+ if(s.matchSource)for(const pid of s.eligible){const federal=a[s.id][pid],state=a[s.matchSource][pid];matches.push({source:s.id,project:pid,federal,state,pass:federal<=state})}}
+ for(const p of m.projects){const used=m.sources.reduce((v,s)=>v+a[s.id][p.id],0);projects[p.id]={used,need:p.need,pass:used===p.need}}
+ const reserve=sourceTotals.state.remaining,passed=Object.values(sourceTotals).every(v=>v.pass)&&Object.values(projects).every(v=>v.pass)&&matches.every(v=>v.pass)&&reserve>=m.reserve;
+ return {allocation:a,sourceTotals,projects,matches,reserve,passed};
+}
+function adjust(m,input,sid,pid,delta){const a=normalize(m,input),s=m.sources.find(x=>x.id===sid),p=m.projects.find(x=>x.id===pid);if(!s||!p||!s.eligible.includes(pid)||![-1,1].includes(delta))return a;const e=assess(m,a);
+ if(delta>0&&(e.sourceTotals[sid].remaining<=0||e.projects[pid].used>=p.need))return a;
+ a[sid][pid]=Math.max(0,a[sid][pid]+delta);return a;
+}
+function authorityScore(card,level,reason){return {level:card.level===level,reason:card.correct===reason,score:Number(card.level===level)+Number(card.correct===reason)}}
+return {blank,normalize,assess,adjust,authorityScore}
+});
+</script><script>(function(){
+"use strict";
+const d=JSON.parse(document.getElementById("authority-data").textContent),g=JSON.parse(document.getElementById("grant-data").textContent),C=window.FederalismCore;
+const $=id=>document.getElementById(id),levels=d.levels,storageKey="apgov.lab09.federalism.v1";
+function safe(){try{let p=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};
+const valid=(raw,bank,max)=>raw&&typeof raw==="object"?Object.fromEntries(Object.entries(raw).filter(([id,v])=>bank.some(x=>x.id===id)&&Number.isInteger(v)&&v>=0&&v<=max)):{};
+return {authority:valid(p.authority,d.cards,2),disputes:valid(p.disputes,d.cases,1),grants:Array.isArray(p.grants)?[...new Set(p.grants.filter(x=>g.missions.some(m=>m.id===x)))]:[]}
+}catch{return {authority:{},disputes:{},grants:[]}}}
+let progress=safe(),currentTab="authority",sessions={authority:null,disputes:null};let mission=g.missions[0],alloc=C.blank(mission),grantSubmitted=false;
+function notify(t){$("announce").textContent=t}
+function getProgress(){return {activityId:"apgov-lab09-federalism",authorityAttempted:Object.keys(progress.authority).length,authorityMastered:Object.values(progress.authority).filter(x=>x===2).length,authorityTotal:d.cards.length,disputesAttempted:Object.keys(progress.disputes).length,disputesCorrect:Object.values(progress.disputes).filter(x=>x===1).length,disputesTotal:d.cases.length,completedGrants:[...progress.grants],grantTotal:g.missions.length}}
+function updateCompletion(){const p=getProgress();$("completion").textContent=(p.authorityMastered+p.disputesCorrect+p.completedGrants.length)+"/"+(p.authorityTotal+p.disputesTotal+p.grantTotal)+" mastered"}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress))}catch{}updateCompletion();window.dispatchEvent(new CustomEvent("apgov:activity-progress",{detail:getProgress()}))}
+function setTab(t){currentTab=t;document.querySelectorAll("[data-tab]").forEach(b=>{const yes=b.dataset.tab===t;b.setAttribute("aria-selected",yes);b.tabIndex=yes?0:-1});for(const v of ["authority","disputes","grants","guide"])$("view-"+v).hidden=v!==t;if(t==="authority"||t==="disputes")renderSession(t)}
+document.querySelectorAll("[data-tab]").forEach(b=>{b.onclick=()=>setTab(b.dataset.tab);b.onkeydown=e=>{if(["ArrowRight","ArrowLeft","Home","End"].includes(e.key)){e.preventDefault();const tabs=["authority","disputes","grants","guide"];let i=tabs.indexOf(currentTab);i=e.key==="Home"?0:e.key==="End"?3:(i+(e.key==="ArrowRight"?1:3))%4;setTab(tabs[i]);$("tab-"+tabs[i]).focus()}}});
+function speak(t){if("speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined"){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;window.speechSynthesis.speak(u)}else notify("Read aloud is unavailable in this browser.")}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const stat=(l,v,cls="",sub="")=>`<div class="stat"><span class="caption">${l}</span><span class="big ${cls}">${v}</span>${sub?'<span class="caption">'+sub+'</span>':""}</div>`,lev=id=>levels.find(l=>l.id===id);
+function getBank(mode){return mode==="authority"?d.cards:d.cases}
+function maxScore(mode){return mode==="authority"?2:1}
+function launch(mode,type){const bank=getBank(mode),missed=bank.filter(q=>progress[mode][q.id]!==undefined&&progress[mode][q.id]<maxScore(mode));const queue=type==="missed"?shuffle(missed):type==="quick"?shuffle(bank).slice(0,8):shuffle(bank);if(!queue.length)return;sessions[mode]={queue,index:0,total:0,level:null,reason:null,locked:false,order:shuffle(Array.from({length:mode==="authority"?3:4},(_,i)=>i))};renderSession(mode)}
+function renderSession(mode,focus=null){
+ const isA=mode==="authority",host=$(isA?"authority-shell":"dispute-shell"),bank=getBank(mode),s=sessions[mode],max=maxScore(mode);
+ if(!s){const attempted=Object.keys(progress[mode]).length,mastered=Object.values(progress[mode]).filter(x=>x===max).length,missed=attempted-mastered;
+ host.innerHTML=`<h2>${isA?"Route the request":"Resolve the dispute"}</h2><p class="muted spaced">${isA?"Choose the authority carrying out a specific action, then choose the best constitutional or institutional reason. Both parts matter.":"Read a case or hypothetical and choose the principle that best resolves the issue."}</p><div class="summary">${stat("Attempted",attempted+"/"+bank.length)}${stat("Mastered",mastered+"/"+bank.length,"positive")}${stat("To revisit",missed)}</div><div class="row"><button class="primary" data-start="quick">Quick challenge · 8</button><button data-start="full">Full challenge · ${bank.length}</button><button data-start="missed" ${missed?"":"disabled"}>Review missed · ${missed}</button></div>`;
+ host.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>launch(mode,b.dataset.start));return}
+ if(s.index>=s.queue.length){host.innerHTML=`<h2>Challenge complete</h2><p class="big spaced">${s.total} / ${s.queue.length*max} points</p><p class="small muted">Review the latest missed items or try a different activity.</p><button class="primary spaced" id="return-${mode}">Challenge menu</button>`;$("return-"+mode).onclick=()=>{sessions[mode]=null;renderSession(mode)};return}
+ const q=s.queue[s.index],labels=isA?q.reasons:q.options;const score=isA?C.authorityScore(q,s.level,s.reason):{score:Number(q.correct===s.reason)};
+ const chooser=isA?`<p class="subhead">1. Choose the authority</p><div class="level-grid">${levels.map(l=>`<button data-level="${l.id}" class="level ${s.locked?(l.id===q.level?"correct":l.id===s.level?"wrong":""):""}" style="--accent:${l.color}" aria-pressed="${s.level===l.id}" ${s.locked?"disabled":""}><i class="dot"></i><strong>${l.name}</strong><small>${l.desc}</small>${s.locked&&l.id===q.level?"<span>✓ Correct</span>":s.locked&&l.id===s.level?"<span>✗ Your choice</span>":""}</button>`).join("")}</div><p class="subhead">2. Choose the best reason</p>`:'<p class="subhead">Choose the best answer</p>';
+ const ready=s.reason!==null&&(!isA||s.level!==null);
+ host.innerHTML=`<div class="quizhead"><span class="muted small">Scenario ${s.index+1} of ${s.queue.length}</span><button id="exit-${mode}" class="secondary">Challenge menu</button></div><div class="progress"><div style="width:${(s.index+Number(s.locked))/s.queue.length*100}%"></div></div><div class="case-context"><div class="row between"><h3>${q.title}</h3><button id="read-${mode}" class="read">Read aloud</button></div><p>${q.prompt}</p></div>${chooser}<div class="reason-grid">${s.order.map((i,pos)=>`<button class="reason ${s.locked?(i===q.correct?"correct":i===s.reason?"wrong":""):""}" data-reason="${i}" aria-pressed="${s.reason===i}" ${s.locked?"disabled":""}><span class="letter">${"ABCD"[pos]}</span><span>${labels[i]}${s.locked&&i===q.correct?" ✓":s.locked&&i===s.reason?" ✗":""}</span></button>`).join("")}</div>${s.locked?`<div class="feedback" role="status"><h3 class="${score.score===max?"positive":"negative"}">${score.score===max?"Correct!":isA?score.score+" of 2 parts correct":"Not quite."}</h3>${isA?`<p><strong>Correct authority:</strong> ${lev(q.level).name}</p><p><strong>Correct reason:</strong> ${q.reasons[q.correct]}</p><p class="muted small">${q.detail}</p>`:`${s.order.map((i,pos)=>`<p><strong>${"ABCD"[pos]} · ${labels[i]}</strong><br><span class="small muted">${q.why[i]}</span></p>`).join("")}`}</div><div class="row spaced"><button class="primary" id="next-${mode}">${s.index+1===s.queue.length?"Finish challenge":"Next scenario"}</button><button class="read" id="read-feedback-${mode}">Read explanation</button></div>`:`<button class="primary" id="check-${mode}" ${ready?"":"disabled"}>Check answer</button>`}`;
+ $("exit-"+mode).onclick=()=>{sessions[mode]=null;renderSession(mode)};
+ $("read-"+mode).onclick=()=>speak(q.title+". "+q.prompt+". "+(isA?levels.map(l=>l.name).join(". ")+". Choose a reason. ":"")+s.order.map(i=>labels[i]).join(". "));
+ if(!s.locked){host.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{s.level=b.dataset.level;renderSession(mode,"level:"+b.dataset.level)});
+ host.querySelectorAll("[data-reason]").forEach(b=>b.onclick=()=>{s.reason=Number(b.dataset.reason);renderSession(mode,"reason:"+b.dataset.reason)});
+ $("check-"+mode).onclick=()=>{if(s.reason===null||(isA&&s.level===null))return;s.locked=true;const points=isA?C.authorityScore(q,s.level,s.reason).score:Number(q.correct===s.reason);s.total+=points;progress[mode][q.id]=points;save();renderSession(mode);$("next-"+mode).focus()};
+ }else{$("next-"+mode).onclick=()=>{s.index++;s.level=null;s.reason=null;s.locked=false;s.order=shuffle(Array.from({length:isA?3:4},(_,i)=>i));renderSession(mode);$("read-"+mode)?.focus()};
+ $("read-feedback-"+mode).onclick=()=>speak(isA?lev(q.level).name+". "+q.reasons[q.correct]+". "+q.detail:s.order.map(i=>labels[i]+". "+q.why[i]).join(". "))}
+ if(focus){const [kind,value]=focus.split(":");host.querySelectorAll("[data-"+kind+"]").forEach(b=>{if(b.dataset[kind]===value)b.focus()})}
+}
+const colors=["#a685f2","#5ee0e0","#f5c537"];
+$("mission").innerHTML=g.missions.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+$("mission").onchange=e=>{mission=g.missions.find(m=>m.id===e.target.value);alloc=C.blank(mission);grantSubmitted=false;renderGrant();notify("New grant mission selected.")};
+$("reset-grant").onclick=()=>{alloc=C.blank(mission);grantSubmitted=false;renderGrant();notify("Grant allocation reset.")};
+function renderGrant(focus=null){
+ const r=C.assess(mission,alloc);alloc=r.allocation;$("mission-desc").textContent=mission.description;
+ $("source-summary").innerHTML=mission.sources.map((s,i)=>`<div class="source" style="--accent:${colors[i]}"><strong>${s.name}</strong><p class="muted">${s.type}</p><div class="big">${r.sourceTotals[s.id].remaining} / ${s.amount}</div><p class="muted desc">Credits remaining · Eligible: ${s.eligible.map(id=>mission.projects.find(p=>p.id===id).name).join(", ")}</p></div>`).join("");
+ $("projects").innerHTML=mission.projects.map(p=>{const pr=r.projects[p.id];return `<section class="project"><div class="statusline"><h3>${p.name}</h3><strong class="${pr.pass?"positive":"muted"}">${pr.used} / ${p.need} credits</strong></div><div class="fundbar" role="img" aria-label="${pr.used} of ${p.need} credits funded">${mission.sources.map((s,i)=>`<span style="width:${alloc[s.id][p.id]/p.need*100}%;background:${colors[i]}"></span>`).join("")}</div>${mission.sources.map((s,i)=>{const ok=s.eligible.includes(p.id),v=alloc[s.id][p.id],inc=ok&&!grantSubmitted&&r.sourceTotals[s.id].remaining>0&&pr.used<p.need;
+ return `<div class="alloc-row"><span class="small"><i class="dot" style="background:${colors[i]}"></i>${s.name}${ok?"":"<br><span class='restricted'>Not eligible</span>"}</span><button data-sid="${s.id}" data-pid="${p.id}" data-delta="-1" aria-label="Remove one ${s.name} credit from ${p.name}" ${ok&&v>0&&!grantSubmitted?"":"disabled"}>−</button><span class="n">${v}</span><button data-sid="${s.id}" data-pid="${p.id}" data-delta="1" aria-label="Add one ${s.name} credit to ${p.name}" ${inc?"":"disabled"}>+</button></div>`}).join("")}</section>`}).join("");
+ document.querySelectorAll("[data-sid]").forEach(b=>{const key=b.dataset.sid+"|"+b.dataset.pid+"|"+b.dataset.delta;b.onclick=()=>{alloc=C.adjust(mission,alloc,b.dataset.sid,b.dataset.pid,Number(b.dataset.delta));renderGrant(key);notify("Allocation updated.")};if(focus===key&&!b.disabled)b.focus()});
+ let cs=mission.projects.map(p=>({label:p.name+" fully funded",pass:r.projects[p.id].pass}));cs.push({label:"No source overspent",pass:Object.values(r.sourceTotals).every(x=>x.pass)},{label:"State reserve at least "+mission.reserve+" credits",pass:r.reserve>=mission.reserve});
+ r.matches.forEach(x=>cs.push({label:"Matching funds: "+x.state+" state ≥ "+x.federal+" federal",pass:x.pass}));
+ $("conditions").innerHTML=cs.map(x=>`<div class="condition"><span>${x.label}</span><strong class="${x.pass?"positive":"muted"}">${x.pass?"Met":"Not met"}</strong></div>`).join("");
+ $("submit-grant").disabled=!r.passed||grantSubmitted;$("submit-grant").textContent=grantSubmitted?"Mission submitted":"Submit plan";
+ $("grant-feedback").textContent=grantSubmitted?"All conditions met! Mission completion recorded. Reset to try another allocation.":r.passed?"All conditions met. Submit to record completion.":progress.grants.includes(mission.id)?"Previously completed; try a different plan.":"Adjust allocations to meet every condition.";
+ $("grant-explain").innerHTML=mission.sources.map(s=>`<p><strong>${s.name}.</strong> ${s.type==="State funds"?"Modeled own-source resources; state reserve conditions apply.":s.matchSource?"Narrow purpose and 1:1 state contribution. A federal credit can only be supported by a state credit allocated to the same eligible project.":s.type==="Block"?"Broader discretion, but spending must still be within the program’s eligible purposes.":"A narrow categorical purpose; it cannot be used for unrelated projects."}</p>`).join("")+'<p class="muted">The plan uses invented program rules and amounts. Actual grants may impose more conditions, different match rates or different funding mechanisms.</p>';
+}
+$("submit-grant").onclick=()=>{if(!C.assess(mission,alloc).passed||grantSubmitted)return;grantSubmitted=true;if(!progress.grants.includes(mission.id))progress.grants.push(mission.id);save();renderGrant();notify("Grant mission complete.")};
+const terms=[
+["Enumerated powers","Powers expressly listed in the Constitution, including congressional authority over interstate commerce, taxation and naturalization."],["Implied powers","Means not expressly enumerated but appropriate to carrying out constitutional powers. McCulloch helped establish this principle."],["Necessary and Proper Clause","Article I, Section 8 authorizes laws appropriate for carrying federal constitutional powers into execution; not an unlimited independent power."],["Reserved powers","The Tenth Amendment leaves powers not delegated to the United States or prohibited to the states to states or the people."],["Concurrent powers","Powers exercised by both federal and state governments, such as taxation and borrowing, subject to their respective limits."],["Supremacy and preemption","The Constitution, valid federal laws and treaties are supreme. Valid federal law may displace state law, depending on the scope of preemption."],["Commerce Clause","Congress can regulate commerce with foreign nations, among states and with Indian tribes. Lopez shows a constitutional limit in a specific context."],["Anti-commandeering","Generally prevents Congress from directly ordering state legislatures or executive officers to enact or administer federal policy. It does not prohibit all federal regulation or grant conditions."],["Full Faith and Credit","Article IV generally requires states to recognize other states’ public acts, records and judicial proceedings under applicable rules."],["Categorical grants","Federal assistance limited to a fairly specific policy purpose or program. Conditions and permitted uses vary."],["Block grants","Federal assistance for a broader policy area, often allowing recipients relatively greater discretion within program rules."],["Matching grants","Require a recipient contribution under a stated formula or rate. They can also be categorical or broad."],["Formula and competitive allocation","Formula awards distribute funds according to defined criteria; competitive awards evaluate applications. This is a different distinction from categorical versus block."],["Mandates","Legal requirements imposed on covered entities; an unfunded mandate lacks adequate new funding for compliance. Whether a particular requirement is constitutional depends on the law and facts."],["Devolution","Shifting responsibility or discretion from a national government toward state or local governments; federal funding conditions can remain."],["Spending conditions","Congress may attach conditions to federal funds subject to constitutional limits, including clear notice and limits on coercion."],["Fourteenth Amendment","Constrains state action, including through due process and equal protection. State reserved powers do not authorize violating constitutional rights."]];
+$("guide-levels").innerHTML=levels.map(l=>`<article class="card guide-level" style="--accent:${l.color}"><h3>${l.name}</h3><p class="spaced">${l.desc}</p></article>`).join("");
+$("terms").innerHTML=terms.map(([t,b])=>`<article class="card term"><h3>${t}</h3><p>${b}</p></article>`).join("");
+$("read-guide").onclick=()=>speak(levels.map(l=>l.name+". "+l.desc).concat(terms.map(t=>t.join(". "))).join(". "));
+$("clear-progress").onclick=()=>{if(!confirm("Clear all authority, dispute and grant progress on this device?"))return;progress={authority:{},disputes:{},grants:[]};sessions={authority:null,disputes:null};grantSubmitted=false;save();renderGrant();if(currentTab==="authority"||currentTab==="disputes")renderSession(currentTab);notify("Lab progress cleared.")};
+window.APGovFederalism={getProgress,getGrantPlan:()=>({mission:mission.id,...C.assess(mission,alloc)})};renderGrant();updateCompletion();setTab("authority");
+})();
+</script></body></html>
