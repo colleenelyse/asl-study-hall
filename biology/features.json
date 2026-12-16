@@ -679,6 +679,17 @@
    "match": [
     "evo11"
    ]
+  },
+  {
+   "id": "u23.cls12",
+   "name": "Classification Lab",
+   "short": "Classification lab",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-16",
+   "match": [
+    "cls12"
+   ]
   }
  ]
 }
