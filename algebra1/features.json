@@ -1150,6 +1150,17 @@
    ]
   },
   {
+   "id": "games.carlot",
+   "name": "Game: Car Lot (class version)",
+   "short": "Car Lot (class)",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-16",
+   "match": [
+    "class/carlot"
+   ]
+  },
+  {
    "id": "games.studio",
    "name": "Game: Level Up Studio (class version)",
    "short": "Level Up Studio (class)",
@@ -1162,7 +1173,7 @@
   },
   {
    "id": "recap",
-   "name": "Class results: skills recap (Run the Season and Level Up Studio)",
+   "name": "Class results: skills recap (every strategy game)",
    "short": "Skills recap",
    "kind": "activity",
    "parent": "games",
