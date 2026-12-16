@@ -193,12 +193,22 @@
 
   /* ---------- pages ---------- */
   function unitBest(u) { var b = [store.best['u' + u], store.best['u' + u + 'h']].filter(function (x) { return x != null; }); return b.length ? Math.max.apply(null, b) : null; }
+  /* 2026-12-15: 'study' until Dec 13, 'week' Dec 14-18 (the final), then 'spring' (Units 5-7 first), all by the date */
+  function phase() { var d = HG.testDay || new Date(); return d >= new Date(2026, 11, 19) ? 'spring' : d >= new Date(2026, 11, 14) ? 'week' : 'study'; }
   function nextStep() {
-    for (var u = 1; u <= 4; u++) if (ready(u) && unitBest(u) == null) return ['#u/' + u, UNITS[u].emoji, 'Start Unit ' + u + ': ' + UNITS[u].name, 'Read the notes, then take the quick quiz.'];
+    var ph = phase(), from = ph === 'spring' ? 5 : 1, to = ph === 'spring' ? 7 : 4;
+    if (ph === 'week') {
+      if (store.best.sem1 == null) return ['#final/sem1', '🎓', 'Take the Semester 1 practice final', 'See which units need one more look. Short on time? Pick 20 questions.'];
+      var fix = Object.keys(store.bank).filter(function (k) { var x = +k.split(':')[0]; return x <= 4 && unitOpen('u' + x); }).length;
+      if (fix >= 5) return ['#review', '🔁', 'Review your saved mistakes', fix + ' from Units 1 to 4. Get them right once and they leave the list.'];
+      return ['#night', '🌙', 'Take a last look before the final', 'Test facts, a 10-question check, and the terms people mix up.'];
+    }
+    for (var u = from; u <= to; u++) if (ready(u) && unitBest(u) == null) return ['#u/' + u, UNITS[u].emoji, 'Start Unit ' + u + ': ' + UNITS[u].name, 'Read the notes, then take the quick quiz.'];
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
     if (bank >= 5) return ['#review', '🔁', 'Review your ' + bank + ' saved mistakes', 'Get them right once and they leave the list.'];
-    var low = null; for (var v = 1; v <= 4; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
+    var low = null; for (var v = from; v <= to; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
     if (low) return ['#u/' + low, UNITS[low].emoji, 'Bring Unit ' + low + ' up to 80%', 'Your best so far: ' + unitBest(low) + '%. Try the quiz again.'];
+    if (ph === 'spring') return ['#exam', '🏁', 'Try the practice AP exam', 'All 7 units: multiple choice and free response.'];
     if (store.best.sem1 == null) return ['#final/sem1', '🎓', 'Take the Semester 1 practice final', 'Units 1 to 4, built like your class final.'];
     if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Type your answer, then score it with the checklist.'];
     return ['#final/sem1', '🎓', 'Beat your practice final score (' + store.best.sem1 + '%)', 'Try test mode with the timer: 60 questions in 60 minutes.'];
@@ -213,7 +223,7 @@
     var ns = nextStep(), bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length, sg = (HG.SG || []).length;
     var open = ALL.filter(function (u) { return has(u) && unitOpen('u' + u); });
     function uIcon(u) { return '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + UNITS[u].color + ';color:#0d0f20;font-size:22px">' + u + '</b>'; }
-    function uSub(u) { var b = unitBest(u); return (u <= 4 ? 'Semester 1 · on your final' : 'Semester 2 (spring)') + (b != null ? ' · Best ' + b + '%' : ''); }
+    function uSub(u) { var b = unitBest(u); return (u <= 4 ? (phase() === 'spring' ? 'Semester 1' : 'Semester 1 · on your final') : 'Semester 2' + (phase() === 'spring' ? '' : ' (spring)')) + (b != null ? ' · Best ' + b + '%' : ''); }
     function units(hrefOf) { return open.map(function (u) { return { key: 'u' + u, href: hrefOf(u), icon: uIcon(u), label: esc(UNITS[u].name), sub: uSub(u) }; }); }
     var daily = { href: '#daily', icon: '📅', name: 'Daily 10', sub: (store.daily || {}).d === today() ? '✅ Done today' + (streak() ? ' · 🔥 ' + streak() + '-day streak' : '') : '10 quick questions on your weak spots' };
     var review = { href: '#review', icon: '🔁', name: 'Review my mistakes', sub: bank ? bank + ' questions to fix' : 'Questions you miss come here' };
@@ -227,7 +237,7 @@
     });
     var solo = [{ href: '#solo', icon: '🎮', name: 'Solo games', sub: 'Pick a game and a unit' }].concat(arcadeTiles('#arcade/', ''));
     var tree = { q: 'What are you getting ready for?', opts: [
-      { key: 'final', icon: '🎓', label: 'The Semester 1 final', sub: SEM1.dates.replace('December', 'Dec') + ': 60 multiple-choice questions on Units 1–4. No FRQ.', next: { q: 'How do you want to study for the final?', opts: [
+      phase() === 'spring' ? null : { key: 'final', icon: '🎓', label: 'The Semester 1 final', sub: SEM1.dates.replace('December', 'Dec') + ': 60 multiple-choice questions on Units 1–4. No FRQ.', next: { q: 'How do you want to study for the final?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Study guide terms, cheat sheet, models', title: 'Go over what you need to know', items: [
           HG.nightPage ? { href: '#night', icon: '🌙', name: 'The night before the final', sub: 'Test facts, a last check, and the pairs people mix up' } : null,
           sg ? { href: '#sg', icon: '📋', name: 'Final study guide terms', sub: 'Every term on your class study guide' } : null,
@@ -291,16 +301,20 @@
     var tiles = [1, 2, 3, 4].map(tile).join(''), tiles2 = [5, 6, 7].map(tile).join('');
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
     page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#go">🧭 Not sure where to start? Help me choose</a></p>' : '') +
-      (function () { var t = 'Your Semester 1 final is ' + SEM1.dates + ': 60 multiple-choice questions in 60 minutes over Units 1 to 4 (only the Unit 4 terms on your study guide). Read the notes, learn your study guide terms, practice, and then take the practice final. Every wrong answer tells you why.';
-        return '<div class="card hero"><h2>Get ready for the Semester 1 final 🎓</h2><p class="lead">' + t + ' ' + sayBtn(t) + '</p><div class="actions"><a class="btn primary" href="#final/sem1">📝 Semester 1 practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Final study guide terms</a>' : '') + '</div></div>'; })() +
+      (function () {
+        if (phase() === 'spring') { var s2 = 'Semester 2 covers Units 5 to 7: farming, cities, and how economies grow. The AP exam in May covers all 7 units, so keep Units 1 to 4 fresh with the Daily 10.';
+          return '<div class="card hero"><h2>Welcome to Semester 2 🌱</h2><p class="lead">' + s2 + ' ' + sayBtn(s2) + '</p><div class="actions"><a class="btn primary" href="#u/5">🌾 Start Unit 5</a><a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#final/sem1">Review Semester 1</a></div></div>'; }
+        var t = 'Your Semester 1 final is ' + SEM1.dates + ': 60 multiple-choice questions in 60 minutes over Units 1 to 4 (only the Unit 4 terms on your study guide). Read the notes, learn your study guide terms, practice, and then take the practice final. Every wrong answer tells you why.';
+        return '<div class="card hero"><h2>Get ready for the Semester 1 final 🎓</h2><p class="lead">' + t + ' ' + sayBtn(t) + '</p><div class="actions"><a class="btn primary" href="#final/sem1">📝 Semester 1 practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Final study guide terms</a>' : '') + (HG.nightPage ? '<a class="btn" href="#night">🌙 The night before</a>' : '') + '</div></div>'; })() +
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
-      '<div class="sem">Final exam review</div>' +
+      '<div class="sem">' + (phase() === 'spring' ? 'Review and practice' : 'Final exam review') + '</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
       '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#write">✍️ FRQ and DBQ practice</a><a class="btn" href="#vlist/1">📒 Class vocabulary lists</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
-      '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>' +
+      (phase() === 'spring' ? '<div class="sem">Semester 2 units</div><div class="utiles">' + tiles2 + '</div><div class="sem">Semester 1 units (review)</div><div class="utiles">' + tiles + '</div>'
+        : '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>') +
       gamesCard() +
       (HG.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + HG.labOrder.map(function (id) { var l = HG.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : '') + (window.KBWAY && KBWAY.homeLink ? KBWAY.homeLink() : ''));
   }
