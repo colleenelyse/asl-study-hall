@@ -510,7 +510,7 @@
   },
   {
    "id": "exam",
-   "name": "Practice Section I (55 multiple choice + 3 short answer)",
+   "name": "Practice AP Exam (full exam or any part, with a score estimate)",
    "kind": "section",
    "added": "2026-12-12",
    "match": [

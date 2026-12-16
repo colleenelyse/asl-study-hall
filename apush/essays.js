@@ -271,5 +271,6 @@
     if (p[0] === 'leq') return leqRoute(p);
     hub();
   };
+  US.ESS.api = { allDocs: allDocs, dbqs: dbqs, leqs: leqs, DBQ_RUB: DBQ_RUB, LEQ_RUB: LEQ_RUB, wireList: wireList, marks: marks };      // used by exam.js (the full practice AP exam)
   US.essayCounts = function () { return { dbq: US.ESS.dbqs.length, leq: US.ESS.leqs.length }; };
 })();

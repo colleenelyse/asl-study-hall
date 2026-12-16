@@ -276,7 +276,7 @@
         { key: 'write', icon: '✍️', label: 'The writing part', sub: 'Short answer, the DBQ, and the LEQ', title: 'The writing part', items: [
           { href: '#frq', icon: '✍️', name: 'Short-answer practice', sub: 'Type each part, then score it with the checklist' }, window.ASLF && !window.ASLF.show('dbq') ? null : { href: '#dbq', icon: '📜', name: 'DBQ workshop', sub: 'Step by step, then a timed DBQ with the rubric' }, window.ASLF && !window.ASLF.show('leq') ? null : { href: '#leq', icon: '🧭', name: 'LEQ builder', sub: 'Step by step, then a timed LEQ with the rubric' }].filter(Boolean) },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Timed, score at the end', title: 'Test yourself', items: [
-          { href: '#exam', icon: '🏁', name: 'Practice Section I', sub: '55 multiple choice + 3 short answer, timed like May 2027' },
+          { href: '#exam', icon: '🏁', name: 'Practice AP Exam', sub: 'The full exam or any part, timed like May 2027, with a score estimate' },
           { href: '#final/ap', icon: '⏱️', name: 'AP practice final', sub: 'Multiple choice only: pick Test mode and the timer', best: store.best.final },
           window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) }
       ] } },
@@ -763,7 +763,7 @@
     if (!offP) add('practice', 0, '#passport', 'My History passport', 'Earn a stamp for each period.');
     add('tests', 0, '#final/sem1', 'Semester practice final', 'A practice final for the semester.');
     add('tests', 0, '#final/ap', 'AP practice final', 'A practice final in the AP style.');
-    add('tests', 0, '#exam', 'Practice Section I', 'AP-style multiple choice.');
+    add('tests', 0, '#exam', 'Practice AP Exam', 'The full exam or any part, with a score estimate.');
     if (window.KPRINT) add('tests', 0, '#printtest', 'Print a practice test', 'With an answer key.');
     add('labs', 0, '#graphs', 'Timelines', 'Every timeline, ready to show and explain.');
     if (US.labOrder.length) add('labs', 0, '#labs', 'All labs', 'Every hands-on lab.');
