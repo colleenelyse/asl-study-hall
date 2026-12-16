@@ -1020,12 +1020,19 @@
     ALLU.forEach(function (n) { var ids = stepsFor(n); if (!ids.length) return; h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="ways">' + ids.map(function (id) { var k = GEO.steps[id]; return way('#/steps/' + id, 'example', k.name + ' <small style="display:inline">· ' + k.lesson + '</small>', k.blurb); }).join('') + '</div>'; });
     page(h, 'Step by Step');
   }
+  function fmLinks(id) {      // 2026-12-16: the formula animations that go with this Step-by-Step skill
+    if (!fmOn() || !on2('anim')) return '';
+    var ls = [GEO.steps[id].lesson], seen = {}, out = [];
+    Object.keys(GEO.stepsLesson || {}).forEach(function (L) { if (GEO.stepsLesson[L] === id && ls.indexOf(L) < 0) ls.push(L); });
+    ls.forEach(function (L) { formulasFor(L).forEach(function (d) { if (!seen[d.id]) { seen[d.id] = 1; out.push(d); } }); });
+    return out.length ? '<div class="k-next"><p class="k-why">Want to see the formula move? Watch it play one step at a time.</p><div class="row">' + out.map(function (d) { return btn('#/formulas/' + d.id, '🎬 ' + d.title, 'secondary'); }).join('') + '</div></div>' : '';
+  }
   function stepPage(id) {
     if (!stepOn(id)) return stepsPage();
     var k = GEO.steps[id];
     spot.save({ href: '#/steps/' + id, label: 'Step by Step: ' + k.name, where: 'Unit ' + k.u + ' · Lesson ' + k.lesson, u: k.u });
     page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/u/' + k.u + '">← Return to Unit</a><span class="k-name">Unit ' + k.u + ' · <b>Step by Step</b></span></div><h2>' + esc(k.name) + '</h2><p class="lead">' + esc(k.blurb) + '</p><div id="stbox"></div>' +
-      '<div class="k-next"><p class="k-why">Recommended next: try real questions on your own.</p><div class="row">' + btn('#/p/' + k.lesson, 'Practice ' + k.lesson, 'primary', 'practice') + btn('#/l/' + k.lesson, 'Lesson ' + k.lesson) + btn('#/steps', 'All Step-by-Step', 'tertiary') + '</div></div>', k.name);
+      fmLinks(id) + '<div class="k-next"><p class="k-why">Recommended next: try real questions on your own.</p><div class="row">' + btn('#/p/' + k.lesson, 'Practice ' + k.lesson, 'primary', 'practice') + btn('#/l/' + k.lesson, 'Lesson ' + k.lesson) + btn('#/steps', 'All Step-by-Step', 'tertiary') + '</div></div>', k.name);
     GEO.stepsRender(document.getElementById('stbox'), id, 'show');
   }
 
