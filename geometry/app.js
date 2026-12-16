@@ -316,6 +316,7 @@
   function homeAll() {
     var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/go">🧭 Not sure where to start? Help me choose</a></div>' : '') + firstAsk() + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final">' + fpic('final-review' + (course() && /^(prep|accel|honors)$/.test(store.course) ? '-' + store.course : ''), 'fbig') + '<div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
+    h += KG.home();
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
       (on2('ready') ? way('#/ready', 'test', 'Am I Ready?', 'Every lesson gets a color, then a day-by-day plan to your final') : '') +
@@ -330,14 +331,6 @@
       return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '">' + (ucover(n) || '<span class="bigic">' + uicon(n, 34) + '</span>') + '<div><div class="un">Unit ' + n + (on2('myclass') ? ' · ' + (uClasses(n).length ? (uClasses(n).length === 3 ? 'All classes' : uClasses(n).map(function (k) { return CSHORT[k]; }).join(' · ')) : 'Not on the Semester 1 final') : '') + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
         '<span class="k-status ' + (rd === L.length && L.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + L.length + ' lessons read</span>' + (best != null ? ' <span class="k-status k-done">Test best: ' + best + '%</span>' : '') + '</div></a>';
     }).join('') + '</div>';
-    h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
-      way('#/cards', 'cards', 'Flashcards', 'Vocabulary, theorems, and postulates') +
-      way('#/vocab', 'book', 'Vocabulary and Theorems', 'Look up any word or theorem') +
-      (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : '') +
-      (stepsFor().length ? way('#/steps', 'example', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : '') +
-      (fmOn() ? way('#/formulas', 'example', 'Watch the Formula', 'Step-by-step animations for the formulas: slope, distance, midpoint, angle sums, and Pythagorean') : '') +
-      (studioOn() ? way('#/studio', 'example', 'Proof Studio', 'Six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes') : '') + '</div>';
-    h += gamesBox();
     /* 2026-12-11 Colleen: a note for teachers pointing to the Figure Maker (teacher tool for test and worksheet figures) */
     h += '<section class="card tnote" aria-label="For teachers"><div class="tn-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 40L20 10l22 30z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M14 40a8 8 0 0 0-3-6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="10" r="3.5" fill="currentColor"/><circle cx="6" cy="40" r="3.5" fill="currentColor"/><circle cx="42" cy="40" r="3.5" fill="currentColor"/></svg></div>' +
       '<div class="ntxt"><div class="label">For teachers</div><b class="tn-h">Make your own test and worksheet figures</b>' +
@@ -1091,6 +1084,48 @@
 
   /* ================= ROUTER ================= */
   document.getElementById('vocabBtn').innerHTML = I('book') + '<span>Vocabulary</span>';
+  /* ---------- groups (kit/groups.js, 2026-12-15): the course home asks "What do you want to do?" with Learn / Practice / Simulators / Games / Quiz ---------- */
+  function kgActs() {
+    var L = [], open = ALLU.filter(ready).filter(uOpen);
+    open.forEach(function (n) {
+      L.push({ g: 'learn', u: n, href: '#/u/' + n, t: 'Unit ' + n + ' lessons', d: U(n).lessons.length + ' lessons: ' + UNITS[n].name });
+      L.push({ g: 'practice', u: n, href: '#/p/' + n, t: 'Mixed Practice: Unit ' + n, d: '12 questions from the whole unit, with hints.' });
+      L.push({ g: 'practice', u: n, href: '#/cards/' + n, t: 'Flashcards: Unit ' + n, d: U(n).cards.length + ' cards.' });
+      stepsFor(n).forEach(function (k) { L.push({ g: 'practice', u: n, href: '#/steps/' + k, t: 'Step by step: ' + GEO.steps[k].name, d: GEO.steps[k].blurb }); });
+      labsFor(n).forEach(function (k) { L.push({ g: 'labs', u: n, href: '#/lab/' + k, t: GEO.labs[k].name, d: GEO.labs[k].blurb }); });
+      L.push({ g: 'tests', u: n, href: '#/test/' + n, t: 'Unit ' + n + ' Practice Test', d: '20 questions. See your answers at the end.' });
+    });
+    L.push({ g: 'learn', u: 0, href: '#/vocab', t: 'Vocabulary and Theorems', d: 'Look up any word or theorem.' });
+    if (fmOn()) L.push({ g: 'learn', u: 0, href: '#/formulas', t: 'Watch the Formula', d: 'Step-by-step animations: slope, distance, midpoint, angle sums, and Pythagorean.' });
+    if (on2('sheet')) L.push({ g: 'learn', u: 0, href: '#/sheet', t: 'Formula and Theorem Sheet', d: 'Every formula and theorem on one page.' });
+    if (on2('myclass')) L.push({ g: 'learn', u: 0, href: '#/myclass', t: 'My Class', d: 'The units your class covers.' });
+    if (on2('ready')) L.push({ g: 'practice', u: 0, href: '#/ready', t: 'Am I Ready?', d: 'Every lesson gets a color, then a day-by-day plan to your final.' });
+    if (on2('word') && GEO.words) L.push({ g: 'practice', u: 0, href: '#/word', t: 'Real-World Word Problems', d: 'Everyday pictures with a diagram, a hint, and the full explanation.' });
+    if (studioOn()) L.push({ g: 'practice', u: 0, href: '#/studio', t: 'Proof Studio', d: 'Six short stations: logic, diagrams, reasons, shortcuts, proofs, and mistakes.' });
+    L.push({ g: 'practice', u: 0, href: '#/daily', t: 'Daily 10', d: '10 questions picked for you, about 5 minutes.' });
+    L.push({ g: 'practice', u: 0, href: '#/missed', t: 'Practice Missed Questions', d: 'Get each one right twice to clear it.' });
+    L.push({ g: 'practice', u: 0, href: '#/cards', t: 'Flashcards: all units', d: 'Vocabulary, theorems, and postulates.' });
+    var off = window.ASLF && window.ASLF.show && window.ASLF.show('games') === false;
+    if (!off) {
+      L.push({ g: 'games', u: 0, href: '#/solo', t: 'Play Solo', d: 'Nine geometry games, at your own pace.' });
+      if (window.GEOCROOK && on2('games.crook')) L.push({ g: 'games', u: 0, href: '#/crook', t: 'Crook Crossing', d: 'A 12-level puzzle: set the angles so the bent path lands on the door.' });
+      L.push({ g: 'games', u: 0, href: '#/join', t: 'Join a Class Game', d: 'Your teacher puts a game on the board; join with the code.' });
+      L.push({ g: 'games', u: 0, href: '#/class', t: 'Run a Class Game', d: 'For teachers: put a game on the projector.' });
+    }
+    if (summitOn()) L.push({ g: 'games', u: 0, href: '#/summit', t: 'Summit or Sea Floor', d: 'Solve for coordinates to climb a mountain or dive a trench.' });
+    arcadeTiles('').forEach(function (t) { L.push({ g: 'games', u: 0, href: t.href, t: t.name, d: t.sub + ' (every open unit)' }); });
+    if (!window.ASLF || window.ASLF.show('final')) L.push({ g: 'tests', u: 0, href: '#/final', t: 'Semester 1 Final Review', d: 'Mixed questions from the units on your final, with hints and step-by-step answers.' });
+    return L;
+  }
+  function groupOf(hash) {
+    var p = (hash || '#/').replace(/^#\/?/, '').split('/');
+    if (p[0] === 'g') return p[1];
+    return { u: 'learn', l: 'learn', vocab: 'learn', sheet: 'learn', formulas: 'learn', myclass: 'learn', c: 'learn', p: 'practice', cp: 'practice', cards: 'practice', daily: 'practice', missed: 'practice', ready: 'practice', check: 'practice', word: 'practice', studio: 'practice', steps: 'practice',
+      labs: 'labs', lab: 'labs', solo: 'games', join: 'games', class: 'games', crook: 'games', summit: 'games', arcade: 'games', test: 'tests', ct: 'tests', final: 'tests', freview: 'tests', pfinal: 'tests' }[p[0].replace(/\?.*/, '')] || null;
+  }
+  function groupPage(g) { page(KG.hub(g), (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name); }
+  KG.init({ app: app, site: 'geometry', units: ALLU.filter(ready).map(function (n) { return { n: n, name: UNITS[n].name }; }), acts: kgActs, groupOf: groupOf, rerender: function () { route(true); } });
+
   function route(fresh) {
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     if (fresh !== true && store.cur && !/^(p|test|missed|daily|freview|pfinal)$/.test(p[0])) { /* left an activity: keep its saved spot */ }
@@ -1125,11 +1160,12 @@
       case 'summit': return summitPage();
       case 'word': return GEO.words && on2('word') ? (p[1] ? GEO.words.run(wordH(), p[1]) : GEO.words.list(wordH())) : home();
       case 'arcade': case 'present': case 'printtest': return kitTool(p);
+      case 'g': return groupPage(p[1]);
       case 'go': return home(p.slice(1));
       case 'all': return homeAll();
       default: return home([]);
     }
   }
   window.addEventListener('hashchange', function () { route(); var h = app.querySelector('h2,.k-q'); if (h && location.hash.length > 2) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });
-  route();
+  route(); KG.sync();
 })();

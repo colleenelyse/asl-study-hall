@@ -969,12 +969,8 @@
     if (store.last && store.last.h) h += '<a class="nextup" href="' + store.last.h + '"><span class="big">▶️</span><span><small>Continue learning</small><b>' + esc(store.last.t) + '</b><span class="small">' + esc(store.last.s || '') + '</span></span></a>';
     h += nextCard();
     h += '<div class="quick" style="justify-content:center"><a class="qk" href="#warm">' + (wd ? '✅' : '☀️') + ' Daily warm-up' + (ws ? ' · 🔥 ' + ws : '') + '</a>' + (nBank ? '<a class="qk" href="#review">🔁 Practice missed questions (' + nBank + ')</a>' : '') + (planChip() || '<a class="qk" href="#plan">📅 Make a study plan</a>') + '<a class="qk" href="#progress">📊 My progress</a></div>';
+    h += KG.home();
     h += '<div class="sem">Course units</div>' + unitTiles();
-    h += '<div class="sem">Get ready for a test</div><div class="card"><div class="quick" style="margin:0">' +
-      '<a class="qk" href="#final">🎓 Practice final' + (best('final') !== undefined ? ' (best ' + best('final') + '%)' : '') + '</a><a class="qk" href="#practical">🔬 Lab practical</a><a class="qk" href="#mix">⚖️ Don’t mix these up</a>' +
-      '<a class="qk" href="#plan">📅 Study plan</a><a class="qk" href="#test">📝 Practice test (all units)</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#write">✍️ Short answers</a><a class="qk" href="#print">🖨️ Paper test</a></div></div>';
-    h += '<div class="sem">Study</div><div class="card"><div class="quick" style="margin:0"><a class="qk" href="#guide">📘 Study guides</a><a class="qk" href="#packet">🖨️ Printable unit packets</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#tricks">💡 Memory tricks</a></div></div>';
-    h += gamesCard();
     page(null, h);
   }
 
@@ -1783,6 +1779,7 @@
     cleanBank();
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
+    if (p[0] === 'g') return groupPage(p[1]);
     if (p[0] === 'go') return home(p.slice(1));
     if (p[0] === 'all') return courseHome();
     if (p[0] === 'u') return unitPage(p[1]);
@@ -1922,7 +1919,70 @@
     apply();
   })();
 
+
+  /* ---------- groups (kit/groups.js, 2026-12-15): the course home asks "What do you want to do?" with Learn / Practice / Simulators / Games / Quiz ---------- */
+  var KG_SIM = /^#(x\/|lab\/|myo$|moves$|regions$|tissues$)/;
+  function kgActs() {
+    var L = [], seen = {};
+    function add(g, u, href, t, d) { var k = g + '|' + u + '|' + href; if (seen[k]) return; seen[k] = 1; L.push({ g: g, u: u, href: href, t: t, d: d || '' }); }
+    function txt(x) { return String(x || '').replace(/<[^>]*>/g, ''); }
+    openUnits().forEach(function (un) {
+      var n = parseFloat(un.num), secs = un.secs.filter(secOpen);
+      add('learn', n, '#u/' + un.id, 'Unit ' + un.num + ' overview', un.name + ': every topic in one place');
+      add('learn', n, '#guide/' + un.id, 'Study guide: Unit ' + un.num, 'The big ideas on one page');
+      add('learn', n, '#packet/' + un.id, 'Printable packet: Unit ' + un.num, 'Blank diagrams, notes, and a key');
+      secs.forEach(function (sc) {
+        add('learn', n, '#s/' + sc.id + '/learn', sc.name + ': notes', 'Notes with pictures. Tap 🔊 to hear them.');
+        (sc.links || []).forEach(function (l) {
+          if (KG_SIM.test(l[0])) add('labs', n, l[0], txt(l[2]).replace(/^Explore: /, ''), txt(l[3]));
+          else if (/^#cards\//.test(l[0])) add('practice', n, l[0], txt(l[2]), txt(l[3]));
+          else add('learn', n, l[0], txt(l[2]), txt(l[3]));
+        });
+        Object.keys(DECKSEC).filter(function (k) { return DECKSEC[k] === sc.id && !kOff('#cards/' + k); }).forEach(function (k) { add('practice', n, '#cards/' + k, DECKS[k][0] + ' flashcards', 'Tap the card to flip it'); });
+        sc.acts.forEach(function (a) { add(a.id === 'quiz' || a.id === 'life' ? 'tests' : 'practice', n, '#a/' + sc.id + '/' + a.id, a.name, a.p); });
+        arcadeTiles('/' + sc.id).forEach(function (t) { add('games', n, t.href, t.name + ': ' + sc.name, t.sub); });
+      });
+      add('tests', n, '#test/' + un.id, 'Unit ' + un.num + ' practice test', 'Mixed questions from the whole unit.');
+      add('tests', n, '#exam/' + un.id, 'Test conditions: Unit ' + un.num, 'One try per question, like the real test.');
+      add('tests', n, '#practical/' + un.id, 'Lab practical: Unit ' + un.num, 'Label and name the parts on pictures.');
+      if (MIX.some(function (m) { return m.unit === un.id && secOpen(SEC[m.sec]); })) add('tests', n, '#mix/u/' + un.id, 'Don’t mix these up: Unit ' + un.num, 'Pairs that look alike.');
+      if (un.id === 'u4') { add('learn', n, '#sheet', 'Word-part decoder sheet', 'Prefixes, roots, and suffixes.'); }
+    });
+    add('learn', 0, '#tricks', 'Memory tricks', 'Little hooks that make it stick.');
+    add('learn', 0, '#guide', 'Study guides', 'One page for each unit.');
+    add('learn', 0, '#packet', 'Printable unit packets', 'Blank diagrams, notes, and a key.');
+    add('learn', 0, '#plan', 'Study plan', 'Count down to your test.');
+    add('practice', 0, '#warm', 'Daily warm-up', 'A few questions a day keeps it fresh.');
+    add('practice', 0, '#review', 'Practice missed questions', 'Questions you missed wait here.');
+    add('practice', 0, '#cards', 'Flashcards', 'Every deck.');
+    add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
+    add('games', 0, '#join', 'Join a class game', 'Type the code on the board.');
+    add('games', 0, '#solo', 'Play solo', 'Quiz games at your own pace.');
+    add('games', 0, '#classgames', 'Run a class game', 'For teachers: put a game on the board.');
+    arcadeTiles('').forEach(function (t) { add('games', 0, t.href, t.name, t.sub + ' (every open unit)'); });
+    add('tests', 0, '#final', 'Practice final', 'Questions from every unit you pick.');
+    add('tests', 0, '#practical', 'Lab practical', 'Label and name the parts.');
+    add('tests', 0, '#mix', 'Don’t mix these up', 'Pairs that look alike.');
+    add('tests', 0, '#test', 'Practice test (all units)', 'Mixed questions from everything.');
+    add('tests', 0, '#exam', 'Test conditions', 'One try per question, like the real test.');
+    add('tests', 0, '#write', 'Short answers', 'Write it in your own words.');
+    add('tests', 0, '#print', 'Print a paper test', 'With an answer key.');
+    return L;
+  }
+  function groupOf(hash) {
+    var p = (hash || '#').replace(/^#\/?/, '').split('/'), k = p[0];
+    if (k === 'g') return p[1];
+    if (k === 'a') { var a = p[2]; return a === 'quiz' || a === 'life' ? 'tests' : 'practice'; }
+    if (k === 's') return { sim: 'labs', practice: 'practice', quiz: 'tests', games: 'games' }[p[2]] || 'learn';
+    if (k === 'arcade') return 'games';
+    return { u: 'learn', guide: 'learn', packet: 'learn', sheet: 'learn', tricks: 'learn', plan: 'learn', warm: 'practice', review: 'practice', cards: 'practice', present: 'practice', progress: 'practice',
+      x: 'labs', lab: 'labs', myo: 'labs', moves: 'labs', regions: 'labs', reg: 'labs', tissues: 'labs', join: 'games', solo: 'games', classgames: 'games',
+      final: 'tests', practical: 'tests', mix: 'tests', test: 'tests', exam: 'tests', write: 'tests', print: 'tests' }[k.replace(/\?.*/, '')] || null;
+  }
+  function groupPage(g) { page(null, KG.hub(g)); document.title = (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name + ' · ' + document.title.replace(/^.* · /, ''); }
+  KG.init({ app: app, site: 'anatomy', units: openUnits().map(function (u) { return { n: parseFloat(u.num), name: u.name }; }), acts: kgActs, groupOf: groupOf, rerender: function () { route(); } });
+
   window.addEventListener('hashchange', route);
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#')) { e.preventDefault(); route(); } });
-  route();
+  route(); KG.sync();
 })();
