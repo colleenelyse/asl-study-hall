@@ -4874,6 +4874,7 @@
     alt += labels.length ? ' Labels on the picture: ' + labels.join('; ') + '.' : '';
     var td = TRUE_DIM[o.scene] && TRUE_DIM[o.scene](o.v || {}, o.ov || {});
     if (td) h = '<svg viewBox="0 0 300 200" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#fff">' + artDim(td, s.src) + '</svg>';
+    else if (o.v && o.v.dr && G.planSVG) h = '<svg viewBox="0 0 300 200" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#fff" aria-hidden="true">' + G.planSVG(o.v.dr) + '</svg>';
     return '<figure class="pgs"><div class="pgi"><img src="img/' + s.src + '" alt="' + escH(alt).replace(/"/g, '&quot;') + '" width="1200" height="800" loading="lazy" onerror="var f=this.closest(\'.pgs\');if(f)f.style.display=\'none\'">' + svg + '<div aria-hidden="true">' + h + '</div></div>' +
       (o.note && !(td && /not to scale/i.test(o.note)) ? '<figcaption class="pgn">' + o.note + '</figcaption>' : '') + '</figure>';
   }
@@ -5264,6 +5265,377 @@
         a: 'x = ' + xs[bad], why: 'At x = ' + xs[0] + ' the model gives ' + N(a * xs[0] * xs[0]) + ' (measured ' + N(ys[0]) + '). At x = ' + xs[1] + ' it gives ' + N(a * xs[1] * xs[1]) + ' (measured ' + N(ys[1]) + ').',
         w: [['x = ' + xs[1 - bad], 'The model matches there. Compare ' + a + 'x² with the measured height.'], ['Both points', 'One of the two points matches the model exactly.'], ['Neither point', 'One of the two points is off.']],
         h: 'Work out ' + a + 'x² at each x. Compare with the measured heights.', sol: ['x = ' + xs[0] + ': ' + a + ' × ' + xs[0] * xs[0] + ' = ' + N(a * xs[0] * xs[0]) + '; measured ' + N(ys[0]) + '.', 'x = ' + xs[1] + ': ' + a + ' × ' + xs[1] * xs[1] + ' = ' + N(a * xs[1] * xs[1]) + '; measured ' + N(ys[1]) + '.', 'The mismatch is at x = ' + xs[bad] + '.'] };
+    });
+  })();
+
+  /* ================= zip 49 (2026-12-16): fourteen overhead plans. The fixed-shape plan JPGs are kept in img/plans, but every picture on a problem is DRAWN IN CODE from that problem's own numbers (her rule: diagrams true to scale). Where a size is unknown (x), a sample size is drawn and the note says so. ================= */
+  (function () {
+    var NS = 'The plan shows a sample size, because x is unknown. Not to scale.', FIC = 'Made-up sizes for practice.';
+    function plan(id, alt) { scene(id, 'plans/' + id + '.jpg', alt, {}); }
+    plan('plan-photo-frame', 'An overhead plan of a photo with a frame of equal width on every side.');
+    plan('plan-garden-path', 'An overhead plan of a square garden with an even path all the way around.');
+    plan('plan-patio-extended', 'An overhead plan of a square patio with a strip added on the right and the bottom, plus a corner square.');
+    plan('plan-lawn-to-rectangle', 'An overhead plan of a square lawn next to a rectangle made by adding a strip on one side and removing one from another.');
+    plan('plan-garden-shed', 'An overhead plan of a square garden with a square shed in one corner.');
+    plan('plan-dog-run', 'An overhead plan of a rectangular dog run with fence on three sides and the house wall on the fourth.');
+    plan('plan-cardboard-window', 'An overhead plan of a sheet of cardboard with a rectangular window cut out.');
+    plan('plan-rectangular-garden', 'An overhead plan of a rectangular garden.');
+    plan('plan-triangle-garden', 'An overhead plan of a triangular garden with its height drawn from one corner to the base.');
+    plan('plan-banner', 'An overhead plan of a wide, flat banner.');
+    plan('plan-poster', 'A plan of a tall poster.');
+    plan('plan-square-patio', 'An overhead plan of a square patio made of square tiles.');
+    plan('plan-circle-track', 'An overhead plan of a round pond with a circular path around it.');
+    plan('plan-fence-pen', 'An overhead plan of a rectangular pen made of equal fence sections.');
+
+    /* ---------- the code drawer: every plan is drawn from the numbers in v.dr = { W, H, kind, a } ---------- */
+    var INK = '#12306b', C1 = '#cfe3ff', C2 = '#ffd89a', C3 = '#b9e3a4', C4 = '#f3b6c8';
+    function lbl(x, y, s, anc) { return '<text x="' + rnd(x, 1) + '" y="' + rnd(y, 1) + '" text-anchor="' + (anc || 'middle') + '" font-family="system-ui,sans-serif" font-weight="700" font-size="10.5" fill="#111a33">' + escH(String(s)) + '</text>'; }
+    function mkDraw(W, H) {
+      var k = Math.min(215 / W, 120 / H), ox = (300 - W * k) / 2, oy = (200 - H * k) / 2 + 4;
+      var X = function (x) { return ox + x * k; }, Y = function (y) { return oy + y * k; };
+      return { k: k, X: X, Y: Y,
+        r: function (x, y, w, h, fill, dash) { return '<rect x="' + rnd(X(x), 1) + '" y="' + rnd(Y(y), 1) + '" width="' + rnd(w * k, 1) + '" height="' + rnd(h * k, 1) + '" fill="' + (fill || 'none') + '" stroke="' + INK + '" stroke-width="1.6"' + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'; },
+        l: function (x1, y1, x2, y2, dash) { return '<line x1="' + rnd(X(x1), 1) + '" y1="' + rnd(Y(y1), 1) + '" x2="' + rnd(X(x2), 1) + '" y2="' + rnd(Y(y2), 1) + '" stroke="' + INK + '" stroke-width="1.6"' + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'; },
+        c: function (cx, cy, r, fill) { return '<circle cx="' + rnd(X(cx), 1) + '" cy="' + rnd(Y(cy), 1) + '" r="' + rnd(r * k, 1) + '" fill="' + (fill || 'none') + '" stroke="' + INK + '" stroke-width="1.6"/>'; },
+        p: function (pts, fill) { return '<polygon points="' + pts.map(function (q) { return rnd(X(q[0]), 1) + ',' + rnd(Y(q[1]), 1); }).join(' ') + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="1.6"/>'; },
+        t: function (x, y, s, dx, dy, anc) { return lbl(X(x) + (dx || 0), Y(y) + (dy || 0), s, anc); } };
+    }
+    var B = {
+      frame: function (g, a) { var l = a[0], w = a[1], b = a[2], s = ''; s += g.r(0, 0, l + 2 * b, w + 2 * b, C2) + g.r(b, b, l, w, C1); s += g.t(b + l / 2, b + w / 2, a[3], 0, 4) + g.t(b + l / 2, 0, a[4], 0, -4) + g.t(0, b + w / 2, a[5], -4, 4, 'end') + g.t(b / 2, b + w / 2, a[6], 0, 14); return s; },
+      square: function (g, a) { var s = a[0], b = a[1], o = ''; o += g.r(0, 0, s + 2 * b, s + 2 * b, C3) + g.r(b, b, s, s, '#fff'); return o + g.t(b + s / 2, b + s / 2, a[2], 0, 4) + g.t(s / 2 + b, 0, a[3], 0, -4) + g.t(b / 2, b + s / 2, a[4], -14, 4, 'end'); },
+      patio: function (g, a) { var x = a[0], s = a[1], o = ''; o += g.r(0, 0, x, x, C1) + g.r(x, 0, s, x, C2) + g.r(0, x, x, s, C3) + g.r(x, x, s, s, C4); var big = s * g.k >= 22; return o + g.t(x / 2, x / 2, a[2], 0, 4) + (big ? g.t(x + s / 2, x / 2, a[3], 0, 4) + g.t(x / 2, x + s / 2, a[4], 0, 4) + g.t(x + s / 2, x + s / 2, a[5], 0, 4) : ''); },
+      lawn: function (g, a) { var s = a[0], d = a[1], o = '', gap = s * 0.35; o += g.r(0, 0, s, s, C3) + g.r(0, s - d, s, d, '#fff', 1); o += g.r(s + gap, 0, s + d, s - d, C3) + g.r(s + gap + s, 0, d, s - d, C2); return o + g.t(s / 2, s / 2, a[2], 0, 4) + g.t(s + gap + (s + d) / 2, (s - d) / 2, a[3], 0, 4) + g.t(s / 2, -0.2, a[4], 0, -4); },
+      shed: function (g, a) { var x = a[0], s = a[1], o = ''; o += g.r(0, 0, x, x, C3) + g.r(x - s, 0, s, s, '#d9d3c6'); return o + g.t(x / 2, x / 2 + s / 4, a[2], 0, 4) + g.t(x - s / 2, s / 2, a[3], 0, 4) + g.t(x / 2, x, a[4], 0, 13); },
+      dog: function (g, a) { var L = a[0], w = a[1], o = ''; o += g.r(0, 0, L, w, C3) + g.l(0, 0, L, 0) ; o += '<line x1="' + rnd(g.X(-L * 0.08), 1) + '" y1="' + rnd(g.Y(0), 1) + '" x2="' + rnd(g.X(L * 1.08), 1) + '" y2="' + rnd(g.Y(0), 1) + '" stroke="#8a5a2a" stroke-width="5"/>'; return o + g.t(L / 2, 0, a[2], 0, -8) + g.t(L / 2, w / 2, a[3], 0, 4) + g.t(0, w / 2, a[4], -4, 4, 'end') + g.t(L, w / 2, a[4], 4, 4, 'start'); },
+      window: function (g, a) { var L = a[0], W = a[1], hl = a[2], hw = a[3], o = ''; o += g.r(0, 0, L, W, '#d9c49a') + g.r((L - hl) / 2, (W - hw) / 2, hl, hw, '#fff'); return o + g.t(L / 2, 0, a[4], 0, -4) + g.t(0, W / 2, a[5], -4, 4, 'end') + g.t(L / 2, W / 2, a[6], 0, 4) + g.t(L / 2, (W - hw) / 2 + hw, a[7], 0, 12); },
+      rect: function (g, a, d) { return g.r(0, 0, d.W, d.H, a[3] || C3) + g.t(d.W / 2, 0, a[0], 0, -4) + g.t(0, d.H / 2, a[1], -4, 4, 'end') + g.t(d.W / 2, d.H / 2, a[2], 0, 4); },
+      tri: function (g, a) { var b = a[0], h = a[1], o = '', ax = b * 0.28; o += g.p([[0, h], [b, h], [ax, 0]], C3) + g.l(ax, 0, ax, h, 1); o += '<polyline points="' + rnd(g.X(ax), 1) + ',' + rnd(g.Y(h) - 8, 1) + ' ' + rnd(g.X(ax) + 8, 1) + ',' + rnd(g.Y(h) - 8, 1) + ' ' + rnd(g.X(ax) + 8, 1) + ',' + rnd(g.Y(h), 1) + '" fill="none" stroke="' + INK + '" stroke-width="1.2"/>'; return o + g.t(b / 2, h, a[2], 0, 13) + g.t(ax, h / 2, a[3], 5, 4, 'start') + g.t(b * 0.15, h / 2, a[4], -2, 0, 'end') + g.t((b + ax) / 2, h / 2, a[5], 6, 0, 'start'); },
+      tiles: function (g, a) { var n = a[0], o = ''; for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) o += g.r(i, j, 1, 1, (i + j) % 2 ? C1 : '#e6f0ff'); return o + g.r(0, 0, n, n, 'none') + g.t(n / 2, 0, a[1], 0, -4); },
+      ring: function (g, a) { var r = a[0], w = a[1], c = r + w, o = ''; o += g.c(c, c, c, C2); o += g.c(c, c, r, '#bfe3f5'); o += g.l(c, c, c + r, c) + '<circle cx="' + rnd(g.X(c), 1) + '" cy="' + rnd(g.Y(c), 1) + '" r="2.4" fill="' + INK + '"/>'; return o + g.t(c + r / 2, c, a[2], 0, -4) + g.t(c, c + c * 0.55, a[3], 0, 4); },
+      pen: function (g, a) { var h = a[0], v = a[1], o = ''; o += g.r(0, 0, h, v, C3); for (var i = 1; i < h; i++) o += g.l(i, -0.08, i, 0.08) + g.l(i, v - 0.08, i, v + 0.08); for (var j = 1; j < v; j++) o += g.l(-0.08, j, 0.08, j) + g.l(h - 0.08, j, h + 0.08, j); for (var q = 0; q <= h; q++) o += '<circle cx="' + rnd(g.X(q), 1) + '" cy="' + rnd(g.Y(0), 1) + '" r="2.2" fill="' + INK + '"/><circle cx="' + rnd(g.X(q), 1) + '" cy="' + rnd(g.Y(v), 1) + '" r="2.2" fill="' + INK + '"/>'; for (var z = 1; z < v; z++) o += '<circle cx="' + rnd(g.X(0), 1) + '" cy="' + rnd(g.Y(z), 1) + '" r="2.2" fill="' + INK + '"/><circle cx="' + rnd(g.X(h), 1) + '" cy="' + rnd(g.Y(z), 1) + '" r="2.2" fill="' + INK + '"/>'; return o + g.t(h / 2, v / 2, a[2], 0, 4); }
+    };
+    G.planSVG = function (d) { var g = mkDraw(d.W, d.H); return B[d.kind](g, d.a, d); };
+    function DR(W, H, kind, a) { return { W: W, H: H, kind: kind, a: a }; }
+
+    /* ---------- helpers for the answers ---------- */
+    function qf(a, b, c) { return term(a, 'x²', true) + term(b, 'x', !a) + term(c, '', !a && !b) || '0'; }
+    function p3(ans, pool, f) { var seen = {}, out = []; seen[f(ans)] = 1; pool.forEach(function (p) { var k = f(p[0]); if (!seen[k]) { seen[k] = 1; out.push([k, p[1]]); } }); return out.slice(0, 3); }
+    var ID = function (x) { return x; };
+    function u(n, s) { return N(n) + ' ' + s; }
+    function two(p) { return function (x) { return x; }; }
+    function wq(ans, pool) { return p3(ans, pool, ID); }
+
+    /* ===== P01 photo frame ===== */
+    T('b49-f1', ['plan-photo-frame'], '7.2', 2, function (r) {
+      var l = r.p([10, 12, 14, 16]), w = r.p([6, 8, 10]), A = qf(4, 2 * (l + w), l * w), xs = Math.min(l, w) / 4;
+      return { v: { l: l, w: w, dr: DR(l + 2 * xs, w + 2 * xs, 'frame', [l, w, xs, 'photo', l + ' in', w + ' in', 'x']) }, q: 'A photo is ' + l + ' inches long and ' + w + ' inches wide. A frame of equal width x inches goes all the way around it. Write and expand the area of the photo and frame together.', ov: {}, note: NS,
+        a: A + ' square inches', why: 'The length becomes ' + l + ' + 2x and the width ' + w + ' + 2x. (' + l + ' + 2x)(' + w + ' + 2x) = ' + A + '.',
+        w: wq(A + ' square inches', [[qf(1, l + w, l * w) + ' square inches', 'The frame is on both sides, so each length grows by 2x, not x.'], [qf(4, l + w, l * w) + ' square inches', 'The middle term is 2x × (' + l + ' + ' + w + ') = ' + 2 * (l + w) + 'x.'], [qf(2, 2 * (l + w), l * w) + ' square inches', '2x × 2x = 4x², not 2x².'], [qf(4, 2 * (l + w), 0) + ' square inches', 'Multiply ' + l + ' × ' + w + ' too.']]),
+        h: 'Both sides grow by 2x. Multiply (' + l + ' + 2x)(' + w + ' + 2x).', sol: ['New length: ' + l + ' + 2x. New width: ' + w + ' + 2x.', '(' + l + ' + 2x)(' + w + ' + 2x) = ' + l * w + ' + ' + 2 * l + 'x + ' + 2 * w + 'x + 4x².', '= ' + A + '.'] };
+    });
+    T('b49-f2', ['plan-photo-frame'], '7.2', 1, function (r) {
+      var l = r.p([15, 20, 12, 18]), w = r.p([10, 8, 9]), b = r.p([1, 2, 3]), A = (l + 2 * b) * (w + 2 * b) - l * w;
+      return { v: { l: l, w: w, b: b, dr: DR(l + 2 * b, w + 2 * b, 'frame', [l, w, b, 'photo', l + ' cm', w + ' cm', b + '']) }, q: 'A photo is ' + l + ' cm by ' + w + ' cm. A frame ' + b + ' cm wide goes all the way around it. What is the area of the frame alone?', ov: {}, note: FIC,
+        a: u(A, 'cm²'), why: 'The outside is ' + (l + 2 * b) + ' by ' + (w + 2 * b) + ' = ' + N((l + 2 * b) * (w + 2 * b)) + ' cm². Subtract the photo, ' + l * w + ' cm²: ' + N(A) + '.',
+        w: wq(u(A, 'cm²'), [[u((l + b) * (w + b) - l * w, 'cm²'), 'The frame adds ' + b + ' cm on both sides, so each side grows by ' + 2 * b + '.'], [u(2 * b * (l + w), 'cm²'), 'Add the four corner squares, ' + b + '² each.'], [u((l + 2 * b) * (w + 2 * b), 'cm²'), 'That includes the photo. Subtract it.'], [u(b * (l + w) * 4, 'cm²'), 'Find outside area minus photo area instead.']]),
+        h: 'Outside area minus the photo.', sol: ['Outside: (' + l + ' + ' + 2 * b + ') × (' + w + ' + ' + 2 * b + ') = ' + N((l + 2 * b) * (w + 2 * b)) + '.', 'Photo: ' + l + ' × ' + w + ' = ' + l * w + '.', N((l + 2 * b) * (w + 2 * b)) + ' − ' + l * w + ' = ' + N(A) + ' cm².'] };
+    });
+    T('b49-f3', ['plan-photo-frame'], '7.6', 3, function (r) {
+      var x = r.i(1, 3), l = r.p([10, 12, 14]), w = r.p([6, 8]), A = (l + 2 * x) * (w + 2 * x), xs = Math.min(l, w) / 5;
+      return { v: { l: l, w: w, A: A, dr: DR(l + 2 * xs, w + 2 * xs, 'frame', [l, w, xs, 'photo', l + ' in', w + ' in', 'x']) }, q: 'A photo is ' + l + ' inches by ' + w + ' inches. It sits in a frame of equal width x on every side. The photo and frame together cover ' + A + ' square inches. Find x.', ov: {}, note: NS,
+        a: u(x, x === 1 ? 'inch' : 'inches'), why: '(' + l + ' + 2x)(' + w + ' + 2x) = ' + A + ' gives 4x² + ' + 2 * (l + w) + 'x − ' + (A - l * w) + ' = 0, which factors to give x = ' + x + '. Width can’t be negative.',
+        w: wq(u(x, x === 1 ? 'inch' : 'inches'), [[u(2 * x, 'inches'), 'That is how much the length grows, 2x. Find x.'], [u(x + 1, 'inches'), 'Check: (' + l + ' + ' + 2 * (x + 1) + ')(' + w + ' + ' + 2 * (x + 1) + ') is not ' + A + '.'], [u(rnd((A - l * w) / (2 * (l + w)), 2), 'inches'), 'Don’t ignore the x² term.'], [u(Math.max(1, x - 1) === x ? x + 2 : x - 1, 'inches'), 'Check by putting x back in: it doesn’t give ' + A + '.']]),
+        h: 'Write (' + l + ' + 2x)(' + w + ' + 2x) = ' + A + ' and move everything to one side.', sol: ['(' + l + ' + 2x)(' + w + ' + 2x) = ' + A + '.', '4x² + ' + 2 * (l + w) + 'x + ' + l * w + ' = ' + A + '.', '4x² + ' + 2 * (l + w) + 'x − ' + (A - l * w) + ' = 0.', 'Solve: x = ' + x + ' (the other root is negative).'] };
+    });
+    /* ===== P02 garden path ===== */
+    T('b49-g1', ['plan-garden-path'], '7.3', 1, function (r) {
+      var b = r.p([1, 2, 3, 4]), xs = 3.5 * b, A = qf(1, 4 * b, 4 * b * b);
+      return { v: { b: b, dr: DR(xs + 2 * b, xs + 2 * b, 'square', [xs, b, 'garden', 'x + 2b', b + '']) }, q: 'A square garden has sides of x feet. A path ' + b + ' feet wide goes around all four sides. Write and expand the area of the garden and path together.', ov: {}, note: NS,
+        a: A + ' ft²', why: 'The outside side is x + ' + 2 * b + '. (x + ' + 2 * b + ')² = x² + ' + 4 * b + 'x + ' + 4 * b * b + '.',
+        w: wq(A + ' ft²', [[qf(1, 2 * b, b * b) + ' ft²', 'The path is on both sides, so add 2 × ' + b + ' = ' + 2 * b + ', not ' + b + '.'], [qf(1, 0, 4 * b * b) + ' ft²', 'Don’t skip the middle term: (a + b)² = a² + 2ab + b².'], [qf(1, 2 * b, 4 * b * b) + ' ft²', 'The middle term is 2 × x × ' + 2 * b + ' = ' + 4 * b + 'x.'], [qf(1, 4 * b, 2 * b * b) + ' ft²', 'The last term is (' + 2 * b + ')² = ' + 4 * b * b + '.']]),
+        h: 'The new side is x + 2b. Square it.', sol: ['Side: x + ' + b + ' + ' + b + ' = x + ' + 2 * b + '.', '(x + ' + 2 * b + ')² = x² + 2(' + 2 * b + ')x + ' + 4 * b * b + '.', '= ' + A + '.'] };
+    });
+    T('b49-g2', ['plan-garden-path'], '7.3', 2, function (r) {
+      var s = r.p([8, 10, 12, 20]), b = r.p([1, 1.5, 2]), A = (s + 2 * b) * (s + 2 * b) - s * s;
+      return { v: { s: s, b: b, dr: DR(s + 2 * b, s + 2 * b, 'square', [s, b, 'garden', (s + 2 * b) + ' m', b + '']) }, q: 'A square garden is ' + s + ' m on each side. An even path ' + b + ' m wide goes around it. What is the area of the path alone?', ov: {}, note: FIC,
+        a: u(A, 'm²'), why: 'The outside is ' + N(s + 2 * b) + ' m on each side: ' + N((s + 2 * b) * (s + 2 * b)) + ' m². Subtract the garden, ' + s * s + ' m²: ' + N(A) + '.',
+        w: wq(u(A, 'm²'), [[u((s + b) * (s + b) - s * s, 'm²'), 'The path is on both sides, so each side grows by ' + 2 * b + '.'], [u(4 * b * s, 'm²'), 'That leaves out the four corners, ' + b + ' × ' + b + ' each.'], [u((s + 2 * b) * (s + 2 * b), 'm²'), 'That includes the garden. Subtract it.'], [u(4 * b * b, 'm²'), 'That is only the four corners.']]),
+        h: 'Outside square area minus garden area.', sol: ['Outside side: ' + s + ' + ' + 2 * b + ' = ' + N(s + 2 * b) + '.', 'Outside area: ' + N((s + 2 * b) * (s + 2 * b)) + '.', N((s + 2 * b) * (s + 2 * b)) + ' − ' + s * s + ' = ' + N(A) + ' m².'] };
+    });
+    T('b49-g3', ['plan-garden-path'], '7.6', 2, function (r) {
+      var s = r.p([6, 8, 10, 12, 14]), b = r.p([1, 2, 3]), A = (s + 2 * b) * (s + 2 * b), xs = 3 * b;
+      return { v: { A: A, b: b, dr: DR(xs + 2 * b, xs + 2 * b, 'square', [xs, b, 'garden', '', b + '']) }, q: 'A square garden and its path together cover ' + A + ' ft². The path is ' + b + ' ft wide all the way around. How long is each side of the garden?', ov: {}, note: NS,
+        a: u(s, 'ft'), why: 'The outside side is √' + A + ' = ' + (s + 2 * b) + '. Take off the path on both sides, 2 × ' + b + ' = ' + 2 * b + ': ' + s + '.',
+        w: wq(u(s, 'ft'), [[u(s + 2 * b, 'ft'), 'That is the outside side, with the path.'], [u(s + b, 'ft'), 'The path is on both sides: subtract ' + 2 * b + '.'], [u(A - 2 * b, 'ft'), 'Take the square root first.'], [u((s + 2 * b) - 4 * b, 'ft'), 'Subtract the path from both sides once: 2 × ' + b + '.']]),
+        h: 'Find the outside side with a square root. Then subtract the path from both sides.', sol: ['Outside side = √' + A + ' = ' + (s + 2 * b) + ' ft.', 'The path takes ' + b + ' ft on each side: ' + 2 * b + ' ft.', s + 2 * b + ' − ' + 2 * b + ' = ' + s + ' ft.'] };
+    });
+    /* ===== P03 patio extended ===== */
+    T('b49-p1', ['plan-patio-extended'], '7.3', 2, function (r) {
+      var a = r.i(2, 8), xs = 2.5 * a, ans = 'x², ' + a + 'x, ' + a + 'x, ' + a * a + '; total ' + qf(1, 2 * a, a * a);
+      return { v: { a: a, dr: DR(xs + a, xs + a, 'patio', [xs, a, 'x by x', a + ' by x', 'x by ' + a, a + ' by ' + a]) }, q: 'A square patio is x feet on each side. A strip ' + a + ' feet wide is added on the right, another below it, and a ' + a + '-by-' + a + ' square fills the corner. Give the area of each of the four pieces, then the total.', ov: {}, note: NS,
+        a: ans + ' ft²', why: 'The old patio is x². Each strip is ' + a + ' × x. The corner is ' + a + ' × ' + a + ' = ' + a * a + '. Together: ' + qf(1, 2 * a, a * a) + '.',
+        w: wq(ans + ' ft²', [['x², ' + a + 'x, ' + a + 'x, ' + 2 * a + '; total ' + qf(1, 2 * a, 2 * a) + ' ft²', 'The corner is ' + a + ' × ' + a + ' = ' + a * a + ', not ' + 2 * a + '.'], ['x², ' + a + 'x, ' + a + 'x, ' + a * a + '; total ' + qf(1, a, a * a) + ' ft²', 'There are two strips: ' + a + 'x + ' + a + 'x = ' + 2 * a + 'x.'], ['x², ' + a + 'x, ' + a + 'x, ' + a + '; total ' + qf(1, 2 * a, a) + ' ft²', 'The corner is ' + a + ' squared.'], ['x², ' + a + 'x, ' + a + 'x, ' + a * a + '; total ' + qf(1, 2 * a, 0) + ' ft²', 'Add the corner, ' + a * a + ', to the total.']]),
+        h: 'Strips: ' + a + ' by x. Corner: ' + a + ' by ' + a + '.', sol: ['Old patio: x · x = x².', 'Two strips: ' + a + 'x and ' + a + 'x.', 'Corner: ' + a + ' · ' + a + ' = ' + a * a + '.', 'Total: ' + qf(1, 2 * a, a * a) + '.'] };
+    });
+    T('b49-p2', ['plan-patio-extended'], '7.3', 2, function (r) {
+      var s = r.p([10, 12, 15, 20]), a = r.p([3, 4, 5]), A = (s + a) * (s + a) - s * s;
+      return { v: { s: s, a: a, dr: DR(s + a, s + a, 'patio', [s, a, s + ' ft', '', '', a + ' ft']) }, q: 'A square patio is ' + s + ' feet on each side. It is made ' + a + ' feet longer and ' + a + ' feet wider. How many square feet of new surface are added?', ov: {}, note: FIC,
+        a: u(A, 'ft²'), why: 'The new patio is ' + (s + a) + ' by ' + (s + a) + ' = ' + (s + a) * (s + a) + ' ft². Subtract the old ' + s * s + ' ft²: ' + A + '.',
+        w: wq(u(A, 'ft²'), [[u(2 * s * a, 'ft²'), 'Add the corner, ' + a + ' × ' + a + ', once.'], [u((s + a) * (s + a), 'ft²'), 'That includes the old patio. Subtract it.'], [u(s * a + a * a, 'ft²'), 'There are two strips, one on each side.'], [u(2 * s * a + 2 * a * a, 'ft²'), 'Count the corner only once.']]),
+        h: 'New area minus old area.', sol: ['New side: ' + s + ' + ' + a + ' = ' + (s + a) + '.', 'New area: ' + (s + a) * (s + a) + '.', (s + a) * (s + a) + ' − ' + s * s + ' = ' + A + ' ft².'] };
+    });
+    T('b49-p3', ['plan-patio-extended'], '7.7', 2, function (r) {
+      var a = r.i(3, 9), xs = 2.2 * a, f = function (n) { return '(x + ' + n + ')²; strip ' + n + ' ft wide'; };
+      return { v: { a: a, dr: DR(xs + a, xs + a, 'patio', [xs, a, 'x²', a + 'x', a + 'x', a * a + '']) }, q: 'The plan for the new patio shows an area of ' + qf(1, 2 * a, a * a) + ' square feet. Factor the area, and say how wide the added strips are.', ov: {}, note: NS,
+        a: f(a), why: 'x² + ' + 2 * a + 'x + ' + a * a + ' is a perfect square: (x + ' + a + ')². The new side is x + ' + a + ', so each strip is ' + a + ' ft wide.',
+        w: wq(f(a), [[f(2 * a), 'The middle term is 2 × ' + a + ' × x. The number in the factor is half of ' + 2 * a + '.'], ['(x + ' + a + ')(x − ' + a + '); strip ' + a + ' ft wide', 'That gives x² − ' + a * a + '. The last term here is +' + a * a + '.'], [f(a * a), 'The number is the square root of ' + a * a + '.']].concat([['(x + ' + (a + 1) + ')(x + ' + (a - 1) + '); strip ' + a + ' ft wide', 'Multiply it out to check: the middle term is ' + 2 * a + ' but the last term is ' + (a * a - 1) + '.']])),
+        h: 'Which number squared gives ' + a * a + ' and doubled gives ' + 2 * a + '?', sol: ['The last term ' + a * a + ' = ' + a + '².', 'The middle term ' + 2 * a + 'x = 2 × ' + a + ' × x.', 'So it is (x + ' + a + ')².', 'Each strip is ' + a + ' feet wide.'] };
+    });
+    /* ===== P04 lawn to rectangle ===== */
+    T('b49-l1', ['plan-lawn-to-rectangle'], '7.3', 2, function (r) {
+      var a = r.i(2, 6), xs = 3.2 * a;
+      return { v: { a: a, dr: DR(2 * xs + a + xs * 0.35, xs, 'lawn', [xs, a, 'x by x', 'new', 'x'] ) }, q: 'A square lawn is x meters on each side. Its width is increased by ' + a + ' m and its length is decreased by ' + a + ' m. Write and simplify the new area.', ov: {}, note: NS,
+        a: qf(1, 0, -a * a) + ' m²', why: '(x + ' + a + ')(x − ' + a + ') = x² − ' + a + 'x + ' + a + 'x − ' + a * a + ' = x² − ' + a * a + '.',
+        w: wq(qf(1, 0, -a * a) + ' m²', [[qf(1, 0, a * a) + ' m²', 'The ' + a + 'x and −' + a + 'x cancel, and ' + a + ' × −' + a + ' = −' + a * a + '.'], [qf(1, -2 * a, a * a) + ' m²', 'That is (x − ' + a + ')². One side grows and the other shrinks.'], [qf(1, -a, 0) + ' m²', 'Multiply all four pairs, then combine.'], [qf(1, 0, -2 * a) + ' m²', 'The last term is ' + a + ' × ' + a + ' = ' + a * a + '.']]),
+        h: 'Multiply (x + ' + a + ')(x − ' + a + ').', sol: ['New width x + ' + a + ', new length x − ' + a + '.', '(x + ' + a + ')(x − ' + a + ') = x² − ' + a + 'x + ' + a + 'x − ' + a * a + '.', '= x² − ' + a * a + '.'] };
+    });
+    T('b49-l2', ['plan-lawn-to-rectangle'], '7.3', 2, function (r) {
+      var s = r.p([15, 20, 12, 25]), a = r.p([3, 4, 5]), n = s * s - a * a, f = function (x, d) { return 'New area ' + N(x) + ' ft²; ' + d; };
+      return { v: { s: s, a: a, dr: DR(2 * s + a + s * 0.35, s, 'lawn', [s, a, s + ' ft', (s + a) + ' by ' + (s - a), s + ' ft']) }, q: 'A square lawn is ' + s + ' feet on each side. Its width is made ' + a + ' feet more and its height ' + a + ' feet less. What is the new area, and how did the area change?', ov: {}, note: FIC,
+        a: f(n, 'it went down by ' + a * a + ' ft²'), why: 'New area: ' + (s + a) + ' × ' + (s - a) + ' = ' + N(n) + '. Old area: ' + s * s + '. Change: ' + N(n) + ' − ' + s * s + ' = −' + a * a + '.',
+        w: wq(f(n, 'it went down by ' + a * a + ' ft²'), [[f(s * s, 'it stayed the same'), 'Adding and taking away the same amount does not leave the area alone.'], [f((s - a) * (s - a), 'it went down by ' + (s * s - (s - a) * (s - a)) + ' ft²'), 'Only the height gets shorter. The width grows.'], [f(s * s + a * a, 'it went up by ' + a * a + ' ft²'), '(s + a)(s − a) = s² − a².'], [f(n, 'it went down by ' + 2 * a + ' ft²'), 'The change is a², not 2a.']]),
+        h: 'New area = (' + s + ' + ' + a + ')(' + s + ' − ' + a + ').', sol: ['New area: ' + (s + a) + ' × ' + (s - a) + ' = ' + N(n) + ' ft².', 'Old area: ' + s + ' × ' + s + ' = ' + s * s + ' ft².', 'Change: ' + N(n) + ' − ' + s * s + ' = −' + a * a + ' ft².'] };
+    });
+    T('b49-l3', ['plan-lawn-to-rectangle'], '7.1', 2, function (r) {
+      var s = r.p([20, 24, 30, 16]), a = r.p([3, 4, 5, 6]), f = function (t) { return t; };
+      return { v: { s: s, a: a, dr: DR(2 * s + a + s * 0.35, s, 'lawn', [s, a, s + ' ft', (s + a) + ' by ' + (s - a), s + ' ft']) }, q: 'A square lawn is ' + s + ' feet on each side. It becomes a rectangle with sides ' + (s + a) + ' feet and ' + (s - a) + ' feet. Compare the two perimeters.', ov: {}, note: FIC,
+        a: 'Both are ' + 4 * s + ' ft, so the perimeter does not change', why: 'Square: 4 × ' + s + ' = ' + 4 * s + '. Rectangle: 2(' + (s + a) + ' + ' + (s - a) + ') = 2 × ' + 2 * s + ' = ' + 4 * s + '.',
+        w: wq('Both are ' + 4 * s + ' ft, so the perimeter does not change', [['The square is ' + 4 * s + ' ft and the rectangle is ' + (4 * s - 2 * a) + ' ft', 'Add all four sides of the rectangle: the ' + a + ' ft you add equals the ' + a + ' ft you take away.'], ['The square is ' + 4 * s + ' ft and the rectangle is ' + (4 * s + 2 * a) + ' ft', 'Add all four sides of the rectangle: ' + (s + a) + ' + ' + (s - a) + ' + ' + (s + a) + ' + ' + (s - a) + '.'], ['Both are ' + s * s + ' ft', 'That is the area of the square. Perimeter adds the sides.'], ['The rectangle is ' + 4 * s + ' ft and the square is ' + (4 * s - 2 * a) + ' ft', 'The square has four sides of ' + s + ': ' + 4 * s + '.']]),
+        h: 'Add up all four sides of each shape.', sol: ['Square: 4 × ' + s + ' = ' + 4 * s + '.', 'Rectangle: ' + (s + a) + ' + ' + (s - a) + ' + ' + (s + a) + ' + ' + (s - a) + ' = ' + 4 * s + '.', 'The perimeters are equal, but the areas are not.'] };
+    });
+    /* ===== P05 garden with a corner shed ===== */
+    T('b49-s1', ['plan-garden-shed'], '7.7', 2, function (r) {
+      var s = r.i(2, 8), xs = 3.2 * s, f = function (n) { return '(x − ' + n + ')(x + ' + n + ') ft²'; };
+      return { v: { s: s, dr: DR(xs, xs, 'shed', [xs, s, 'garden', s + '', 'x']) }, q: 'A square garden is x feet on each side. A square shed ' + s + ' feet on each side sits in one corner. Factor the area of the garden that is left to plant.', ov: {}, note: NS,
+        a: f(s), why: 'Garden minus shed: x² − ' + s * s + '. That is a difference of squares: (x − ' + s + ')(x + ' + s + ').',
+        w: wq(f(s), [['(x − ' + s + ')² ft²', 'A difference of squares has one plus and one minus.'], ['(x + ' + s + ')² ft²', 'The signs must be different: x² − ' + s * s + '.'], ['x(x − ' + s + ') ft²', 'The shed takes ' + s + '² = ' + s * s + ', not ' + s + 'x.'], [f(s * s), 'Use the square root of ' + s * s + ', which is ' + s + '.']]),
+        h: 'x² − ' + s * s + ' is a difference of squares.', sol: ['Garden: x². Shed: ' + s + '² = ' + s * s + '.', 'Left: x² − ' + s * s + '.', '(x − ' + s + ')(x + ' + s + ').'] };
+    });
+    T('b49-s2', ['plan-garden-shed'], '7.7', 3, function (r) {
+      var s = r.i(2, 6), x = s + r.i(4, 10), A = x * x - s * s, xs = 3 * s;
+      return { v: { A: A, s: s, dr: DR(xs, xs, 'shed', [xs, s, 'garden', s + ' ft', 'x']) }, q: 'A square garden has a square shed, ' + s + ' feet on each side, in one corner. The ground left to plant is ' + A + ' ft². How long is each side of the whole garden?', ov: {}, note: NS,
+        a: u(x, 'ft'), why: 'x² − ' + s * s + ' = ' + A + ', so x² = ' + (A + s * s) + ' and x = ' + x + '.',
+        w: wq(u(x, 'ft'), [[u(Math.round(Math.sqrt(A) * 100) / 100, 'ft'), 'Add the shed back first: ' + A + ' + ' + s * s + '.'], [u(x + s, 'ft'), 'Take the square root of ' + (A + s * s) + ': it is ' + x + '.'], [u(A + s * s, 'ft'), 'That is x². Take the square root.'], [u(Math.round(Math.sqrt(A - s * s > 0 ? A - s * s : 1) * 100) / 100, 'ft'), 'The shed’s area is taken out, so add it back, don’t subtract it again.']]),
+        h: 'Add the shed’s area to ' + A + '. Then take the square root.', sol: ['x² − ' + s + '² = ' + A + '.', 'x² = ' + A + ' + ' + s * s + ' = ' + (A + s * s) + '.', 'x = ' + x + ' feet.'] };
+    });
+    T('b49-s3', ['plan-garden-shed'], '6.3', 2, function (r) {
+      var s = r.i(2, 4), x = r.i(8, 14), c = r.p([2, 3, 4, 5]), cost = (x * x - s * s) * c, yes = r.i(0, 1), B = yes ? cost + r.p([12, 20, 40]) : cost - r.p([12, 20, 40]);
+      var f = function (y, v) { return (y ? 'Yes: $' : 'No: $') + N(v) + (y ? ' is within $' : ' is more than $') + B; }, off = function (v) { return v <= B; };
+      return { v: { x: x, s: s, c: c, B: B, dr: DR(x, x, 'shed', [x, s, 'garden', s + ' m', x + ' m']) }, q: 'A square garden is ' + x + ' m on each side. A square shed, ' + s + ' m on each side, sits in one corner. Landscaping the rest of the ground costs $' + c + ' per square meter. Is the cost within a budget of $' + B + '?', ov: {}, note: FIC,
+        a: f(yes, cost), why: 'Ground to landscape: ' + x * x + ' − ' + s * s + ' = ' + (x * x - s * s) + ' m². Cost: ' + (x * x - s * s) + ' × $' + c + ' = $' + N(cost) + '.',
+        w: [[f(!yes, cost), 'Compare $' + N(cost) + ' with $' + B + ' again.'], [f(off(x * x * c), x * x * c), 'Take out the shed’s area before you multiply.'], [f(off((x - s) * (x - s) * c), (x - s) * (x - s) * c), 'The shed’s area is ' + s + '² = ' + s * s + ', not a strip.']],
+        h: 'Planting area × cost per square meter, then compare.', sol: ['Area to landscape: ' + x + '² − ' + s + '² = ' + (x * x - s * s) + ' m².', 'Cost: ' + (x * x - s * s) + ' × $' + c + ' = $' + N(cost) + '.', '$' + N(cost) + (yes ? ' ≤ $' : ' > $') + B + '.'] };
+    });
+    /* ===== P06 dog run ===== */
+    T('b49-d1', ['plan-dog-run'], '6.5', 1, function (r) {
+      var w = r.i(5, 10), L = r.i(12, 24), F = 2 * w + L;
+      return { v: { F: F, w: w, dr: DR(2.2 * w, w, 'dog', [2.2 * w, w, 'house wall', 'dog run', w + ' ft']) }, q: 'A rectangular dog run uses the house as one long side. The two short sides are ' + w + ' feet each. There are ' + F + ' feet of fence in all. How long is the long fenced side?', ov: {}, note: NS,
+        a: u(L, 'ft'), why: 'The fence covers two short sides and one long side: 2(' + w + ') + L = ' + F + ', so L = ' + F + ' − ' + 2 * w + ' = ' + L + '.',
+        w: wq(u(L, 'ft'), [[u(F - w, 'ft'), 'There are two short sides, so subtract 2 × ' + w + '.'], [u((F - 2 * w) / 2, 'ft'), 'The long side is only one side. Don’t divide.'], [u(F - 4 * w, 'ft'), 'The house side needs no fence, so there are only two short sides.'], [u(F / 2 - w, 'ft'), 'The house takes the place of the fourth side, so there is no second long side.']]),
+        h: 'Fence = short + short + long.', sol: ['Short sides: 2 × ' + w + ' = ' + 2 * w + '.', 'Long side: ' + F + ' − ' + 2 * w + ' = ' + L + ' feet.'] };
+    });
+    T('b49-d2', ['plan-dog-run'], '8.1', 2, function (r) {
+      var F = r.p([24, 32, 40, 48, 60]), f = function (a, b, d) { return 'A = ' + qf(a, b, 0) + ', 0 < x < ' + d; };
+      return { v: { F: F, dr: DR(F / 3, F / 6, 'dog', [F / 3, F / 6, 'house wall', 'dog run', 'x']) }, q: 'A dog run uses the house as one side and ' + F + ' feet of fence on the other three sides. Each side next to the house is x feet. Write the run’s area in terms of x, and say what values x can have.', ov: {}, note: NS,
+        a: f(-2, F, F / 2), why: 'The long side is ' + F + ' − 2x. Area = x(' + F + ' − 2x) = −2x² + ' + F + 'x. The long side must be positive, so x < ' + F / 2 + '.',
+        w: wq(f(-2, F, F / 2), [[f(-1, F, F), 'The long side is ' + F + ' − 2x because there are two short sides.'], [f(-2, 2 * F, F / 2), 'Multiply x by each part: x × ' + F + ' = ' + F + 'x.'], [f(-2, F, F), 'The long side ' + F + ' − 2x must be positive, so x < ' + F / 2 + '.'], [f(2, -F, F / 2), 'The area opens downward: the x² term is negative.']]),
+        h: 'Long side = fence left after two short sides.', sol: ['Short sides: x and x. Long side: ' + F + ' − 2x.', 'Area = x(' + F + ' − 2x) = −2x² + ' + F + 'x.', 'The long side must be positive: ' + F + ' − 2x > 0, so x < ' + F / 2 + '.'] };
+    });
+    T('b49-d3', ['plan-dog-run'], '8.1', 3, function (r) {
+      var F = r.p([32, 40, 48, 56, 64]), x = F / 4, f = function (a, b) { return N(a) + ' ft by ' + N(b) + ' ft; ' + N(rnd(a * b, 2)) + ' ft²'; };
+      return { v: { F: F, dr: DR(F / 3, F / 6, 'dog', [F / 3, F / 6, 'house wall', 'dog run', 'x']) }, q: 'A dog run uses the house as one side and exactly ' + F + ' feet of fence on the other three sides. What dimensions give the greatest area, and what is that area?', ov: {}, note: NS,
+        a: f(x, 2 * x), why: 'A = x(' + F + ' − 2x) is greatest at x = ' + F + ' ÷ 4 = ' + x + '. The long side is ' + F + ' − ' + 2 * x + ' = ' + 2 * x + '. Area ' + x * 2 * x + '.',
+        w: wq(f(x, 2 * x), [[f(rnd(F / 3, 2), rnd(F / 3, 2)), 'A square isn’t best here. The long side runs along the house and needs only one length of fence.'], [f(x, x), 'The long side is ' + F + ' − 2(' + x + ') = ' + 2 * x + ', not ' + x + '.'], [f(2 * x, 2 * x), 'Use x = ' + F + ' ÷ 4 for the short side.'], [f(F / 6, F / 3 * 1), 'The best short side is the vertex, x = ' + F + ' ÷ 4.']]),
+        h: 'The top of the parabola A = −2x² + ' + F + 'x is at x = ' + F + ' ÷ 4.', sol: ['A = x(' + F + ' − 2x) = −2x² + ' + F + 'x.', 'Vertex: x = ' + F + ' ÷ (2 × 2) = ' + x + '.', 'Long side: ' + F + ' − 2(' + x + ') = ' + 2 * x + '.', 'Area: ' + x + ' × ' + 2 * x + ' = ' + x * 2 * x + ' ft².'] };
+    });
+    /* ===== P07 cardboard window ===== */
+    T('b49-w1', ['plan-cardboard-window'], '7.3', 3, function (r) {
+      var a = r.i(3, 8), b = r.i(2, 6), c = r.i(1, 4), A = qf(0, a + b + c, a * b), xs = 3 * Math.max(a, b);
+      return { v: { a: a, b: b, c: c, dr: DR(xs + a, xs + b, 'window', [xs + a, xs + b, xs, xs - c, 'x + ' + a, 'x + ' + b, 'window', 'x by x − ' + c]) }, q: 'A piece of cardboard is (x + ' + a + ') inches by (x + ' + b + ') inches. A window x inches by (x − ' + c + ') inches is cut out. Expand an expression for the area of cardboard left.', ov: {}, note: NS,
+        a: A + ' in²', why: '(x + ' + a + ')(x + ' + b + ') = ' + qf(1, a + b, a * b) + '. The window is x(x − ' + c + ') = x² − ' + c + 'x. Subtract: ' + A + '.',
+        w: wq(A + ' in²', [[qf(0, a + b - c, a * b) + ' in²', 'Subtracting −' + c + 'x adds ' + c + 'x.'], [qf(1, a + b + c, a * b) + ' in²', 'The x² terms cancel when you subtract the window.'], [qf(0, a + b + c, 0) + ' in²', 'Don’t drop the constant ' + a * b + '.'], [qf(0, a + b, a * b) + ' in²', 'Subtract the whole window, x² − ' + c + 'x.']]),
+        h: 'Big rectangle minus the window. Subtract every term of the window.', sol: ['Cardboard: (x + ' + a + ')(x + ' + b + ') = ' + qf(1, a + b, a * b) + '.', 'Window: x(x − ' + c + ') = x² − ' + c + 'x.', 'Left: ' + qf(1, a + b, a * b) + ' − (x² − ' + c + 'x) = ' + A + '.'] };
+    });
+    T('b49-w2', ['plan-cardboard-window'], '1.1', 1, function (r) {
+      var l = r.p([30, 36, 40]), w = r.p([24, 20, 28]), hl = r.p([14, 16, 20]), hw = r.p([8, 10, 12]), A = l * w - hl * hw;
+      return { v: { l: l, w: w, hl: hl, hw: hw, dr: DR(l, w, 'window', [l, w, hl, hw, l + ' cm', w + ' cm', 'hole', hl + ' by ' + hw]) }, q: 'A sheet of cardboard is ' + l + ' cm by ' + w + ' cm. A rectangular hole ' + hl + ' cm by ' + hw + ' cm is cut out of it. How much cardboard is left?', ov: {}, note: FIC,
+        a: u(A, 'cm²'), why: 'Sheet: ' + l + ' × ' + w + ' = ' + l * w + '. Hole: ' + hl + ' × ' + hw + ' = ' + hl * hw + '. Left: ' + l * w + ' − ' + hl * hw + ' = ' + N(A) + '.',
+        w: wq(u(A, 'cm²'), [[u((l - hl) * (w - hw), 'cm²'), 'Subtract the hole’s area from the sheet’s area. The edges aren’t simply cut by the hole’s sides.'], [u(l * w + hl * hw, 'cm²'), 'The hole takes cardboard away. Subtract.'], [u(hl * hw, 'cm²'), 'That is the hole. Subtract it from the whole sheet.'], [u(l * w, 'cm²'), 'That is the whole sheet, before the hole.']]),
+        h: 'Whole sheet minus the hole.', sol: ['Sheet: ' + l + ' × ' + w + ' = ' + l * w + ' cm².', 'Hole: ' + hl + ' × ' + hw + ' = ' + hl * hw + ' cm².', l * w + ' − ' + hl * hw + ' = ' + N(A) + ' cm².'] };
+    });
+    T('b49-w3', ['plan-cardboard-window'], '7.3', 3, function (r) {
+      var b = r.p([1, 2, 3]), d = r.p([2, 4, 6]), A = qf(0, 4 * b, 2 * b * d + 4 * b * b), xs = 3 * Math.max(b, 2);
+      return { v: { b: b, d: d, dr: DR(xs + 2 * b + d, xs + 2 * b, 'window', [xs + d + 2 * b, xs + 2 * b, xs + d, xs, '', '', 'cut out', 'x by x + ' + d]) }, q: 'A rectangle x cm wide and (x + ' + d + ') cm long is cut out of a bigger sheet, leaving a border ' + b + ' cm wide on every side. Write the area of the border in terms of x.', ov: {}, note: NS,
+        a: A + ' cm²', why: 'The sheet is (x + ' + 2 * b + ') by (x + ' + d + ' + ' + 2 * b + '). Its area is (x + ' + 2 * b + ')(x + ' + (d + 2 * b) + '). Subtract x(x + ' + d + '): ' + A + '.',
+        w: wq(A + ' cm²', [[qf(0, 2 * b, b * d + b * b) + ' cm²', 'The border is on both sides, so the sheet is ' + 2 * b + ' bigger each way.'], [qf(0, 4 * b, 4 * b * b) + ' cm²', 'Include the ' + d + ' in the length: ' + 2 * b + ' × ' + d + '.'], [qf(1, 4 * b, 2 * b * d + 4 * b * b) + ' cm²', 'The x² terms cancel when you subtract the cut-out.'], [qf(0, 4 * b, 2 * b * d + 2 * b * b) + ' cm²', 'The last term is ' + 2 * b + ' × ' + 2 * b + ' = ' + 4 * b * b + ' plus ' + 2 * b * d + '.']]),
+        h: 'Outer rectangle minus inner rectangle. Each side of the outer one is 2 × ' + b + ' bigger.', sol: ['Outer: (x + ' + 2 * b + ')(x + ' + d + ' + ' + 2 * b + ') = ' + qf(1, d + 4 * b, 2 * b * (d + 2 * b)) + '.', 'Inner: x(x + ' + d + ') = ' + qf(1, d, 0) + '.', 'Border: ' + A + '.'] };
+    });
+    /* ===== P08 rectangular garden ===== */
+    T('b49-r1', ['plan-rectangular-garden'], '1.1', 1, function (r) {
+      var w = r.i(5, 12), L = w + r.i(2, 9), A = L * w;
+      return { v: { A: A, w: w, dr: DR(L, w, 'rect', ['length?', w + ' ft', A + ' ft²']) }, q: 'A rectangular garden has an area of ' + A + ' ft² and is ' + w + ' feet wide. How long is it?', ov: {}, note: NS,
+        a: u(L, 'ft'), why: 'Area = length × width, so length = ' + A + ' ÷ ' + w + ' = ' + L + '.',
+        w: wq(u(L, 'ft'), [[u(A - w, 'ft'), 'Divide: length = area ÷ width.'], [u(A * w, 'ft'), 'Divide, don’t multiply.'], [u(A / (2 * w), 'ft'), 'Divide the area by the width only.'], [u(A / 2 / w + w, 'ft'), 'Length = area ÷ width.']]),
+        h: 'Area = length × width.', sol: ['A = L × w, so L = A ÷ w.', L * w + ' ÷ ' + w + ' = ' + L + ' feet.'] };
+    });
+    T('b49-r2', ['plan-rectangular-garden'], '7.5', 2, function (r) {
+      var a = r.i(4, 9), b = r.i(1, a - 1), f = function (m, n, p) { return qf(1, m, p) + ' = (x + ' + n[0] + ')(x + ' + n[1] + ')'; };
+      var ans = f(a + b, [a, b], a * b), x = xsOf(a, b);
+      function xsOf(a, b) { return 3 * a; }
+      return { v: { a: a, b: b, dr: DR(3 * a + a, 3 * a + b, 'rect', ['x + ' + a, 'x + ' + b, 'garden']) }, q: 'A rectangular garden is (x + ' + a + ') feet by (x + ' + b + ') feet. Expand its area, and write it as a product again.', ov: {}, note: NS,
+        a: ans + ' ft²', why: '(x + ' + a + ')(x + ' + b + ') = x² + ' + b + 'x + ' + a + 'x + ' + a * b + ' = ' + qf(1, a + b, a * b) + '.',
+        w: wq(ans + ' ft²', [[qf(1, a - b, a * b) + ' = (x + ' + a + ')(x + ' + b + ') ft²', 'The middle coefficient is ' + a + ' + ' + b + ' = ' + (a + b) + '.'], [qf(1, a + b, a + b) + ' = (x + ' + a + ')(x + ' + b + ') ft²', 'The last term is ' + a + ' × ' + b + ' = ' + a * b + '.'], [qf(1, a * b, a + b) + ' = (x + ' + a + ')(x + ' + b + ') ft²', 'Add the numbers for the x term, multiply them for the constant.'], [qf(1, a + b, a * b) + ' = (x + ' + (a + b) + ')(x + ' + a * b + ') ft²', 'The factors are the two numbers, ' + a + ' and ' + b + '.']]),
+        h: 'FOIL: first, outer, inner, last.', sol: ['x · x = x². x · ' + b + ' = ' + b + 'x. ' + a + ' · x = ' + a + 'x. ' + a + ' · ' + b + ' = ' + a * b + '.', 'Total: ' + qf(1, a + b, a * b) + '.', 'Factor back: (x + ' + a + ')(x + ' + b + ').'] };
+    });
+    T('b49-r3', ['plan-rectangular-garden'], '6.5', 3, function (r) {
+      var w = r.i(6, 14), d = r.p([4, 6, 8]), P = 4 * w + 2 * d, f = function (a, b) { return 'Width ' + N(a) + ' m; length ' + N(b) + ' m'; };
+      return { v: { P: P, d: d, dr: DR(2 * w + d, w, 'rect', ['length', 'width', 'garden']) }, q: 'A rectangular garden has a perimeter of ' + P + ' m. It is ' + d + ' m longer than it is wide. Find its width and length.', ov: {}, note: NS,
+        a: f(w, w + d), why: 'With width w, length w + ' + d + ': 2w + 2(w + ' + d + ') = ' + P + ', so 4w = ' + (P - 2 * d) + ' and w = ' + w + '.',
+        w: wq(f(w, w + d), [[f(w + d, w), 'The length is the longer side, ' + d + ' more than the width.'], [f(rnd(P / 4, 2), rnd(P / 4 + d, 2)), 'Take the ' + 2 * d + ' extra meters off first, then divide by 4.'], [f(w - 1, w + d - 1), 'Check the perimeter: 2(' + (2 * w + d - 2) + ') is not ' + P + '.'], [f(w, w + 2 * d), 'The length is only ' + d + ' more than the width.']]),
+        h: 'Perimeter = 2 widths + 2 lengths.', sol: ['2w + 2(w + ' + d + ') = ' + P + '.', '4w + ' + 2 * d + ' = ' + P + ', so 4w = ' + (P - 2 * d) + '.', 'w = ' + w + ' m, length = ' + (w + d) + ' m.'] };
+    });
+    /* ===== P09 triangle garden ===== */
+    T('b49-t1', ['plan-triangle-garden'], '1.1', 1, function (r) {
+      var a = r.i(1, 4), b = a + r.i(1, 3), c = b + r.i(1, 3), f = function (n) { return term(3, 'x', true) + ' + ' + n + ' m'; };
+      return { v: { a: a, b: b, c: c, dr: DR(14, 9, 'tri', [14, 9, 'x + ' + a, '', 'x + ' + b, 'x + ' + c]) }, q: 'A triangular garden has sides of x + ' + a + ', x + ' + b + ', and x + ' + c + ' meters. Write its perimeter.', ov: {}, note: NS,
+        a: f(a + b + c), why: 'Add the sides: (x + ' + a + ') + (x + ' + b + ') + (x + ' + c + ') = 3x + ' + (a + b + c) + '.',
+        w: wq(f(a + b + c), [['x + ' + (a + b + c) + ' m', 'There are three x’s, one in each side.'], [term(3, 'x', true) + ' + ' + a * b * c + ' m', 'Add the numbers, don’t multiply them.'], [term(3, 'x', true) + ' + ' + (a + b + c - 1) + ' m', 'Add all three numbers: ' + a + ' + ' + b + ' + ' + c + '.'], [term(3, 'x', true) + ' m', 'Don’t forget to add the numbers, ' + (a + b + c) + '.']]),
+        h: 'Add the three sides and combine like terms.', sol: ['(x + ' + a + ') + (x + ' + b + ') + (x + ' + c + ').', 'x’s: x + x + x = 3x. Numbers: ' + a + ' + ' + b + ' + ' + c + ' = ' + (a + b + c) + '.', '3x + ' + (a + b + c) + ' meters.'] };
+    });
+    T('b49-t2', ['plan-triangle-garden'], '1.1', 1, function (r) {
+      var b = r.p([10, 12, 14, 16, 18]), h = r.p([5, 7, 9, 11]), A = b * h / 2;
+      return { v: { b: b, h: h, dr: DR(b, h, 'tri', [b, h, b + ' ft', h + ' ft', '', '']) }, q: 'A triangular garden has a base of ' + b + ' feet. The height, measured straight up from the base to the top corner, is ' + h + ' feet. What is its area?', ov: {}, note: FIC,
+        a: u(A, 'ft²'), why: 'Area = ½ × base × height = ½ × ' + b + ' × ' + h + ' = ' + N(A) + '.',
+        w: wq(u(A, 'ft²'), [[u(b * h, 'ft²'), 'A triangle is half of the base × height rectangle.'], [u((b + h) / 2, 'ft²'), 'Multiply base and height, then halve.'], [u(b * h / 3, 'ft²'), 'It is half, not a third.'], [u(b + h, 'ft²'), 'Area multiplies. It doesn’t add.']]),
+        h: 'Triangle area = ½ × base × height.', sol: ['A = ½ × b × h.', '½ × ' + b + ' × ' + h + ' = ' + N(A) + ' ft².'] };
+    });
+    T('b49-t3', ['plan-triangle-garden'], '6.5', 3, function (r) {
+      var x = r.i(4, 12), d = r.i(1, 3), e = d + r.i(1, 3), P = 3 * x + d + e, f = function (m) { return N(m) + ' ft, ' + N(m + d) + ' ft, ' + N(m + e) + ' ft'; };
+      return { v: { P: P, d: d, e: e, dr: DR(14, 9, 'tri', [14, 9, 'x', '', 'x + ' + d, 'x + ' + e]) }, q: 'A triangular garden has sides of x, x + ' + d + ', and x + ' + e + ' feet. Its perimeter is ' + P + ' feet. Find the three side lengths.', ov: {}, note: NS,
+        a: f(x), why: '3x + ' + (d + e) + ' = ' + P + ', so 3x = ' + (P - d - e) + ' and x = ' + x + '. The sides are ' + x + ', ' + (x + d) + ', ' + (x + e) + '.',
+        w: wq(f(x), [[f(rnd(P / 3, 2)), 'The ' + d + ' and ' + e + ' count too: take them off before dividing by 3.'], [f(x + 1), 'Check: the sides ' + f(x + 1) + ' add up to ' + (P + 3) + ', not ' + P + '.'], [f(x - 1), 'Check: they add up to ' + (P - 3) + ', not ' + P + '.'], [f(rnd((P - d - e) / 2, 2)), 'There are three x’s, so divide by 3.']]),
+        h: 'Add the sides and set the sum equal to ' + P + '.', sol: ['x + (x + ' + d + ') + (x + ' + e + ') = ' + P + '.', '3x + ' + (d + e) + ' = ' + P + '.', '3x = ' + (P - d - e) + ', x = ' + x + '.', 'Sides: ' + f(x) + '.'] };
+    });
+    /* ===== P10 banner ===== */
+    T('b49-b1', ['plan-banner'], '7.2', 1, function (r) {
+      var w = r.i(2, 5), d = r.i(3, 9), f = function (a, b) { return qf(0, a, b) + ' ft²'; };
+      return { v: { w: w, d: d, dr: DR(10, 3, 'rect', ['x + ' + d, w + ' ft', 'banner', '']) }, q: 'A banner is ' + w + ' feet high and (x + ' + d + ') feet wide. Write and expand its area.', ov: {}, note: NS,
+        a: f(w, w * d), why: 'Area = height × width = ' + w + '(x + ' + d + ') = ' + w + 'x + ' + w * d + '.',
+        w: wq(f(w, w * d), [[f(w, d), 'Multiply ' + w + ' by both terms: ' + w + ' × ' + d + ' = ' + w * d + '.'], [f(1, w * d), 'Multiply the x by ' + w + ' too.'], [f(w + d, 0), 'Distribute: ' + w + ' times x and ' + w + ' times ' + d + '.'], [f(w, w + d), 'Multiply ' + w + ' × ' + d + ', don’t add.']]),
+        h: 'Distribute the ' + w + ' to both terms.', sol: [w + '(x + ' + d + ') = ' + w + ' · x + ' + w + ' · ' + d + '.', '= ' + w + 'x + ' + w * d + ' ft².'] };
+    });
+    T('b49-b2', ['plan-banner'], '6.3', 2, function (r) {
+      var p = r.p([3, 4, 5]), h = r.p([2, 3]), f0 = r.p([10, 12, 20]), W0 = r.i(6, 15), B = p * h * W0 + f0;
+      return { v: { p: p, h: h, f: f0, B: B, dr: DR(10, 3, 'rect', ['width?', h + ' ft', 'banner', '']) }, q: 'Printing a banner costs $' + p + ' per square foot plus a $' + f0 + ' setup fee. The banner is ' + h + ' feet high. What is the greatest width you can print with a budget of $' + B + '?', ov: {}, note: NS,
+        a: u(W0, 'ft'), why: 'Cost = ' + p + ' × ' + h + ' × width + ' + f0 + '. ' + p * h + 'w + ' + f0 + ' ≤ ' + B + ', so w ≤ ' + (B - f0) / (p * h) + '.',
+        w: wq(u(W0, 'ft'), [[u(rnd(B / (p * h), 2), 'ft'), 'Take off the setup fee first.'], [u(rnd((B - f0) / p, 2), 'ft'), 'The banner is ' + h + ' ft high: price per foot of width is ' + p + ' × ' + h + '.'], [u(rnd((B - f0) / h, 2), 'ft'), 'The price is $' + p + ' per square foot. Include it.'], [u(rnd((B + f0) / (p * h), 2), 'ft'), 'The fee is spent first. Subtract it from the budget.']]),
+        h: 'Cost = (price × height × width) + fee, and it can’t go over the budget.', sol: [p + ' × ' + h + ' = ' + p * h + ' dollars per foot of width.', p * h + 'w + ' + f0 + ' ≤ ' + B + '.', p * h + 'w ≤ ' + (B - f0) + ', so w ≤ ' + W0 + ' feet.'] };
+    });
+    T('b49-b3', ['plan-banner'], '1.1', 2, function (r) {
+      var s = r.p([0.5, 1.5, 2, 0.25]), l = r.p([16, 20, 12, 24]), h = r.p([4, 5, 6, 8]), f = function (a, b, c) { return N(a) + ' ft by ' + N(b) + ' ft; ' + N(c) + ' ft²'; };
+      return { v: { s: s, l: l, h: h, dr: DR(l, h, 'rect', [l + ' cm', h + ' cm', 'design']) }, q: 'A banner design is ' + l + ' cm wide and ' + h + ' cm high. Every centimeter on the design is ' + s + ' feet on the finished banner. What are the finished banner’s size and area?', ov: {}, note: FIC,
+        a: f(s * l, s * h, s * s * l * h), why: 'Width: ' + l + ' × ' + s + ' = ' + N(s * l) + ' ft. Height: ' + h + ' × ' + s + ' = ' + N(s * h) + ' ft. Area: ' + N(s * l) + ' × ' + N(s * h) + ' = ' + N(s * s * l * h) + '.',
+        w: wq(f(s * l, s * h, s * s * l * h), [[f(s * l, s * h, s * l * h), 'Both sides are scaled by ' + s + ', so the area is scaled by ' + s + ' × ' + s + '.'], [f(s * l, s * h, s * (l * h)), 'Multiply the finished width by the finished height.'], [f(l / s, h / s, l * h / s / s), 'Multiply by ' + s + ', don’t divide.'], [f(l + s, h + s, (l + s) * (h + s)), 'Each centimeter is ' + s + ' feet: multiply.']]),
+        h: 'Scale each side first. Then multiply.', sol: [l + ' × ' + s + ' = ' + N(s * l) + ' ft wide.', h + ' × ' + s + ' = ' + N(s * h) + ' ft high.', N(s * l) + ' × ' + N(s * h) + ' = ' + N(s * s * l * h) + ' ft².'] };
+    });
+    /* ===== P11 poster ===== */
+    T('b49-o1', ['plan-poster'], '7.2', 2, function (r) {
+      var a = r.i(2, 5), b = a + r.i(2, 6);
+      return { v: { a: a, b: b, dr: DR(10, 14, 'rect', ['x + ' + a, 'x + ' + b, 'poster', '']) }, q: 'A poster is (x + ' + a + ') inches wide and (x + ' + b + ') inches tall. Expand its area.', ov: {}, note: NS,
+        a: qf(1, a + b, a * b) + ' in²', why: '(x + ' + a + ')(x + ' + b + ') = x² + ' + b + 'x + ' + a + 'x + ' + a * b + ' = ' + qf(1, a + b, a * b) + '.',
+        w: wq(qf(1, a + b, a * b) + ' in²', [[qf(1, a + b, a + b) + ' in²', 'The last term is ' + a + ' × ' + b + ' = ' + a * b + '.'], [qf(1, a * b, a + b) + ' in²', 'Add the numbers for x, multiply them for the constant.'], [qf(1, a + b, 0) + ' in²', 'Don’t forget ' + a + ' × ' + b + '.'], [qf(2, a + b, a * b) + ' in²', 'x · x = x², with a 1 in front.']]),
+        h: 'FOIL.', sol: ['x · x = x²; x · ' + b + ' = ' + b + 'x; ' + a + ' · x = ' + a + 'x; ' + a + ' · ' + b + ' = ' + a * b + '.', qf(1, a + b, a * b) + ' in².'] };
+    });
+    T('b49-o2', ['plan-poster'], '7.6', 3, function (r) {
+      var w = r.i(8, 14), d = r.p([2, 4, 6, 8]), A = w * (w + d), f = function (a, b) { return 'Width ' + a + ' in; height ' + b + ' in'; };
+      return { v: { d: d, A: A, dr: DR(10, 10 + d * 0.6, 'rect', ['w', 'w + ' + d, 'poster', '']) }, q: 'A poster is ' + d + ' inches taller than it is wide. Its area is ' + A + ' in². Find its width and height.', ov: {}, note: NS,
+        a: f(w, w + d), why: 'w(w + ' + d + ') = ' + A + ' gives w² + ' + d + 'w − ' + A + ' = 0, which factors as (w − ' + w + ')(w + ' + (w + d) + ') = 0. Width can’t be negative.',
+        w: wq(f(w, w + d), [[f(w + d, w), 'The poster is taller than wide: the height is the bigger number.'], [f(w - 2, w - 2 + d), 'Check: ' + (w - 2) + ' × ' + (w - 2 + d) + ' is not ' + A + '.'], [f(w, w + 2 * d), 'The height is only ' + d + ' more than the width.'], [f(-(w + d), -w), 'A length can’t be negative.']]),
+        h: 'Width w, height w + ' + d + '. Write w(w + ' + d + ') = ' + A + '.', sol: ['w(w + ' + d + ') = ' + A + '.', 'w² + ' + d + 'w − ' + A + ' = 0.', '(w − ' + w + ')(w + ' + (w + d) + ') = 0.', 'Width ' + w + ' in, height ' + (w + d) + ' in.'] };
+    });
+    T('b49-o3', ['plan-poster'], '7.7', 2, function (r) {
+      var m = r.i(2, 6), n = m + r.i(1, 5), f = function (a, b) { return 'Width x + ' + a + '; height x + ' + b; };
+      return { v: { m: m, n: n, dr: DR(10, 14, 'rect', ['width', 'height', 'poster', '']) }, q: 'A poster has an area of ' + qf(1, m + n, m * n) + ' square centimeters. Factor the area to find the width and the height. The width is the shorter side.', ov: {}, note: NS,
+        a: f(m, n), why: 'Find two numbers that multiply to ' + m * n + ' and add to ' + (m + n) + ': ' + m + ' and ' + n + '. So (x + ' + m + ')(x + ' + n + '), and the shorter one is the width.',
+        w: wq(f(m, n), [[f(n, m), 'The width is the shorter side, x + ' + m + '.'], [f(m + n, 1), 'The two numbers must multiply to ' + m * n + ', not just add to ' + (m + n) + '.'], [f(m * n, 1), 'The two numbers must add to ' + (m + n) + ' as well as multiply to ' + m * n + '.'], [f(m - 1, n + 1), 'Check: ' + (m - 1) + ' × ' + (n + 1) + ' = ' + (m - 1) * (n + 1) + ', not ' + m * n + '.']]),
+        h: 'Two numbers: product ' + m * n + ', sum ' + (m + n) + '.', sol: ['Product ' + m * n + ', sum ' + (m + n) + ': ' + m + ' and ' + n + '.', 'x² + ' + (m + n) + 'x + ' + m * n + ' = (x + ' + m + ')(x + ' + n + ').', 'Width x + ' + m + ' (shorter), height x + ' + n + '.'] };
+    });
+    /* ===== P12 square patio of tiles ===== */
+    T('b49-q1', ['plan-square-patio'], '8.4', 1, function (r) {
+      var s = r.i(8, 20), A = s * s;
+      return { v: { A: A, dr: DR(6, 6, 'tiles', [6, 'side?']) }, q: 'A square patio is covered with tiles and has an area of ' + A + ' ft². How long is one side?', ov: {}, note: 'A sample grid of tiles. Not to scale.',
+        a: u(s, 'ft'), why: 'Side² = ' + A + ', so side = √' + A + ' = ' + s + '.',
+        w: wq(u(s, 'ft'), [[u(A / 2, 'ft'), 'The side is the square root, not half.'], [u(A / 4, 'ft'), 'Perimeter ÷ 4 doesn’t work here. Take the square root of the area.'], [u(A * A, 'ft'), 'Take the square root.'], [u(2 * s, 'ft'), 'Take the square root: √' + A + ' = ' + s + '.']]),
+        h: 'Area = side × side.', sol: ['s² = ' + A + '.', 's = √' + A + ' = ' + s + ' feet.'] };
+    });
+    T('b49-q2', ['plan-square-patio'], '8.4', 2, function (r) {
+      var n = r.i(4, 8), t = r.i(1, 3), f = function (a, b) { return N(a) + ' tiles; ' + N(b) + ' ft²'; };
+      return { v: { n: n, t: t, dr: DR(n, n, 'tiles', [n, n + ' tiles']) }, q: 'A square patio has ' + n + ' tiles along each side. Each tile is ' + t + (t === 1 ? ' foot' : ' feet') + ' on a side, with no gaps. How many tiles are there, and what is the patio’s area?', ov: {}, note: FIC,
+        a: f(n * n, n * n * t * t), why: n + ' × ' + n + ' = ' + n * n + ' tiles. The side is ' + n * t + ' ft, so the area is ' + n * t + '² = ' + N(n * n * t * t) + '.',
+        w: wq(f(n * n, n * n * t * t), [[f(4 * n, n * n * t * t), 'Multiply rows by columns: ' + n + ' × ' + n + '.'], [f(n * n, n * n * t), 'Square the side: each tile is ' + t + ' × ' + t + '.'], [f(n * n, n * t), 'The area is side × side, not side × number of tiles.'], [f(n, n * n * t * t), 'There are ' + n + ' tiles on each side, so ' + n + ' × ' + n + ' in all.']]),
+        h: 'Tiles = rows × columns. Side = tiles per side × tile size.', sol: ['Tiles: ' + n + ' × ' + n + ' = ' + n * n + '.', 'Side: ' + n + ' × ' + t + ' = ' + n * t + ' ft.', 'Area: ' + n * t + '² = ' + N(n * n * t * t) + ' ft².'] };
+    });
+    T('b49-q3', ['plan-square-patio'], '7.3', 2, function (r) {
+      var a = r.i(2, 7), f = function (m, e) { return 'Area ' + qf(1, 2 * m, m * m) + '; extra ' + term(2 * m, 'x', true) + (m * m ? ' + ' + m * m : ''); };
+      var ans = 'Area ' + qf(1, 2 * a, a * a) + '; extra ' + qf(0, 2 * a, a * a);
+      return { v: { a: a, dr: DR(6, 6, 'tiles', [6, 'x + ' + a]) }, q: 'A square patio has sides of x + ' + a + ' feet. Expand its area, and say how much more it is than x².', ov: {}, note: NS,
+        a: ans + ' ft²', why: '(x + ' + a + ')² = x² + ' + 2 * a + 'x + ' + a * a + '. Take away x²: ' + qf(0, 2 * a, a * a) + '.',
+        w: wq(ans + ' ft²', [['Area ' + qf(1, 0, a * a) + '; extra ' + a * a + ' ft²', '(x + ' + a + ')² has a middle term, 2 × ' + a + ' × x.'], ['Area ' + qf(1, a, a * a) + '; extra ' + qf(0, a, a * a) + ' ft²', 'The middle term is 2 × ' + a + ' × x = ' + 2 * a + 'x.'], ['Area ' + qf(1, 2 * a, a * a) + '; extra ' + qf(0, 2 * a, 0) + ' ft²', 'Include the corner square, ' + a * a + '.'], ['Area ' + qf(1, 2 * a, a) + '; extra ' + qf(0, 2 * a, a) + ' ft²', 'The last term is ' + a + ' squared.']]),
+        h: 'Square the binomial. Then subtract x².', sol: ['(x + ' + a + ')² = (x + ' + a + ')(x + ' + a + ') = x² + ' + 2 * a + 'x + ' + a * a + '.', 'Extra over x²: ' + qf(0, 2 * a, a * a) + '.'] };
+    });
+    /* ===== P13 circular pond and path ===== */
+    T('b49-c1', ['plan-circle-track'], '8.4', 2, function (r) {
+      var rr = r.i(12, 30), C = rnd(2 * Math.PI * rr, 1), f = function (m, v) { return N(m) + 'π m ≈ ' + N(rnd(v, 1)) + ' m'; };
+      return { v: { r: rr, dr: DR(2 * rr, 2 * rr, 'ring', [rr, 0.001, rr + ' m', '']) }, q: 'A circular path is ' + rr + ' meters from the center of a pond. How far is it once around that path? Give the exact answer and the answer to the nearest tenth.', ov: {}, note: FIC,
+        a: f(2 * rr, 2 * Math.PI * rr), why: 'C = 2πr = 2π(' + rr + ') = ' + 2 * rr + 'π ≈ ' + N(C) + '.',
+        w: wq(f(2 * rr, 2 * Math.PI * rr), [[f(rr, Math.PI * rr), 'C = 2πr. Don’t forget the 2.'], [f(rr * rr, Math.PI * rr * rr), 'That is the area formula, πr². Distance around is 2πr.'], [f(4 * rr, 4 * Math.PI * rr), 'C = 2πr, not 4πr.'], [f(2 * rr * rr, 2 * Math.PI * rr * rr), 'Don’t square the radius for the distance around.']]),
+        h: 'Distance around = 2πr.', sol: ['C = 2πr.', 'C = 2π(' + rr + ') = ' + 2 * rr + 'π.', '≈ ' + N(C) + ' meters.'] };
+    });
+    T('b49-c2', ['plan-circle-track'], '8.4', 3, function (r) {
+      var rr = r.p([6, 8, 10, 12]), w = r.p([2, 3, 4]), k = (rr + w) * (rr + w) - rr * rr, f = function (m) { return N(m) + 'π ft²'; };
+      return { v: { r: rr, w: w, dr: DR(2 * (rr + w), 2 * (rr + w), 'ring', [rr, w, rr + ' ft', w + ' ft path']) }, q: 'A round pond has a radius of ' + rr + ' feet. An even path ' + w + ' feet wide goes around it. What is the exact area of the path alone?', ov: {}, note: FIC,
+        a: f(k), why: 'The outside radius is ' + (rr + w) + '. Area of path = π(' + (rr + w) + ')² − π(' + rr + ')² = ' + (rr + w) * (rr + w) + 'π − ' + rr * rr + 'π = ' + k + 'π.',
+        w: wq(f(k), [[f(w * w), 'The path is a ring, not a circle of radius ' + w + '. Subtract the pond from the outer circle.'], [f((rr + w) * (rr + w)), 'That is the pond and path together. Subtract the pond.'], [f(2 * w * rr), 'That leaves out part of the ring.'], [f((rr + w) * (rr + w) + rr * rr), 'Subtract the pond’s area. Don’t add it.']]),
+        h: 'Outer circle’s area minus the pond’s area.', sol: ['Outer radius: ' + rr + ' + ' + w + ' = ' + (rr + w) + '.', 'Outer: π(' + (rr + w) + ')² = ' + (rr + w) * (rr + w) + 'π. Pond: π(' + rr + ')² = ' + rr * rr + 'π.', (rr + w) * (rr + w) + 'π − ' + rr * rr + 'π = ' + k + 'π ft².'] };
+    });
+    T('b49-c3', ['plan-circle-track'], '8.4', 1, function (r) {
+      var rr = r.i(10, 40), k = 2 * rr;
+      return { v: { k: k, dr: DR(20, 20, 'ring', [8, 2, 'r?', '']) }, q: 'The circular outer edge of a track is ' + k + 'π feet around. What is the radius of that edge?', ov: {}, note: NS,
+        a: u(rr, 'ft'), why: 'C = 2πr, so ' + k + 'π = 2πr and r = ' + k + ' ÷ 2 = ' + rr + '.',
+        w: wq(u(rr, 'ft'), [[u(k, 'ft'), 'That is the number in front of π. Divide by 2: C = 2πr.'], [u(k / 4, 'ft'), 'Divide by 2, not 4.'], [u(2 * k, 'ft'), 'Divide by 2. Don’t double.'], [u(k / 2 / 2, 'ft'), 'C = 2πr. Divide ' + k + 'π by 2π, once.']]),
+        h: 'C = 2πr. Divide both sides by 2π.', sol: [k + 'π = 2πr.', 'r = ' + k + 'π ÷ 2π = ' + rr + ' feet.'] };
+    });
+    /* ===== P14 fence pen ===== */
+    T('b49-n1', ['plan-fence-pen'], '1.1', 1, function (r) {
+      var u0 = r.p([2, 3, 4, 5]), f = function (a, b, c) { return a + ' sections; ' + b + ' ft; ' + N(c) + ' ft²'; };
+      return { v: { u: u0, dr: DR(6, 4, 'pen', [6, 4, 'pen']) }, q: 'A rectangular pen is built from equal fence sections: 6 on each long side and 4 on each short side. Each section is ' + u0 + ' feet long. How many sections are used in all, how far is it around the pen, and what is its area?', ov: {}, note: FIC,
+        a: f(20, 20 * u0, 24 * u0 * u0), why: 'Sections: 6 + 4 + 6 + 4 = 20. Around: 20 × ' + u0 + ' = ' + 20 * u0 + ' ft. The pen is ' + 6 * u0 + ' by ' + 4 * u0 + ' ft: area ' + N(24 * u0 * u0) + '.',
+        w: wq(f(20, 20 * u0, 24 * u0 * u0), [[f(10, 10 * u0, 24 * u0 * u0), 'Count both long sides and both short sides: 6 + 4 + 6 + 4.'], [f(20, 20 * u0, 24 * u0), 'The sides are ' + 6 * u0 + ' and ' + 4 * u0 + ' feet long. Multiply them.'], [f(24, 24 * u0, 24 * u0 * u0), 'Add 6 + 4 + 6 + 4 for the sections.'], [f(20, 20, 24 * u0 * u0), 'Each section is ' + u0 + ' feet: multiply by ' + u0 + '.']]),
+        h: 'Count the sections on all four sides. Each is ' + u0 + ' ft.', sol: ['Sections: 6 + 4 + 6 + 4 = 20.', 'Around: 20 × ' + u0 + ' = ' + 20 * u0 + ' ft.', 'Pen: ' + 6 * u0 + ' ft by ' + 4 * u0 + ' ft, area ' + N(24 * u0 * u0) + ' ft².'] };
+    });
+    T('b49-n2', ['plan-fence-pen'], '8.1', 2, function (r) {
+      var Tt = r.p([16, 20, 24, 30]), h = Tt / 2, f = function (a, b, d) { return 'A = ' + qf(a, b, 0) + '; x = 1, 2, …, ' + d; };
+      return { v: { T: Tt, dr: DR(h / 2, h / 2 - 1, 'pen', [h / 2, h / 2 - 1, 'x sections']) }, q: 'Exactly ' + Tt + ' equal fence sections make a rectangle. One side uses x sections. Write the area (in square sections) in terms of x, and say which whole-number values x can have.', ov: {}, note: 'A sample pen. Not to scale.',
+        a: f(-1, h, h - 1), why: 'The opposite side also has x sections, so the other two sides share ' + Tt + ' − 2x, which is ' + h + ' − x each. Area = x(' + h + ' − x) = −x² + ' + h + 'x. Both sides need at least 1 section: x = 1 to ' + (h - 1) + '.',
+        w: wq(f(-1, h, h - 1), [[f(-1, Tt, h - 1), 'The other side is ' + h + ' − x, not ' + Tt + ' − x.'], [f(-2, Tt, h - 1), 'The other side has ' + h + ' − x sections.'], [f(-1, h, h), 'If x = ' + h + ', the other side has 0 sections. Stop at ' + (h - 1) + '.'], [f(1, -h, h - 1), 'The area opens downward: the x² term is negative.']]),
+        h: 'The two other sides split what is left: (' + Tt + ' − 2x) ÷ 2.', sol: ['One side x, so the opposite side is x too.', 'The other two sides have ' + Tt + ' − 2x sections together, so ' + h + ' − x each.', 'A = x(' + h + ' − x) = −x² + ' + h + 'x, with x = 1 to ' + (h - 1) + '.'] };
+    });
+    T('b49-n3', ['plan-fence-pen'], '8.1', 3, function (r) {
+      var F = r.p([14, 18, 20, 22, 26, 30]), s = F / 2, a = Math.floor(s / 2), b = Math.ceil(s / 2), f = function (m, n) { return m + ' by ' + n + '; ' + m * n + ' square units'; };
+      return { v: { F: F, dr: DR(8, 5, 'pen', [8, 5, F + ' sections in all']) }, q: 'You have exactly ' + F + ' equal one-unit fence sections to make a rectangle. Which whole-number side lengths give the greatest area?', ov: {}, note: 'A sample pen. Not to scale.',
+        a: f(a, b), why: 'The two sides add to ' + s + '. The area is biggest when they are as close as possible: ' + a + ' and ' + b + '. Area ' + a * b + '.',
+        w: wq(f(a, b), [[f(a - 1, b + 1), 'Closer is better: ' + a + ' and ' + b + ' give more area than ' + (a - 1) + ' and ' + (b + 1) + '.'], [f(1, s - 1), 'Long and thin gives a small area.'], [f(a + 1 === b ? a - 2 : a + 1, s - (a + 1 === b ? a - 2 : a + 1)), 'Check the sides add to ' + s + ' and compare areas.'], [f(Math.max(2, a - 2), s - Math.max(2, a - 2)), 'Closer is better.']]),
+        h: 'Two neighboring sides add to ' + s + '. Try pairs and compare their areas.', sol: ['Two neighbor sides add to ' + F + ' ÷ 2 = ' + s + '.', 'Pairs closest together: ' + a + ' and ' + b + '.', a + ' × ' + b + ' = ' + a * b + ' square units.'] };
     });
   })();
 
