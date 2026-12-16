@@ -22,6 +22,7 @@
     '.kbw-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}' +
     '.kbw-art{flex:none;display:block;border-radius:4px;box-shadow:2px 2px 0 rgba(0,0,0,.35);line-height:0}' +
     '.kbw-art img{width:58px;height:78px;object-fit:cover;border-radius:4px;border:2px solid #7a1a2c}' +
+    '.kbw-top .kbw-art img{width:112px;height:150px}' +  /* 2026-12-16: bigger window cards in the lesson bubbles (were 58x78) */
     '.kbw-card{flex:none;width:58px;height:78px;border-radius:4px;background:var(--c1);color:var(--c2);border:2px solid var(--c2);box-shadow:2px 2px 0 rgba(0,0,0,.35),inset 0 0 0 2px var(--c1),inset 0 0 0 3px var(--c2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 3px 4px;text-align:center;font-family:Georgia,\'Times New Roman\',serif;overflow:hidden}' +
     '.kbw-ck{font:800 5.5px/1 system-ui,sans-serif;letter-spacing:.12em;opacity:.9}' +
     '.kbw-cn{font-weight:900;line-height:1.02;text-transform:uppercase;word-break:keep-all;overflow-wrap:normal;letter-spacing:.02em}' +
