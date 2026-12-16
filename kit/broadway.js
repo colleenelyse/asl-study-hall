@@ -7,7 +7,7 @@
    KBWAY.box(num) → html for one lesson ('' if none, or if the Teacher Portal switch 'broadway' is off). KBWAY.wire(root) pops the bubbles in as they scroll into view.
    Logo: kit/img/musical-for-that.png (Colleen’s marquee, added 2026-12-14; -sm for the shrunk tag). The ✕ shrinks every bubble to a small tag (remembered on this device). Plain ES5. */
 (function () {
-  var DATA = {}, ART = {}, SHOWS = {}, ART_BASE = '../kit/img/shows/', LOGO = '../kit/img/musical-for-that.png?v=1', LOGO_SM = '../kit/img/musical-for-that-sm.png?v=1', KEY = 'kbw-small';
+  var SITE = (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase(), DATA = {}, ART = {}, SHOWS = {}, ART_BASE = '../kit/img/shows/', LOGO = '../kit/img/musical-for-that.png?v=1', LOGO_SM = '../kit/img/musical-for-that-sm.png?v=1', KEY = 'kbw-small';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function on() { return !window.ASLF || window.ASLF.show('broadway'); }
   function small() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
@@ -28,6 +28,8 @@
     '.kbw-cy{font:700 7px/1 system-ui,sans-serif;letter-spacing:.1em}' +
     '.kbw-more{display:block;width:100%;margin-top:9px;border:2px solid #7a1a2c;background:#7a1a2c;color:#fff8ea;font:800 .8rem/1.2 inherit;font-family:inherit;padding:6px 8px;border-radius:999px;cursor:pointer}.kbw-more:hover{background:#5c1020}.kbw-more:focus-visible{outline:3px solid #e3a92e;outline-offset:2px}.kbw-n{font-weight:600;opacity:.85}' +
     '.kbw-pl{font-size:.82rem;color:#5a3a2a;background:#fdeccc;border-radius:8px;padding:5px 7px}.kbw-ti{font-size:.82rem;margin:4px 0 2px}.kbw-pl b,.kbw-ti b{color:#7a1a2c}' +
+    '.kbw-play{display:inline-block;font-size:.72rem;font-weight:800;background:#efe4f7;color:#3c096c;border-radius:999px;padding:1px 7px;margin-top:2px}' +
+    '.kbw-fun{background:#dff1f5;color:#1f4e5f;margin-left:3px}' +
     '.kbw-cr{font-size:.72rem;color:#6b4b2c;margin-top:5px}' +
     '.kbw-t{font-weight:900;font-size:1rem;color:#7a1a2c}.kbw-t small{font-weight:600;font-size:.75rem;opacity:.8;margin-left:3px;color:#3a1018}' +
     '.kbw p{margin:3px 0}.kbw .kbw-tr{font-style:italic}' +
@@ -64,12 +66,14 @@
   function artHtml(sh) {
     var a = ART[sh.show];
     if (!a) return cardHtml(sh);
+    if (!a.page) return '<span class="kbw-art" title="' + esc(a.kind + ' · ' + a.cred) + '"><img src="' + ART_BASE + esc(a.src) + '" alt="' + esc(a.alt) + '" loading="lazy"></span>';  /* our own window cards: nothing to link to */
     return '<a class="kbw-art" href="' + esc(a.page) + '" target="_blank" rel="noopener" title="' + esc(a.kind + ' · ' + a.cred) + '"><img src="' + ART_BASE + esc(a.src) + '" alt="' + esc(a.alt) + '" loading="lazy"><span class="sr-only"> (image source, opens a new tab)</span></a>';
   }
   function showHtml(sh) {
     var a = ART[sh.show];
-    return '<div class="kbw-s"><div class="kbw-top">' + artHtml(sh) + '<div class="kbw-t">' + esc(sh.show) + (sh.yr ? '<small>(' + esc(sh.yr) + ')</small>' : '') + '</div></div>' + (SHOWS[sh.show] && SHOWS[sh.show].plot ? '<p class="kbw-pl"><b>The show:</b> ' + esc(SHOWS[sh.show].plot) + '</p>' : '') + '<p>' + esc(sh.blurb) + '</p>' +
-      (sh.truth ? '<p class="kbw-tr">True story? ' + esc(sh.truth.replace(/^(True(?: to the history)?|Real)[:.]\s*/, '')) + '</p>' : '') + (sh.songs || []).map(function (s) { return songHtml(sh, s); }).join('') +
+    return '<div class="kbw-s"><div class="kbw-top">' + artHtml(sh) + '<div><div class="kbw-t">' + esc(sh.show) + (sh.yr ? '<small>(' + esc(sh.yr) + ')</small>' : '') + '</div>' + (sh.play ? '<div class="kbw-play">🎭 A play, not a musical</div>' : '') + (sh.fiction ? '<div class="kbw-play">📖 Fictional story, real era</div>' : '') + (sh.fun ? '<div class="kbw-play kbw-fun">🎈 Fun true story</div>' : '') + '</div></div>' + (SHOWS[sh.show] && SHOWS[sh.show].plot ? '<p class="kbw-pl"><b>The show:</b> ' + esc(SHOWS[sh.show].plot) + '</p>' : '') + '<p>' + esc(sh.blurb) + '</p>' +
+      (sh.truth ? '<p class="kbw-tr">True story? ' + esc(sh.truth.replace(/^(True(?: to the history)?|Real)[:.]\s*/, '')) + '</p>' : '') + (sh.double ? '<p class="kbw-ti"><b>🔁 Double meaning:</b> ' + esc(sh.double) + '</p>' : '') + (sh.songs || []).map(function (s) { return songHtml(sh, s); }).join('') +
+      (!(sh.songs || []).length && sh.ties ? '<p class="kbw-ti"><b>How it connects:</b> ' + esc(sh.ties) + '</p>' : '') +
       (a ? '<div class="kbw-cr">🖼️ ' + esc(a.kind) + '. ' + esc(a.cred) + '</div>' : '') + '</div>';
   }
   function bubble(num) {
@@ -97,7 +101,13 @@
     art: function (o) { for (var k in o) ART[k] = o[k]; },
     shows: function (o) { for (var k in o) SHOWS[k] = o[k]; },
     showInfo: SHOWS, artInfo: ART, artHtml: artHtml, css: css, esc: esc,
-    add: function (o) { for (var k in o) DATA[k] = (DATA[k] || []).concat(o[k]); },
+    add: function (o) {
+      for (var k in o) {
+        if (k === 'page') {  /* historicalBroadway/more.js: an entry shows on a study-site lesson only when its on list names this site, e.g. on: ['apush:7.8'] */
+          o[k].forEach(function (sh) { (sh.on || []).forEach(function (t) { var p = t.split(':'); if (p[0] === SITE) DATA[p[1]] = (DATA[p[1]] || []).concat([sh]); }); });
+        } else DATA[k] = (DATA[k] || []).concat(o[k]);
+      }
+    },
     has: function (num) { return on() && !!(DATA[num] && DATA[num].length); },
     box: function (num) { if (!on() || !DATA[num] || !DATA[num].length) return ''; css(); return small() ? tag(num) : bubble(num); },
     homeLink: function () { if (!on()) return ''; return '<p style="text-align:center;margin:22px 0 6px;font-size:.85rem;opacity:.75"><a href="../historicalBroadway/" style="color:inherit">🎭 There’s a musical for that! Every history musical, by era</a></p>'; },

@@ -46,7 +46,12 @@ main{max-width:1000px;margin:0 auto;padding:16px}
 .scard h3 small{font-weight:600;color:var(--mute);font-size:.8rem}
 .scard .yrs{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--bur2)}
 .scard p{margin:0;font-size:.92rem}
-.fm{display:inline-block;font-size:.72rem;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 0;background:#f3dfb4;color:#3d0a14}.fm.f1{background:var(--gold)}.fm.f3{background:#eee3d3;color:#6b4b45}
+.fun{display:inline-block;font-size:.72rem;font-weight:800;color:#1f4e5f;background:#dff1f5;border-radius:999px;padding:1px 8px;margin-top:3px}
+.fun.play{background:#efe4f7;color:#3c096c}
+.fun.fic{background:#fdeccc;color:#6b3a10}
+.fun.dbl{background:#e6f0dc;color:#2d4a14}
+.fm{display:inline-block;font-size:.72rem;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 2px;background:#f3dfb4;color:#3d0a14}.fm.f5{background:var(--gold)}.fm.f4{background:#f0c869}.fm.f2,.fm.f1{background:#eee3d3;color:#6b4b45}
+
 .scard .hl{background:#fdeccc;border-radius:8px;padding:6px 8px}
 .scard .sg{font-size:.82rem;color:var(--mute)}
 .scard .go{margin-top:auto;font-weight:800;color:var(--bur);font-size:.9rem}
@@ -97,7 +102,10 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
   <div class="intro">
     <h2>For history teachers</h2>
     <p>History has a soundtrack. Pick an era to see the musicals set in it, in time order: a spoiler-free summary of each show, how it portrays the history, what is true and what is invented, and a listening link for each song. Use one as a hook, a bell ringer, or a fun “is this true?” discussion.</p>
-    <p><b>How well-known?</b> Each show is marked <span class="fm f1">★★★ Famous</span> (most people have heard of it), <span class="fm">★★ Theatre fans know it</span>, or <span class="fm f3">★ Deep cut</span>.</p>
+    <p><b>How well-known?</b> Each show has a star rating for how familiar it is to American audiences (not how good it is): <span class="fm f5">★★★★★ Household name</span> <span class="fm f4">★★★★ Widely known</span> <span class="fm f3">★★★ Familiar to theatre people</span> <span class="fm f2">★★ For theatre buffs</span> <span class="fm f1">★ Deep cut</span></p>
+    <p>Shows marked <span class="fun">🎈 Fun true story</span> are based on real events that history classes don’t usually cover, just for fun.</p>
+    <p>Shows marked <span class="fun dbl">🔁 Double meaning</span> tell a story from one time while commenting on the time they were written, like <i>The Crucible</i> (Salem, 1692, written during the McCarthy era); you will find them in both eras.</p>
+    <p>Shows marked <span class="fun fic">📖 Fictional story, real era</span> have made-up characters, so only their songs about the real era are listed.</p>
     <p>Listening links go to official uploads (record labels, the show, or the artist). Songs marked <span class="badge">strong language</span> have words you may not want to play in class. Always preview before playing. No lyrics are reproduced here.</p>
   </div>
   <div class="tools" role="search">
@@ -110,9 +118,9 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
 <footer>
   Show art: public-domain images are credited on each one; the little colored window cards are our own designs, not the shows’ artwork. Musical titles and songs belong to their creators.
 </footer>
-<script src="../kit/broadway.js?v=4"></script>
-<script src="../kit/broadway-art.js?v=2"></script>
-<script src="../kit/broadway-shows.js?v=2"></script>
+<script src="../kit/broadway.js?v=6"></script>
+<script src="../kit/broadway-art.js?v=3"></script>
+<script src="../kit/broadway-shows.js?v=4"></script>
 <script>
 (function () {
   var SITES = [['apush', 'AP U.S. History'], ['apgov', 'AP Gov'], ['aphg', 'AP Human Geography']];
@@ -123,16 +131,17 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
     [1861, 1877, 'civilwar', 'Civil War and Reconstruction', '1861–1877', '🕯️', '#3a3a52'], [1878, 1913, 'industry', 'Industry, Immigration, and Empire', '1878–1913', '🏭', '#5f3a1e'],
     [1914, 1928, 'twenties', 'World War I and the Roaring Twenties', '1914–1928', '🎺', '#6a040f'], [1929, 1945, 'depression', 'Depression and World War II', '1929–1945', '📻', '#2b2d42'],
     [1946, 1979, 'coldwar', 'Cold War and Civil Rights', '1946–1979', '✊', '#023e8a'], [1980, 99999, 'recent', 'Recent History', '1980–today', '🌐', '#5f0f40']];
-  /* how well-known each show is (2026-12-14): 1 = famous (most people have heard of it), 2 = theatre fans know it (the default), 3 = a deep cut */
-  var FAME = {"Hamilton": 1, "Les Misérables": 1, "Mary Poppins (film)": 1, "Annie": 1, "Chicago": 1, "Fiddler on the Roof": 1, "Hairspray": 1, "Rent": 1, "Singin’ in the Rain (film)": 1, "My Fair Lady": 1, "Oklahoma!": 1, "Evita": 1, "Newsies": 1, "The Music Man": 1, "In the Heights": 1, "Americana (a Broadway revue)": 3, "Ben Franklin in Paris": 3, "Caroline, or Change": 3, "Chaplin": 3, "Dogfight": 3, "Fiorello!": 3, "Floyd Collins": 3, "Of Thee I Sing": 3, "Over Here!": 3, "Paradise Square": 3, "Rags": 3, "Raisin": 3, "Shenandoah": 3, "Shuffle Along": 3, "The Civil War": 3, "The Cradle Will Rock": 3, "The Hello Girls": 3, "The Last Ship": 3, "The Secret Life of Bees": 3, "The Unsinkable Molly Brown": 3};
-  var FAMEL = { 1: ['★★★', 'Famous'], 2: ['★★', 'Theatre fans know it'], 3: ['★', 'Deep cut'] };
-  function fame(show) { return FAME[show] || 2; }
+  /* how well-known each show is to American audiences (2026-12-14, ChatGPT's 5-tier scale Colleen chose): 5 household name, 4 widely known among theatre audiences, 3 familiar to many theatre people (default), 2 known mostly to dedicated theatre fans, 1 obscure even among theatre people. An estimate of familiarity, not quality. */
+  var FAME = {"1776": 4, "Hamilton": 5, "Ben Franklin in Paris": 1, "Paint Your Wagon": 3, "Shenandoah": 3, "The Civil War": 2, "Paradise Square": 3, "Oklahoma!": 5, "The Unsinkable Molly Brown": 3, "Show Boat": 4, "The Music Man": 5, "Newsies": 4, "Ragtime": 4, "Fiddler on the Roof": 5, "Fiorello!": 3, "Meet Me in St. Louis": 4, "Assassins": 3, "Suffs": 3, "Yankee Doodle Dandy (film)": 4, "The Hello Girls": 2, "Mary Poppins (film)": 5, "Singin’ in the Rain (film)": 5, "Floyd Collins": 3, "Parade": 4, "Chicago": 5, "Shuffle Along": 3, "Annie": 5, "Americana (a Broadway revue)": 1, "Mame": 4, "The Cradle Will Rock": 2, "Allegiance": 3, "Over Here!": 2, "On the Town": 4, "Operation Mincemeat": 3, "Chess": 4, "Merrily We Roll Along": 4, "Chaplin": 3, "The Pajama Game": 4, "How to Succeed in Business Without Really Trying": 4, "Memphis": 3, "Bye Bye Birdie": 4, "Hair": 5, "Dogfight": 3, "Hairspray": 5, "Caroline, or Change": 3, "9 to 5: The Musical": 4, "Fun Home": 4, "In the Heights": 4, "Come From Away": 4, "The Prom": 4, "The Secret Life of Bees": 2, "Of Thee I Sing": 3, "Titanic": 4, "Anastasia": 4, "Rags": 2, "My Fair Lady": 5, "Evita": 5, "Rent": 5, "Raisin": 3, "Les Misérables": 5, "Billy Elliot": 4, "The Last Ship": 3, "Cabaret": 5, "Grease": 5, "Jesus Christ Superstar": 5, "Joseph and the Amazing Technicolor Dreamcoat": 5, "Little Shop of Horrors": 5, "Mamma Mia!": 5, "Oliver!": 5, "Sweeney Todd: The Demon Barber of Fleet Street": 5, "The Book of Mormon": 5, "The King and I": 5, "The Sound of Music": 5, "West Side Story": 5, "Wicked": 5, "A Funny Thing Happened on the Way to the Forum": 4, "Aida (Elton John and Tim Rice)": 4, "An American in Paris": 4, "Annie Get Your Gun": 4, "Avenue Q": 4, "Beautiful: The Carole King Musical": 4, "Company": 4, "Dreamgirls": 4, "Falsettos": 4, "Follies": 4, "Footloose": 4, "Gypsy": 4, "Hadestown": 4, "Hedwig and the Angry Inch": 4, "Jersey Boys": 4, "Kinky Boots": 4, "Kiss Me, Kate": 4, "Man of La Mancha": 4, "Miss Saigon": 4, "Monty Python's Spamalot": 4, "Motown: The Musical": 4, "Natasha, Pierre & the Great Comet of 1812": 4, "Once on This Island": 4, "Pippin": 4, "Six": 4, "Something Rotten!": 4, "South Pacific": 4, "Sweet Charity": 4, "The Band's Visit": 4, "The Best Little Whorehouse in Texas": 4, "The Color Purple": 4, "The Full Monty": 4, "The Gershwins' Porgy and Bess": 4, "The Great Gatsby": 4, "The Hunchback of Notre Dame": 4, "The Producers": 4, "The Secret Garden": 4, "Urinetown": 4, "A Wonderful World: The Louis Armstrong Musical": 3, "Ain't Misbehavin'": 3, "Bandstand": 3, "Barnum": 3, "Big River": 3, "Blood Brothers": 3, "Bloody Bloody Andrew Jackson": 3, "Bombay Dreams": 3, "Bonnie & Clyde": 3, "Buddy: The Buddy Holly Story": 3, "Candide": 3, "Catch Me If You Can": 3, "Everybody's Talking About Jamie": 3, "Finian's Rainbow": 3, "Flower Drum Song": 3, "Galileo": 3, "George M!": 3, "Girl from the North Country": 3, "Here Lies Love": 3, "Jelly's Last Jam": 3, "Lempicka": 3, "New York, New York": 3, "On Your Feet!": 3, "Pacific Overtures": 3, "Passing Strange": 3, "Purlie": 3, "Real Women Have Curves: The Musical": 3, "Reefer Madness": 3, "Sarafina!": 3, "Shuffle Along, or the Making of the Musical Sensation of 1921 and All That Followed": 3, "Taboo": 3, "The 1940's Radio Hour": 3, "The Beautiful Game": 3, "The Boy from Oz": 3, "The Bridges of Madison County": 3, "The Life": 3, "The Prince of Egypt": 3, "The Queen of Versailles": 3, "The Scarlet Pimpernel": 3, "The Scottsboro Boys": 3, "The Will Rogers Follies": 3, "Tina: The Tina Turner Musical": 3, "War Paint": 3, "Water for Elephants": 3, "Wonderful Town": 3, "Working": 3, "1600 Pennsylvania Avenue": 2, "A Man of No Importance": 2, "A Tale of Two Cities": 2, "Amazing Grace": 2, "Anyone Can Whistle": 2, "Black Nativity": 2, "Bubbling Brown Sugar": 2, "Buena Vista Social Club": 2, "Call Me Madam": 2, "Dessa Rose": 2, "Doctor Zhivago": 2, "Elisabeth": 2, "Eubie!": 2, "Giant": 2, "I Can Get It for You Wholesale": 2, "Jamaica": 2, "John & Jen": 2, "Kristina från Duvemåla": 2, "Lennon": 2, "Made in Dagenham": 2, "Martin Guerre": 2, "Mrs Henderson Presents": 2, "Notre-Dame de Paris": 2, "Oh! What a Lovely War": 2, "Soft Power": 2, "Tales of the City": 2, "The Capeman": 2, "The Fix": 2, "The Frogs": 2, "The Golden Apple": 2, "The Pirate Queen": 2, "The View UpStairs": 2, "Tintypes": 2, "Yank! A WWII Love Story": 2, "1789, Les Amants de la Bastille": 1, "3 Summers of Lincoln": 1, "American Prophet: Frederick Douglass in His Own Words": 1, "Anna Karenina": 1, "Betty Blue Eyes": 1, "Black No More": 1, "Blitz!": 1, "Dearest Enemy": 1, "Don't Bother Me, I Can't Cope": 1, "Freedom Riders: The Civil Rights Musical": 1, "From Here to Eternity": 1, "Hero (영웅)": 1, "Joan of Arc: Into the Fire": 1, "Louisiana Purchase": 1, "Mandela": 1, "Marco Polo: An Untold Love Story": 1, "Mata Hari": 1, "Rebel Town": 1, "Tenderloin": 1, "The Ballad of Little Jo": 1, "The Book Thief": 1, "The Education of H*Y*M*A*N K*A*P*L*A*N": 1, "The First": 1, "The Hired Man": 1, "The Human Comedy": 1, "The Immigrant": 1, "The Irish and How They Got That Way": 1, "The Last Empress (명성황후)": 1, "The Last Session": 1, "White Rose: The Musical": 1, "Woody Guthrie's American Song": 1, "Yours, Anne": 1};
+  var FAMEL = { 5: ['★★★★★', 'Household name'], 4: ['★★★★', 'Widely known'], 3: ['★★★', 'Familiar to theatre people'], 2: ['★★', 'For theatre buffs'], 1: ['★', 'Deep cut'] };
+  var FAME2 = {};
+  function fame(show) { return FAME[show] || FAME2[show] || 3; }  /* FAME = ChatGPT's recognition file (12/14), Colleen's chosen source; FAME2 = fame on a more.js entry */
   var raw = [], cur = null, esc = KBWAY.esc;
   KBWAY.add = function (o) { for (var k in o) o[k].forEach(function (sh) { raw.push({ site: cur, num: k, sh: sh }); }); };
   function load(i) {
-    if (i >= SITES.length) return build();
-    cur = SITES[i][0];
-    var s = document.createElement('script'); s.src = '../' + cur + '/broadway.js?v=' + Date.now().toString(36).slice(0, 6);
+    if (i > SITES.length) return build();
+    cur = i < SITES.length ? SITES[i][0] : 'more';
+    var s = document.createElement('script'); s.src = (cur === 'more' ? 'more.js' : '../' + cur + '/broadway.js') + '?v=' + Date.now().toString(36).slice(0, 6);  /* more.js = shows only on this page (pop-culture history, older eras) */
     s.onload = s.onerror = function () { load(i + 1); }; document.body.appendChild(s);
   }
   function when(sh) { return typeof sh.when === 'number' ? sh.when : null; }
@@ -142,6 +151,7 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
     var by = {};
     raw.forEach(function (r) {
       var k = r.sh.show + '#' + songKey(r.sh) + '#' + (when(r.sh) || '');
+      if (r.sh.fame) FAME2[r.sh.show] = r.sh.fame;
       if (!by[k]) { by[k] = { sh: r.sh, used: [] }; ents.push(by[k]); }
       by[k].used.push(r);
     });
@@ -158,9 +168,10 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
   }
   function entHtml(e) { /* one moment of a show, on the show's own page */
     var sh = e.sh, w = when(sh);
-    return '<article class="ent mom"><div class="yr">' + (w !== null ? (w < 0 ? -w + ' BCE' : esc(w)) : '') + '</div>' +
+    return '<article class="ent mom"><div class="yr">' + (w !== null ? (w < 0 ? -w + ' BCE' : esc(w)) : '') + '</div>' + (sh.fun ? '<div class="fun">🎈 Fun true story · not usually taught in history class</div>' : '') +
       '<p><span class="lab">In the show:</span> ' + esc(sh.blurb) + '</p>' + (sh.truth ? '<p class="tr"><span class="lab">True story?</span> ' + esc(sh.truth.replace(/^(True(?: to the history)?|Real)[:.]\s*/, '')) + '</p>' : '') +
-      (sh.songs || []).map(function (g) { return songHtml(sh, g); }).join('') + '</article>';
+      (sh.double ? '<p><span class="lab">🔁 Double meaning:</span> ' + esc(sh.double) + '</p>' : '') +
+      (sh.songs || []).map(function (g) { return songHtml(sh, g); }).join('') + (!(sh.songs || []).length && sh.ties ? '<p class="kbw-ti"><b>How it connects:</b> ' + esc(sh.ties) + '</p>' : '') + '</article>';
   }
 
   var q = '';
@@ -184,9 +195,9 @@ footer{max-width:1000px;margin:20px auto;padding:0 16px 30px;font-size:.85rem;co
     g.ents.forEach(function (e) { (e.sh.songs || []).forEach(function (s) { songs.push(s.t); if (!ties && s.ties) ties = s.ties; }); });
     var topics = g.ents.length > 1 ? g.ents.length + ' moments in this era' : clip(sh.blurb, 150);
     return '<a class="scard" href="#' + er[2] + '/' + slug(sh.show) + '"><div class="hd">' + KBWAY.artHtml(sh).replace(/<a /, '<span ').replace(/<\/a>/, '</span>').replace(/ href="[^"]*"| target="_blank"| rel="noopener"/g, '') +
-      '<div><div class="yrs">' + esc(yrsLabel(g.ents)) + '</div><div class="fm f' + fame(sh.show) + '" title="How well-known the show is">' + FAMEL[fame(sh.show)][0] + ' ' + FAMEL[fame(sh.show)][1] + '</div><h3>' + esc(sh.show) + (sh.yr ? ' <small>(' + esc(sh.yr) + ')</small>' : '') + '</h3></div></div>' +
+      '<div><div class="yrs">' + esc(yrsLabel(g.ents)) + '</div><div class="fm f' + fame(sh.show) + '" title="How well-known the show is">' + FAMEL[fame(sh.show)][0] + ' ' + FAMEL[fame(sh.show)][1] + '</div><h3>' + esc(sh.show) + (sh.yr ? ' <small>(' + esc(sh.yr) + ')</small>' : '') + '</h3>' + (sh.play ? '<div class="fun play">🎭 A play, not a musical</div>' : '') + (g.ents.some(function (e) { return e.sh.fiction; }) ? '<div class="fun fic">📖 Fictional story, real era</div>' : '') + (g.ents.some(function (e) { return e.sh.double; }) ? '<div class="fun dbl">🔁 Double meaning</div>' : '') + (g.ents.some(function (e) { return e.sh.fun; }) ? '<div class="fun">🎈 Fun true story · not usually taught in history class</div>' : '') + '</div></div>' +
       (info && info.plot ? '<p>' + esc(clip(info.plot, 170)) + '</p>' : '') +
-      '<p class="hl"><span class="lab">How it connects:</span> ' + esc(clip(ties || sh.blurb, 190)) + '</p>' +
+      '<p class="hl"><span class="lab">How it connects:</span> ' + esc(clip(ties || sh.ties || sh.blurb, 190)) + '</p>' +
       (songs.length ? '<p class="sg">🎵 ' + songs.length + ' song' + (songs.length === 1 ? '' : 's') + ': ' + esc(clip(songs.map(function (t) { return '“' + t + '”'; }).join(', '), 120)) + '</p>' : '') +
       (g.ents.length > 1 ? '<p class="sg">📍 ' + esc(topics) + '</p>' : '') + '<span class="go">See the show →</span></a>';
   }
