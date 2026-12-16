@@ -497,6 +497,12 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="reciperush.js?v=1"></script>
 <script src="phslide.js?v=1"></script>
 <script src="electronhotel.js?v=1"></script>
+<script src="trendtournament.js?v=1"></script>
+<script src="syringeshowdown.js?v=1"></script>
+<script src="neutmixer.js?v=1"></script>
+<script src="titrationtower.js?v=1"></script>
+<script src="yieldfactory.js?v=1"></script>
+<script src="lunchrush.js?v=1"></script>
 <script src="dilutiondash.js?v=1"></script>
 <script src="isotopemixer.js?v=1"></script>
 <script src="bonddetective.js?v=1"></script>
@@ -943,6 +949,12 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
         if (window.CHEM_DETECTIVE && C.unitOpen(7) && C.unitOpen('u7.bonds')) add(window.CHEM_DETECTIVE(api));
         if (window.CHEM_ISOMIX && C.unitOpen(3) && C.unitOpen('u3.avgmass')) add(window.CHEM_ISOMIX(api));
         if (window.CHEM_DILUTE && C.unitOpen(9) && (C.unitOpen('u9.moles') || C.unitOpen('u9.solcurves'))) add(window.CHEM_DILUTE(api));
+        if (window.CHEM_LUNCH && C.unitOpen(10) && C.unitOpen('u10.stoich')) add(window.CHEM_LUNCH(api));
+        if (window.CHEM_YIELD && C.unitOpen(10) && C.unitOpen('u10.stoich')) add(window.CHEM_YIELD(api));
+        if (window.CHEM_TITRATE && C.unitOpen(11) && (C.unitOpen('u11.acids') || C.unitOpen('u11.ph'))) add(window.CHEM_TITRATE(api));
+        if (window.CHEM_NEUT && C.unitOpen(11) && (C.unitOpen('u11.acids') || C.unitOpen('u11.ph'))) add(window.CHEM_NEUT(api));
+        if (window.CHEM_SYRINGE && C.unitOpen(1) && C.unitOpen('u1.gases')) add(window.CHEM_SYRINGE(api));
+        if (window.CHEM_TREND && C.unitOpen(4) && C.unitOpen('u4.trends')) add(window.CHEM_TREND(api));
         if (window.CHEM_HOTEL && C.unitOpen(4) && C.unitOpen('u4.econfig')) add(window.CHEM_HOTEL(api));
         if (window.CHEM_PHSLIDE && C.unitOpen(11) && C.unitOpen('u11.ph')) add(window.CHEM_PHSLIDE(api));
         if (window.CHEM_RECIPE && C.unitOpen(10) && C.unitOpen('u10.stoich')) add(window.CHEM_RECIPE(api));
