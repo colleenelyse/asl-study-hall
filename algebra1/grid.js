@@ -265,6 +265,75 @@
     return null;
   }
 
+
+  /* ---------- Algebra 1 leftovers (2026-12-15): shading, scatter plots, word-problem graphs ---------- */
+  function lsq(pts) { var n = pts.length, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0; pts.forEach(function (z) { sx += z[0]; sy += z[1]; sxx += z[0] * z[0]; sxy += z[0] * z[1]; syy += z[1] * z[1]; }); var d = n * sxx - sx * sx, m = d ? (n * sxy - sx * sy) / d : 0, b = (sy - m * sx) / n, rd = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy)); return { m: m, b: b, r: rd ? (n * sxy - sx * sy) / rd : 0 }; }
+  function exprOf(m, b) { return m + '*x + ' + b; }
+  function inRegion(R, x, y) { var v = R.x != null ? x : GEO.fnOf(R.e)(x), yy = R.x != null ? x : y, a = R.x != null ? x : y; if (R.x != null) { var d = x - R.x; return R.side === 'left' ? (R.dash ? d < -1e-9 : d <= 1e-9) : (R.dash ? d > 1e-9 : d >= -1e-9); } var d2 = y - v; return R.side === 'above' ? (R.dash ? d2 > 1e-9 : d2 >= -1e-9) : (R.dash ? d2 < -1e-9 : d2 <= 1e-9); }
+  function regionsOf(f) { var fns = [].concat(f.fn || []); return [].concat(f.sh || []).map(function (S) { var F = fns.filter(function (z) { return S.e && z.e === S.e; })[0]; return { e: S.e, x: S.x, side: S.side, dash: !!(F && F.dash) || (S.x != null && !!S.dash) }; }); }
+  function relOf(R) { return R.x != null ? (R.side === 'left' ? (R.dash ? '<' : '≤') : (R.dash ? '>' : '≥')) : (R.side === 'above' ? (R.dash ? '>' : '≥') : (R.dash ? '<' : '≤')); }
+  function a1Walk2(it, q, right, r) {
+    var f = it.f, K = curve(f), g = K ? K.g : f.grid, m, s, x, i, done = function (t, s2, spec) { return s2 && s2.length ? { title: t, s: s2, f: spec || f } : null; }; if (!K && !(f.pt && f.pt.length >= 6)) return null;
+    var pts = (f.pt || []).filter(function (z) { return z[2] === 'closed'; }), RG = regionsOf(f), rn = nums(right), qn = nums(q.replace(/\$/g, ''));
+    /* ---- inequalities with shading ---- */
+    if (RG.length && RG.every(function (z) { return z.e != null; })) {
+      if (/Which inequality is graphed/.test(q) && RG.length === 1) {
+        var R1 = RG[0], L1 = lineOfE(R1.e), op = relOf(R1), rr = r.replace(/ /g, '').match(/^y([<>≤≥])/); if (!L1 || !rr || rr[1] !== op) return null; var el = eqLine(r.replace(/[<>≤≥]/, '=')); if (!el || !near(el.m, L1.m) || !near(el.b, L1.b)) return null;
+        var fr1 = frac(L1.m); s = [{ h: 'First find the <b>boundary line</b>. It crosses the y-axis at <b>' + N(L1.b) + '</b>.', m: [['axis', 'y'], ['ring', 0, L1.b], ['dot', 0, L1.b, P(0, L1.b), 'look']] }];
+        if (fr1 && near(L1.m, 0) === false) { var rn1 = fr1.n, ru1 = fr1.d; if (L1.b + rn1 <= g[3] && L1.b + rn1 >= g[2] && ru1 <= g[1]) s.push({ h: 'The slope: from the y-intercept go <b>' + (rn1 > 0 ? 'up ' : 'down ') + N(Math.abs(rn1)) + '</b> for every <b>' + N(ru1) + '</b> across. m = <b>' + N(L1.m) + '</b>.', m: [['seg', 0, L1.b, ru1, L1.b, 'b'], ['seg', ru1, L1.b, ru1, L1.b + rn1, 'bad'], ['line', 0, L1.b, ru1, L1.b + rn1, 'p']] }); }
+        s.push({ h: 'So the line is <b>y = ' + N(L1.m).replace(/^1$/, '') + 'x ' + (L1.b < 0 ? '− ' + N(-L1.b) : L1.b > 0 ? '+ ' + N(L1.b) : '').trim() + '</b>.', m: R1.e ? K.trace(g[0], g[1], 'look') : [] });
+        s.push({ h: R1.dash ? 'The line is <b>dashed</b>, so points on it do <b>not</b> count: use &lt; or &gt; (no “or equal”).' : 'The line is <b>solid</b>, so points on it count: use ≤ or ≥.', m: K.trace(g[0], g[1], R1.dash ? 'bad' : 'good') });
+        s.push({ h: 'The shaded part is <b>' + (R1.side === 'above' ? 'above' : 'below') + '</b> the line, so y is ' + (R1.side === 'above' ? 'greater' : 'less') + ' than the line: <b>' + right + '</b>', m: [], end: 1 }); return done('Read the Inequality off the Graph', s);
+      }
+      var cand = null, yes = null;
+      if (/Is \(.*\) a solution|a solution of|Can (she|he|they)|Which (plan|point)|Which .* solution/.test(q) || /Yes|No\./.test(r.slice(0, 4))) {
+        var qp = pairs(q), rp = pairs(right);
+        if (/^(Yes|No)/.test(r)) { cand = qp[0] || (pts[0] ? [pts[0][0], pts[0][1]] : null) || (qn.length >= 2 ? [qn[qn.length - 2], qn[qn.length - 1]] : null); yes = /^Yes/.test(r); }
+        else if (rp.length === 1) cand = rp[0]; else if (rn.length === 2 && !/[()]/.test(right)) cand = [rn[0], rn[1]];
+        if (cand) {
+          var ins = RG.map(function (z) { return inRegion(z, cand[0], cand[1]); }), all = ins.every(Boolean); if (yes != null ? all !== yes : !all) return null;
+          s = [{ h: 'The shaded part is <b>' + (RG.length > 1 ? 'where all the shading overlaps' : 'the answer region') + '</b>. Plot the point <b>' + P(cand[0], cand[1]) + '</b>.', m: [['ring', cand[0], cand[1]], ['dot', cand[0], cand[1], P(cand[0], cand[1]), 'look']] }];
+          RG.forEach(function (z, k) { if (z.e == null) return; var lv = GEO.fnOf(z.e)(cand[0]), st = cand[1] > lv + 1e-9 ? 'above' : cand[1] < lv - 1e-9 ? 'below' : 'on'; s.push({ h: 'At x = <b>' + N(cand[0]) + '</b> the ' + (RG.length > 1 ? (k ? 'second' : 'first') + ' ' : '') + 'line is at y = <b>' + N(lv) + '</b>. The point is at y = ' + N(cand[1]) + ', so it is <b>' + (st === 'on' ? 'right on the line' + (z.dash ? ' (dashed: does not count)' : ' (solid: counts)') : st + ' the line') + '</b>. ' + (ins[k] ? 'That is the <b>shaded side</b>.' : 'The shading is ' + (z.side === 'above' ? 'above' : 'below') + ', so it is <b>outside</b>.'), m: [['vl', cand[0], 'look'], ['dot', cand[0], lv, N(lv), 'b'], ['dot', cand[0], cand[1], '', ins[k] ? 'good' : 'bad']] }); });
+          s.push({ h: all ? '<b>Inside the shading, so it is a solution.</b> ' + right : '<b>Outside the shading, so it is NOT a solution.</b> ' + right, m: [['ring', cand[0], cand[1], all ? 'good' : 'bad']], end: 1 }); return done('Is the Point in the Shaded Part?', s);
+        }
+      }
+    }
+    /* ---- scatter plots ---- */
+    var dots = pts.filter(function (z) { return !f.pt || true; }).map(function (z) { return [z[0], z[1]]; });
+    if (dots.length >= 6 && /correlation/.test(q)) {
+      var L = lsq(dots), kind = L.r > 0.6 ? 'positive' : L.r < -0.6 ? 'negative' : Math.abs(L.r) < 0.45 ? 'no' : null; if (!kind || !new RegExp('^' + kind, 'i').test(r)) return null;
+      var ex = exprOf(L.m, L.b);
+      return done('Which Way Do the Dots Go?', [{ h: 'Read the dots from <b>left to right</b>. As x gets bigger, what do the y-values do?', m: [['axis', 'x']] }, { h: kind === 'positive' ? 'The dots <b>climb</b>. Bigger x goes with bigger y.' : kind === 'negative' ? 'The dots <b>fall</b>. Bigger x goes with smaller y.' : 'The dots are <b>scattered</b>. There is no line they follow.', m: kind === 'no' ? dots.map(function (z) { return ['ring', z[0], z[1]]; }) : [['tr', ex, g[0], g[1], 'look']] }, { h: kind === 'no' ? 'No line fits, so there is <b>no correlation</b>.' : 'A line through the middle of the dots goes <b>' + (kind === 'positive' ? 'up' : 'down') + '</b>, so the correlation is <b>' + kind + '</b>' + (Math.abs(L.r) > 0.85 ? ' (and strong: the dots hug the line).' : '.'), m: [], end: 1 }]);
+    }
+    if (dots.length >= 6 && /best line of fit/.test(q) && K && K.fns.length >= 3) {
+      var L2 = lsq(dots), fl = [].concat(f.fn), sse = fl.map(function (F) { var h = GEO.fnOf(F.e); return dots.reduce(function (a, z) { return a + Math.pow(z[1] - h(z[0]), 2); }, 0); }), best = sse.indexOf(Math.min.apply(null, sse)), lab = function (k) { return fl[k].lab || 'ABCD'[k]; }; if (('Line ' + lab(best)) !== r.replace(/\.$/, '')) return null;
+      s = [{ h: 'A good line of fit goes through the <b>middle</b> of the dots, with dots on <b>both sides</b>, and points the <b>same way</b>.', m: dots.map(function (z) { return ['ring', z[0], z[1]]; }) }];
+      fl.forEach(function (F, k) { var h = GEO.fnOf(F.e), ab = dots.filter(function (z) { return z[1] > h(z[0]) + 1e-9; }).length, be = dots.length - ab, lm = lineOfE(F.e).m, txt;
+        if (lm * L2.m <= 0) txt = 'goes the <b>wrong way</b>: the dots ' + (L2.m > 0 ? 'rise' : 'fall') + ' but this line ' + (lm > 0 ? 'rises' : 'falls') + '.'; else if (!ab) txt = 'has <b>every dot below</b> it. It is too high.'; else if (!be) txt = 'has <b>every dot above</b> it. It is too low.'; else if (k !== best) txt = 'is the <b>wrong steepness</b>. It drifts away from the dots.'; else txt = 'passes through the <b>middle</b>. Dots are above and below, and it follows their direction.';
+        s.push({ h: '<b>Line ' + lab(k) + '</b> ' + txt, m: K.trace(g[0], g[1], k === best ? 'good' : 'bad').filter(function (z) { return z[1] === F.e; }) }); });
+      s.push({ h: '<b>' + right + '</b>', m: [], end: 1 }); return done('Pick the Line Through the Middle', s);
+    }
+    if (dots.length >= 6 && /outlier/.test(q)) {
+      var pp = pairs(right)[0]; if (!pp) return null; var rest = dots.filter(function (z) { return !(near(z[0], pp[0]) && near(z[1], pp[1])); }), Lo = lsq(rest), res = function (z, Lf) { return Math.abs(z[1] - (Lf.m * z[0] + Lf.b)); };
+      var mr = Math.max.apply(null, rest.map(function (z) { return res(z, Lo); })); if (!(res(pp, Lo) > 2 * mr + 0.5)) return null;
+      return done('Find the Dot That Does Not Fit', [{ h: 'Look at the <b>pattern</b> the dots make.', m: [['tr', exprOf(Lo.m, Lo.b), g[0], g[1], 'look']] }, { h: 'Almost every dot sits on or near that pattern.', m: rest.map(function (z) { return ['dot', z[0], z[1], '', 'good']; }) }, { h: 'One dot is <b>far away</b> from it: <b>' + P(pp[0], pp[1]) + '</b>. That is the <b>outlier</b>.', m: [['seg', pp[0], pp[1], pp[0], Lo.m * pp[0] + Lo.b, 'bad'], ['ring', pp[0], pp[1], 'bad'], ['dot', pp[0], pp[1], P(pp[0], pp[1]), 'bad']], end: 1 }]);
+    }
+    /* ---- read a value off the graph: word problems ---- */
+    var wrd = /(week|month|hour|year|day|second|minute|bike|savings|rabbit|medicine|mg|views|battery|graph shows|graph)/i.test(q);
+    if (wrd && K && K.fns.length === 1 && !/slope|mean|equation|rate of|model|function|growth or decay|range|domain|when is|going up|going down|constant|increasing|decreasing|system|inequalit|graphed|solution/i.test(q) && (m = right.match(/./))) {
+      var cs = qn.slice().reverse().concat(/land|ground|empty|gone|run out|runs out|reach(es)? 0/.test(q) ? [0] : []), tgt = rn.filter(function (z) { return isFinite(z); });
+      for (i = 0; i < cs.length; i++) { var c = cs[i], hs = K.hits(c).filter(function (z) { return z >= 0 || g[0] < 0; }); var hx = hs.filter(function (z) { return tgt.some(function (t) { return near(t, z); }); })[0]; if (hx != null && !(near(c, hx))) { var so = solveSteps(K, c, { a: 'Find <b>' + N(c) + '</b> on the y-axis (the up-and-down numbers) and slide across to the graph.', end: '<b>' + right + '</b>' }); if (so.R.some(function (z) { return near(z, hx); })) { so.s.forEach(function (z) { z.m = z.m.filter(function (mm) { return !(mm[0] === 'dot' && mm[1] !== undefined && !near(mm[1], hx) && false); }); }); return done('Find It on the Graph', so.s); } } }
+      var xc = qn.concat([0]).filter(function (z) { return near(z, Math.round(z)) && z >= g[0] && z <= g[1]; });
+      for (i = 0; i < xc.length; i++) { var yv = K.at(xc[i]); if (isFinite(yv) && tgt.some(function (t) { return near(t, yv); }) && K.inY(yv)) { var ev = evalSteps(K, xc[i], 'the graph', { a: 'Find <b>' + N(xc[i]) + '</b> on the x-axis (the across numbers).', end: function () { return '<b>' + right + '</b>'; } }); return done('Read It off the Graph', ev.s); } }
+    }
+    /* ---- the meaning of an intercept or the slope ---- */
+    if (K && /what does (the )?(x|y)-intercept/i.test(q) && K.fns.length >= 1) {
+      var isY = /y-intercept/.test(q), pp2 = pairs(q)[0] || (isY ? [0, K.at(0)] : null); if (!pp2 || !isFinite(pp2[1])) return null; var ax = f.ax || ['x', 'y'];
+      return done('What Is That Point Saying?', [{ h: 'Find the ' + (isY ? 'y' : 'x') + '-intercept: <b>' + P(pp2[0], pp2[1]) + '</b>.', m: [['axis', isY ? 'y' : 'x'], ['ring', pp2[0], pp2[1]], ['dot', pp2[0], pp2[1], P(pp2[0], pp2[1]), 'look']] }, { h: 'The first number is ' + (ax[0] ? '<b>' + ax[0] + '</b>' : 'x') + ': <b>' + N(pp2[0]) + '</b>. The second is ' + (ax[1] ? '<b>' + ax[1] + '</b>' : 'y') + ': <b>' + N(pp2[1]) + '</b>.', m: [['seg', pp2[0], 0, pp2[0], pp2[1], 'b'], ['seg', 0, pp2[1], pp2[0], pp2[1], 'bad']] }, { h: 'Put that in words: <b>' + right + '</b>', m: [['ring', pp2[0], pp2[1], 'good']], end: 1 }]);
+    }
+    return null;
+  }
+
   /* ---------- graph questions ---------- */
   function graphWalk(it, q, right, r) {
     var f = it.f, K = curve(f), g = K && K.g, m, a, R = num(right), s = [], T = '', out, V, rs, two = [].concat(f.fn || []).length === 2 && /both sides|graph shows y = .* and y = |^Solve x = √/.test(q); if (!K) return null;
@@ -485,7 +554,7 @@
   }
   GEO.walk = function (it, pick, right) {
     var q = pl(String(it.q).replace(/<table.*?<\/table>/g, '')), r = pl(right), w = null;
-    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = a1Table(it, q, right, r) || tableWalk(it, q, right, r) || rateWalk(q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
+    try { w = synWalk(it, q, right, r); if (!w && !it.f) w = a1Table(it, q, right, r) || tableWalk(it, q, right, r) || rateWalk(q, right, r); if (!w && it.f && it.f.grid) w = a1Walk(it, q, right, r) || a1Walk2(it, q, right, r) || graphWalk(it, q, right, r); } catch (e) { if (GEO.walkDebug) throw e; w = null; }
     if (!w) return null;
     var L0 = (q.match(/\b([gh])\(x\)/) || [])[1], fx = !/f\(x\)/.test(q) && L0 ? function (t) { return t.replace(/\bf\(x\)/g, L0 + '(x)'); } : function (t) { return t; };
     var steps = w.s.map(function (s) { return { h: fx(s.h), m: (s.m || []).filter(Boolean), end: !!s.end, bad: false }; });
