@@ -236,7 +236,7 @@ const UNIT_INFO={1:'Science skills',2:'DNA and proteins',3:'Cell division and ch
 function acts(){
  const A=(g,u,r,t,d,preset)=>({g,u,r,t,d,preset});
  return [
- {g:'learn',u:0,us:[2,3],r:'animate',t:'Animated Processes: Cell Division, DNA and Protein Synthesis',d:'Watch mitosis, meiosis, DNA replication and protein synthesis move stage by stage. Play it, step through it, or drag the slider.'},
+ {g:'learn',u:0,us:[1,2,3,4],r:'animate',t:'Animated Processes',d:'Watch mitosis, meiosis, DNA replication, protein synthesis, the cell cycle, diffusion, osmosis and blood flow move stage by stage. Play it, step through it, or drag the slider.'},
  {g:'learn',u:0,us:[1,2,3],r:'cards123',t:'Flashcards and Order the Steps: Units 1 to 3',d:'Flip vocabulary cards and put the steps of replication, protein synthesis, mitosis and more in order.'},
  {g:'learn',u:0,us:[1,2,3],r:'lessons123',t:'Lessons: Units 1 to 3',d:'Short lessons with pictures, key words, worked examples and a quick check for each topic.'},
  A('learn',4,'lessons','Lessons','Short lessons with goals and key ideas for each Unit 4 concept.'),

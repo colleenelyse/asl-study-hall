@@ -43,8 +43,23 @@
     ids.filter(function (e) { return e.type === 'cell'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.cx) + '" cy="' + n(s.cy) + '" rx="' + n(s.rx) + '" ry="' + n(s.ry) + '" fill="none" stroke="' + CELLS + '" stroke-width="4" opacity="' + n(s.op) + '"/>'; });
     ids.filter(function (e) { return e.type === 'cell'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.cx) + '" cy="' + n(s.cy) + '" rx="' + n(s.rx) + '" ry="' + n(s.ry) + '" fill="' + CELLF + '" opacity="' + n(s.op) + '"/>'; });
     ids.filter(function (e) { return e.type === 'nuc'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.cx) + '" cy="' + n(s.cy) + '" rx="' + n(s.rx) + '" ry="' + n(s.ry) + '" fill="' + NUCF + '" stroke="#b9c0e8" stroke-width="1.5" stroke-dasharray="' + (s.op < 0.9 ? '4 3' : '0') + '" opacity="' + n(s.op) + '"/>'; });
+    ids.filter(function (e) { return e.type === 'arc'; }).forEach(function (e) {
+      var s = S[e.id], p = function (a, r) { return [e.cx + r * Math.sin(a * Math.PI / 180), e.cy - r * Math.cos(a * Math.PI / 180)]; }, A = p(e.a0, e.r), B = p(e.a1, e.r), m = p((e.a0 + e.a1) / 2, e.r + 22);
+      out += '<path d="M' + n(A[0]) + ' ' + n(A[1]) + ' A' + e.r + ' ' + e.r + ' 0 ' + ((e.a1 - e.a0) > 180 ? 1 : 0) + ' 1 ' + n(B[0]) + ' ' + n(B[1]) + '" fill="none" stroke="' + e.col + '" stroke-width="16" opacity="' + n(s.op) + '"/><text x="' + n(m[0]) + '" y="' + n(m[1] + 4) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + e.col + '">' + e.lab + '</text>';
+    });
     ids.filter(function (e) { return e.type === 'ribo'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<ellipse cx="' + n(s.x) + '" cy="190" rx="80" ry="48" fill="#c9a7ff" fill-opacity="0.28" stroke="#c9a7ff" stroke-width="2" opacity="' + n(s.op) + '"/><text x="' + n(s.x) + '" y="231" text-anchor="middle" font-size="10" fill="#e6d6ff" opacity="' + n(s.op) + '">ribosome</text>'; });
     ids.filter(function (e) { return e.type === 'link'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) { var a = S[e.a], b = S[e.b]; out += '<line x1="' + n(a.x) + '" y1="' + n(a.y) + '" x2="' + n(b.x) + '" y2="' + n(b.y) + '" stroke="' + (e.col || '#b9c0e8') + '" stroke-width="' + (e.sw || 1.2) + '" opacity="' + n(s.op * (e.mx || 0.6)) + '"/>'; } });
+    ids.filter(function (e) { return e.type === 'rect'; }).forEach(function (e) {
+      var s = S[e.id]; if (s.op < 0.01) return; var h = s.hl || 0, a = e.base, b = e.hi || e.base, c = [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * h); });
+      out += '<g opacity="' + n(s.op) + '"><rect x="' + n(s.x) + '" y="' + n(s.y) + '" width="' + n(s.w) + '" height="' + n(s.h) + '" rx="' + (e.rx == null ? 8 : e.rx) + '" fill="rgb(' + c.join(',') + ')" stroke="' + (e.line || '#8d96c4') + '" stroke-width="' + (e.lw == null ? 2 : e.lw) + '"/>' + (e.lab ? '<text x="' + n(s.x + s.w / 2) + '" y="' + n(e.top ? s.y + 15 : s.y + s.h / 2 + 4) + '" text-anchor="middle" font-size="' + (e.fs || 11) + '" font-weight="700" fill="#f2f6ff">' + e.lab + '</text>' : '') + '</g>';
+    });
+    ids.filter(function (e) { return e.type === 'pdot'; }).forEach(function (e) {
+      var s = S[e.id], pos = ((s.pos - e.lag) % 1 + 1) % 1, d = pos * e.total, i = 0;
+      while (i < e.cum.length - 2 && e.cum[i + 1] < d) i++;
+      var f = (d - e.cum[i]) / Math.max(0.0001, e.cum[i + 1] - e.cum[i]), a = e.pts[i], b = e.pts[i + 1], x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, m = s.mix || 0;
+      var col = 'rgb(' + [0, 1, 2].map(function (k) { return Math.round(e.c0[k] + (e.c1[k] - e.c0[k]) * m); }).join(',') + ')';
+      out += '<circle cx="' + n(x) + '" cy="' + n(y) + '" r="7" fill="' + col + '" stroke="#12142a" stroke-width="1.5"/>';
+    });
     ids.filter(function (e) { return e.type === 'chr'; }).forEach(function (e) {
       var s = S[e.id]; if (s.op < 0.01) return;
       var pts = chrPath(s, e.L), c = s.cut == null ? 1 : s.cut, k1 = [], k2 = [], i, t;
@@ -57,7 +72,7 @@
     });
     ids.filter(function (e) { return e.type === 'trna'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<g opacity="' + n(s.op) + '"><line x1="' + n(s.x) + '" y1="' + n(s.y - 11) + '" x2="' + n(s.x) + '" y2="' + n(s.y - 18) + '" stroke="#7fe0d0" stroke-width="3"/><rect x="' + n(s.x - 18) + '" y="' + n(s.y - 11) + '" width="36" height="22" rx="7" fill="#2f6f6f" stroke="#7fe0d0" stroke-width="2"/><text x="' + n(s.x) + '" y="' + n(s.y + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#e8fffb">' + e.anti + '</text></g>'; });
     ids.filter(function (e) { return e.type === 'aa'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<g opacity="' + n(s.op) + '"><circle cx="' + n(s.x) + '" cy="' + n(s.y) + '" r="12" fill="' + e.col + '" stroke="#12142a" stroke-width="1.5"/><text x="' + n(s.x) + '" y="' + n(s.y + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#12142a">' + e.lab + '</text></g>'; });
-    ids.filter(function (e) { return e.type === 'dot'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<circle cx="' + n(s.x) + '" cy="' + n(s.y) + '" r="' + (e.r || 4) + '" fill="' + (e.col || '#ffd36e') + '" opacity="' + n(s.op) + '"/>'; });
+    ids.filter(function (e) { return e.type === 'dot'; }).forEach(function (e) { var s = S[e.id], wx = e.wob ? e.wob * Math.sin(u * 28 + e.ph) : 0, wy = e.wob ? e.wob * Math.cos(u * 23 + e.ph * 1.7) : 0; if (s.op > 0.01) out += '<circle cx="' + n(s.x + wx) + '" cy="' + n(s.y + wy) + '" r="' + (e.r || 4) + '" fill="' + (e.col || '#ffd36e') + '" opacity="' + n(s.op) + '"/>'; });
     ids.filter(function (e) { return e.type === 'text'; }).forEach(function (e) { var s = S[e.id]; if (s.op > 0.01) out += '<text x="' + n(s.x) + '" y="' + n(s.y) + '" text-anchor="' + (e.anchor || 'middle') + '" font-size="' + (e.size || 13) + '" font-weight="700" fill="' + (e.col || '#e8f0f6') + '" opacity="' + n(s.op) + '">' + e.txt + '</text>'; });
     return out;
   }
@@ -282,8 +297,144 @@
     return { id: 'protein', title: 'Protein synthesis', blurb: 'How a gene in DNA becomes a protein: transcription in the nucleus, then translation at a ribosome.', ents: ents, stages: stages, note: 'Simplified: a 5-codon gene, and the whole gene is shown open at once. Real genes are thousands of bases long, and real ribosomes hold more than two tRNAs.' };
   }
 
+  /* ---------- more processes ---------- */
+  var seed = 7;
+  function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  function setS(st) { return function (k, id, o) { var q = st[k][id] || (st[k][id] = {}), p; for (p in o) q[p] = o[p]; }; }
+  function mk(n) { var a = [], i; for (i = 0; i < n; i++) a.push({}); return a; }
+  function finish(stages, st) { stages.forEach(function (s, k) { s.s = st[k]; }); return stages; }
+
+  function cellcycle() {
+    var st = mk(5), S = setS(st), ents = [], cx = 100, cy = 132, r = 66;
+    var arcs = [['G1', 0, 138, '#4ab0f5'], ['S', 142, 238, '#f5c537'], ['G2', 242, 318, '#3ecf8e'], ['M', 322, 358, '#f2668b']];
+    arcs.forEach(function (a, i) { ents.push({ id: 'arc' + i, type: 'arc', cx: cx, cy: cy, r: r, a0: a[1], a1: a[2], col: a[3], lab: a[0], init: { op: i === 0 ? 1 : 0.3 } }); for (var k = 0; k < 5; k++) S(k, 'arc' + i, { op: (k === i || (i === 3 && k === 4)) ? 1 : 0.3 }); });
+    function pt(a) { return [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)]; }
+    var ang = [70, 190, 280, 338, 352];
+    ents.push({ id: 'mk', type: 'dot', r: 7, col: '#ffffff', init: { x: pt(70)[0], y: pt(70)[1], op: 1 } });
+    ang.forEach(function (a, k) { S(k, 'mk', { x: pt(a)[0], y: pt(a)[1] }); });
+    ents.push({ id: 'c1', type: 'cell', init: { cx: 290, cy: 132, rx: 50, ry: 42, op: 1 } }); ents.push({ id: 'c2', type: 'cell', init: { cx: 290, cy: 132, rx: 50, ry: 42, op: 1 } });
+    S(1, 'c1', { rx: 56, ry: 47 }); S(1, 'c2', { rx: 56, ry: 47 }); S(2, 'c1', { rx: 70, ry: 58 }); S(2, 'c2', { rx: 70, ry: 58 }); S(3, 'c1', { rx: 72, ry: 58 }); S(3, 'c2', { rx: 72, ry: 58 });
+    S(4, 'c1', { cx: 240, rx: 46, ry: 42 }); S(4, 'c2', { cx: 340, rx: 46, ry: 42 });
+    ents.push({ id: 'n1', type: 'nuc', init: { cx: 290, cy: 132, rx: 26, ry: 22, op: 1 } }); ents.push({ id: 'n2', type: 'nuc', init: { cx: 290, cy: 132, rx: 26, ry: 22, op: 0 } });
+    S(1, 'n1', { rx: 30, ry: 25 }); S(2, 'n1', { rx: 40, ry: 33 }); S(3, 'n1', { op: 0.2 }); S(4, 'n1', { cx: 240, rx: 26, ry: 22, op: 1 }); S(4, 'n2', { cx: 340, op: 1 });
+    var chr = [['A', PINK, 34, 276, 118, 281, 124], ['B', BLUE, 22, 300, 144, 304, 148]];
+    chr.forEach(function (c, j) {
+      ['a', 'b'].forEach(function (w, wi) {
+        var id = c[0] + w, ya = j ? 150 : 112;
+        ents.push({ id: id, type: 'chr', L: c[2], col: c[1], init: { x: wi ? c[5] : c[3], y: wi ? c[6] : c[4], rot: j ? 30 : 100, b: 0, sw: 2, wig: 1, op: wi ? 0 : 0.8 } });
+        S(1, id, { op: 0.8, sw: 2.4 }); S(2, id, { sw: 3, wig: 0.5 });
+        S(3, id, { x: 290, y: ya, rot: wi ? 16 : -16, sw: 5, wig: 0 });
+        S(4, id, { x: wi ? 340 : 240, y: j ? 144 : 120, rot: 0, sw: 2.2, wig: 0.8 });
+      });
+    });
+    var stages = [
+      { name: 'G1 phase', desc: 'The cell grows, makes proteins and does its normal job. Each chromosome is a single DNA molecule. A cell that never divides, like many nerve cells, stays out of the cycle after this phase.', alt: 'A cycle ring with four colored parts. The blue part G1 is bright and a white marker sits on it. At the right is a small round cell with a nucleus and two thin chromosomes, one long and one short.', chr: '2 chromosomes, 1 DNA copy each', cells: '1 small cell' },
+      { name: 'S phase (DNA is copied)', desc: 'S stands for synthesis. The cell copies all of its DNA. After this, each chromosome has two identical sister chromatids.', alt: 'The yellow S part of the ring is bright. In the cell, each of the two chromosomes now has a second copy next to it.', chr: '2 chromosomes, now 2 chromatids each', cells: '1 cell, a little bigger' },
+      { name: 'G2 phase', desc: 'The cell keeps growing and checks the copied DNA for mistakes. It makes the structures it needs for dividing.', alt: 'The green G2 part of the ring is bright. The cell is larger, with a larger nucleus and the doubled chromosomes inside.', chr: '2 chromosomes, 2 chromatids each', cells: '1 large cell' },
+      { name: 'M phase: mitosis', desc: 'The nucleus divides. Chromosomes condense into X shapes, line up in the middle, and the sister chromatids are pulled apart (prophase, metaphase, anaphase, telophase). See the Mitosis animation for each step.', alt: 'The red M part of the ring is bright. In the cell the nuclear membrane has faded and two X-shaped chromosomes lie in a line in the middle.', chr: '2 X-shaped chromosomes, lined up', cells: '1 cell, dividing its nucleus' },
+      { name: 'Cytokinesis, then back to G1', desc: 'The cytoplasm splits and there are two daughter cells. Each has the same DNA as the original and starts G1 again. The cycle repeats, and that is how an organism grows and repairs itself.', alt: 'Two small separate cells, each with its own nucleus and two thin chromosomes. The marker is at the end of the ring, ready to go around again.', chr: '2 chromosomes in each new cell', cells: '2 identical cells' }
+    ];
+    finish(stages, st);
+    return { id: 'cycle', title: 'Cell cycle', blurb: 'The repeating life of a dividing cell. The ring shows the phases and the white dot shows where the cell is. Interphase is G1, S and G2; the M part is mitosis and cytokinesis.', ents: ents, stages: stages, note: 'The sizes of the ring parts are only a rough guide to how long each phase takes. Cells vary a lot.' };
+  }
+
+  function diffusion() {
+    var st = mk(4), S = setS(st), ents = [], i;
+    seed = 11;
+    ents.push({ id: 'box', type: 'rect', base: [31, 37, 71], line: '#8d96c4', rx: 10, init: { x: 20, y: 30, w: 360, h: 190, op: 1, hl: 0 } });
+    // membrane with three pores
+    [[30, 40], [90, 20], [130, 20], [190, 20]].forEach(function () { });
+    var segs = [[30, 58], [78, 52], [136, 52], [194, 26]];
+    segs.forEach(function (sg, k) { ents.push({ id: 'mem' + k, type: 'rect', base: [232, 240, 246], line: 'none', lw: 0, rx: 1, init: { x: 198, y: sg[0], w: 4, h: sg[1], op: 1, hl: 0 } }); });
+    ents.push({ id: 'tL', type: 'text', txt: 'Side A', size: 12, col: '#9aa5d8', init: { x: 110, y: 22, op: 1 } }); ents.push({ id: 'tR', type: 'text', txt: 'Side B', size: 12, col: '#9aa5d8', init: { x: 290, y: 22, op: 1 } });
+    ents.push({ id: 'tM', type: 'text', txt: 'membrane with pores', size: 11, col: '#e8f0f6', init: { x: 200, y: 240, op: 0.9 } });
+    function L() { return [30 + rnd() * 160, 42 + rnd() * 168]; } function R() { return [210 + rnd() * 160, 42 + rnd() * 168]; }
+    for (i = 0; i < 24; i++) {
+      var s0 = L(), e1 = i < 12 ? R() : L(), e2 = (i === 0 || i === 1) ? L() : ((i === 12 || i === 13) ? R() : (i < 12 ? R() : L()));
+      ents.push({ id: 'p' + i, type: 'dot', r: 5, col: '#ffb84d', wob: 2.4, ph: i * 1.3, init: { x: s0[0], y: s0[1], op: 1 } });
+      S(1, 'p' + i, { x: i < 12 ? 150 + rnd() * 100 : e1[0], y: i < 12 ? 50 + rnd() * 150 : e1[1] });
+      S(2, 'p' + i, { x: e1[0], y: e1[1] }); S(3, 'p' + i, { x: e2[0], y: e2[1] });
+    }
+    var stages = [
+      { name: 'High concentration on one side', desc: 'Dye particles are all on Side A. Side B has none. A difference in concentration from one place to another is called a concentration gradient. The membrane has pores big enough for the particles to pass.', alt: 'A box split by a membrane with gaps. Twenty-four orange dots are all on the left side. The right side is empty.', chr: 'Side A: 24 particles. Side B: 0', cells: 'Particles move randomly' },
+      { name: 'Particles spread out', desc: 'Particles are always moving in random directions. Because there are more of them on Side A, more cross to Side B than come back. The net movement is from high concentration to low concentration. This is diffusion, and it needs no energy from the cell.', alt: 'Orange dots are crossing through the gaps in the membrane from the left side to the right side.', chr: 'Net movement: A to B', cells: 'Passive: no energy used' },
+      { name: 'Equilibrium', desc: 'Now the particles are spread evenly: 12 on each side. The concentration is the same everywhere, so there is no net movement.', alt: 'Twelve orange dots are on each side of the membrane, spread out evenly.', chr: 'Side A: 12. Side B: 12', cells: 'Evenly spread' },
+      { name: 'Still moving', desc: 'The particles do not stop. They keep crossing in both directions, but the same number cross each way, so the counts stay 12 and 12. Equilibrium is a balance, not a standstill.', alt: 'Some dots have swapped sides, but there are still twelve on each side.', chr: 'Still 12 and 12', cells: 'No net change' }
+    ];
+    finish(stages, st);
+    return { id: 'diffusion', title: 'Diffusion', blurb: 'How particles spread from where there are many to where there are few.', ents: ents, stages: stages, note: 'A model with 24 particles. Real cells have trillions, and the real pores are channels and gaps in the membrane.' };
+  }
+
+  function osmosis() {
+    var st = mk(4), S = setS(st), ents = [], i;
+    seed = 5;
+    ents.push({ id: 'wL', type: 'rect', base: [52, 100, 170], line: 'none', lw: 0, rx: 0, init: { x: 24, y: 110, w: 174, h: 106, op: 0.55, hl: 0 } });
+    ents.push({ id: 'wR', type: 'rect', base: [52, 100, 170], line: 'none', lw: 0, rx: 0, init: { x: 202, y: 110, w: 174, h: 106, op: 0.55, hl: 0 } });
+    S(2, 'wL', { y: 94, h: 122 }); S(2, 'wR', { y: 126, h: 90 }); S(3, 'wL', { y: 94, h: 122 }); S(3, 'wR', { y: 126, h: 90 });
+    ents.push({ id: 'box', type: 'rect', base: [18, 20, 40], line: '#8d96c4', rx: 6, fill0: 1, init: { x: 20, y: 40, w: 360, h: 180, op: 0.0, hl: 0 } });
+    ents.push({ id: 'frameL', type: 'link', a: 'fa', b: 'fb', init: { op: 0 } });
+    ents.push({ id: 'fa', type: 'dot', r: 0.1, init: { x: 20, y: 40, op: 0 } }); ents.push({ id: 'fb', type: 'dot', r: 0.1, init: { x: 20, y: 220, op: 0 } });
+    // membrane: thin pores
+    var segs = [[40, 30], [76, 30], [112, 30], [148, 30], [184, 36]];
+    segs.forEach(function (sg, k) { ents.push({ id: 'mem' + k, type: 'rect', base: [232, 240, 246], line: 'none', lw: 0, rx: 1, init: { x: 198, y: sg[0], w: 4, h: sg[1], op: 1, hl: 0 } }); });
+    ents.push({ id: 'tL', type: 'text', txt: 'Side A: water + solute', size: 12, col: '#e8f0f6', init: { x: 110, y: 28, op: 1 } }); ents.push({ id: 'tR', type: 'text', txt: 'Side B: pure water', size: 12, col: '#e8f0f6', init: { x: 290, y: 28, op: 1 } });
+    ents.push({ id: 'tM', type: 'text', txt: 'membrane: water passes, solute cannot', size: 11, col: '#e8f0f6', init: { x: 200, y: 240, op: 0.9 } });
+    function L() { return [34 + rnd() * 150, 124 + rnd() * 84]; } function R() { return [214 + rnd() * 150, 140 + rnd() * 68]; }
+    for (i = 0; i < 8; i++) { var s = L(), e = L(); ents.push({ id: 'sol' + i, type: 'dot', r: 8, col: '#f5923a', wob: 2, ph: i * 2.1, init: { x: s[0], y: s[1], op: 1 } }); S(1, 'sol' + i, { x: e[0], y: e[1] }); S(2, 'sol' + i, { y: e[1] - 6 }); S(3, 'sol' + i, { x: L()[0], y: e[1] - 6 }); }
+    for (i = 0; i < 16; i++) { var a = L(), b = L(); ents.push({ id: 'wa' + i, type: 'dot', r: 3.5, col: '#9ad0ff', wob: 2, ph: i * 1.1, init: { x: a[0], y: a[1], op: 1 } }); S(1, 'wa' + i, { x: b[0], y: b[1] }); S(2, 'wa' + i, { y: b[1] - 6 }); }
+    for (i = 0; i < 24; i++) {
+      var c = R(), d = i < 8 ? L() : R(), d2 = i < 8 ? L() : R(); if (i < 8) d[1] = Math.min(d[1], 200); if (i < 8) d2[1] = Math.min(d2[1], 200);
+      ents.push({ id: 'wb' + i, type: 'dot', r: 3.5, col: '#9ad0ff', wob: 2, ph: i * 1.9, init: { x: c[0], y: c[1], op: 1 } });
+      S(1, 'wb' + i, { x: c[0] + 4, y: c[1] }); S(2, 'wb' + i, { x: d[0], y: d[1] - (i < 8 ? 8 : -6) }); S(3, 'wb' + i, { x: d2[0], y: d2[1] - (i < 8 ? 8 : -6) });
+    }
+    var stages = [
+      { name: 'Water on both sides, solute on one', desc: 'Side A holds water with dissolved solute particles (big orange dots). Side B is pure water. The membrane is selectively permeable: water molecules are small enough to pass, but the solute is too big.', alt: 'A container split by a membrane. The left side has small blue water dots and eight large orange solute dots. The right side has only small blue water dots. Both water levels are the same.', chr: 'Solute: only on Side A', cells: 'Water levels equal' },
+      { name: 'Everything moves randomly', desc: 'All the particles are moving. The solute stays on Side A because it cannot cross. Water molecules can cross in both directions. Side A has a lower concentration of free water, since solute takes up space, and Side B has a higher concentration of water.', alt: 'The dots jiggle around. The orange solute dots stay on the left. Blue water dots are near the membrane on both sides.', chr: 'Solute cannot cross', cells: 'Water can cross both ways' },
+      { name: 'Osmosis: water moves toward the solute', desc: 'More water molecules cross from Side B into Side A than from A into B. This net movement of water across a selectively permeable membrane, toward the side with more solute, is called osmosis. The water level on Side A rises.', alt: 'Several blue water dots have moved from the right side to the left side. The left water level is now higher than the right.', chr: 'Net water movement: B to A', cells: 'Level A goes up, B goes down' },
+      { name: 'Water keeps moving both ways', desc: 'The water moves in both directions all the time. In a real cell, the cell swells if water moves in and shrinks if water moves out. That is why cells need the right balance of water and solute around them.', alt: 'The left level stays higher than the right. Water dots continue to move around on both sides, and the orange solute is still only on the left.', chr: 'Solute still stays on Side A', cells: 'Real cells swell or shrink' }
+    ];
+    finish(stages, st);
+    // remove helper entities that would draw nothing visible
+    ents = ents.filter(function (e) { return e.id !== 'box' && e.id !== 'frameL' && e.id !== 'fa' && e.id !== 'fb'; });
+    return { id: 'osmosis', title: 'Osmosis', blurb: 'How water moves across a membrane that only some particles can cross.', ents: ents, stages: stages, note: 'A model. Real osmosis is explained by water concentration, and the level difference is just one way to see it.' };
+  }
+
+  function heart() {
+    var st = mk(7), S = setS(st), ents = [], i;
+    var P = [[200, 236], [130, 236], [90, 236], [90, 105], [165, 105], [165, 160], [115, 160], [115, 28], [160, 28], [200, 28], [240, 28], [285, 28], [285, 105], [235, 105], [235, 160], [310, 160], [310, 236], [200, 236]];
+    var cum = [0], tot = 0;
+    for (i = 1; i < P.length; i++) { tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); cum.push(tot); }
+    function pos(idx) { return cum[idx] / tot; }
+    var stagePos = [0, pos(4), pos(5), pos(9), pos(13), pos(14), 1], mix = [0, 0, 0, 1, 1, 1, 0], active = [['body'], ['ra'], ['rv'], ['lungs'], ['la'], ['lv'], ['body']];
+    var boxes = [['lungs', 150, 8, 100, 40, 'Lungs'], ['ra', 130, 78, 70, 54, 'Right atrium'], ['la', 200, 78, 70, 54, 'Left atrium'], ['rv', 130, 132, 70, 58, 'Right ventricle'], ['lv', 200, 132, 70, 58, 'Left ventricle'], ['body', 140, 212, 120, 42, 'Body']];
+    boxes.forEach(function (b) { ents.push({ id: b[0], type: 'rect', top: 1, lab: b[5], fs: b[0] === 'lungs' || b[0] === 'body' ? 12 : 9.5, base: [58, 63, 99], hi: [74, 123, 216], rx: 8, init: { x: b[1], y: b[2], w: b[3], h: b[4], op: 1, hl: 0 } }); for (var k = 0; k < 7; k++) S(k, b[0], { hl: active[k].indexOf(b[0]) >= 0 ? 1 : 0 }); });
+    ents.push({ id: 'tVC', type: 'text', txt: 'vena cava', size: 10, col: '#9aa5d8', init: { x: 48, y: 150, op: 1 } });
+    ents.push({ id: 'tPA', type: 'text', txt: 'pulmonary artery', size: 10, col: '#9aa5d8', init: { x: 56, y: 70, op: 1 } });
+    ents.push({ id: 'tPV', type: 'text', txt: 'pulmonary veins', size: 10, col: '#9aa5d8', init: { x: 344, y: 70, op: 1 } });
+    ents.push({ id: 'tAo', type: 'text', txt: 'aorta', size: 10, col: '#9aa5d8', init: { x: 352, y: 200, op: 1 } });
+    for (i = 0; i < 6; i++) {
+      ents.push({ id: 'rb' + i, type: 'pdot', pts: P, cum: cum, total: tot, lag: i * 0.007, c0: [74, 123, 216], c1: [229, 72, 77], init: { pos: 0, mix: 0 } });
+      for (var k = 0; k < 7; k++) S(k, 'rb' + i, { pos: stagePos[k], mix: mix[k] });
+    }
+    // path guide
+    for (i = 0; i < P.length - 1; i++) { ents.push({ id: 'g' + i, type: 'link', a: 'ga' + i, b: 'ga' + (i + 1), sw: 8, col: '#3a3f63', mx: 1, init: { op: 0.6 } }); }
+    for (i = 0; i < P.length; i++) ents.push({ id: 'ga' + i, type: 'dot', r: 0.1, init: { x: P[i][0], y: P[i][1], op: 0 } });
+    // draw guide before boxes: reorder so links draw first (engine draws links before rect? rect is drawn earlier), keep as is
+    var stages = [
+      { name: 'Blood in the body', desc: 'Body cells use oxygen, so the blood coming back from the body is low in oxygen (shown blue). This blood is collecting in the large veins, ready to return to the heart.', alt: 'A diagram of the heart with four chambers, the lungs above and the body below. Six blue blood cells are at the body.', chr: 'Blood: low in oxygen', cells: 'Where: body' },
+      { name: 'Right atrium', desc: 'Blood returns to the heart through the vena cava and fills the right atrium, the upper right chamber.', alt: 'The blue blood cells have traveled up the left side vessel and are in the right atrium, which is lit up.', chr: 'Blood: low in oxygen', cells: 'Where: right atrium' },
+      { name: 'Right ventricle', desc: 'The right atrium squeezes and pushes the blood through a valve into the right ventricle, the lower right chamber.', alt: 'The blue blood cells are now in the right ventricle, which is lit up.', chr: 'Blood: low in oxygen', cells: 'Where: right ventricle' },
+      { name: 'To the lungs', desc: 'The right ventricle pumps the blood through the pulmonary artery to the lungs. In the lungs, the blood picks up oxygen and drops off carbon dioxide, so it turns red.', alt: 'The blood cells have traveled along the vessel on the left up to the lungs and turned red.', chr: 'Blood: now high in oxygen', cells: 'Where: lungs' },
+      { name: 'Left atrium', desc: 'The oxygen-rich blood returns from the lungs through the pulmonary veins into the left atrium, the upper left chamber.', alt: 'The red blood cells have come down the right side vessel into the left atrium, which is lit up.', chr: 'Blood: high in oxygen', cells: 'Where: left atrium' },
+      { name: 'Left ventricle', desc: 'The blood passes through a valve into the left ventricle. This chamber has the thickest muscle wall because it pumps blood to the whole body.', alt: 'The red blood cells are now in the left ventricle, which is lit up.', chr: 'Blood: high in oxygen', cells: 'Where: left ventricle' },
+      { name: 'Out to the body', desc: 'The left ventricle pumps the blood into the aorta, the largest artery. It travels to every part of the body. Cells use up the oxygen, the blood turns blue again, and the loop starts over.', alt: 'The blood cells have gone out through the aorta on the right to the body at the bottom and have turned blue again.', chr: 'Blood: oxygen delivered', cells: 'Where: body' }
+    ];
+    finish(stages, st);
+    return { id: 'heart', title: 'Blood flow', blurb: 'The path of blood through the heart and body. Blue means low in oxygen and red means high in oxygen. Right and left are the person’s right and left, so the right side of the heart is on your left.', ents: ents, stages: stages, note: 'A flow diagram, not a realistic drawing. Real hearts have valves between every chamber and the blood vessels do not look like this.' };
+  }
+
   var PROCS = null;
-  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication()), build(protein())]; return PROCS; }
+  function procs() { if (!PROCS) PROCS = [build(mitosis()), build(meiosis()), build(replication()), build(protein()), build(cellcycle()), build(diffusion()), build(osmosis()), build(heart())]; return PROCS; }
 
   /* ---------- page ---------- */
   var cur = { p: 0, u: 0, play: false, speed: 1, raf: 0, last: 0, snapT: 0, done: {} };
@@ -291,7 +442,7 @@
     var esc = ctx.esc, setMain = ctx.setMain, P = procs()[cur.p], reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     cancelAnimationFrame(cur.raf); cur.play = false;
     function stageIndex() { return Math.min(P.K - 1, Math.round(cur.u)); }
-    setMain(ctx.pageHead('Learn', 'Animated Processes', 'Watch how cells divide, how DNA is copied and how a gene becomes a protein. Press Play, or step through one stage at a time. Untimed, and every stage has a description.') +
+    setMain(ctx.pageHead('Learn', 'Animated Processes', 'Watch how cells divide, how DNA is copied, how a gene becomes a protein, and how substances and blood move. Press Play, or step through one stage at a time. Untimed, and every stage has a description.') +
       '<div class="tabs" role="tablist">' + procs().map(function (q, i) { return '<button role="tab" class="' + (i === cur.p ? 'active' : '') + '" aria-selected="' + (i === cur.p) + '" data-p="' + i + '">' + esc(q.title) + '</button>'; }).join('') + '</div>' +
       '<section class="card"><p class="small muted">' + esc(P.blurb) + '</p>' +
       '<svg id="an-svg" viewBox="0 0 400 260" role="img" aria-labelledby="an-alt" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto;background:#12142a;border-radius:12px"></svg>' +
