@@ -82,6 +82,7 @@ HG.U[4] = {
       'Landlocked states (Bolivia, Switzerland, Ethiopia) have no coast, so they depend on neighbors for access to ports.',
       'Your teacher’s slides describe the <b>exclusive economic zone</b> as the band from 24 to 200 miles out. The UNCLOS treaty itself says the EEZ begins where the territorial sea ends (12 nautical miles) and reaches 200 nautical miles from the coast, so the contiguous zone (12 to 24) lies inside the EEZ. Both agree on the key numbers: 12, 24, and 200 nautical miles. The UNCLOS treaty in use today was signed in 1982 and took effect in 1994 (earlier UN sea-law conferences began in 1958).',
       '<b>Median line principle</b>: when two coasts are too close for each country to get a full 200-nautical-mile EEZ, the boundary runs halfway between them. Example: the Florida Straits between the United States and Cuba are only about 90 miles wide, so each side gets roughly half.',
+      '🧪 <b>Try it yourself:</b> <a href="#lab/sea">Law of the Sea lab</a> (move a ship through the zones, bring two coasts together, and add a tiny island).',
       'Ocean disputes still happen. In the South China Sea, China claims most of the sea, overlapping the EEZs of Vietnam, the Philippines, Malaysia, and Brunei.'
     ] },
     { h: '4.6 Internal Boundaries', g: 'gerrymander', b: [
