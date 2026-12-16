@@ -493,4 +493,174 @@
       ['hmn', 'These hormones help replace cartilage with bone in the plate.', 'Thyroid hormones (T3 and T4)', 'T3 and T4 help turn the cartilage into bone.']
     ]
   });
+
+  /* ---------- Scene sorters for Units 1 and 2 (2026-12-16), same engine as above, from each topic's own notes.
+       skinhues   (skincolor)  pigments, color changes, melanocyte problems
+       skinpatho  (skinpath)   which skin problem, and what causes it
+       strataid   (strata)     which of the 5 strata, which dermis layer, which skin layer
+       lifeprocs  (apintro)    anatomy or physiology, and the characteristics of life ---------- */
+  L.skinhues = sceneLab({
+    id: 'skinhues', name: 'Skin Color Scenes', emoji: '🎨', sec: 'skincolor', sub: '8 scenes: pigments, color changes, and melanocyte problems',
+    lead: 'Read the scene and pick the <b>pigment</b>, the <b>skin color change</b>, or the <b>melanocyte problem</b> it describes. Every answer tells you why.',
+    plan: { pig: 3, chg: 3, mel: 2 },
+    groups: {
+      pig: ['Melanin', 'Carotene', 'Bilirubin', 'Hemoglobin'],
+      chg: ['Cyanosis', 'Pallor', 'Jaundice', 'Erythema'],
+      mel: ['Albinism', 'Vitiligo', 'Melanoma']
+    },
+    def: {
+      'Melanin': 'yellow, brown, or black pigment made by melanocytes, mostly in the stratum basale. It blocks UV light. More is made with sunlight, sunlamps, or x-rays.',
+      'Carotene': 'an orange-yellow pigment from some vegetables. It is stored in the hypodermis and the stratum corneum.',
+      'Bilirubin': 'the pigment that causes jaundice, a yellow color, in newborns or in people with liver disease.',
+      'Hemoglobin': 'the red color from blood cells in the dermis capillaries. How much oxygen it carries changes how red the skin looks.',
+      'Cyanosis': 'blue skin, lips, and nails from poorly oxygenated blood (lack of oxygen). It is common in heart failure and breathing problems.',
+      'Pallor': 'a pale color, with less oxygenated hemoglobin in the skin. Causes include illness, emotional shock or stress, little sun, anemia, or genetics.',
+      'Jaundice': 'a yellow color from too much bilirubin.',
+      'Erythema': 'redness from capillaries widening (dilating). Causes include infection, allergies, exercise, sunburn, acne medicine, and waxing or plucking hair.',
+      'Albinism': 'little or no melanin is made.',
+      'Vitiligo': 'patches of skin lose their color.',
+      'Melanoma': 'cancer of the melanocytes.'
+    },
+    items: [
+      ['pig', 'Melanocytes in the stratum basale make this pigment, which blocks UV light so the DNA in skin cells does not mutate.', 'Melanin', 'Melanin gives skin its color and protects the DNA.'],
+      ['pig', 'More of this pigment is made after sunlight, sunlamps, or x-rays.', 'Melanin', 'Melanin is the pigment that increases with sunlight.'],
+      ['pig', 'This orange-yellow pigment comes from some vegetables and is stored in the hypodermis and the stratum corneum.', 'Carotene', 'Carotene comes from food.'],
+      ['pig', 'This pigment causes a yellow color in newborns or in people with liver disease.', 'Bilirubin', 'Too much bilirubin causes jaundice.'],
+      ['pig', 'This red color comes from blood cells in the dermis capillaries, and how much oxygen it carries changes how red the skin looks.', 'Hemoglobin', 'Hemoglobin is the red pigment in blood.'],
+      ['chg', 'A patient has blue lips and nails because the blood is poorly oxygenated.', 'Cyanosis', 'Cyanosis means blue skin from a lack of oxygen.'],
+      ['chg', 'This skin color change is common in heart failure and breathing problems.', 'Cyanosis', 'Poor oxygen in the blood turns skin, lips, and nails blue.'],
+      ['chg', 'A student turns pale after an emotional shock.', 'Pallor', 'Pallor is a loss of color, with less oxygenated hemoglobin in the skin.'],
+      ['chg', 'A newborn\'s skin turns yellow because of too much bilirubin.', 'Jaundice', 'Jaundice is a yellow color from too much bilirubin.'],
+      ['chg', 'After a sunburn, the skin is red because the capillaries have widened.', 'Erythema', 'Erythema is redness from dilated capillaries.'],
+      ['chg', 'Skin turns red from exercise, an allergy, or an infection as the capillaries widen.', 'Erythema', 'Erythema is redness from dilated capillaries.'],
+      ['mel', 'The melanocytes make little or no melanin.', 'Albinism', 'Albinism means little or no melanin is made.'],
+      ['mel', 'Patches of skin lose their color.', 'Vitiligo', 'Vitiligo is patches of lost color.'],
+      ['mel', 'This is a cancer of the melanocytes.', 'Melanoma', 'Melanoma starts in the melanocytes.']
+    ]
+  });
+  L.skinpatho = sceneLab({
+    id: 'skinpatho', name: 'Name That Skin Problem', emoji: '🩹', sec: 'skinpath', sub: '10 scenes: which skin problem, and what causes it',
+    lead: 'Read the scene and pick the <b>skin problem</b>, or what <b>causes</b> it. Every answer tells you why.',
+    plan: { cond: 6, cause: 4 },
+    groups: {
+      cond: ['Dermatitis', 'Eczema', 'Urticaria (hives)', 'Boil (furuncle)', 'Carbuncle', 'Impetigo', 'Herpes', 'Wart', 'Athlete\'s foot (tinea pedis)', 'Pediculosis', 'Scabies', 'Acne', 'Seborrhea', 'Psoriasis'],
+      cause: ['Allergen or chemical', 'Bacteria', 'Virus', 'Fungus or parasite']
+    },
+    def: {
+      'Dermatitis': 'inflammation of the skin, usually from contact with a chemical toxin ("contact dermatitis").',
+      'Eczema': 'a noncontagious rash that itches, blisters, and scales.',
+      'Urticaria (hives)': 'an allergic reaction with reddish, raised patches.',
+      'Boil (furuncle)': 'an infection that starts when bacteria get into a hair follicle.',
+      'Carbuncle': 'like a boil, but the infection has spread into the subcutaneous tissue.',
+      'Impetigo': 'a contagious infection with pustules that break open and get covered with loose crusts.',
+      'Herpes': 'usually the herpes simplex virus: small clusters of blisters (vesicles) that keep coming back, like a cold sore.',
+      'Wart': 'a flesh-colored, raised bump caused by a virus.',
+      'Athlete\'s foot (tinea pedis)': 'a fungus infection, usually on the toes and soles.',
+      'Pediculosis': 'an infestation of lice.',
+      'Scabies': 'an infestation of mites that tunnel under the skin.',
+      'Acne': 'a disease of the sebaceous glands with blackheads and pimples.',
+      'Seborrhea': 'overactive sebaceous glands, causing greasy skin and dandruff.',
+      'Psoriasis': 'a chronic (long-lasting) disease with red patches covered by silvery scales.',
+      'Allergen or chemical': 'dermatitis, eczema, and hives are on the allergen list in your notes.',
+      'Bacteria': 'boils, carbuncles, and impetigo.',
+      'Virus': 'herpes and warts.',
+      'Fungus or parasite': 'athlete\'s foot (a fungus), pediculosis (lice), and scabies (mites).'
+    },
+    items: [
+      ['cond', 'A rash from touching a chemical irritates the skin and makes it inflamed.', 'Dermatitis', 'Contact with a chemical toxin causes contact dermatitis.'],
+      ['cond', 'A noncontagious rash itches, blisters, and scales.', 'Eczema', 'Eczema is a noncontagious itchy, scaly rash.'],
+      ['cond', 'After an allergic reaction, reddish, raised patches appear on the skin.', 'Urticaria (hives)', 'Hives are an allergic reaction with reddish, raised patches.'],
+      ['cond', 'Bacteria get into a hair follicle and cause an infection.', 'Boil (furuncle)', 'A boil starts in a hair follicle.'],
+      ['cond', 'A boil-like infection has spread into the subcutaneous tissue.', 'Carbuncle', 'A carbuncle is a boil that drove deeper.'],
+      ['cond', 'A contagious infection has pustules that break open and get covered with loose crusts.', 'Impetigo', 'Loose crusts over broken pustules are the sign of impetigo.'],
+      ['cond', 'Small clusters of blisters keep coming back, like a cold sore.', 'Herpes', 'Herpes blisters (vesicles) come back again and again.'],
+      ['cond', 'A flesh-colored, raised bump is caused by a virus.', 'Wart', 'A wart is a viral raised bump.'],
+      ['cond', 'A fungus infection of the toes and soles.', 'Athlete\'s foot (tinea pedis)', 'Pedis means foot, so tinea pedis is athlete\'s foot.'],
+      ['cond', 'An infestation of lice.', 'Pediculosis', 'Pediculosis means lice, like lice on the head.'],
+      ['cond', 'Mites tunnel under the skin.', 'Scabies', 'Scabies is an infestation of mites.'],
+      ['cond', 'Blackheads and pimples come from a disease of the sebaceous glands.', 'Acne', 'Acne is a sebaceous gland problem.'],
+      ['cond', 'Overactive sebaceous glands cause greasy skin and dandruff.', 'Seborrhea', 'Seborrhea is another sebaceous gland problem.'],
+      ['cond', 'A chronic disease with red patches covered by silvery scales.', 'Psoriasis', 'Psoriasis is chronic, with silvery scales.'],
+      ['cause', 'A boil starts when germs get into a hair follicle. What kind of germ?', 'Bacteria', 'Boils, carbuncles, and impetigo are infections by bacteria.'],
+      ['cause', 'Impetigo is a contagious skin infection. What causes it?', 'Bacteria', 'Boils, carbuncles, and impetigo are infections by bacteria.'],
+      ['cause', 'A wart is a flesh-colored, raised bump. What causes it?', 'Virus', 'Warts and herpes are caused by viruses.'],
+      ['cause', 'Herpes blisters keep coming back. What causes them?', 'Virus', 'Warts and herpes are caused by viruses.'],
+      ['cause', 'Athlete\'s foot is a fungus infection, and pediculosis and scabies are infestations. Which group are they in your notes?', 'Fungus or parasite', 'Your notes group these three under fungi and parasites.']
+    ]
+  });
+  L.strataid = sceneLab({
+    id: 'strataid', name: 'Which Layer Is It?', emoji: '🧅', sec: 'strata', sub: '8 scenes: the 5 strata, the 2 dermis layers, and the 3 skin layers',
+    lead: 'Read the scene and pick the <b>stratum</b> of the epidermis, the <b>layer of the dermis</b>, or the <b>layer of the skin</b>. Every answer tells you why.',
+    plan: { str: 4, der: 2, lay: 2 },
+    groups: {
+      str: ['Stratum corneum', 'Stratum lucidum', 'Stratum granulosum', 'Stratum spinosum', 'Stratum basale'],
+      der: ['Papillary layer', 'Reticular layer'],
+      lay: ['Epidermis', 'Dermis', 'Hypodermis (subcutaneous layer)']
+    },
+    def: {
+      'Stratum corneum': 'keratinized, shingle-like dead cells that flake off. About three-quarters of the epidermis, replaced every 25 to 45 days.',
+      'Stratum lucidum': 'a clear (translucent) layer of dead cells, only in thick skin: palms and soles.',
+      'Stratum granulosum': '3 to 5 layers of dying, flattened cells filling with granules of keratin.',
+      'Stratum spinosum': 'many layers of living, rounded cells with large nuclei. They look spiny when dried out.',
+      'Stratum basale': 'living cube-shaped cells doing mitosis, on the basement membrane. It has the melanocytes.',
+      'Papillary layer': 'the top 20% of the dermis: areolar connective tissue, dermal papillae, Meissner\'s corpuscles, pain receptors, and capillary loops.',
+      'Reticular layer': 'the deeper 80% of the dermis: dense fibers (collagen, elastic, and reticular) that give strength. It has glands, nerve receptors, and Pacinian corpuscles.',
+      'Epidermis': 'stratified squamous (keratinized) epithelial tissue with no blood vessels. It is fed by blood vessels in the dermis.',
+      'Dermis': 'vascular, with sense receptors and 2 layers. It gets strength from collagen and elastin and binds the epidermis to the tissue below.',
+      'Hypodermis (subcutaneous layer)': 'mostly fat. It is not part of the skin. It anchors skin to the organs below and is a shock absorber and an insulator.'
+    },
+    items: [
+      ['str', 'These dead, shingle-like cells flake off and make up about three-quarters of the epidermis.', 'Stratum corneum', 'Fully dead and filled with keratin means corneum.'],
+      ['str', 'This clear layer of dead cells is found only on the palms and soles.', 'Stratum lucidum', 'Lucidum means light shines through, and it is only in thick skin.'],
+      ['str', 'Dying, flattened cells here are filling with granules of keratin.', 'Stratum granulosum', 'Granulosum means granules.'],
+      ['str', 'When dried out, these living, rounded cells look spiny.', 'Stratum spinosum', 'Spinosum means spiny.'],
+      ['str', 'This is the most mitotically active layer, and it has the melanocytes.', 'Stratum basale', 'Basale is the base, where new cells are made.'],
+      ['str', 'Living cube-shaped cells divide here, sitting on the basement membrane.', 'Stratum basale', 'Basale is the base, where new cells are made.'],
+      ['der', 'The thin top 20% of the dermis has dermal papillae, Meissner\'s corpuscles, and capillary loops.', 'Papillary layer', 'The papillary layer is the thin, superficial one with the papillae.'],
+      ['der', 'The deeper 80% of the dermis has dense fibers that give skin its strength, plus the glands and Pacinian corpuscles.', 'Reticular layer', 'The reticular layer is the thick, deeper one.'],
+      ['lay', 'This layer has no blood vessels and is fed by vessels in the layer below it.', 'Epidermis', 'The epidermis is avascular.'],
+      ['lay', 'This layer is vascular, has sense receptors and two layers, and gets its strength from collagen and elastin.', 'Dermis', 'That is the review clue for the dermis.'],
+      ['lay', 'This layer is mostly fat, is not part of the skin, and acts as a shock absorber and insulator.', 'Hypodermis (subcutaneous layer)', 'The hypodermis is deep to the dermis.']
+    ]
+  });
+  L.lifeprocs = sceneLab({
+    id: 'lifeprocs', name: 'Signs of Life Scenes', emoji: '🌱', sec: 'apintro', sub: '8 scenes: anatomy or physiology, and the characteristics of life',
+    lead: 'Read the scene and pick <b>anatomy or physiology</b>, or the <b>characteristic of life</b> it shows. Every answer tells you why.',
+    plan: { ap: 2, life: 6 },
+    groups: {
+      ap: ['Anatomy', 'Physiology'],
+      life: ['Maintain boundaries', 'Movement', 'Responsiveness', 'Growth', 'Reproduction', 'Respiration', 'Digestion', 'Absorption', 'Circulation', 'Metabolism', 'Excretion']
+    },
+    def: {
+      'Anatomy': 'the study of structure (morphology): the shape and organization of body parts. What is it? What does it look like?',
+      'Physiology': 'the study of function: how body parts work. What does it do?',
+      'Maintain boundaries': 'keeping the inside separate from the outside, like the skin and the cell membrane.',
+      'Movement': 'the body or its parts moving, as muscles pull.',
+      'Responsiveness': 'sensing and reacting to change.',
+      'Growth': 'more and bigger cells.',
+      'Reproduction': 'making offspring.',
+      'Respiration': 'getting oxygen, removing carbon dioxide, and releasing energy from food.',
+      'Digestion': 'breaking food into simpler forms.',
+      'Absorption': 'substances passing through membranes into body fluids.',
+      'Circulation': 'substances moving around in body fluids.',
+      'Metabolism': 'all the chemical reactions that build up or break down (also called assimilation).',
+      'Excretion': 'getting rid of metabolic waste.'
+    },
+    items: [
+      ['ap', 'You describe the shape of the stomach and where it sits in the body.', 'Anatomy', 'Describing shape and organization is structure.'],
+      ['ap', 'You study how the stomach breaks food down.', 'Physiology', 'How something works is function.'],
+      ['ap', 'The question is "What is it, and what does it look like?"', 'Anatomy', 'What it looks like is structure.'],
+      ['ap', 'The question is "What does it do, and how does it work?"', 'Physiology', 'What it does is function.'],
+      ['life', 'The skin and the cell membrane keep the inside of the body separate from the outside.', 'Maintain boundaries', 'Boundaries keep the inside and the outside apart.'],
+      ['life', 'You pull your hand away from a hot pan after feeling the heat.', 'Responsiveness', 'Sensing a change and reacting to it is responsiveness.'],
+      ['life', 'A child gets taller because the body makes more and bigger cells.', 'Growth', 'Growth is more and bigger cells.'],
+      ['life', 'Parents have offspring.', 'Reproduction', 'Making offspring is reproduction.'],
+      ['life', 'You take in oxygen, breathe out carbon dioxide, and release energy from food.', 'Respiration', 'Getting oxygen, removing carbon dioxide, and releasing energy is respiration.'],
+      ['life', 'The stomach and intestines break food down into simpler forms.', 'Digestion', 'Breaking food into simpler forms is digestion.'],
+      ['life', 'Nutrients pass through the intestine wall into the body fluids.', 'Absorption', 'Passing through membranes into body fluids is absorption.'],
+      ['life', 'Blood carries oxygen and nutrients around the body.', 'Circulation', 'Substances moving in body fluids is circulation.'],
+      ['life', 'All of the chemical reactions in the body, building up and breaking down.', 'Metabolism', 'Metabolism (assimilation) is all of the chemical reactions.'],
+      ['life', 'The body gets rid of metabolic waste.', 'Excretion', 'Getting rid of waste is excretion.']
+    ]
+  });
 })();

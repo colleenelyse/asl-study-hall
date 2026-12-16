@@ -4196,6 +4196,50 @@
    "match": [
     "lab/bonegrow"
    ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.apintro.lab-lifeprocs",
+   "name": "Unit 1 · What A&P is and what life needs: Signs of Life Scenes",
+   "short": "Signs of Life Scenes",
+   "kind": "activity",
+   "parent": "c.apintro",
+   "match": [
+    "lab/lifeprocs"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.strata.lab-strataid",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Which Layer Is It?",
+   "short": "Which Layer Is It?",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "lab/strataid"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.skincolor.lab-skinhues",
+   "name": "Unit 2 · Skin color: Skin Color Scenes",
+   "short": "Skin Color Scenes",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "lab/skinhues"
+   ]
+  },
+  {
+   "added": "2026-12-15",
+   "id": "c.skinpath.lab-skinpatho",
+   "name": "Unit 2 · Skin conditions: Name That Skin Problem",
+   "short": "Name That Skin Problem",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "lab/skinpatho"
+   ]
   }
  ]
 }
