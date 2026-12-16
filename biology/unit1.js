@@ -76,6 +76,8 @@
 
   function render(ctx) {
     var esc = ctx.esc, setMain = ctx.setMain, head = ctx.pageHead;
+    var UR = window.UnitsReview, pm = UR && UR.preset;
+    if (pm && { parts: 1, fn: 1, math: 1, steps: 1, cer: 1, vars: 1 }[pm]) { st.mode = pm; UR.preset = null; }
     function shell(inner) {
       var tab = function (m, l) { return '<button role="tab" aria-selected="' + (st.mode === m) + '" class="' + (st.mode === m ? 'active' : '') + '" data-m="' + m + '">' + l + '</button>'; };
       setMain(head('Earlier units', 'Unit 1 Lab', 'General science skills for Unit 1: the microscope, size and magnification, claims with evidence and reasoning, and experiment variables. These are original practice, so check them against your own study guide. Untimed, with an explanation every time.') +

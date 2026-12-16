@@ -258,7 +258,12 @@ function acts(){
  A('practice',4,'classify','Levels Classification','Distinguish organelles, cells, tissues, organs, systems and organisms.'),
  A('practice',4,'team','Systems Teamwork','Trace material and signals through cooperating body systems.'),
  A('practice',4,'cellchallenge','Cell Function Challenge','Use observations to predict consequences of disrupted cell structures.'),
- A('labs',1,'unit1lab','Unit 1 Lab','Microscope parts, magnification math, claims with evidence, and variables.'),
+ A('labs',1,'unit1lab','Microscope parts','Name the highlighted part of the microscope.','parts'),
+ A('labs',1,'unit1lab','What does it do?','Match each microscope part to its job.','fn'),
+ A('labs',1,'unit1lab','Size and magnification','Total magnification and real size, with the math shown.','math'),
+ A('labs',1,'unit1lab','Using a microscope','Put the steps for using a microscope in the right order.','steps'),
+ A('labs',1,'unit1lab','Claim, evidence, reasoning','Pick the claim, the evidence and the reasoning in a CER answer.','cer'),
+ A('labs',1,'unit1lab','Variables','Sort independent, dependent and controlled variables.','vars'),
  A('labs',2,'decoder','Protein Decoder','Decode DNA into mRNA and protein, then spot mutations.'),
  A('labs',3,'karyotype','Karyotype Reader','Read a chromosome picture, count, and name the condition.'),
  A('labs',3,'meiosis','Meiosis Lab','Walk through meiosis step by step, then count chromosomes.'),
@@ -287,7 +292,7 @@ function refreshNav(){
  let h=link('home','Home',route==='home');
  GROUPS.forEach(G=>{
   h+=link('hub-'+G.id,G.name,route==='hub-'+G.id,'nav-group');
-  if(g===G.id){h+='<div class="nav-sub">'+acts().filter(a=>a.g===G.id&&inFilter(a,f)&&!(a.r==='games')).map(a=>'<a class="nav-link nav-leaf" href="#'+a.r+'"'+(a.preset?' data-preset="'+a.preset+'"':'')+(route===a.r&&(!a.preset||true)?(route===a.r?' aria-current="page"':''):'')+'>'+esc(a.t)+'</a>').join('')+'</div>';}
+  if(g===G.id){h+='<div class="nav-sub">'+acts().filter(a=>a.g===G.id&&inFilter(a,f)&&!(a.r==='games')).map(a=>'<a class="nav-link nav-leaf" href="#'+a.r+'"'+(a.preset?' data-preset="'+a.preset+'"':'')+(route===a.r&&(!a.preset||(memory.last&&memory.last.p===a.preset))?' aria-current="page"':'')+'>'+esc(a.t)+'</a>').join('')+'</div>';}
  });
  h+=link('progress','My progress',route==='progress');
  $('#nav').innerHTML=h;
