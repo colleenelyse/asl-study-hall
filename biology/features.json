@@ -481,6 +481,17 @@
    "match": [
     "meiosis"
    ]
+  },
+  {
+   "id": "u23.unit1lab",
+   "name": "Unit 1 Lab",
+   "short": "Unit 1 Lab",
+   "kind": "activity",
+   "parent": "u23",
+   "added": "2026-12-15",
+   "match": [
+    "unit1lab"
+   ]
   }
  ]
 }
