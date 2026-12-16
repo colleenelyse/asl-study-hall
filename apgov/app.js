@@ -249,16 +249,9 @@
     page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#go">🧭 Not sure where to start? Help me choose</a></p>' : '') +
       '<div class="card hero hpic"><img class="hpimg" src="img/overview.jpg?v=1" alt=""><div><h2>Get ready for the final 🎓</h2><p class="lead">All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div></div>' +
       (GV.skills ? GV.skills.card() : '') + raCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
-      '<div class="sem">Final exam review</div>' +
-      '<div class="card"><div class="actions" style="margin-top:0">' +
-      [['daily', '#daily', '📅 Daily 10', 1], ['skills', '#skills', '📈 My AP skills'], ['final', '#final', '🎓 Practice final', 1], ['mock', '#mock', '📝 Full mock exam', 1], ['write', '#write', '✏️ Writing practice'], ['frq', '#frq', '✍️ Free-response practice'], ['stim', '#stim', '📊 Charts, maps & cartoons'], ['essay', '#essay', '🗣️ Argument Essay builder'], ['cases', '#cases', '⚖️ Required cases'], ['docs', '#docs', '📜 Required documents'], ['graphs', '#graphs', '📊 Diagrams'], ['sheet', '#sheet', '📄 Cheat sheet'],
-        ['cardsall', '#cards/all', '🃏 All flashcards'], ['printtest', '#printtest', '🖨️ Print a practice test'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
-        .map(function (x) { return '<a class="btn' + (x[3] ? ' primary' : '') + (F && !F.open(x[0]) ? ' aslf-dim' : '') + '" href="' + x[1] + '">' + x[2] + '</a>'; }).join('') +
-      '<a class="btn" href="#progress">📊 My progress</a></div></div>' +
-      (on('class') || on('solo') ? '<div class="card cgentry"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:18px">🎮 Games</b><div class="small">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</div></div>' + (on('class') ? '<a class="btn primary' + (F && !F.open('class') ? ' aslf-dim' : '') + '" href="#join">🙋 Join a class game</a><a class="btn" href="#class">📽️ Run a class game (teachers)</a>' : '') + '</div>' +
-        (on('solo') ? '<div class="sem" style="margin-top:12px">🎮 Play solo' + (F && !F.open('solo') ? F.mark('solo') : '') + '</div><div class="quick' + (F && !F.open('solo') ? ' aslf-dim' : '') + '">' + SOLO_GAMES.map(function (x) { return '<a class="qk" href="#solo/' + x[0] + '">' + x[1] + ' ' + x[2] + '</a>'; }).join('') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="qk" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="qk" href="#solo">🎮 All solo games</a></div>' : '') + '</div>' : '') +
+      KG.home() +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
-      (GV.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + GV.labOrder.map(function (id) { var l = GV.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : '') + (window.KBWAY && KBWAY.homeLink ? KBWAY.homeLink() : ''));
+      (window.KBWAY && KBWAY.homeLink ? KBWAY.homeLink() : ''));
   }
 
   function keyBox(u, m) {
@@ -771,6 +764,7 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'g') return groupPage(p[1]);
       if (p[0] === 'go') return home(p.slice(1));
       if (p[0] === 'all') return homeAll();
       if (F && (p[0] === 'solo' ? !on('solo') : (p[0] === 'class' || /^join/.test(p[0])) && !on('class'))) return page(['#', 'Home'], F.closed);      // Teacher Portal switches (2026-12-11)
@@ -805,6 +799,48 @@
       home();
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
   }
+  /* ---------- groups (kit/groups.js, 2026-12-15): the course home asks "What do you want to do?" with Learn / Practice / Simulators / Games / Quiz ---------- */
+  function kgActs() {
+    var L = [], seen = {};
+    function add(g, u, href, t, d) { var k = g + '|' + u + '|' + href; if (seen[k]) return; seen[k] = 1; L.push({ g: g, u: u, href: href, t: t, d: d || '' }); }
+    function txt(x) { return String(x || '').replace(/<[^>]*>/g, ''); }
+    ALL.filter(ready).forEach(function (n) {
+      var m = UNITS[n], d = U(n), labs = GV.labOrder.filter(function (id) { return GV.labs[id].unit === n; }), gr = Object.keys(GV.graphUnit).filter(function (g) { return GV.graphUnit[g] === n; });
+      add('learn', n, '#u/' + n, 'Unit ' + n + ' overview: ' + m.name, 'Every part of the unit in one place.');
+      add('learn', n, '#u/' + n + '/learn', 'Unit ' + n + ' lessons', d.notes.length + ' lessons with key terms and diagrams.');
+      if (on('u' + n + '.cards')) add('practice', n, '#cards/' + n, 'Flashcards: Unit ' + n, d.cards.length + ' cards.');
+      if (on('present') && window.KPRES && on('u' + n + '.cards')) add('practice', n, '#present/' + n, 'Present the cards: Unit ' + n, 'For class: one big card at a time.');
+      if (on('u' + n + '.quiz')) add('tests', n, '#quiz/' + n, 'Quick quiz: Unit ' + n, '10 from the whole unit.');
+      if (d.q.some(function (x) { return x.lvl === 2; }) && on('u' + n + '.hard')) add('tests', n, '#quiz/' + n + '/hard', 'AP-level challenge: Unit ' + n, '10 harder questions.');
+      if (GV.exam && on('stim') && GV.exam.count(n)) add('practice', n, '#stim/u/' + n, 'Charts, maps & cartoons: Unit ' + n, GV.exam.count(n) + ' AP-style questions with a stimulus.');
+      if (d.frq && d.frq.length && on('u' + n + '.frq')) add('practice', n, '#frq/' + n, 'Free response: Unit ' + n, d.frq.length + ' AP-style questions, scored with the AP rubric.');
+      labs.forEach(function (id) { add('labs', n, '#lab/' + id, txt(GV.labs[id].name), 'Hands-on lab.'); });
+      if (on('graphs')) gr.forEach(function (g) { add('labs', n, '#graph/' + g, txt(GV.graphNames[g]), 'Diagram to show and explain.'); });
+      arcadeTiles('#arcade/', '/' + n).forEach(function (t) { add('games', n, t.href, txt(t.name), t.sub); });
+    });
+    GV.labOrder.forEach(function (id) { if (!ready(GV.labs[id].unit)) add('labs', 0, '#lab/' + id, txt(GV.labs[id].name), 'Hands-on lab.'); });
+    [['cases', '#cases', 'Required cases', 'The 14 Supreme Court cases you must know.'], ['docs', '#docs', 'Required documents', 'The 13 required documents.'], ['sheet', '#sheet', 'Cheat sheet', 'The key facts on one page.']].forEach(function (x) { if (on(x[0])) add('learn', 0, x[1], x[2], x[3]); });
+    if (on('graphs')) add('labs', 0, '#graphs', 'Diagrams', 'Every diagram, ready to show and explain.');
+    [['daily', '#daily', 'Daily 10', '10 questions a day.'], ['skills', '#skills', 'My AP skills', 'See which AP skills are strong.'], ['write', '#write', 'Writing practice', 'Build your writing step by step.'], ['frq', '#frq', 'Free-response practice', 'AP-style questions with the AP rubric.'],
+      ['stim', '#stim', 'Charts, maps & cartoons', 'AP-style stimulus questions.'], ['essay', '#essay', 'Argument Essay builder', 'Plan and write the argument essay.'], ['cardsall', '#cards/all', 'All flashcards', 'Every deck.'], ['review', '#review', 'Review my mistakes', 'Questions you missed wait here.']].forEach(function (x) { if (on(x[0])) add('practice', 0, x[1], x[2], x[3]); });
+    if (GV.ra && on('ra')) add('practice', 0, '#ra', 'Rolling Assessments', 'Study what is coming up in your class.');
+    add('practice', 0, '#progress', 'My progress', 'See what you have tried.');
+    [['final', '#final', 'Practice final', 'Questions from every unit, with a score by unit.'], ['mock', '#mock', 'Full mock exam', 'A full-length practice exam.'], ['printtest', '#printtest', 'Print a practice test', 'With an answer key.']].forEach(function (x) { if (on(x[0])) add('tests', 0, x[1], x[2], x[3]); });
+    if (on('solo')) { add('games', 0, '#solo', 'All solo games', 'Play on your own, at your own pace.'); SOLO_GAMES.forEach(function (x) { add('games', 0, '#solo/' + x[0], txt(x[2]), 'Solo game.'); }); arcadeTiles('#arcade/', '').forEach(function (t) { add('games', 0, t.href, txt(t.name), t.sub + ' (every open unit)'); }); }
+    if (on('class')) { add('games', 0, '#join', 'Join a class game', 'Type the code on the board.'); add('games', 0, '#class', 'Run a class game', 'For teachers: put a game on the board.'); }
+    return L;
+  }
+  function groupOf(hash) {
+    var p = (hash || '#').replace(/^#\/?/, '').split('/'), k = p[0].replace(/\?.*/, '');
+    if (k === 'g') return p[1];
+    if (k === 'u') return { sim: 'labs', practice: 'practice', quiz: 'tests', games: 'games' }[p[2]] || 'learn';
+    return { cases: 'learn', case: 'learn', docs: 'learn', doc: 'learn', sheet: 'learn', lab: 'labs', graphs: 'labs', graph: 'labs',
+      daily: 'practice', skills: 'practice', write: 'practice', frq: 'practice', stim: 'practice', essay: 'practice', cards: 'practice', present: 'practice', review: 'practice', progress: 'practice', ra: 'practice', match: 'practice',
+      solo: 'games', join: 'games', class: 'games', arcade: 'games', quiz: 'tests', final: 'tests', mock: 'tests', printtest: 'tests' }[k] || null;
+  }
+  function groupPage(g) { page(null, KG.hub(g)); document.title = (KG.GROUPS.filter(function (x) { return x.id === g; })[0] || { name: 'Activities' }).name + ' · ' + document.title.replace(/^.* · /, ''); }
+  KG.init({ app: app, site: 'apgov', units: ALL.filter(ready).map(function (n) { return { n: n, name: UNITS[n].name }; }), acts: kgActs, groupOf: groupOf, rerender: function () { route(); } });
+
   window.addEventListener('hashchange', route);
-  route();
+  route(); KG.sync();
 })();
