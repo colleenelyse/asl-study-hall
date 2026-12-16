@@ -569,6 +569,17 @@
    "match": [
     "homeo2"
    ]
+  },
+  {
+   "id": "u4.levels3",
+   "name": "Levels in Pictures",
+   "short": "Levels in pictures",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-15",
+   "match": [
+    "levels3"
+   ]
   }
  ]
 }
