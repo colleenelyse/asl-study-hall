@@ -1300,8 +1300,8 @@ addEventListener('appinstalled', function () { window.__bip = null; var b = docu
 })();
 </script>
 <script>
-/* ASL Study Hall phone app (built by dev/build-app.py from Index.html, ASL Study 4.552) */
-window.ASL_APP = { door: "https://script.google.com/macros/s/AKfycbztGe8rphjshwYO8meZJTAFv3GumJHWpg3k8w69S-MTlnbpc3JxfRg5mXVHbnAN4aeg/exec", main: "https://script.google.com/a/macros/d204.lths.net/s/AKfycbxzZdyNoOmmUBxph0wvG8q8lMPThIRy46lncYWGHxbzVB4I4WYTaMVACB9LVxXwAv4z/exec", domain: 'd204.lths.net', v: "4.552" };
+/* ASL Study Hall phone app (built by dev/build-app.py from Index.html, ASL Study 4.561) */
+window.ASL_APP = { door: "https://script.google.com/macros/s/AKfycbztGe8rphjshwYO8meZJTAFv3GumJHWpg3k8w69S-MTlnbpc3JxfRg5mXVHbnAN4aeg/exec", main: "https://script.google.com/a/macros/d204.lths.net/s/AKfycbxzZdyNoOmmUBxph0wvG8q8lMPThIRy46lncYWGHxbzVB4I4WYTaMVACB9LVxXwAv4z/exec", domain: 'd204.lths.net', v: "4.561" };
 (function () {
   function run(ok, fail) {
     return new Proxy({}, { get: function (_, k) {
@@ -1439,8 +1439,8 @@ function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; c
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
 /* ───────── state ───────── */
-const S = { view: 'home', sel: { keys: new Set(), weak: false, mine: false }, rk: { scope: 'class' }, shopTab: 'chars', allCourses: false, dictQ: '' };
-const AUTHK = window.ASL_APP ? 'asl-app-tok' : 'asl-code';      /* 4.477 the phone app keeps its own sign-in */
+const S = { view: 'home', sel: { keys: new Set(), weak: false, mine: false, skipm: false }, rk: { scope: 'class' }, shopTab: 'chars', allCourses: false, dictQ: '' };
+const AUTHK = window.ASL_APP ? (window.ASL_APP.next ? 'asl-next-tok' : 'asl-app-tok') : 'asl-code';      /* 4.477 the phone app keeps its own sign-in */
 let AUTH = store(AUTHK) || '';
 let R = null;            // the round being played
 const ACT = {};          // click handlers by data-a
@@ -1452,6 +1452,7 @@ function boot() {
     if (!d) throw new Error('The app got an empty reply from the sheet. Reload the page. If it keeps happening, ask your teacher to run ASL Study > Set up or repair this sheet.');
     S.d = d; S.set = d.settings; S.today = d.today; S.tn = dayNum(d.today);
     if (d.signin) return paintSignin();
+    if (d.moved) return paintMoved(d.moved);      /* 4.561 */
     if (d.guestOnly || d.staffGuest) return paintGuestNote(d);      /* 4.436 ASL Study Guest */
     if (d.teacher) setTimeout(() => loadAlerts(true), 1500);      /* number badges for the teacher menu */
     S.cards = d.cards.map(c => ({ id: c[0], u: c[1], sub: c[2], subs: String(c[2]).split(', '), en: c[3], alts: c[4], g: c[5], d: c[6] || '', gs: c[7] && c[7].length > 1 ? c[7] : null, def: c[8] || '', ok: !!(c[5] || c[8]), tl: c[9] || '', dl: c[10] || '', ta: c[11] || '', da: c[12] || '', gen: c[13] || '', gr: c[14] ? String(c[14]).split(',').map(x => x.trim().toLowerCase()).filter(Boolean) : [] }));      /* gr: 4.192 its groups */   /* gs: [[GIF, label]...] when a word has several GIFs; def: the definition side; ok: has something to show besides the term */
@@ -1482,7 +1483,7 @@ function boot() {
     more(0);
   }).catch(e => {
     window.__started = true;
-    if (window.ASL_APP && /^APPSIGNIN/.test(e.message)) { AUTH = ''; store(AUTHK, ''); return paintSignin(); }
+    if (window.ASL_APP && /^APPSIGNIN/.test(e.message)) { AUTH = ''; store(AUTHK, ''); return paintSignin(/^APPSIGNIN-/.test(e.message) ? e.message : ''); }
     view.innerHTML = `<div class="splash"><div class="stack"><h2>We Could Not Load the App</h2><p class="muted">${esc(e.message)}</p>${loginLink()}<button class="btn" data-a="reload">Try again</button></div></div>`;
   });
 }
@@ -1503,21 +1504,21 @@ const selKey = () => 'asl-sel:' + (S.me ? S.me.rid + ':' + S.me.name : '');
 function initSel() {
   let sets = S.me.sets || {}; const valid = new Set();
   // this device's own note of the last choice wins: the copy on the sheet is saved a moment later and a fast reload can beat it
-  try { const loc = JSON.parse(localStorage.getItem(selKey()) || 'null'); if (loc && loc.k) sets = Object.assign({}, sets, { last: loc.k, weak: loc.w, mine: loc.m }); } catch (e) {}
+  try { const loc = JSON.parse(localStorage.getItem(selKey()) || 'null'); if (loc && loc.k) sets = Object.assign({}, sets, { last: loc.k, weak: loc.w, mine: loc.m }, loc.s != null ? { skipm: loc.s } : {}); } catch (e) {}
   S.sel.keys = new Set();
   S.d.units.forEach(u => u.subs.forEach(s => valid.add(u.key + '|' + s)));
   (sets.last || []).forEach(k => { if (valid.has(k)) S.sel.keys.add(k); });
-  S.sel.weak = !!sets.weak; S.sel.mine = !!sets.mine;
+  S.sel.weak = !!sets.weak; S.sel.mine = !!sets.mine; S.sel.skipm = !!sets.skipm;
   if ([...S.sel.keys].some(k => { const u = S.d.units.find(x => x.key === k.split('|')[0]); return u && u.course && S.me.course && !courseHas(S.me.course, u.course); })) S.allCourses = true;
   if (!S.sel.keys.size && !S.sel.weak && !S.sel.mine) { const u = myUnits()[0]; if (u) u.subs.forEach(s => S.sel.keys.add(u.key + '|' + s)); }
 }
 let saveT;
 function saveSets() {
   clearTimeout(saveT);
-  try { localStorage.setItem(selKey(), JSON.stringify({ k: [...S.sel.keys], w: S.sel.weak, m: S.sel.mine })); } catch (e) {}
+  try { localStorage.setItem(selKey(), JSON.stringify({ k: [...S.sel.keys], w: S.sel.weak, m: S.sel.mine, s: S.sel.skipm })); } catch (e) {}
   saveT = setTimeout(() => {
     const sets = S.me.sets || {};
-    S.me.sets = { last: [...S.sel.keys], weak: S.sel.weak, mine: S.sel.mine, list: sets.list || [], saved: sets.saved || [], dist: sets.dist || '' };
+    S.me.sets = { last: [...S.sel.keys], weak: S.sel.weak, mine: S.sel.mine, skipm: S.sel.skipm, list: sets.list || [], saved: sets.saved || [], dist: sets.dist || '' };
     call('api_saveSets', AUTH, S.me.sets).catch(() => {});
   }, 1200);
 }
@@ -1531,7 +1532,12 @@ const diffPull = (c, p) => c.d === 'h' ? 1.5 : c.d === 'e' ? (p[0] >= MASTERED ?
 const diffWeight = c => { const p = S.prog[c.id] || [0]; return c.d === 'h' ? 2 : c.d === 'e' ? (p[0] >= MASTERED ? .2 : .5) : 1; };
 function wrand(pool) { let t = 0; const w = pool.map(c => (t += diffWeight(c))); const x = Math.random() * t; return pool[w.findIndex(v => v >= x)] || rand(pool); }
 const isDue = c => { const p = S.prog[c.id]; return !!p && p[0] > 0 && S.tn >= p[3] + Math.max(1, Math.round(BOX_DAYS[Math.min(p[0], 5)] * diffGap(c, p))); };
-function selected() {
+/* 4.553 "Skip signs I've mastered" (Colleen, 2026-12-14: "how can a student see prompts only for words they haven't mastered yet"): every game uses only
+   the picked signs that are not mastered yet. If fewer than 4 are left, games use everything picked (games need a few signs to make choices). */
+const SKIPM_MIN = 4;
+function skipmShort() { if (!S.sel.skipm) return false; return selectedAll().filter(c => mastery(c) !== 'm').length < SKIPM_MIN; }
+function selected() { const a = selectedAll(); if (!S.sel.skipm) return a; const b = a.filter(c => mastery(c) !== 'm'); return b.length >= SKIPM_MIN ? b : a; }
+function selectedAll() {
   const list = new Set((S.me.sets && S.me.sets.list) || []);
   return S.cards.filter(c => c.subs.some(x => S.sel.keys.has(c.u + '|' + x)) || (S.sel.weak && isWeak(c)) || (S.sel.mine && list.has(c.id)));
 }
@@ -1544,7 +1550,7 @@ function selLabel() {
   });
   if (S.sel.weak) parts.push('My weak signs');
   if (S.sel.mine) parts.push('My list');
-  return parts.join(' + ') || 'Nothing picked';
+  return (parts.join(' + ') || 'Nothing picked') + (S.sel.skipm && parts.length && !skipmShort() ? ' (not mastered yet)' : '');
 }
 /* the signs in a unit that are not mastered yet, closest to mastered first; tap one to see it */
 function notYet(cards) {
@@ -2608,6 +2614,8 @@ VIEW.pick = () => {
     <section class="card stack" style="gap:10px">
       <label class="check"><input type="checkbox" id="selweak" data-a="selweak" ${S.sel.weak ? 'checked' : ''}>Add my weak signs <span class="muted small">(${weakN})</span></label>
       <label class="check"><input type="checkbox" id="selmine" data-a="selmine" ${S.sel.mine ? 'checked' : ''}>Add My list from the dictionary <span class="muted small">(${listN})</span></label>
+      <label class="check"><input type="checkbox" id="selskipm" data-a="selskipm" ${S.sel.skipm ? 'checked' : ''}>Skip signs I've mastered <span class="muted small">(${selectedAll().filter(c => mastery(c) === 'm').length} mastered in this mix)</span></label>
+      ${skipmShort() ? `<p class="small muted" style="margin:0">🎉 You've mastered almost every sign you picked, so games will use all of them. Add another unit to practice new signs.</p>` : ''}
     </section>
     <form class="card stack" data-f="saveset" style="gap:10px"><label class="field" for="setname">Save this mix as a study set</label>
       <div class="typerow"><input type="text" id="setname" maxlength="30" placeholder="Unit 1 test prep"><button class="btn alt" type="submit">Save</button></div></form>
@@ -2617,6 +2625,7 @@ ACT.unit = el => { const u = S.d.units.find(x => x.key === el.dataset.u); u.subs
 ACT.sub = el => { const k = el.dataset.k; S.sel.keys.has(k) ? S.sel.keys.delete(k) : S.sel.keys.add(k); saveSets(); go('pick'); };
 ACT.selweak = el => { S.sel.weak = el.checked; saveSets(); go('pick'); };
 ACT.selmine = el => { S.sel.mine = el.checked; saveSets(); go('pick'); };
+ACT.selskipm = el => { S.sel.skipm = el.checked; saveSets(); go('pick'); };
 ACT.allc = el => { S.allCourses = el.checked; go('pick'); };
 ACT.loadset = el => { const s = S.me.sets.saved[+el.dataset.i]; S.sel.keys = new Set(s.k); S.sel.weak = !!s.w; S.sel.mine = !!s.m; saveSets(); toast('Loaded “' + s.n + '”.'); go('pick'); };
 ACT.delset = el => { S.me.sets.saved.splice(+el.dataset.i, 1); saveSets(); go('pick'); };
@@ -6588,21 +6597,29 @@ function sfbNoticeHtml(list) { const app = esc((S.set && S.set.app) || 'ASL Stud
       : `<div class="sfbitem"><h2 style="margin:0">💛 Thanks! Your teacher looked at this</h2><p style="margin:4px 0 0">You reported: “${what}”${where}. Thank you for telling your teacher.</p>${note}</div>`; }).join(''); }
 /* 4.477 PHONE APP sign-in (asl.cool/app; Colleen 2026-11-11: "i like the google button"; a school email alone is enough, her choice; login codes still work).
    Google: the usual ASL Study link with ?app=signin hands back a one-time code (in the link back, or typed). */
+/* 4.561 (Colleen's January pilot): this class uses ASL Study Next (asl.cool/next) now. One button; the school Google sign-in goes along as a one-time code that works for 10 minutes. */
+function paintMoved(m) {
+  const at = Date.now(), open = c => esc(m.url + (c ? '#claim=' + c : ''));
+  view.innerHTML = `<div class="splash"><div class="card stack" style="max-width:440px"><h1>Your class has a new ASL Study</h1><p style="margin:0">It is faster, and your points, progress, and Tickets are already there.</p><a class="btn wide" id="mvgo" href="${open(m.claim)}" target="_top" style="text-align:center;text-decoration:none">Open the new ASL Study</a><p class="small muted" style="margin:0">Next time, go straight to <b>asl.cool/next</b>. Bookmark it!</p></div></div>`;
+  const a = $('#mvgo'); if (a) a.addEventListener('click', () => { if (Date.now() - at > 9 * 60000) a.href = m.url; });
+}
 function paintAppSignin(err) {
+  const NX = !!window.ASL_APP.next, byMail = !NX || !!window.__nextEmail; err = String(err || '').replace(/^APPSIGNIN[-\w]*:\s?/, '');      /* 4.561 ASL Study Next: an email alone only when she allows it */
   const name = (S.set && S.set.app) || 'ASL Study Hall';
   view.innerHTML = `<div class="splash"><div class="card stack" style="max-width:400px;text-align:left">
     <h1>${esc(name)}</h1>
     <p style="margin:0">Practice ASL vocabulary, play games, and track your progress.</p>
-    <a class="btn wide" href="?help" style="text-align:center;text-decoration:none">📲 Put this app on your phone</a>
+    <a class="btn wide${NX ? ' alt' : ''}" href="?help" style="text-align:center;text-decoration:none">📲 Put this app on your phone</a>
     <h2 style="margin:10px 0 0;font-size:19px">Students in the app creator\u2019s classes</h2>
     <p class="muted" style="margin:0">Sign in once with your school account. It remembers you after that.</p>
     ${err ? `<p class="pill bad" style="text-transform:none">${esc(err)}</p>` : ''}
-    <button class="btn wide alt" type="button" data-a="appgoogle">Sign in with Google</button>
-    <form class="stack" data-f="appemail" style="margin-top:6px"><label class="field" for="appem">Or type your school email<input type="text" id="appem" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@${esc(window.ASL_APP.domain || 'school.org')}"></label>
-      <button class="btn wide alt" type="submit">Sign in with my email</button></form>
+    <button class="btn wide${NX ? '' : ' alt'}" type="button" data-a="appgoogle">Sign in with Google</button>
+    ${byMail ? `<form class="stack" data-f="appemail" style="margin-top:6px"><label class="field" for="appem">Or type your school email<input type="text" id="appem" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@${esc(window.ASL_APP.domain || 'school.org')}"></label>
+      <button class="btn wide alt" type="submit">Sign in with my email</button></form>` : ''}
     <details style="margin-top:4px"><summary class="small muted" style="cursor:pointer">I have a code</summary>
       <form class="stack" data-f="appcode" style="margin-top:8px"><label class="field" for="appcd">The code from the Google page, or a login code from my teacher<input type="text" id="appcd" autocomplete="one-time-code" autocapitalize="characters" maxlength="12"></label>
       <button class="btn wide alt" type="submit">Sign in</button></form></details>
+    ${NX ? `<p class="small muted" style="margin:0">Not open for your class yet? <a href="${esc(window.ASL_APP.main)}">Use the regular ASL Study</a>.</p>` : ''}
     <div class="stack" style="gap:6px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)"><b>Not in the class?</b><span class="small muted">Anyone can use these two apps, free. No sign-in needed.</span>
       <a href="/spellbound/" style="font-weight:800">🖐️ ASL Spellbound: fingerspelling →</a><a href="/numberwise/" style="font-weight:800">🔢 ASL NumberWise: numbers →</a><a href="/apps/" class="small">See all the apps</a></div>
   </div></div>`;      /* 2026-11-12 (Colleen: "asl.cool/app still looks like its for my students only"): who it is for, the install steps for anyone, and the two open apps */
@@ -6613,9 +6630,9 @@ function appSign(o) {
   const go2 = o.claim ? call('api_appClaim', o.claim) : call('api_appSignIn', o);
   go2.then(r => { AUTH = r.tok; store(AUTHK, AUTH); boot(); }).catch(e => paintSignin(e.message));
 }
-ACT.appgoogle = () => { location.href = window.ASL_APP.main + '?app=signin'; };
+ACT.appgoogle = () => { location.href = window.ASL_APP.main + '?app=signin' + (window.ASL_APP.next ? '&back=next' : ''); };
 FORM.appemail = f => appSign({ email: $('#appem', f).value.trim() });
-FORM.appcode = f => { const v = $('#appcd', f).value.trim(); appSign(/^\d{6}$/.test(v) ? { claim: v } : { code: v }); };
+FORM.appcode = f => { const v = $('#appcd', f).value.trim(); appSign(/^(\d{6}|\d{9})$/.test(v) ? { claim: v } : { code: v }); };
 function sfbNotice(list) {
   list = (list || []).filter(x => x && x.id && !(S.sfbShown || {})[x.id]); if (!list.length) return;
   if (sfbExam() || document.getElementById('sfbov')) { S.sfbQ = (S.sfbQ || []).concat(list); return; }      /* after the test / the open form */
@@ -6624,7 +6641,7 @@ function sfbNotice(list) {
   o._then = () => call('api_fbSeen', AUTH, list.map(x => x.id)).catch(() => {});
 }
 if (window.__demo) $('#demo').hidden = false;
-{ const cm = window.ASL_APP && /claim=(\d{6})/.exec(location.hash); if (cm) { history.replaceState(null, '', location.pathname + location.search); appSign({ claim: cm[1] }); } else boot(); }      /* 4.477 back from the Google sign-in page */
+{ const cm = window.ASL_APP && /claim=(\d{9}|\d{6})(?!\d)/.exec(location.hash); if (cm) { history.replaceState(null, '', location.pathname + location.search); appSign({ claim: cm[1] }); } else boot(); }      /* 4.477 back from the Google sign-in page */
 </script>
 </body>
 </html>
