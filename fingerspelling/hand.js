@@ -28,8 +28,20 @@ function make1(info, N) {
   const mask = () => { const c = document.createElement('canvas'); c.width = 2 * N; c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000';      /* kept in ordinary memory: the browser was dropping some of these big layers (the veins never showed) */ g.fillRect(0, 0, 2 * N, N); g.lineCap = 'round'; g.lineJoin = 'round'; return { c, g }; };
   const M = { kn: mask(), nail: mask(), lun: mask(), edge: mask(), deep: mask(), fine: mask(), red: mask(), cav: mask(), vein: mask(), ridge: mask(), print: mask(), pad: mask() };
   /* a soft line through points (mm), with width (mm) and strength 0..1 */
+  /* a blurred line is drawn and blurred on a small scratch patch just around it, then laid onto the layer (4.562: blurring the whole big layer for each
+     little piece cost about 12 ms apiece, and the hand's skin has about a thousand pieces, so the first hand took 10+ seconds on a Chromebook) */
+  const SCR = [document.createElement('canvas'), document.createElement('canvas')];
+  function softLine(g, half, pts, w, a, blur) {
+    const sg = Math.max(0.5, px(blur)), lw = Math.max(0.8, px(w)), q = pts.map(p => at(p, half)), pad = Math.ceil(sg * 3 + lw / 2 + 2); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    q.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+    x0 = Math.floor(x0 - pad); y0 = Math.floor(y0 - pad); const pw = Math.ceil(x1 + pad) - x0, ph = Math.ceil(y1 + pad) - y0, A = SCR[0], B = SCR[1]; A.width = B.width = pw; A.height = B.height = ph;
+    const ga = A.getContext('2d'), gb = B.getContext('2d'); ga.strokeStyle = 'rgba(255,255,255,' + a + ')'; ga.lineWidth = lw; ga.beginPath();
+    q.forEach((p, i) => { if (i) ga.lineTo(p[0] - x0, p[1] - y0); else ga.moveTo(p[0] - x0, p[1] - y0); }); ga.stroke();
+    gb.filter = 'blur(' + sg.toFixed(1) + 'px)'; gb.drawImage(A, 0, 0); g.drawImage(B, x0, y0);
+  }
   function line(m, half, pts, w, a, blur) {
-    const g = M[m].g; g.save(); if (blur) g.filter = 'blur(' + Math.max(0.5, px(blur)).toFixed(1) + 'px)';
+    if (blur) return softLine(M[m].g, half, pts, w, a, blur);
+    const g = M[m].g; g.save();
     g.strokeStyle = 'rgba(255,255,255,' + a + ')'; g.lineWidth = Math.max(0.8, px(w)); g.beginPath();
     pts.forEach((p, i) => { const q = at(p, half); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); g.restore();
   }
