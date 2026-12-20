@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Class starters and breaks</title>
+<link rel="icon" type="image/png" href="../img/logo-512.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F2EA;color:#1B1E3C;font:500 17px/1.4 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0}
+button,select,a.btn{font:inherit;color:inherit;cursor:pointer;border:1.5px solid #E3D9CC;background:#fff;border-radius:12px;padding:8px 16px;font-weight:700;text-decoration:none;display:inline-block}
+.go{background:#2F6BFF!important;border-color:#2F6BFF!important;color:#fff!important}
+:focus-visible{outline:3px solid #2F6BFF;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+#list button{text-align:left;padding:14px;border-radius:16px}
+#list small{display:block;font-weight:500;color:#4A4E6B;margin-top:4px}
+dialog{border:0;border-radius:20px;padding:28px;width:min(900px,95vw);color:#1B1E3C}
+dialog::backdrop{background:rgba(27,30,60,.6)}
+#title{font-size:min(6vw,48px);margin:0}
+#steps{font-size:min(4.5vw,34px);line-height:1.5}
+#clock{font-size:min(14vw,110px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Class starters and breaks</h1>
+<div class="row">
+  <label>When <select id="when"><option value="">Any</option><option value="start">Start of class</option><option value="break">Break during notes</option></select></label>
+  <label>Language <select id="lang"><option value="">Any</option><option value="ASL">ASL only</option><option value="English">English allowed</option></select></label>
+  <button class="go" id="surprise">Pick one for me</button>
+</div>
+<div id="list"></div>
+<p id="none" hidden>Nothing fits those choices.</p>
+</main>
+<dialog id="dlg" aria-labelledby="title">
+  <h2 id="title"></h2>
+  <ol id="steps"></ol>
+  <div id="clock" role="timer"></div>
+  <div class="row"><button class="go" id="timer">Start timer</button><button id="reset">Reset</button><a class="btn go" id="open" target="_blank" rel="noopener">Open the game</a><button id="close">Close</button></div>
+</dialog>
+<script>
+/* when | name | language (ASL, Either, English) | goal | minutes | steps | page */
+const ITEMS = [
+  ['start', 'Hand Words', 'Either', 'Reading and spelling handshapes', 5, ['Teams take turns.', 'Fingerspell your guess to the teacher.', 'Bet if you think you can solve it.'], '../handwords/'],
+  ['start', 'Four of a Kind (ASL 2)', 'ASL', 'Categories and explaining why', 5, ['Find four signs that belong together.', 'Teams take turns picking.', 'Sign the link.'], '../four/'],
+  ['start', 'Which words stop you?', 'English', 'English vocabulary', 5, ['Open the class sentence.', 'Tap every word you do not fully know.', 'Look up: we talk about it.'], '../words/teacher/'],
+  ['start', "What's wrong?", 'ASL', 'Accuracy', 5, ['Watch the signed sentence.', 'With a partner, find the error: handshape, location or face.', 'Vote, then fix it together.']],
+  ['start', 'Picture difference', 'ASL', 'Description, classifiers, space', 5, ['Partners get two pictures. Do not show yours.', 'Sign to find the differences.', 'Count how many you found.']],
+  ['start', 'Draw what I sign', 'ASL', 'Receptive skill', 5, ['One partner signs a scene.', 'The other draws it.', 'Compare, then switch.']],
+  ['start', 'Two truths and a lie', 'ASL', 'Expressive skill and follow-up questions', 5, ['Sign three statements about yourself.', 'Your group asks follow-up questions.', 'Guess the lie.']],
+  ['start', 'Would you rather', 'ASL', 'Opinions and reasons', 5, ['Watch the two choices.', 'Move to your side of the room.', 'Sign why.']],
+  ['start', 'Deaf culture dilemma', 'Either', 'Culture and perspective', 5, ['Read or watch the situation.', 'What would you do? Why?', 'How might a Deaf person see it?']],
+  ['break', 'Teach it back', 'Either', 'Check understanding', 3, ['Turn to your partner.', 'Explain the last point.', 'Partner adds one thing.']],
+  ['break', 'Show me', 'ASL', 'Quick whole-class check', 2, ['Watch the question.', 'Think. Hands down.', 'Everyone signs together on the count.']],
+  ['break', 'Number or letter flash', 'ASL', 'Receptive speed', 2, ['Eyes on the teacher.', 'Read the fingerspelling or number.', 'Sign it back.']],
+  ['break', 'Face swap', 'ASL', 'Facial grammar', 3, ['Sign one sentence as a question.', 'Now negate it.', 'Now make it a statement.']],
+  ['break', 'Sign chain', 'ASL', 'Memory and review', 3, ['Sign the chain so far.', 'Add one sign.', 'Pass it on.']],
+  ['break', 'Stand if', 'ASL', 'Comprehension and movement', 2, ['Watch the statement.', 'Stand if it is true for you.', 'Ask one person about it.']]
+];
+const $ = id => document.getElementById(id);
+let tick, left = 0, minutes = 0, shown = [], last;
+/* "Either" fits both language choices */
+const fits = i => (!$('when').value || i[0] === $('when').value) && (!$('lang').value || i[2] === $('lang').value || i[2] === 'Either');
+function draw() {
+  shown = ITEMS.filter(fits);
+  $('none').hidden = !!shown.length;
+  $('list').replaceChildren(...shown.map(i => {
+    const b = document.createElement('button'), s = document.createElement('small');
+    b.type = 'button'; b.textContent = i[1];
+    s.textContent = (i[0] === 'start' ? 'Starter' : 'Break') + ' · ' + i[4] + ' min · ' + (i[2] === 'ASL' ? 'ASL only' : i[2] === 'Either' ? 'ASL or English' : 'English') + ' · ' + i[3];
+    b.append(s); b.onclick = () => open(i); return b;
+  }));
+}
+const paint = () => { $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
+function stop() { clearInterval(tick); tick = 0; $('timer').textContent = 'Start timer'; }
+function reset() { stop(); left = minutes * 60; paint(); }
+function open(i) {
+  last = i; minutes = i[4];
+  $('title').textContent = i[1];
+  $('steps').replaceChildren(...i[5].map(t => Object.assign(document.createElement('li'), { textContent: t })));
+  $('open').hidden = !i[6]; if (i[6]) $('open').href = i[6];
+  reset(); $('dlg').showModal();
+}
+/* counts from the clock, so a background tab stays accurate */
+$('timer').onclick = () => {
+  if (tick) return stop();
+  if (!left) left = minutes * 60;
+  const end = Date.now() + left * 1000;
+  $('timer').textContent = 'Pause';
+  tick = setInterval(() => { left = Math.max(0, Math.round((end - Date.now()) / 1000)); paint(); if (!left) { stop(); $('clock').textContent = 'Time!'; } }, 250);
+};
+$('reset').onclick = reset;
+$('close').onclick = () => $('dlg').close();
+$('dlg').onclose = stop;
+$('surprise').onclick = () => { const pool = shown.length > 1 ? shown.filter(i => i !== last) : shown; if (pool.length) open(pool[Math.floor(Math.random() * pool.length)]); };
+$('when').onchange = $('lang').onchange = draw;
+draw();
+</script>
+</body>
+</html>
