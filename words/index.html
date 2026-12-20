@@ -7,7 +7,7 @@
 <title>Which words stop you?</title>
 <link rel="icon" type="image/png" href="/img/logo-512.png">
 <style>
-:root{--ink:#1B1E3C;--paper:#F6F2EA;--line:#E3D9CC;--blue:#2F6BFF;--mark:#FFE27A}
+:root{--ink:#1B1E3C;--paper:#F6F2EA;--line:#E3D9CC;--blue:#2459E0;--mark:#FFE27A}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.45 system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
@@ -34,6 +34,8 @@ dialog::backdrop{background:rgba(27,30,60,.45)}
 .opt input{width:22px;height:22px;flex:none}
 .opt:has(input:checked){background:var(--mark);border-color:#C79A00}
 [hidden]{display:none!important}
+button,select{min-height:44px}
+.w{min-height:0}
 </style>
 </head>
 <body>
@@ -55,12 +57,12 @@ dialog::backdrop{background:rgba(27,30,60,.45)}
   <p id="sentence"></p>
   <p class="small">Tap a word to mark it. Tap a marked word to change it.</p>
   <p class="err" id="readErr" role="alert"></p>
-  <div class="row"><button class="go" id="next"></button><button id="stop">Stop for now</button></div>
+  <div class="row"><button class="go" id="next"></button><button id="stop">Save and Exit</button></div>
 </section>
 
 <section id="done" class="card" hidden>
   <p id="doneText"></p>
-  <button class="go" id="again">Keep going</button>
+  <button class="go" id="again">Continue</button>
 </section>
 
 <dialog id="sheet" aria-labelledby="phrase">

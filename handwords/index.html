@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/logo-512.png">
 <style>
 @font-face{font-family:'ASL';src:url('../fingerspelling/fonts/asl.ttf') format('truetype');font-display:block}
-:root{--ink:#1B1E3C;--paper:#F6F2EA;--line:#E3D9CC;--blue:#2F6BFF;--tile:min(15vw,7.6vh,80px)}
+:root{--ink:#1B1E3C;--paper:#F6F2EA;--line:#E3D9CC;--blue:#2459E0;--tile:min(15vw,7.3vh,80px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.35 system-ui,sans-serif;text-align:center}
 main{max-width:760px;margin:0 auto;padding:8px 8px 24px}
@@ -39,12 +39,14 @@ button.go{background:var(--blue);border-color:var(--blue);color:#fff}
 dialog{border:0;border-radius:18px;padding:20px;width:min(440px,94vw);color:var(--ink)}
 dialog input,dialog select{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;width:100%}
 [hidden]{display:none!important}
+button,select{min-height:44px}
 </style>
 </head>
 <body>
 <main>
 <h1>Hand Words</h1>
 <div class="row">
+  <a href="../starters/" style="color:inherit;font-weight:700;display:inline-block;padding:10px">← All starters</a>
   <button id="newBtn">New word</button>
   <button id="setup">Class setup</button>
 </div>
@@ -193,7 +195,10 @@ function flash() {
 $('back').onclick = () => { $('spell').showModal(); flash(); };
 $('replay').onclick = flash;
 $('closeSpell').onclick = () => $('spell').close();
-$('newBtn').onclick = $('again').onclick = e => { e.target.blur(); start(); };
+const playing = () => !over && guesses.length > 0;
+$('newBtn').onclick = $('again').onclick = e => { e.target.blur(); if (!playing() || confirm('Start a new word? This puzzle will be lost.')) start(); };
+/* leaving or reloading would lose the puzzle and the team scores, so the browser asks first */
+onbeforeunload = e => { if (playing() || scores.some(n => n)) e.preventDefault(); };
 $('setup').onclick = () => { $('count').value = teams; $('own').value = ''; $('dlg').returnValue = ''; $('dlg').showModal(); };
 $('dlg').onclose = () => {
   if ($('dlg').returnValue !== 'start') return;
