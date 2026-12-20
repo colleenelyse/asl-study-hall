@@ -1300,8 +1300,8 @@ addEventListener('appinstalled', function () { window.__bip = null; var b = docu
 })();
 </script>
 <script>
-/* ASL Study Hall phone app (built by dev/build-app.py from Index.html, ASL Study 4.561) */
-window.ASL_APP = { door: "https://script.google.com/macros/s/AKfycbztGe8rphjshwYO8meZJTAFv3GumJHWpg3k8w69S-MTlnbpc3JxfRg5mXVHbnAN4aeg/exec", main: "https://script.google.com/a/macros/d204.lths.net/s/AKfycbxzZdyNoOmmUBxph0wvG8q8lMPThIRy46lncYWGHxbzVB4I4WYTaMVACB9LVxXwAv4z/exec", domain: 'd204.lths.net', v: "4.561" };
+/* ASL Study Hall phone app (built by dev/build-app.py from Index.html, ASL Study 4.570) */
+window.ASL_APP = { door: "https://script.google.com/macros/s/AKfycbztGe8rphjshwYO8meZJTAFv3GumJHWpg3k8w69S-MTlnbpc3JxfRg5mXVHbnAN4aeg/exec", main: "https://script.google.com/a/macros/d204.lths.net/s/AKfycbxzZdyNoOmmUBxph0wvG8q8lMPThIRy46lncYWGHxbzVB4I4WYTaMVACB9LVxXwAv4z/exec", domain: 'd204.lths.net', v: "4.570" };
 (function () {
   function run(ok, fail) {
     return new Proxy({}, { get: function (_, k) {
@@ -1445,8 +1445,20 @@ let AUTH = store(AUTHK) || '';
 let R = null;            // the round being played
 const ACT = {};          // click handlers by data-a
 
+/* 4.562 asl.cool/study: a browser that is already signed in to the school Google account should be enough. With no saved sign-in the page goes to the Google hand-off by itself
+   (the same page the Sign in with Google button opens), once, then waits two minutes before trying again, so a browser that is NOT signed in to Google sees the sign-in screen instead of a loop. */
+function autoGoogle() {
+  try {
+    if (!window.ASL_APP || window.ASL_APP.next || !/^\/study\//.test(location.pathname) || /[?&]help|[?&]manual/.test(location.search)) return false;
+    const last = Number(sessionStorage.getItem('asl-autog') || 0); if (last && Date.now() - last < 120000) return false;
+    sessionStorage.setItem('asl-autog', String(Date.now()));
+    view.innerHTML = '<div class="splash"><div class="spin"></div><p class="muted">Signing you in with your school Google account.</p></div>';
+    location.replace(window.ASL_APP.main + '?app=signin');
+    return true;
+  } catch (e) { return false; }
+}
 function boot() {
-  if (window.ASL_APP && !AUTH) return paintSignin();      /* 4.477 the phone app: sign in first */
+  if (window.ASL_APP && !AUTH) return autoGoogle() || paintSignin();      /* 4.477 the phone app: sign in first; 4.562 /study tries the Google hand-off by itself first */
   call('api_bootstrap', AUTH, true).then(d => {      /* 4.502 true: Home first; the slower extras come from api_bootMore just after */
     window.__started = true;
     if (!d) throw new Error('The app got an empty reply from the sheet. Reload the page. If it keeps happening, ask your teacher to run ASL Study > Set up or repair this sheet.');
@@ -1467,6 +1479,9 @@ function boot() {
     /* 4.523 (Colleen: "give them a link right on that pop up to fix that. make it easy"): the yellow banner on asl.cool/fingerspelling links to ASL Study with ?go=stk,
        which opens the Fingerspelling & Numbers games that count for a Stacker, signed in, right away */
     try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { const g = loc && loc.parameter && loc.parameter.go; if (g === 'stk' && !d.teacher) setTimeout(() => { try { ACT.stkchoose({ dataset: { num: '1' } }); } catch (e) {} }, 900); }); } catch (e) {}
+    /* 4.568 connecting parent emails: ASL Study Next opened this page with #mailpair=<one-time code>; her own click here fetches the key (Parents.gs) */
+    try { if (d.teacher && window.google && google.script && google.script.url) google.script.url.getLocation(loc => { const m = /mailpair=([a-f0-9]{64})/.exec((loc && loc.hash) || ''); if (!m) return;
+      modal('<h2>📧 Connect parent emails</h2><p>ASL Study Next asked to send emails to students and families from your school account. Connect it?</p><div class="row" style="gap:8px"><button class="btn sun" data-a="mailpair" data-c="' + m[1] + '">Connect</button><button class="btn alt" data-a="close">Not now</button></div>'); }); } catch (e) {}
     if (d.guestNew) setTimeout(guestHello, 600);      /* 4.436 guest copy: the welcome card, the first time */
     if (d.gifts && d.gifts.length) giftModal(d.gifts);
     const late = d => {      /* 4.502 these wait for api_bootMore (tests, feedback notes, the teacher's badges) */
@@ -1483,7 +1498,7 @@ function boot() {
     more(0);
   }).catch(e => {
     window.__started = true;
-    if (window.ASL_APP && /^APPSIGNIN/.test(e.message)) { AUTH = ''; store(AUTHK, ''); return paintSignin(/^APPSIGNIN-/.test(e.message) ? e.message : ''); }
+    if (window.ASL_APP && /^APPSIGNIN/.test(e.message)) { AUTH = ''; store(AUTHK, ''); if (!/^APPSIGNIN-/.test(e.message) && autoGoogle()) return; return paintSignin(/^APPSIGNIN-/.test(e.message) ? e.message : ''); }
     view.innerHTML = `<div class="splash"><div class="stack"><h2>We Could Not Load the App</h2><p class="muted">${esc(e.message)}</p>${loginLink()}<button class="btn" data-a="reload">Try again</button></div></div>`;
   });
 }
@@ -1785,7 +1800,7 @@ function shell(inGame) {
     ${partOn('tokens') ? `<button class="chip" data-a="shoptab" data-t="chars" title="${esc(S.set.tok)}: spend them on characters and extras"><span class="tok">${ic('coin')}${n(S.me.tokens)}</span></button>` : ''}
     ${partOn('tickets') ? `<button class="chip" data-a="shoptab" data-t="rewards" title="${esc(S.set.cur)}: spend them at the Prize Counter"><span class="tix">${ic('ticket')}${n(S.me.wallet)}</span></button>` : ''}`;
   const teacher = !!(S.d && S.d.teacher), tabs = teacher ? [TABS[0], TABS[1], ['thub', 'Teach', 'spark'], ['shub', 'Students', 'people'], ['more', 'More', 'grid']] : TABS;      /* 4.391 her bar: Home · Dictionary · Teach · Students · More */
-  const tg = teacher && teachGroupOf(S.view), oldCur = tabs.some(t => t[0] === S.view) ? S.view : (S.view === 'reports' || S.view === 'today' || S.view === 'quick' || S.view === 'brguide' || S.view === 'qres' || S.view === 'spots' || S.view === 'score' || S.view === 'focus' || S.view === 'tests' || S.view === 'push' || S.view === 'appset' || S.view === 'mictest' || S.view === 'timer' || S.view === 'dice' || S.view === 'photos' || S.view === 'pics' || S.view === 'board' || S.view === 'groups' || S.view === 'picker' || S.view === 'acts' || S.view === 'fsres' || S.view === 'seats' || S.view === 'prizes' || S.view === 'gift' || S.view === 'livehost' || S.view === 'banks' || S.view === 'codes' || S.view === 'fb' ? 'dash' : S.view === 'report' || S.view === 'buddy' ? 'me' : 'home');
+  const tg = teacher && teachGroupOf(S.view), oldCur = tabs.some(t => t[0] === S.view) ? S.view : (S.view === 'reports' || S.view === 'today' || S.view === 'quick' || S.view === 'brguide' || S.view === 'qres' || S.view === 'spots' || S.view === 'score' || S.view === 'focus' || S.view === 'tests' || S.view === 'push' || S.view === 'appset' || S.view === 'mictest' || S.view === 'timer' || S.view === 'dice' || S.view === 'photos' || S.view === 'pics' || S.view === 'board' || S.view === 'groups' || S.view === 'picker' || S.view === 'acts' || S.view === 'ihwh' || S.view === 'fsres' || S.view === 'seats' || S.view === 'prizes' || S.view === 'gift' || S.view === 'livehost' || S.view === 'banks' || S.view === 'codes' || S.view === 'fb' ? 'dash' : S.view === 'report' || S.view === 'buddy' ? 'me' : 'home');
   const cur = tabs.some(t => t[0] === S.view) ? S.view : !teacher ? oldCur : tg ? TEACH_TAB[tg] : /^(shop|ranks|me|report|buddy|mictest|brguide)$/.test(S.view) ? 'more' : /^(codes|photos|chteach|fb)$/.test(S.view) ? 'shub' : oldCur === 'dash' ? 'shub' : oldCur;
   $('#tabs').innerHTML = '<div>' + tabs.filter(t => (t[0] !== 'ranks' || S.set.boards) && (t[0] !== 'ws' || partOn('ws')) && (t[0] !== 'fspell' || (partOn('fspell') && !!S.set.fspell)) && (t[0] !== 'dict' || partOn('dict')) && (t[0] !== 'shop' || shopOn())).map(t => `<button data-a="tab" data-t="${t[0]}" class="${t[0] === cur ? 'on' : ''}">${ic(t[2])}${t[1]}</button>`).join('') + '</div>';
   hydrate($('#top'));
@@ -2039,9 +2054,16 @@ const tdoAgo = ms => { const n = S.tn - dayNum(tdoDay(ms)); return n <= 0 ? 'tod
 const tdoWhen = ms => new Date(ms).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 const tdoActName = a => a === 'fspell' ? 'Fingerspelling & Numbers' : a === 'review' ? 'Daily Review' : GAME_NAME[a] || a;
 const tdoStk = id => ((S.d && S.d.chal && S.d.chal.items) || []).find(y => y.id === id);
-function tdoDone(x) { if (x.kind === 'stacker') { const s = tdoStk(x.opp); return !!(s && s.tested) || x.done; } if (x.kind === 'cams') return !!(S.d.cams && S.d.cams.n >= S.d.cams.of) || x.done; return x.done; }
+function tdoDone(x) { if (x.kind === 'sheet') { const c = x.sc || {}; return c.n > 0 && !(x.due && Date.now() < x.due && c.left !== 0); }      /* 4.563 a turned-in worksheet stays until its due date while tries are left */
+  if (x.kind === 'stacker') { const s = tdoStk(x.opp); return !!(s && s.tested) || x.done; } if (x.kind === 'cams') return !!(S.d.cams && S.d.cams.n >= S.d.cams.of) || x.done; return x.done; }
+/* 4.563 assignments: due dates and worksheet scores */
+function tdoDue(x) { if (!x.due) return ''; const n = dayNum(tdoDay(x.due)) - S.tn, w = tdoWhen(x.due);
+  return n < 0 ? 'Was due ' + w : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow (' + w + ')' : 'Due ' + w; }
+const tdoLate = x => !!(x.due && Date.now() > x.due && !(x.kind === 'sheet' ? (x.sc || {}).n : x.done));
 function tdoText(x) {
   if (x.kind === 'note') return ['📣', x.note, ''];
+  if (x.kind === 'sheet') { const c = x.sc || {}, of = c.of || '';
+    return ['📄', x.title, [c.n ? 'Best score: ' + c.best + ' / ' + of + (c.late ? ' (turned in late)' : '') : 'Not turned in yet', c.closed ? 'Closed' : c.left > 0 ? c.left + (c.left === 1 ? ' try' : ' tries') + ' left' : c.left === 0 ? 'No tries left' : ''].filter(Boolean).join(' · ')]; }
   if (x.kind === 'cams') return ['📷', 'Teach the Camera', S.d.cams ? S.d.cams.n + ' of ' + S.d.cams.of + ' signs done' : 'Sign each letter and number to your camera'];
   if (x.kind === 'stacker') { const s = tdoStk(x.opp); return ['📝', 'Take the ' + (s ? s.title : '') + ' Stacker test', s ? (s.dayN >= s.need ? 'Ready when you are' : 'Practice days: ' + s.dayN + ' of ' + s.need + ' first') : '']; }
   const parts = [x.q ? x.q + ' questions' : '', x.m ? x.m + ' minutes' : ''].filter(Boolean).join(' and '), nm = x.act ? tdoActName(x.act) : '';
@@ -2066,9 +2088,11 @@ function todayCard() {
     daily = `<li class="tdo${dailyDone ? ' done' : ''}"><div class="row" style="gap:8px;align-items:center"><span class="todoc" aria-hidden="true">${dailyDone ? '✓' : ''}</span><b class="grow">${dailyDone ? 'Daily review done' : stkBtn ? 'Every day: do one' : 'Every day: Daily Review'}</b></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn ${dailyDone || stkBtn ? 'alt' : 'sun'} grow" data-a="review">✅ Daily Review<span class="small" style="display:block;font-weight:600">${stkBtn ? 'Quick, all your signs' : reviewQueue().length + ' signs'}</span></button>${stkBtn}</div></li>`; }
   /* what she sent, oldest first */
-  const mine = tdoList().filter(x => !tdoDone(x)).sort((a, b) => a.sent - b.sent);
-  mine.forEach(x => { const [e, t, sub] = tdoText(x), n = S.tn - dayNum(tdoDay(x.sent));
-    rows.push(`<li class="tdo"><div class="row" style="gap:10px;align-items:center"><span class="todoe" aria-hidden="true">${e}</span><span class="grow"><b>${esc(t)}</b>${sub ? `<span class="small" style="display:block">${esc(sub)}</span>` : ''}<span class="small" style="display:block;${n >= 2 ? 'color:#c0392b;font-weight:800' : 'opacity:.75'}">Sent ${esc(tdoWhen(x.sent))} · ${tdoAgo(x.sent)}</span></span>
+  const mine = tdoList().filter(x => !tdoDone(x)).sort((a, b) => (a.due || 9e15) - (b.due || 9e15) || a.sent - b.sent);      /* 4.563 soonest due first */
+  mine.forEach(x => { const [e, t, sub] = tdoText(x), n = S.tn - dayNum(tdoDay(x.sent)), dueT = tdoDue(x), late = tdoLate(x), soon = x.due && dayNum(tdoDay(x.due)) - S.tn <= 1;
+    const when = dueT ? `<span class="small" style="display:block;${late || soon ? 'color:#c0392b;font-weight:800' : 'opacity:.75'}">${late ? '⚠️ ' : ''}${esc(dueT)}</span>`
+      : `<span class="small" style="display:block;${n >= 2 ? 'color:#c0392b;font-weight:800' : 'opacity:.75'}">Sent ${esc(tdoWhen(x.sent))} · ${tdoAgo(x.sent)}</span>`;
+    rows.push(`<li class="tdo"><div class="row" style="gap:10px;align-items:center"><span class="todoe" aria-hidden="true">${e}</span><span class="grow"><b>${esc(t)}</b>${sub ? `<span class="small" style="display:block">${esc(sub)}</span>` : ''}${when}${x.kind === 'sheet' && x.cv && (x.sc || {}).n ? '<button type="button" class="link small" data-a="tdocv" style="padding:0">📤 Send my score to the gradebook</button>' : ''}</span>
       <button class="btn sm ${x.kind === 'note' ? 'alt' : 'sun'}" data-a="tdogo" data-i="${esc(x.id)}">${x.kind === 'note' ? 'Got it' : '▶ Go'}</button></div></li>`); });
   /* a Stacker test that just unlocked (she can send one too) */
   ((S.d && S.d.chal && S.d.chal.items) || []).filter(s => s.live && !s.final && !s.tested && s.dayN >= s.need && (s.skill || s.mOK) && !mine.some(x => x.kind === 'stacker' && x.opp === s.id)).forEach(s =>
@@ -2083,15 +2107,16 @@ function todayCard() {
   const caught = (dailyDone || !partOn('review')) && !rows.length;
   const rf = tdoRefresh(), refresh = rf ? `<li class="tdo"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span class="todoe" aria-hidden="true">${rf.e}</span><span class="grow" style="flex-basis:70%;min-width:220px"><b>It’s been over a week since you reviewed ${esc(rf.nm)}.</b><span class="small" style="display:block">Want to play a game as a refresher?</span></span><button class="btn sm sun" data-a="tdorf" data-k="${esc(rf.k)}">▶ Yes</button><button class="btn sm alt" data-a="tdono" data-k="${esc(rf.k)}">No thanks</button></div></li>` : '';
   const extra = todayItems().filter(x => x[0] !== 'review');
-  return `<section class="card todo" aria-label="To do"><div class="row"><h2 class="grow" style="margin:0">📋 To do${me.double ? ' <span class="pill legendary">Double XP</span>' : ''}</h2>${caught ? '<span class="pill good">✓ All caught up!</span>' : ''}</div>
+  return `<section class="card todo" aria-label="To do"><div class="row"><h2 class="grow" style="margin:0">📋 To do${me.double ? ' <span class="pill legendary">Double XP</span>' : ''}</h2>${caught ? '<span class="pill good">✓ All caught up!</span>' : ''}<button class="btn alt sm" data-a="tab" data-t="cal">📅 Class calendar</button></div>
     ${caught ? '<p class="small" style="margin:0;font-weight:800">✓ All caught up! Nothing from your teacher is waiting.</p>' : ''}
     <ul class="todol tdol">${daily}${rows.join('')}${refresh}</ul>
     ${extra.length ? `<ul class="todol">${extra.map(x => `<li><button class="todoi${x[4] ? ' done' : ''}" ${x[5] || 'disabled'}><span class="todoc" aria-hidden="true">${x[4] ? '✓' : ''}</span><span class="todoe" aria-hidden="true">${x[1]}</span><span class="grow"><b>${esc(x[2])}</b><span>${esc(x[3])}</span></span>${x[5] ? '<span class="todogo" aria-hidden="true">›</span>' : ''}</button></li>`).join('')}</ul>` : ''}</section>${tdoPopLater()}`;
 }
-(function () { const st = document.createElement('style'); st.textContent = '.tdol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}.tdol li.tdo{padding:10px 0;border-top:1px solid rgba(127,127,127,.22)}.tdol li.tdo:first-child{border-top:0}.tdol li.tdo.done{opacity:.7}.tdol .btn.grow{flex-direction:column;gap:2px;text-align:center}'; document.head.appendChild(st); })();
+(function () { const st = document.createElement('style'); st.textContent = '.tdov{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column}.tdovbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface)}.tdov iframe{flex:1;border:0;width:100%;background:#fff}.tdol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}.tdol li.tdo{padding:10px 0;border-top:1px solid rgba(127,127,127,.22)}.tdol li.tdo:first-child{border-top:0}.tdol li.tdo.done{opacity:.7}.tdol .btn.grow{flex-direction:column;gap:2px;text-align:center}'; document.head.appendChild(st); })();
 ACT.tdogo = el => { const x = tdoList().find(y => y.id === el.dataset.i); closeModal(); if (!x) return;
   if (x.kind === 'note') { x.done = true; x.seen = true; call('api_todoSeen', AUTH, [x.id]).catch(() => {}); return go('home'); }
   if (x.pop && !x.seen) { x.seen = true; call('api_todoSeen', AUTH, [x.id]).catch(() => {}); }
+  if (x.kind === 'sheet') return tdoSheet(x);      /* 4.563 */
   if (x.kind === 'cams') return ACT.camsgo(); if (x.kind === 'stacker') return ACT.chhometest({ dataset: { o: x.opp } });
   if (x.act === 'review') return ACT.review({ dataset: {} }); if (x.act) return startGame(x.act);
   S.door = 'study'; go('home'); };
@@ -2102,6 +2127,38 @@ ACT.tdorf = el => { const k = el.dataset.k; if (k === 'letters' || k === 'number
   const u = k.slice(2), pool = shuffle(S.cards.filter(c => c.ok && c.g && c.u === u)); if (pool.length < 4) return toast('That unit has too few signs for a game.');
   const q = pool.slice(0, Math.min(15, pool.length)); startQuiz({ game: 'word', label: '🔁 Refresher · ' + ((S.d.units.find(x => x.key === u) || {}).title || u), pool, qs: q.map((c, i) => makeQ(c, i % 3 === 2 && c.gr && c.gr.length ? 'cat' : i % 2 ? 'sign' : 'word', pool)) }); };
 /* her pop-ups: once each time the app opens, until Got it */
+/* 4.563 A worksheet opens over the app. Its page sends the score (ws.js: worksheet-submit) and the server saves it under this assignment:
+   only messages from that frame and that site count; the server checks the rest (the item is theirs, open, tries left, late or not). */
+function tdoSheet(x) {
+  const base = S.d && S.d.todo && S.d.todo.base, c = x.sc || {};
+  if (!base) return toast('These pages are not set up yet. Tell your teacher.');
+  if (c.closed) return toast('This assignment is closed. Ask your teacher to open it again.');
+  let url; try { url = new URL(x.tgt, new URL(base, location.href)); } catch (e) { return toast('That page could not be found. Tell your teacher.'); }
+  if (url.origin === location.origin && url.pathname.indexOf('/next/unit/') === 0 && !S.tdoPass) {      /* 4.566 the pages behind the class sign-in: get the pass first (12 hours) */
+    S.tdoPass = true; return fetch('/next/unitpass', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: AUTH }) })
+      .then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error((j && j.e) || 'Try again.'); tdoSheet(x); })
+      .catch(e => toast(String(e.message || e).replace(/^APPSIGNIN[-\w]*:\s?/, '')))
+      .finally(() => { setTimeout(() => { S.tdoPass = false; }, 0); });
+  }
+  tdoSheetClose(true);
+  const ov = document.createElement('div'); ov.id = 'tdov'; ov.className = 'tdov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', x.title || 'Worksheet');
+  ov.innerHTML = `<div class="tdovbar"><b class="grow">📄 ${esc(x.title || '')}</b><span id="tdovmsg" class="small" role="status" aria-live="polite">${c.n ? 'Best so far: ' + esc(c.best + ' / ' + c.of) : ''}</span><button class="btn sm alt" type="button" data-a="tdovx">Close</button></div><iframe title="${esc(x.title || 'Worksheet')}" allow="fullscreen; autoplay"></iframe>`;
+  document.body.appendChild(ov); const fr = ov.querySelector('iframe'); fr.src = url.href;
+  S.tdov = { id: x.id, frame: fr, org: url.origin, busy: false }; const b = ov.querySelector('button'); if (b) b.focus();
+}
+function tdoSheetClose(quiet) { const ov = $('#tdov'); if (ov) ov.remove(); const had = !!S.tdov; S.tdov = null; if (had && !quiet && S.view === 'home') go('home'); }
+ACT.tdovx = () => tdoSheetClose();
+ACT.mailpair = el => { el.disabled = true; el.textContent = 'Connecting…'; call('api_mailPairFinish', AUTH, el.dataset.c).then(r => { closeModal(); modal('<h2>✓ Connected</h2><p>Parent emails will come from your school account. A test email went to ' + esc(r.to) + '.</p><p>You can close this tab and go back to ASL Study Next.</p>'); })
+  .catch(e => { el.disabled = false; el.textContent = 'Connect'; toast(String(e.message || e)); }); };
+ACT.tdocv = el => { el.disabled = true; call('api_todoCanvasMine', AUTH).then(r => toast(r.sent ? 'Sent! Your teacher’s gradebook has your best score.' : r.kept ? 'Your teacher already entered a grade, so nothing was changed.' : r.nf ? 'You were not found in your teacher’s Canvas course. Tell your teacher.' : r.errs ? 'Canvas did not answer. Try again later.' : 'Your gradebook already has your best score.')).catch(e => { el.disabled = false; toast(e.message); }); };      /* 4.564 only this student's own scores */
+window.addEventListener('message', e => {
+  const o = S.tdov, m = e.data; if (!o || e.source !== o.frame.contentWindow || e.origin !== o.org || !m || m.type !== 'worksheet-submit') return;
+  const say = (t, bad) => { const el = $('#tdovmsg'); if (el) { el.textContent = t; el.style.color = bad ? '#c0392b' : ''; el.style.fontWeight = '800'; } };
+  say('Saving your score…');
+  call('api_todoSubmit', AUTH, o.id, Number(m.score), Number(m.of)).then(r => { if (r && r.todo && S.d) S.d.todo = r.todo; const v = (r && r.saved) || {};
+    say('✓ Saved: ' + v.score + ' / ' + v.of + (v.late ? ' (late)' : '')); toast('Your score was saved for your teacher.'); }).catch(err => say(err.message, true));
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.tdov) tdoSheetClose(); });
 function tdoPopLater() { if (S.tdoPopped || !S.d || S.d.teacher) return ''; const L = tdoList().filter(x => x.pop && !x.seen && !tdoDone(x)); if (!L.length) return ''; S.tdoPopped = true;
   setTimeout(() => modal(`<h2>📣 From your teacher</h2><div class="stack" style="gap:8px">${L.map(x => { const [e, t, sub] = tdoText(x); return `<div class="row" style="gap:10px;align-items:center;background:var(--surface2);border-radius:12px;padding:10px 12px"><span style="font-size:1.6rem" aria-hidden="true">${e}</span><span class="grow"><b>${esc(t)}</b>${sub ? `<span class="small" style="display:block">${esc(sub)}</span>` : ''}<span class="small" style="display:block;opacity:.75">Sent ${esc(tdoWhen(x.sent))} · ${tdoAgo(x.sent)}</span></span>${x.kind === 'note' ? '' : `<button class="btn sm sun" data-a="tdogo" data-i="${esc(x.id)}">▶ Go</button>`}</div>`; }).join('')}</div><p class="small muted">It’s on your To do list on Home too.</p><button class="btn" data-a="tdopopok">Got it</button>`), 700);
   return ''; }
@@ -3766,7 +3823,7 @@ const brSndUrl = n => n ? BR_SND_BASE + (/^M\d$/.test(n) ? 'music/' : 'sfx/') + 
 const lcKind = p => !p ? '' : p.kind === 'treats' ? 'for Pawtopia' : p.kind === 'character' ? 'game character' : p.kind === 'shop' ? ({ theme: 'background', title: 'title', effect: 'effect' }[p.type || ((S.shop || []).find(i => i.id === p.id) || {}).type] || 'shop extra') : '';
 /* ───────── 4.69 (Colleen: "load each game only when a student opens it"): the bigger games, and the teacher-only tools (chunk_teach), live in their own files (chunk_*.html)
    and are fetched the first time they are needed, so the app itself starts smaller and faster ───────── */
-const CHUNK_VIEW = { mysets: 'cards', desk: 'teach', apps: 'teach', todo: 'teach', camsamp: 'teach', chal: 'chal', chteach: 'chal', megaboard: 'chal', bell: 'teach', convo: 'convo', cvteach: 'convo', switch: 'switch', fb: 'teach', family: 'family', ftteach: 'family', wwsolo: 'whos', mymap: 'exam', exsum: 'exam', exml: 'exam', exams: 'exam', exqti: 'exam', exedit: 'exam', exlive: 'exam', exres: 'exam', exgrade: 'exam', exroster: 'exam', exan: 'exam', fuzzy: 'fuzzy', logos: 'logos', pawtopia: 'pawtopia', wagon: 'wagon', munch: 'munch', toast: 'fly', toasttest: 'fly', vasolo: 'vault', brsolo: 'breach', party: 'party', brsounds: 'teach', brguide: 'teach', today: 'teach', quick: 'teach', seasolo: 'sea', islesolo: 'isle', escape: 'rooms', manners: 'rooms', house: 'house', appset: 'teach', mictest: 'teach', photos: 'teach', seats: 'teach', groups: 'teach', picker: 'teach', passboard: 'teach', acts: 'teach', fsres: 'teach', qres: 'teach', spots: 'teach', reports: 'teach', prizes: 'teach', tests: 'teach', dice: 'teach', dash: 'teach', codes: 'teach', board: 'teach', focus: 'teach' }, CHUNK_MODE = { vault: 'vault', sea: 'sea', isle: 'isle', train: 'train', wall: 'wall', asst: 'asst', spin: 'spin', whos: 'whos', breach: 'breach', escape: 'rooms', case: 'case', mob: 'mob' };
+const CHUNK_VIEW = { cal: 'cal', parents: 'teach', mysets: 'cards', desk: 'teach', apps: 'teach', todo: 'teach', camsamp: 'teach', chal: 'chal', chteach: 'chal', megaboard: 'chal', bell: 'teach', convo: 'convo', cvteach: 'convo', switch: 'switch', fb: 'teach', family: 'family', ftteach: 'family', wwsolo: 'whos', mymap: 'exam', exsum: 'exam', exml: 'exam', exams: 'exam', exqti: 'exam', exedit: 'exam', exlive: 'exam', exres: 'exam', exgrade: 'exam', exroster: 'exam', exan: 'exam', fuzzy: 'fuzzy', logos: 'logos', pawtopia: 'pawtopia', wagon: 'wagon', munch: 'munch', toast: 'fly', toasttest: 'fly', vasolo: 'vault', brsolo: 'breach', party: 'party', brsounds: 'teach', brguide: 'teach', today: 'teach', quick: 'teach', seasolo: 'sea', islesolo: 'isle', escape: 'rooms', manners: 'rooms', house: 'house', appset: 'teach', mictest: 'teach', photos: 'teach', seats: 'teach', groups: 'teach', picker: 'teach', passboard: 'teach', acts: 'teach', ihwh: 'teach', fsres: 'teach', qres: 'teach', spots: 'teach', reports: 'teach', prizes: 'teach', tests: 'teach', dice: 'teach', dash: 'teach', codes: 'teach', board: 'teach', focus: 'teach' }, CHUNK_MODE = { vault: 'vault', sea: 'sea', isle: 'isle', train: 'train', wall: 'wall', asst: 'asst', spin: 'spin', whos: 'whos', breach: 'breach', escape: 'rooms', case: 'case', mob: 'mob' };
 const CHUNK = {};
 function chunkRun(html) {
   const st = /<style>([\s\S]*?)<\/style>/.exec(html), sc = /<script>([\s\S]*)<\/script>/.exec(html);
@@ -5475,7 +5532,7 @@ setInterval(() => {
 
 /* ───────── teacher dashboard: tap students, tap an amount, award. Built for a touchscreen. ───────── */
 /* the same row of teacher pages on every teacher screen, so one tap moves between them */
-const TEACH = [['live', 'Living Screensavers'], ['desk', 'Student desk'], ['dash', 'My class dashboard'], ['quick', 'Quick view'], ['today', 'Daily report'], ['qres', 'Vocab stats'], ['spots', 'Problem spots'], ['camsamp', 'Camera samples'], ['todo', 'To do list'], ['push', 'Push to students'], ['livehost', 'Host a game'], ['timer', 'Timer'], ['bell', 'Bell Ringer'], ['dice', 'Dice'], ['score', 'Scoreboard'], ['focus', 'Study Sidekick'], ['tests', 'Test maker'], ['exams', 'Tests in ASL Study'], ['groups', 'Group maker'], ['picker', 'Name picker'], ['acts', 'Hearing & fingerspelling'], ['fsres', 'Fingerspelling results'], ['apps', 'Phone apps'], ['prizes', 'Prize queue'], ['reports', 'Student reports'], ['fb', 'Student feedback'], ['chteach', 'Summative Stacker'], ['seats', 'Seating chart'], ['gift', 'Gift'], ['banks', 'Game characters'], ['verpick', 'Sign versions'], ['pics', 'Student pictures'], ['board', 'Sign of the Day board'], ['appset', 'App settings']];
+const TEACH = [['live', 'Living Screensavers'], ['desk', 'Student desk'], ['dash', 'My class dashboard'], ['quick', 'Quick view'], ['today', 'Daily report'], ['qres', 'Vocab stats'], ['spots', 'Problem spots'], ['camsamp', 'Camera samples'], ['todo', 'To do list'], ...(typeof window !== 'undefined' && window.ASL_APP && window.ASL_APP.next ? [['parents', 'Parents']] : []), ['push', 'Push to students'], ['livehost', 'Host a game'], ['timer', 'Timer'], ['bell', 'Bell Ringer'], ['dice', 'Dice'], ['score', 'Scoreboard'], ['focus', 'Study Sidekick'], ['tests', 'Test maker'], ['exams', 'Tests in ASL Study'], ['groups', 'Group maker'], ['picker', 'Name picker'], ['acts', 'Hearing & fingerspelling'], ['ihwh', 'I Have, Who Has maker'], ['fsres', 'Fingerspelling results'], ['apps', 'Phone apps'], ['prizes', 'Prize queue'], ['reports', 'Student reports'], ['fb', 'Student feedback'], ['chteach', 'Summative Stacker'], ['seats', 'Seating chart'], ['gift', 'Gift'], ['banks', 'Game characters'], ['verpick', 'Sign versions'], ['pics', 'Student pictures'], ['board', 'Sign of the Day board'], ['appset', 'App settings']];
 const teachOn = t => t[0] === 'exams' ? partOn('tests') : /^(timer|dice|score|focus|tests|seats|groups|picker|qres)$/.test(t[0]) ? partOn(t[0]) : t[0] === 'pics' ? partOn('photos') || !!S.set.flat : t[0] === 'push' ? partOn('push') : t[0] === 'gift' ? partOn('gift') : t[0] === 'board' ? partOn('ws') : t[0] === 'prizes' ? partOn('tickets') : t[0] === 'livehost' ? liveModes().length > 0 : t[0] === 'acts' ? !!(S.set.hearSite || S.set.fspell) : t[0] === 'fsres' || t[0] === 'spots' || t[0] === 'camsamp' ? fsOn() : true;
 /* ───────── classroom timer (teacher) ─────────
    Countdown or stopwatch. It keeps its own clock (an end time), so it runs on while you visit other pages.
@@ -6218,15 +6275,15 @@ document.addEventListener('keydown', e => {
 });
 /* the teacher menu, in groups. Class photos and the pictures students send share one Student pictures button. */
 /* 4.391 Colleen: the Class tab was not clear. Her bottom bar is Home · Dictionary · Teach · Students · More; each tab is one group here. */
-const TEACH_GROUPS = [['Students', ['desk', 'dash', 'quick', 'today', 'reports', 'qres', 'spots', 'camsamp', 'chteach', 'fb', 'prizes', 'gift', 'pics', 'seats', 'apps']], ['Teach', ['todo', 'livehost', 'bell', 'timer', 'score', 'dice', 'picker', 'groups', 'focus', 'live', 'push', 'board', 'acts', 'tests', 'exams']], ['More', ['banks', 'verpick', 'appset']]];
+const TEACH_GROUPS = [['Students', ['desk', 'dash', 'quick', 'today', 'reports', 'qres', 'spots', 'camsamp', 'chteach', 'fb', 'prizes', 'gift', 'pics', 'seats', 'apps', 'parents']], ['Teach', ['todo', 'livehost', 'bell', 'timer', 'score', 'dice', 'picker', 'groups', 'focus', 'live', 'push', 'board', 'acts', 'ihwh', 'tests', 'exams']], ['More', ['banks', 'verpick', 'appset']]];
 const TEACH_TAB = { Students: 'shub', Teach: 'thub', More: 'more' };
 (function () { const st = document.createElement('style'); st.textContent = '.thubs .thub{text-align:left;align-items:center}.thubs .thub .em{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);flex:none}.thubs .thub .em svg{width:24px;height:24px}'; document.head.appendChild(st); })();
 const TEACH_DESC = { desk: 'Open one student: Stacker days, deadlines, test fixes, alternate answers', verpick: 'Pick the ★ version of signs with more than one', dash: 'Everyone’s Tickets and Tokens; give rewards and notes', quick: 'Who practiced this week, by class', today: 'What each student did today', reports: 'Progress reports to view or email', qres: 'Which signs each class gets right and wrong', spots: 'The signs your classes miss most', camsamp: 'Teach the Camera: who finished, and check the samples', todo: 'Put work on a class’s To do list, or send a pop-up', fsres: 'Fingerspelling and number speeds and scores', apps: 'Who uses ASL Study Hall, Spellbound and NumberWise, and from the Home Screen', chteach: 'Each unit’s Summative Stacker: scores to enter, tests, codes', fb: 'Problems students reported', prizes: 'Prizes and class rewards to hand out', gift: 'Send students a gift', pics: 'Approve student pictures', seats: 'Your seating charts',
-  livehost: 'Run a class game on the projector', bell: 'Today’s bell ringer', timer: 'Countdown or stopwatch', score: 'Team scoreboard', dice: 'Roll dice on the screen', picker: 'Pick a student at random', groups: 'Make groups and partners', focus: 'The class sidekick on the projector', live: 'Animal cameras for quiet work time', push: 'Send everyone to a page or activity', board: 'This week’s Sign of the Day board', acts: 'Hearing and fingerspelling activities', tests: 'Make a printed or Canvas test', exams: 'Tests students take in ASL Study',
-  banks: 'Characters used in the games', appset: 'Turn parts of the app on and off' };
+  livehost: 'Run a class game on the projector', bell: 'Today’s bell ringer', timer: 'Countdown or stopwatch', score: 'Team scoreboard', dice: 'Roll dice on the screen', picker: 'Pick a student at random', groups: 'Make groups and partners', focus: 'The class sidekick on the projector', live: 'Animal cameras for quiet work time', push: 'Send everyone to a page or activity', board: 'This week’s Sign of the Day board', acts: 'Hearing and fingerspelling activities', ihwh: 'Make and run an I Have, Who Has review game', tests: 'Make a printed or Canvas test', exams: 'Tests students take in ASL Study',
+  banks: 'Characters used in the games', parents: 'Parent emails, requests and approvals (ASL Study Next)', appset: 'Turn parts of the app on and off' };
 const teachGroupOf = v => { v = TEACH_SAME[v] || v; const g = TEACH_GROUPS.find(x => x[1].indexOf(v) >= 0); return g ? g[0] : ''; };
 const TEACH_SAME = { photos: 'pics', exml: 'exams', exqti: 'exams', exedit: 'exams', exlive: 'exams', exres: 'exams', exgrade: 'exams', exroster: 'exams', exan: 'exams' };      /* 4.299 the Tests pages light up Tests in ASL Study */
-const TEACH_IC = { desk: 'user', apps: 'phone', todo: 'check', camsamp: 'hand', verpick: 'star', chteach: 'trophy', bell: 'spark', fb: 'chat', quick: 'chart', today: 'check', live: 'paw', acts: 'ear', fsres: 'hand', qres: 'target', spots: 'spark', score: 'trophy', focus: 'paw', tests: 'testpaper', exams: 'check', groups: 'groups', picker: 'dice', dash: 'people', reports: 'chart', push: 'megaphone', livehost: 'gamepad', timer: 'stopwatch', dice: 'dicepair', seats: 'desk', prizes: 'ticket', gift: 'gift', pics: 'camera', banks: 'smile', appset: 'gear', board: 'sotd' };
+const TEACH_IC = { parents: 'user', desk: 'user', apps: 'phone', todo: 'check', camsamp: 'hand', verpick: 'star', chteach: 'trophy', bell: 'spark', fb: 'chat', quick: 'chart', today: 'check', live: 'paw', acts: 'ear', ihwh: 'chat', fsres: 'hand', qres: 'target', spots: 'spark', score: 'trophy', focus: 'paw', tests: 'testpaper', exams: 'check', groups: 'groups', picker: 'dice', dash: 'people', reports: 'chart', push: 'megaphone', livehost: 'gamepad', timer: 'stopwatch', dice: 'dicepair', seats: 'desk', prizes: 'ticket', gift: 'gift', pics: 'camera', banks: 'smile', appset: 'gear', board: 'sotd' };
 /* green number badges: how many things wait for the teacher (prize queue, pictures to approve). The Teacher dashboard button shows the total. */
 const alertOf = k => { const a = S.talerts || {}; return k === 'prizes' ? a.prizes || 0 : k === 'pics' ? a.pics || 0 : k === 'fb' ? a.fb || 0 : k === 'dash' ? a.reports || 0 : k === 'dash*' ? (a.prizes || 0) + (a.pics || 0) + (a.reports || 0) + (a.fb || 0) : 0; };      /* 4.300 fb: New student feedback */      /* 4.521 (Colleen: "a badge number of 2 when there's only one item"): the sign reports in the total now show on the Dashboard card too, where the ⚑ note says how to clear them */
 function paintAlerts() {

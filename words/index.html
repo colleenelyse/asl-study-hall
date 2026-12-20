@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Which words stop you?</title>
+<link rel="icon" type="image/png" href="/img/logo-512.png">
+<style>
+:root{--ink:#1B1E3C;--paper:#F6F2EA;--line:#E3D9CC;--blue:#2F6BFF;--mark:#FFE27A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:8px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:11px 20px;font-weight:700}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+label{display:block;font-weight:700;margin:14px 0 6px}
+#sentence{font-size:27px;line-height:2.1;margin:12px 0}
+.w{border:0;border-radius:8px;padding:2px 3px;background:none;font-weight:500;line-height:1.4}
+.w:hover{background:#EEF2FF}
+.w.on{background:var(--mark);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:#B3261E;font-weight:700;min-height:24px}
+.small{font-size:15px;color:#4A4E6B}
+dialog{border:0;border-radius:18px;padding:20px;width:min(520px,94vw);max-height:92vh;color:var(--ink)}
+dialog::backdrop{background:rgba(27,30,60,.45)}
+#phrase{margin:0;font-size:24px}
+.opt{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:500;cursor:pointer}
+.opt input{width:22px;height:22px;flex:none}
+.opt:has(input:checked){background:var(--mark);border-color:#C79A00}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Which words stop you?</h1>
+
+<form id="start" class="card">
+  <p>Read each sentence. Tap any word or phrase that you don't fully know. This is not graded, and no names are saved. Honest answers help most.</p>
+  <label for="code">Class code</label>
+  <input id="code" autocomplete="off" autocapitalize="off" required maxlength="20">
+  <label for="period">Class period</label>
+  <select id="period" required><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+  <p class="err" id="startErr" role="alert"></p>
+  <button class="go" id="startBtn">Start</button>
+</form>
+
+<section id="read" class="card" hidden>
+  <div class="small" id="count"></div>
+  <p id="sentence"></p>
+  <p class="small">Tap a word to mark it. Tap a marked word to change it.</p>
+  <p class="err" id="readErr" role="alert"></p>
+  <div class="row"><button class="go" id="next"></button><button id="stop">Stop for now</button></div>
+</section>
+
+<section id="done" class="card" hidden>
+  <p id="doneText"></p>
+  <button class="go" id="again">Keep going</button>
+</section>
+
+<dialog id="sheet" aria-labelledby="phrase">
+  <h2 id="phrase"></h2>
+  <div class="row" style="margin:8px 0"><button type="button" id="left">+ word before</button><button type="button" id="right">+ word after</button></div>
+  <p class="small">Check everything that is true.</p>
+  <div id="opts"></div>
+  <label for="note">What do you think it means here? (you can skip this)</label>
+  <textarea id="note" rows="2" maxlength="200"></textarea>
+  <div class="row" style="margin-top:14px"><button type="button" class="go" id="save">Save</button><button type="button" id="remove">Remove mark</button><button type="button" id="cancel">Cancel</button></div>
+</dialog>
+</main>
+
+<script>
+const OPTIONS = [
+  ['none', 'I have no idea'],
+  ['heard', "I think I've heard it before"],
+  ['say', "I know what it means, but I can't pronounce it"],
+  ['meaning', "I can say it, but I don't know what it means"],
+  ['other', 'I know one meaning, but not the one used here'],
+  ['multi', 'I know this word has more than one meaning'],
+  ['peers', "I know it, but I don't think the average teenager does"]
+];
+const $ = id => document.getElementById(id);
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+let me = store('words-me') || {}, done = store('words-done') || [], list = [], cur, words = [], flags = [], edit;
+if (!me.dev) me.dev = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join('');
+$('code').value = me.code || '';
+$('period').value = me.period || '';
+const loading = fetch('sentences.json').then(r => { if (!r.ok) throw 0; return r.json(); });
+
+async function send(path, body) {
+  const r = await fetch('/words/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error);
+}
+const why = e => e instanceof TypeError || e instanceof SyntaxError ? 'No connection. Try again.' : e.message;
+const show = id => ['start', 'read', 'done'].forEach(x => $(x).hidden = x !== id);
+
+$('start').onsubmit = async e => {
+  e.preventDefault();
+  $('startErr').textContent = ''; $('startBtn').disabled = true;
+  me.code = $('code').value.trim(); me.period = $('period').value;
+  try {
+    await send('join', { code: me.code });
+    list = await loading;
+    store('words-me', me);
+    next();
+  } catch (err) { $('startErr').textContent = why(err) || 'Could not start. Reload the page.'; }
+  $('startBtn').disabled = false;
+};
+
+/* asl.cool/words/?s=12 is the class sentence: everyone gets number 12, then stops to discuss.
+   Otherwise: a random sentence this device has not done, so the whole class covers the whole list. */
+const only = +new URLSearchParams(location.search).get('s') || 0;
+function next() {
+  const one = only && list.find(s => s.n === only);
+  if (one) return present(one, "Today's class sentence");
+  const left = list.filter(s => !done.includes(s.n));
+  if (!left.length) return finish('You finished every sentence. Thank you!', false);
+  present(left[Math.floor(Math.random() * left.length)], 'Sentence ' + (done.length + 1) + ' of ' + list.length);
+}
+function present(sentence, label) {
+  cur = sentence;
+  words = cur.s.split(/\s+/); flags = [];
+  $('count').textContent = label;
+  $('stop').hidden = !!only;
+  $('readErr').textContent = '';
+  draw(); show('read');
+}
+function finish(text, more) { $('doneText').textContent = text; $('again').hidden = !more; show('done'); }
+
+const clean = w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+const phraseOf = f => clean(words.slice(f.at, f.end + 1).join(' '));
+const flagAt = i => flags.find(f => i >= f.at && i <= f.end);
+
+function draw() {
+  $('sentence').replaceChildren(...words.flatMap((w, i) => {
+    const b = document.createElement('button'), f = flagAt(i);
+    b.type = 'button'; b.className = f ? 'w on' : 'w'; b.textContent = w;
+    b.setAttribute('aria-pressed', !!f);
+    b.onclick = () => open(i);
+    return [b, ' '];
+  }));
+  $('next').textContent = flags.length ? 'Next sentence' : 'I understood it all. Next';
+}
+
+function open(i) {
+  const old = flagAt(i);
+  edit = old ? { ...old, tags: [...old.tags], old } : { at: i, end: i, tags: [], note: '' };
+  $('opts').replaceChildren(...OPTIONS.map(([id, text]) => {
+    const l = document.createElement('label'), c = document.createElement('input');
+    l.className = 'opt'; c.type = 'checkbox'; c.value = id; c.checked = edit.tags.includes(id);
+    l.append(c, text); return l;
+  }));
+  $('note').value = edit.note;
+  $('remove').hidden = !old;
+  title(); $('sheet').showModal();
+}
+function title() {
+  $('phrase').textContent = phraseOf(edit);
+  $('left').disabled = edit.at === 0 || !!(flagAt(edit.at - 1) && flagAt(edit.at - 1) !== edit.old);
+  $('right').disabled = edit.end === words.length - 1 || !!(flagAt(edit.end + 1) && flagAt(edit.end + 1) !== edit.old);
+}
+$('left').onclick = () => { edit.at--; title(); };
+$('right').onclick = () => { edit.end++; title(); };
+$('cancel').onclick = () => $('sheet').close();
+$('remove').onclick = () => { flags = flags.filter(f => f !== edit.old); $('sheet').close(); draw(); };
+$('save').onclick = () => {
+  const tags = [...$('opts').querySelectorAll('input:checked')].map(c => c.value);
+  flags = flags.filter(f => f !== edit.old);
+  if (tags.length) flags.push({ at: edit.at, end: edit.end, tags, note: $('note').value.trim() });
+  $('sheet').close(); draw();
+};
+
+async function submit() {
+  await send('answer', { code: me.code, period: me.period, dev: me.dev, sentence: cur.n, flags: flags.map(f => ({ at: f.at, phrase: phraseOf(f), tags: f.tags, note: f.note })) });
+  if (!done.includes(cur.n)) done.push(cur.n);
+  store('words-done', done);
+}
+$('next').onclick = async () => {
+  $('next').disabled = true; $('readErr').textContent = '';
+  try { await submit(); if (only && cur.n === only) finish('Sent. Look up: we will talk about it.', false); else next(); } catch (e) { $('readErr').textContent = why(e); }
+  $('next').disabled = false;
+};
+/* stopping keeps whatever is marked on this sentence; an unmarked sentence is not counted as understood */
+$('stop').onclick = async () => {
+  try { if (flags.length) await submit(); finish('Saved. You did ' + done.length + ' of ' + list.length + ' sentences. Thank you!', done.length < list.length); }
+  catch (e) { $('readErr').textContent = why(e); }
+};
+$('again').onclick = next;
+</script>
+</body>
+</html>

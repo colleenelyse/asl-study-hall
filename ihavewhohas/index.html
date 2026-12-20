@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>I Have, Who Has Maker</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png"><link rel="apple-touch-icon" href="../img/logo-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2340;--mute:#5a6285;--line:#d5daea;--accent:#3a4fd6;--accentink:#fff;--soft:#e8ecff;--warn:#fff4d6;--warnink:#6b4a00;--bad:#b3261e;--good:#17743a;--goodbg:#e2f6ea}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+header.top img{width:34px;height:34px}
+header.top h1{font-size:1.15rem;margin:0}
+.grow{flex:1}
+.btn{border:2px solid var(--accent);background:var(--card);color:var(--accent);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;min-height:40px}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);color:var(--accentink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.text{border-color:transparent;background:none;text-decoration:underline;padding:6px 8px;font-weight:500}
+.btn.sm{padding:4px 9px;min-height:32px;font-size:.9rem}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+nav.tabs{display:flex;gap:4px;padding:10px 16px 0;max-width:1180px;margin:0 auto}
+nav.tabs button{border:1px solid var(--line);border-bottom:none;background:#e9edf8;padding:10px 20px;border-radius:12px 12px 0 0;cursor:pointer;font-weight:600;color:var(--mute)}
+nav.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--card)}
+main{max-width:1180px;margin:0 auto;padding:0 16px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:18px}
+.status{padding:10px 14px;border-radius:10px;margin-bottom:14px;background:var(--goodbg);color:var(--good);font-weight:600}
+.status.bad{background:var(--warn);color:var(--warnink)}
+.status ul{margin:6px 0 0 18px;padding:0;font-weight:400}
+.row2{display:grid;grid-template-columns:310px 1fr;gap:20px}
+@media (max-width:900px){.row2{grid-template-columns:1fr}}
+fieldset.set{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+fieldset.set legend{font-weight:700;padding:0 6px}
+label.f{display:block;margin:8px 0 2px;font-size:.9rem;color:var(--mute)}
+input[type=text],input[type=number],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin:7px 0}
+.chk input{width:20px;height:20px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+table.rows{width:100%;border-collapse:collapse}
+table.rows th{text-align:left;font-size:.85rem;color:var(--mute);padding:4px 6px}
+table.rows td{padding:4px 6px;vertical-align:top;border-top:1px solid var(--line)}
+table.rows td.n{width:34px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:12px}
+table.rows textarea{resize:vertical;min-height:40px;height:40px}
+table.rows tr.start td.n{color:var(--accent);font-weight:800}
+tr.incomplete textarea{background:#fffaf0}
+.warnline{font-size:.82rem;color:var(--warnink);background:var(--warn);border-radius:6px;padding:2px 7px;margin-top:3px;display:inline-block}
+.acts{display:flex;gap:3px;flex-wrap:wrap;min-width:150px}
+.imgbtn{display:flex;gap:4px;align-items:center;margin-top:4px;font-size:.85rem}
+.imgbtn img{height:34px;border-radius:5px;border:1px solid var(--line)}
+.hint{color:var(--mute);font-size:.92rem}
+dialog{border:none;border-radius:14px;padding:20px;max-width:560px;width:92vw;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,25,50,.5)}
+details.more{position:relative}
+details.more>summary{list-style:none;cursor:pointer}
+details.more>summary::-webkit-details-marker{display:none}
+details.more .menu{position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:8px;display:flex;flex-direction:column;min-width:230px}
+details.more .menu button{text-align:left;border:none;background:none;padding:9px 10px;border-radius:8px;cursor:pointer}
+details.more .menu button:hover{background:var(--soft)}
+/* ---------- cards + print sheets ---------- */
+#sheets{display:flex;flex-direction:column;gap:18px;align-items:center;margin-top:14px}
+.sheet{width:7.7in;height:10.1in;background:#fff;display:grid;gap:0;box-shadow:0 2px 12px rgba(0,0,0,.25);zoom:.62;break-after:page;page-break-after:always;overflow:hidden}
+.sheet.l2{grid-template-columns:1fr;grid-template-rows:repeat(2,1fr);--u:50pt}
+.sheet.l4{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);--u:32pt}
+.sheet.l6{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);--u:25pt}
+.sheet.l8{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);--u:21pt}
+.sheet.l10{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);--u:17pt}
+.card{border:1.5px dashed #888;display:flex;flex-direction:column;padding:.07in;min-height:0;min-width:0;position:relative;overflow:hidden}
+.card .bar{display:flex;justify-content:space-between;align-items:center;font:700 9pt system-ui,sans-serif;color:var(--cc);padding:0 .04in .03in;min-height:.2in}
+.card .bar .badge{border:1.5px solid var(--cc);border-radius:99px;padding:0 8px;font-size:8.5pt}
+.card .bar .badge.go{background:var(--cc);color:#fff}
+.half{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:.08in;padding:.04in .08in;gap:.04in;overflow:hidden}
+.half+.half{margin-top:.06in}
+.half.have{background:color-mix(in srgb,var(--cc) 11%,#fff)}
+.half .lab{font:800 calc(var(--u)*.42)/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cc)}
+.half .txt{font:700 calc(var(--u)*var(--k)*var(--m,1))/1.12 system-ui,sans-serif;word-break:break-word;overflow-wrap:anywhere;color:#111}
+.half .txt.t1{--k:1}.half .txt.t2{--k:.78}.half .txt.t3{--k:.6}.half .txt.t4{--k:.46}.half .txt.t5{--k:.36}
+.half img{max-width:90%;object-fit:contain;max-height:calc(var(--u)*2.1)}
+.sheet.sm{--m:.85}.sheet.lg{--m:1.15}
+.keysheet{width:7.7in;min-height:10.1in;background:#fff;padding:.4in;box-shadow:0 2px 12px rgba(0,0,0,.25);zoom:.62;font:11pt/1.35 system-ui,sans-serif;break-after:page}
+.keysheet h2{margin:0 0 4pt;font-size:16pt}
+.keysheet table{width:100%;border-collapse:collapse;margin:8pt 0 14pt;font-size:10.5pt}
+.keysheet th,.keysheet td{border:1px solid #999;padding:3pt 6pt;text-align:left;vertical-align:top}
+.keysheet th{background:#eee}
+.card.back{align-items:center;justify-content:center;background:color-mix(in srgb,var(--cc) 14%,#fff)}
+.card.back .bk{text-align:center;color:var(--cc);font:800 calc(var(--u)*.5)/1.1 system-ui,sans-serif;padding:.1in}
+.card.back .bs{font-size:calc(var(--u)*2.2);line-height:1}
+.card.back.empty{background:#fff}
+#stage.dark{background:#10142b;color:#fff;border-color:#10142b}
+#stage.dark .pblock.who{background:#1d2347}
+#stage.dark .pblock.have{background:color-mix(in srgb,var(--cc) 25%,#10142b)}
+#stage.dark .pblock .lab{color:#ffd166}
+#stage.dark .playtop,#stage.dark .hint,#stage.dark .pblock .muted{color:#c9d0f0}
+#stage.dark .btn{background:#1d2347;color:#fff;border-color:#8da2ff}
+#stage.dark .btn.primary{background:#ffd166;color:#10142b;border-color:#ffd166}
+#stage.big{--pm:1.3}
+/* ---------- play ---------- */
+#stage{background:#fff;border-radius:16px;border:1px solid var(--line);padding:18px;min-height:60vh;display:flex;flex-direction:column;gap:14px;--cc:var(--accent)}
+#stage:fullscreen{border-radius:0;padding:3vh 4vw}
+.playtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--mute);font-weight:600}
+.pbig{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:14px}
+.pblock{border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:8px}
+.pblock.have{background:color-mix(in srgb,var(--cc) 12%,#fff)}
+.pblock.who{background:#f1f3fa}
+.pblock .lab{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cc);font-size:clamp(1rem,2.2vw,1.6rem)}
+.pblock .txt{font-weight:800;line-height:1.12;word-break:break-word;font-size:calc(clamp(1.6rem,7vw,5.2rem)*var(--pm,1))}
+.pblock .txt.t3{font-size:calc(clamp(1.4rem,5vw,3.6rem)*var(--pm,1))}.pblock .txt.t4{font-size:calc(clamp(1.2rem,3.8vw,2.8rem)*var(--pm,1))}.pblock .txt.t5{font-size:calc(clamp(1.1rem,3vw,2.2rem)*var(--pm,1))}
+.pblock img{max-height:22vh;max-width:80%;object-fit:contain}
+.pblock .muted{color:var(--mute);font-size:1rem}
+.banner{background:var(--warn);color:var(--warnink);padding:8px 14px;border-radius:10px;font-weight:700;text-align:center}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.ctrls .btn.primary{font-size:1.25rem;padding:12px 34px}
+.endbox{text-align:center;padding:30px}
+.endbox h2{font-size:clamp(2rem,6vw,4rem);margin:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:99}
+@media print{
+  @page{size:letter;margin:.4in}
+  body{background:#fff}
+  header.top,nav.tabs,.noprint,#tab-build,#tab-play{display:none!important}
+  main{padding:0;max-width:none}.panel{border:none;padding:0}
+  #sheets{display:block;margin:0}
+  .sheet,.keysheet{zoom:1;box-shadow:none;margin:0}
+  .sheet{break-after:page}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="top">
+  <img src="../img/logo-512.png" alt="">
+  <h1>I Have, Who Has Maker</h1>
+  <label class="grow" style="display:flex;gap:8px;align-items:center;max-width:430px"><span class="hint" style="white-space:nowrap">My sets</span><select id="setPick" aria-label="Choose a set"></select></label>
+  <button class="btn" id="newSet">New set</button>
+  <button class="btn text" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
+  <button class="btn text" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button>
+  <details class="more"><summary class="btn">More ▾</summary>
+    <div class="menu">
+      <button id="mShare">Copy a share link…</button>
+      <button id="mDup">Make a copy of this set</button>
+      <button id="mRename">Rename this set</button>
+      <button id="mExpJson">Save set to a file (backup)</button>
+      <button id="mExpAll">Save ALL sets to a file</button>
+      <button id="mImp">Open a saved file…</button>
+      <button id="mCsv">Download as a spreadsheet (CSV)</button>
+      <button id="mDel" style="color:var(--bad)">Delete this set…</button>
+    </div>
+  </details>
+  <input type="file" id="fileIn" accept=".json,.ihwh" hidden>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-build" aria-selected="true" data-tab="build">1 · Build</button>
+  <button role="tab" id="t-cards" aria-selected="false" data-tab="cards">2 · Cards &amp; Print</button>
+  <button role="tab" id="t-play" aria-selected="false" data-tab="play">3 · Play on screen</button>
+</nav>
+<main>
+<section class="panel" id="tab-build">
+  <div id="status" class="status" role="status"></div>
+  <div class="row2">
+    <div>
+      <fieldset class="set"><legend>This set</legend>
+        <label class="f" for="oTitle">Title (prints on the teacher key)</label><input type="text" id="oTitle">
+        <label class="f" for="oHave">Label on the answer half</label><input type="text" id="oHave" placeholder="I have">
+        <label class="f" for="oWho">Label on the question half</label><input type="text" id="oWho" placeholder="Who has">
+        <div class="chk"><input type="checkbox" id="oQ"><label for="oQ">Add “?” after each question</label></div>
+        <div class="chk"><input type="checkbox" id="oSwap"><label for="oSwap">Flip it: students hear the <b>answer</b> and find the <b>clue</b></label></div>
+      </fieldset>
+      <fieldset class="set"><legend>Loops &amp; students</legend>
+        <label class="f" for="oLoops">Separate loops (for table groups)</label>
+        <input type="number" id="oLoops" min="1" max="12">
+        <p class="hint" style="margin:4px 0">1 loop = whole class plays one chain. 4 loops = four table groups each play their own chain at once.</p>
+        <label class="f" for="oStud">Students playing (optional)</label>
+        <input type="number" id="oStud" min="0" max="200" placeholder="how many?">
+        <p class="hint" id="dealNote" style="margin:4px 0"></p>
+      </fieldset>
+      <p class="hint">Everything saves on this computer automatically. Use <b>More → Save set to a file</b> to back it up or move it to another computer.</p>
+    </div>
+    <div>
+      <div class="tools">
+        <button class="btn primary" id="addRow">+ Add a card</button>
+        <button class="btn" id="pasteBtn">Paste a list…</button>
+        <button class="btn" id="shuffleBtn">Shuffle the order</button>
+        <button class="btn text" id="revBtn">Reverse order</button>
+        <button class="btn text" id="clearBtn">Clear all…</button>
+        <button class="btn text" id="toughBtn" title="Makes a new set from every card you flagged during play">New set from 🚩 cards</button>
+        <button class="btn text" id="clrFlags">Clear 🚩</button>
+      </div>
+      <p class="hint" style="margin-top:0">Each row is one card. The <b>answer</b> is what that card’s holder says (“I have…”); the <b>clue</b> is what the <i>previous</i> card asks (“Who has…”). The loop closes itself, so you can add, delete, or move rows any time without starting over.</p>
+      <div style="overflow-x:auto"><table class="rows" id="rowsT"><thead><tr><th>#</th><th>Clue (“Who has…”)</th><th>Answer (“I have…”)</th><th>Row tools</th></tr></thead><tbody id="rowsB"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="tab-cards" hidden>
+  <div class="tools noprint">
+    <label>Cards per page <select id="pPer" style="width:auto"><option>2</option><option>4</option><option>6</option><option selected>8</option><option>10</option></select></label>
+    <label>Text size <select id="pSize" style="width:auto"><option value="sm">Smaller</option><option value="md" selected>Normal</option><option value="lg">Larger</option></select></label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="pNums" checked> Card numbers</label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="pKey" checked> Teacher key page</label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="pBacks"> Card backs (double-sided)</label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="pDeal"> Dealing sheet</label>
+    <label>Blank pages <select id="pBlanks" style="width:auto"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+    <span class="grow"></span>
+    <button class="btn primary" id="printBtn">Print</button>
+  </div>
+  <div class="hint noprint">Colors: <span id="accRow"></span> &nbsp; Cards are outlined with dashed cut lines. Choose “Save as PDF” in the print window if you want a file.</div>
+  <div class="noprint" id="cardsStatus" style="margin-top:10px"></div>
+  <details class="noprint" style="margin-top:10px"><summary><b>Class roster for dealing</b> (optional; stays in this browser and in your backup files)</summary>
+    <p class="hint">One name per line. The dealing sheet gives each student cards spaced far apart in the loop, so nobody goes twice in a row. Leave empty to use “Student 1, 2, 3…” from the student count on the Build tab. First names or numbers are plenty.</p>
+    <textarea id="rosterTa" rows="6" placeholder="Ada&#10;Ben&#10;Chen"></textarea>
+    <div class="tools" style="margin-top:6px"><button class="btn sm" id="mixRoster">Mix the names</button></div>
+  </details>
+  <div id="sheets"></div>
+</section>
+
+<section class="panel" id="tab-play" hidden>
+  <div class="tools noprint">
+    <label id="loopPickWrap">Loop <select id="playLoop" style="width:auto"></select></label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="hideAns"> Hide the “I have” until I click Reveal</label>
+    <label>Round rule <select id="pRule" style="width:auto"><option value="">None</option><option>Show it silently: sign or act out the answer</option><option>Whisper only</option><option>Stand up when it is your card</option><option>Answer in a full sentence</option><option>Use your best ASL signs for the answer</option></select></label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="revRound"> Reverse round</label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="pBig"> Bigger text</label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="pDark"> Dark screen</label>
+    <span class="grow"></span>
+    <button class="btn" id="fsBtn">Full screen</button>
+  </div>
+  <div id="stage" aria-live="polite"></div>
+</section>
+</main>
+
+<dialog id="dlgPaste"><h2 style="margin-top:0">Paste a list</h2>
+  <p class="hint">One card per line, with the clue first and the answer second. Works with text copied from a Google Sheet or Excel (two columns), or lines like <code>clue - answer</code> or <code>clue, answer</code>.</p>
+  <textarea id="pasteTa" rows="9" placeholder="Capital of Texas - Austin&#10;Capital of Ohio - Columbus"></textarea>
+  <div class="chk"><input type="radio" name="pmode" id="pmAdd" checked><label for="pmAdd">Add to the end of my cards</label></div>
+  <div class="chk"><input type="radio" name="pmode" id="pmRep"><label for="pmRep">Replace all my cards</label></div>
+  <p class="hint" id="pasteInfo"></p>
+  <div class="tools" style="justify-content:flex-end"><button class="btn text" data-close>Cancel</button><button class="btn primary" id="pasteGo">Add these cards</button></div>
+</dialog>
+<dialog id="dlgConfirm"><h2 style="margin-top:0" id="cfTitle"></h2><p id="cfBody"></p>
+  <div class="tools" style="justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn danger" id="cfGo">Yes</button></div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var KEY='ihwh.v1';
+var ACC=['#3a4fd6','#0f8a7e','#c2410c','#9333ea','#be185d','#4d7c0f'];
+var SHAPES=['●','▲','■','◆','★','✚','⬟','♥','☾','✿','⬢','☗'];
+var LOOPCOL=['#3a4fd6','#c2410c','#0f8a7e','#9333ea','#be185d','#4d7c0f','#0369a1','#a16207','#7c3aed','#b91c1c','#047857','#475569'];
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;d.setAttribute('role','status');document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+
+/* ---------- data ---------- */
+function newOpts(){return {have:'I have',who:'Who has',q:true,swap:false,loops:1,students:0,per:8,size:'md',nums:true,key:true,accent:0,hide:false,rule:'',dark:false,big:false,backs:false,blanks:0,deal:false}}
+function newRow(c,a){return {id:uid(),clue:c||'',answer:a||'',ci:'',ai:'',hard:0}}
+function newSet(title,pairs){var s={id:uid(),title:title||'My new set',rows:[],opts:newOpts(),best:null,roster:''};(pairs||[]).forEach(function(p){s.rows.push(newRow(p[0],p[1]))});if(!pairs)for(var i=0;i<4;i++)s.rows.push(newRow());return s}
+function sample(){return newSet('Sample: States and capitals (edit me!)',[['Capital of Texas','Austin'],['Capital of Ohio','Columbus'],['Capital of Colorado','Denver'],['Capital of Georgia','Atlanta'],['Capital of Oregon','Salem'],['Capital of Florida','Tallahassee'],['Capital of Illinois','Springfield'],['Capital of Maine','Augusta']])}
+var db;
+function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
+  if(!db||!db.sets||!db.sets.length){var s=sample();db={current:s.id,sets:[s]}}
+  db.sets.forEach(function(s){s.opts=Object.assign(newOpts(),s.opts||{})});
+  if(!cur())db.current=db.sets[0].id}
+function cur(){for(var i=0;i<db.sets.length;i++)if(db.sets[i].id===db.current)return db.sets[i];return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(!save.warned){save.warned=1;toast('Could not save: browser storage is full. Save a file under More → Save set to a file.')}}}
+
+/* ---------- undo ---------- */
+var undo=[],redo=[],last='',deb=null;
+function resetHist(){undo=[];redo=[];last=JSON.stringify(cur());updHist()}
+function commit(){clearTimeout(deb);var s=JSON.stringify(cur());if(s!==last){undo.push(last);if(undo.length>60)undo.shift();redo=[];last=s}save();updHist()}
+function commitSoon(){clearTimeout(deb);deb=setTimeout(commit,700)}
+function applyState(str){var o=JSON.parse(str);for(var i=0;i<db.sets.length;i++)if(db.sets[i].id===o.id)db.sets[i]=o;last=str;save();renderAll();updHist()}
+function doUndo(){commit();if(!undo.length)return;redo.push(last);applyState(undo.pop())}
+function doRedo(){if(!redo.length)return;undo.push(last);applyState(redo.pop())}
+function updHist(){$('undoBtn').disabled=!undo.length;$('redoBtn').disabled=!redo.length}
+
+/* ---------- the loop ---------- */
+function sides(r,swap){return swap?{ask:r.answer,askI:r.ai,have:r.clue,haveI:r.ci}:{ask:r.clue,askI:r.ci,have:r.answer,haveI:r.ai}}
+function filled(t,i){return (t&&t.trim())||i}
+function complete(r,swap){var x=sides(r,swap);return !!(filled(x.ask,x.askI)&&filled(x.have,x.haveI))}
+function norm(t){return (t||'').trim().toLowerCase().replace(/\s+/g,' ')}
+function build(s){
+  var rows=s.rows.filter(function(r){return complete(r,s.opts.swap)});
+  var n=rows.length,L=Math.max(1,Math.min(+s.opts.loops||1,Math.floor(n/2)||1)),base=Math.floor(n/L),extra=n%L,pos=0,loops=[];
+  for(var l=0;l<L;l++){var sz=base+(l<extra?1:0),chunk=rows.slice(pos,pos+sz);pos+=sz;
+    var cards=chunk.map(function(r,i){var me=sides(r,s.opts.swap),nx=sides(chunk[(i+1)%chunk.length],s.opts.swap);
+      return {rowId:r.id,have:me.have,haveI:me.haveI,who:nx.ask,whoI:nx.askI,start:i===0,shape:L>1?SHAPES[l%SHAPES.length]:'',
+        label:(L>1?String.fromCharCode(65+l):'')+(i+1),loop:l,idx:i,col:L>1?LOOPCOL[l%LOOPCOL.length]:ACC[s.opts.accent]||ACC[0]}});
+    loops.push(cards)}
+  return {n:n,L:L,loops:loops,rows:rows}}
+function problems(s){
+  var p=[],b=build(s),dupH={},dupA={},seenH={},seenA={};
+  b.rows.forEach(function(r){var x=sides(r,s.opts.swap),h=norm(x.have),a=norm(x.ask);
+    if(h){if(seenH[h])dupH[h]=1;seenH[h]=1}if(a){if(seenA[a])dupA[a]=1;seenA[a]=1}});
+  if(b.n<2)p.push('Add at least 2 complete cards (a clue and an answer on each) to make a loop.');
+  var nd=Object.keys(dupH).length;if(nd)p.push(nd+' answer'+(nd>1?'s appear':' appears')+' on more than one card. Two students would both think it is their turn. They are marked below.');
+  var nc=Object.keys(dupA).length;if(nc)p.push(nc+' clue'+(nc>1?'s are':' is')+' repeated, which makes the question ambiguous. Marked below.');
+  var inc=s.rows.length-b.rows.length;
+  if(inc>0)p.push(inc+' unfinished row'+(inc>1?'s are':' is')+' left out of the loop until you fill in both sides.');
+  return {list:p,dupH:dupH,dupA:dupA,b:b,block:b.n<2}}
+function dealText(s,b){var st=+s.opts.students||0;if(!st||b.n<2)return '';var n=b.n;
+  if(st>n)return 'There are more students ('+st+') than cards ('+n+'). Add '+(st-n)+' more card'+(st-n>1?'s':'')+', or let '+(st-n)+' student'+(st-n>1?'s':'')+' be judges or timekeepers.';
+  if(st===n)return 'Perfect: one card each for '+st+' students.';
+  var k=Math.floor(n/st),e=n%st;return n+' cards for '+st+' students: '+(e?e+' student'+(e>1?'s get':' gets')+' '+(k+1)+' cards, the rest get '+k+'.':'everyone gets '+k+' cards.')+' Deal cards that are far apart in the loop to the same student so they don’t go back-to-back.'}
+
+/* ---------- build tab ---------- */
+var tab='build';
+function S(){return cur()}
+function renderAll(){renderPicker();renderOpts();renderRows();renderStatus();if(tab==='cards')renderCards();if(tab==='play')renderPlay(true)}
+function renderPicker(){var h='';db.sets.forEach(function(s){h+='<option value="'+s.id+'"'+(s.id===db.current?' selected':'')+'>'+esc(s.title||'(untitled)')+'</option>'});$('setPick').innerHTML=h}
+function renderOpts(){var o=S().opts;$('oTitle').value=S().title;$('oHave').value=o.have;$('oWho').value=o.who;$('oQ').checked=o.q;$('oSwap').checked=o.swap;$('oLoops').value=o.loops;$('oStud').value=o.students||'';
+  $('pPer').value=o.per;$('pSize').value=o.size;$('pNums').checked=o.nums;$('pKey').checked=o.key;$('hideAns').checked=o.hide;$('pBacks').checked=o.backs;$('pDeal').checked=o.deal;$('pBlanks').value=o.blanks;$('rosterTa').value=S().roster||'';$('pRule').value=o.rule;$('revRound').checked=o.swap;$('pBig').checked=o.big;$('pDark').checked=o.dark;
+  var h='';ACC.forEach(function(c,i){h+='<button type="button" style="background:'+c+'" aria-label="Color '+(i+1)+'" aria-pressed="'+(o.accent===i)+'" data-acc="'+i+'"></button>'});$('accRow').className='sw';$('accRow').innerHTML=h;$('accRow').style.display='inline-flex'}
+function renderStatus(){var s=S(),p=problems(s),el=$('status');
+  if(!p.list.length){el.className='status';el.textContent='Ready: '+p.b.n+' cards in '+(p.b.L>1?p.b.L+' loops':'1 loop')+'. No problems found.'}
+  else{el.className='status bad';el.innerHTML=(p.block?'Almost there':'Check these')+'<ul>'+p.list.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'}
+  $('dealNote').textContent=dealText(s,p.b);
+  var b=p.b,ids={};b.loops.forEach(function(l){l.forEach(function(c){ids[c.rowId]=c})});
+  [].forEach.call($('rowsB').children,function(tr,i){var r=s.rows[i];if(!r)return;var x=sides(r,s.opts.swap),w=[];
+    var inLoop=!!ids[r.id];tr.className=(inLoop?'':'incomplete')+(ids[r.id]&&ids[r.id].start?' start':'');
+    if(p.dupH[norm(x.have)]&&norm(x.have))w.push('Same answer as another card');
+    if(p.dupA[norm(x.ask)]&&norm(x.ask))w.push('Same clue as another card');
+    if(!inLoop)w.push('Not in the loop yet: needs both sides');
+    tr.querySelector('.wl').innerHTML=(r.hard>0?'<span class="warnline">🚩 flagged '+r.hard+'×</span> ':'')+w.map(function(t){return '<span class="warnline">'+esc(t)+'</span>'}).join(' ');
+    tr.querySelector('.n').textContent=ids[r.id]?ids[r.id].label:'–'})}
+function imgCell(r,side){var v=r[side];return '<div class="imgbtn">'+(v?'<img alt="" src="'+v+'"><button class="btn text sm" data-act="imgdel" data-side="'+side+'">remove picture</button>':'<button class="btn text sm" data-act="img" data-side="'+side+'">+ picture</button>')+'</div>'}
+function renderRows(){var s=S(),h='';
+  s.rows.forEach(function(r,i){h+='<tr data-id="'+r.id+'"><td class="n"></td>'+
+   '<td><textarea data-f="clue" aria-label="Clue, row '+(i+1)+'" rows="1">'+esc(r.clue)+'</textarea>'+imgCell(r,'ci')+'<div class="wl"></div></td>'+
+   '<td><textarea data-f="answer" aria-label="Answer, row '+(i+1)+'" rows="1">'+esc(r.answer)+'</textarea>'+imgCell(r,'ai')+'</td>'+
+   '<td><div class="acts"><button class="btn sm" data-act="up" aria-label="Move up" title="Move up">↑</button><button class="btn sm" data-act="down" aria-label="Move down" title="Move down">↓</button><button class="btn sm" data-act="ins" title="Insert a blank card below">+ below</button><button class="btn sm" data-act="start" title="Make this the starting card (the loop stays the same)">Start here</button><button class="btn sm danger" data-act="del" aria-label="Delete row" title="Delete">✕</button></div></td></tr>'});
+  $('rowsB').innerHTML=h;renderStatus()}
+function rowOf(el){var tr=el.closest('tr');if(!tr)return -1;var id=tr.getAttribute('data-id');for(var i=0;i<S().rows.length;i++)if(S().rows[i].id===id)return i;return -1}
+$('rowsB').addEventListener('input',function(e){var t=e.target;if(!t.matches('textarea'))return;var i=rowOf(t);if(i<0)return;S().rows[i][t.getAttribute('data-f')]=t.value;t.style.height='auto';t.style.height=Math.max(40,t.scrollHeight)+'px';renderStatus();commitSoon()});
+$('rowsB').addEventListener('keydown',function(e){var t=e.target;if(!t.matches('textarea'))return;
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var tr=t.closest('tr'),f=t.getAttribute('data-f');
+    if(f==='clue'){tr.querySelector('[data-f=answer]').focus()}else{var nx=tr.nextElementSibling;if(!nx){addRow();nx=$('rowsB').lastElementChild}nx.querySelector('[data-f=clue]').focus()}}});
+$('rowsB').addEventListener('click',function(e){var b=e.target.closest('button[data-act]');if(!b)return;var i=rowOf(b),s=S(),a=b.getAttribute('data-act');if(i<0)return;
+  if(a==='up'&&i>0){s.rows.splice(i-1,0,s.rows.splice(i,1)[0])}
+  else if(a==='down'&&i<s.rows.length-1){s.rows.splice(i+1,0,s.rows.splice(i,1)[0])}
+  else if(a==='ins'){s.rows.splice(i+1,0,newRow())}
+  else if(a==='del'){s.rows.splice(i,1);if(!s.rows.length)s.rows.push(newRow());toast('Deleted. Use Undo to bring it back.')}
+  else if(a==='start'){var bd=build(s),pos=bd.rows.findIndex(function(r){return r.id===s.rows[i].id});if(pos<0){toast('Fill in both sides first.');return}
+    var ids=bd.rows.map(function(r){return r.id}),inL={};ids.forEach(function(x){inL[x]=1});
+    /* rotate only within the loop that holds this row */
+    var Lp=bd.loops.find(function(lp){return lp.some(function(c){return c.rowId===s.rows[i].id})}),lid=Lp.map(function(c){return c.rowId}),k=lid.indexOf(s.rows[i].id);
+    var order=lid.slice(k).concat(lid.slice(0,k)),map={};s.rows.forEach(function(r){map[r.id]=r});
+    var slots=[];s.rows.forEach(function(r,j){if(lid.indexOf(r.id)>=0)slots.push(j)});
+    var copy=s.rows.slice();order.forEach(function(id,j){copy[slots[j]]=map[id]});s.rows=copy}
+  else if(a==='img'){pickImage(function(d){s.rows[i][b.getAttribute('data-side')]=d;commit();renderRows()});return}
+  else if(a==='imgdel'){s.rows[i][b.getAttribute('data-side')]='';}
+  else return;
+  commit();renderRows();var focusI=a==='ins'?i+1:null;if(focusI!=null){$('rowsB').children[focusI].querySelector('textarea').focus()}});
+function addRow(){S().rows.push(newRow());commit();renderRows()}
+$('addRow').onclick=function(){addRow();var t=$('rowsB').lastElementChild.querySelector('textarea');t.focus();t.scrollIntoView({block:'center'})};
+function pickImage(cb){var f=document.createElement('input');f.type='file';f.accept='.png,.jpg,.jpeg,.gif,.webp';f.onchange=function(){var file=f.files[0];if(!file)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var m=360,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.78))};im.onerror=function(){toast('That picture could not be read.')};im.src=rd.result};rd.readAsDataURL(file)};f.click()}
+/* settings fields */
+function bindOpt(id,fn){$(id).addEventListener('input',function(){fn($(id));renderStatus();commitSoon()});$(id).addEventListener('change',function(){fn($(id));renderAll();commit()})}
+bindOpt('oTitle',function(e){S().title=e.value;renderPicker()});
+bindOpt('oHave',function(e){S().opts.have=e.value});bindOpt('oWho',function(e){S().opts.who=e.value});
+bindOpt('oQ',function(e){S().opts.q=e.checked});bindOpt('oSwap',function(e){S().opts.swap=e.checked});
+bindOpt('oLoops',function(e){S().opts.loops=Math.max(1,Math.min(12,parseInt(e.value)||1))});
+bindOpt('oStud',function(e){S().opts.students=Math.max(0,parseInt(e.value)||0)});
+$('oTitle').addEventListener('change',renderPicker);
+/* list tools */
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+$('shuffleBtn').onclick=function(){var s=S(),idx=[],rs=[];s.rows.forEach(function(r,i){if(complete(r,s.opts.swap)){idx.push(i);rs.push(r)}});shuffle(rs);idx.forEach(function(i,k){s.rows[i]=rs[k]});commit();renderRows();toast('Shuffled. Press again for a new order, or Undo.')};
+$('revBtn').onclick=function(){S().rows.reverse();commit();renderRows()};
+function confirmBox(title,body,yes,fn){$('cfTitle').textContent=title;$('cfBody').textContent=body;$('cfGo').textContent=yes;$('cfGo').onclick=function(){$('dlgConfirm').close();fn()};$('dlgConfirm').showModal()}
+$('clearBtn').onclick=function(){confirmBox('Clear all cards?','This empties the card list for this set. You can press Undo afterward to bring them back.','Clear all',function(){S().rows=[newRow(),newRow()];commit();renderRows()})};
+document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
+/* paste */
+function parsePaste(t){var out=[];t.split(/\r?\n/).forEach(function(line){if(!line.trim())return;var parts;
+  if(line.indexOf('\t')>=0)parts=line.split('\t');else if(/\s[-–—]\s/.test(line))parts=line.split(/\s[-–—]\s(.+)/);else if(line.indexOf(';')>=0)parts=line.split(/;(.+)/);else if(line.indexOf(',')>=0)parts=line.split(/,(.+)/);else parts=[line,''];
+  out.push([(parts[0]||'').trim().replace(/^"|"$/g,''),(parts[1]||'').trim().replace(/^"|"$/g,'')])});return out}
+$('pasteBtn').onclick=function(){$('pasteTa').value='';$('pasteInfo').textContent='';$('dlgPaste').showModal();$('pasteTa').focus()};
+$('pasteTa').oninput=function(){var n=parsePaste($('pasteTa').value),bad=n.filter(function(p){return !p[1]}).length;$('pasteInfo').textContent=n.length?n.length+' cards found'+(bad?' ('+bad+' with no answer yet; you can fill those in after).':'.'):''};
+$('pasteGo').onclick=function(){var n=parsePaste($('pasteTa').value);if(!n.length){$('dlgPaste').close();return}var s=S();
+  var rows=n.map(function(p){return newRow(p[0],p[1])});
+  if($('pmRep').checked)s.rows=rows;else{s.rows=s.rows.filter(function(r){return r.clue||r.answer||r.ci||r.ai}).concat(rows)}
+  commit();renderRows();$('dlgPaste').close();toast(rows.length+' cards added.')};
+/* sets */
+$('setPick').onchange=function(){commit();db.current=this.value;save();resetHist();renderAll()};
+$('newSet').onclick=function(){commit();var s=newSet();db.sets.push(s);db.current=s.id;save();resetHist();renderAll();$('oTitle').focus();$('oTitle').select()};
+function closeMore(){document.querySelector('details.more').open=false}
+$('mDup').onclick=function(){closeMore();commit();var c=JSON.parse(JSON.stringify(S()));c.id=uid();c.title=c.title+' (copy)';c.best=null;db.sets.push(c);db.current=c.id;save();resetHist();renderAll();toast('Copy made.')};
+$('mRename').onclick=function(){closeMore();$('oTitle').focus();$('oTitle').select()};
+$('mDel').onclick=function(){closeMore();confirmBox('Delete “'+S().title+'”?','This removes the whole set from this computer. If you want a backup first, use More → Save set to a file.','Delete set',function(){var i=db.sets.indexOf(S());db.sets.splice(i,1);if(!db.sets.length)db.sets.push(newSet());db.current=db.sets[Math.max(0,i-1)].id;save();resetHist();renderAll()})};
+function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function fname(t){return (t||'set').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,50)||'set'}
+$('mExpJson').onclick=function(){closeMore();commit();download(fname(S().title)+'.ihwh',JSON.stringify({ihwh:1,sets:[S()]}))};
+$('mExpAll').onclick=function(){closeMore();commit();download('all-my-sets.ihwh',JSON.stringify({ihwh:1,sets:db.sets}))};
+$('mCsv').onclick=function(){closeMore();var q=function(t){return '"'+String(t||'').replace(/"/g,'""')+'"'};download(fname(S().title)+'.csv','Clue,Answer\n'+S().rows.filter(function(r){return r.clue||r.answer}).map(function(r){return q(r.clue)+','+q(r.answer)}).join('\n'),'text/csv')};
+$('mImp').onclick=function(){closeMore();$('fileIn').click()};
+$('fileIn').onchange=function(){var f=this.files[0];this.value='';if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o.sets)throw 0;commit();o.sets.forEach(function(s){s.id=uid();s.opts=Object.assign(newOpts(),s.opts||{});s.rows=(s.rows||[]).map(function(r){return Object.assign(newRow(),r,{id:uid()})});db.sets.push(s);db.current=s.id});save();resetHist();renderAll();toast(o.sets.length+' set'+(o.sets.length>1?'s':'')+' opened.')}catch(e){toast('That file is not an I Have, Who Has set.')}};rd.readAsText(f)};
+$('undoBtn').onclick=doUndo;$('redoBtn').onclick=doRedo;
+
+/* ---------- cards & print ---------- */
+function tier(t){var n=(t||'').length;return n<=14?'t1':n<=30?'t2':n<=56?'t3':n<=100?'t4':'t5'}
+function whoText(s,c){var t=(c.who||'').trim();return t&&s.opts.q&&!/[?!.]$/.test(t)?t+'?':t}
+function half(cls,lab,txt,img){return '<div class="half '+cls+'"><div class="lab">'+esc(lab)+'</div>'+(img?'<img alt="" src="'+img+'">':'')+(txt?'<div class="txt '+tier(txt)+'">'+esc(txt)+'</div>':'')+'</div>'}
+function cardHTML(s,c){return '<div class="card" style="--cc:'+c.col+'"><div class="bar"><span>'+(c.shape?c.shape+' ':'')+(s.opts.nums?esc(c.label):'')+'</span>'+(c.start?'<span class="badge go">START</span>':'')+'</div>'+
+  half('have',s.opts.have||'I have',c.have,c.haveI)+half('who',s.opts.who||'Who has',whoText(s,c),c.whoI)+'</div>'}
+function renderCards(){var s=S(),p=problems(s),o=s.opts,b=p.b,all=[];
+  $('cardsStatus').innerHTML=p.block?'<div class="status bad">Add at least 2 complete cards on the Build tab first.</div>':(p.list.length?'<div class="status bad">Heads up: '+esc(p.list.filter(function(t){return !/unfinished/.test(t)})[0]||p.list[0])+' (see the Build tab)</div>':'');
+  if(p.block){$('sheets').innerHTML='';return}
+  b.loops.forEach(function(l){l.forEach(function(c){all.push(c)})});
+  var per=+o.per,h='';
+  var cls='sheet l'+per+' '+o.size;
+  for(var i=0;i<all.length;i+=per){var ch=all.slice(i,i+per);h+='<div class="'+cls+'">'+ch.map(function(c){return cardHTML(s,c)}).join('')+'</div>';
+    if(o.backs){var bk=ch.map(function(c){return '<div class="card back" style="--cc:'+c.col+'"><div class="bk"><div class="bs">'+(c.shape||'🔁')+'</div>'+esc(s.title)+(b.L>1?'<br>Loop '+String.fromCharCode(65+c.loop):'')+'</div></div>'});
+      while(bk.length<per)bk.push('<div class="card back empty" style="border-color:transparent"></div>');
+      if(per>2){for(var q=0;q<bk.length;q+=2){var t=bk[q];bk[q]=bk[q+1];bk[q+1]=t}}
+      h+='<div class="'+cls+'">'+bk.join('')+'</div>'}}
+  for(var k=0;k<(+o.blanks||0);k++){var bl='';for(var z=0;z<per;z++)bl+='<div class="card" style="--cc:'+(ACC[o.accent]||ACC[0])+'"><div class="bar"><span></span></div>'+half('have',o.have||'I have','','')+half('who',o.who||'Who has','','')+'</div>';h+='<div class="'+cls+'">'+bl+'</div>'}
+  if(o.key){h+='<div class="keysheet"><h2>'+esc(s.title)+' — teacher key</h2><div>'+b.n+' cards, '+(b.L>1?b.L+' loops':'1 loop')+'. The card marked START begins each loop; each loop ends when the question points back to the START card’s answer.</div>';
+    var dt=dealText(s,b);if(dt)h+='<p><b>Dealing:</b> '+esc(dt)+'</p>';
+    b.loops.forEach(function(l,li){h+=(b.L>1?'<h3 style="margin:10pt 0 0">Loop '+String.fromCharCode(65+li)+' ('+l.length+' cards)</h3>':'')+'<table><tr><th>Card</th><th>'+esc(o.have||'I have')+'</th><th>'+esc(o.who||'Who has')+'</th><th>Answered by</th></tr>'+
+      l.map(function(c,i){var nx=l[(i+1)%l.length];return '<tr><td>'+esc(c.label)+(c.start?' (START)':'')+'</td><td>'+esc(c.have||'[picture]')+'</td><td>'+esc(whoText(s,c)||'[picture]')+'</td><td>'+esc(nx.label)+'</td></tr>'}).join('')+'</table>'});
+    h+='</div>'}
+  if(o.deal){var dp=dealPlan(s,b);if(dp){h+='<div class="keysheet deal"><h2>'+esc(s.title)+' — dealing sheet</h2><div>Cards are dealt so each student’s cards are as far apart in the loop as possible. Cut, then hand out.</div><table><tr><th>Student</th><th>Cards</th></tr>'+dp.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+(r.cards.length?esc(r.cards.join(',  ')):'<i>no card (judge or timekeeper)</i>')+'</td></tr>'}).join('')+'</table></div>'}else h+='<div class="keysheet"><h2>Dealing sheet</h2><p>Add your roster below, or a student count on the Build tab.</p></div>'}
+  $('sheets').innerHTML=h}
+function dealPlan(s,b){var names=(s.roster||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),m=names.length||(+s.opts.students||0);if(!m)return null;
+  if(!names.length)for(var i=1;i<=m;i++)names.push('Student '+i);
+  var L=b.L,per=Math.floor(m/L),extra=m%L,pos=0,out=[];
+  b.loops.forEach(function(loop,l){var k=per+(l<extra?1:0),grp=names.slice(pos,pos+k);pos+=k;if(!grp.length)return;var rows=grp.map(function(n){return {name:n,cards:[]}});
+    loop.forEach(function(c,i){rows[i%rows.length].cards.push(c.label)});out=out.concat(rows)});return out}
+$('pBacks').onchange=function(){S().opts.backs=this.checked;commit();renderCards()};
+$('pDeal').onchange=function(){S().opts.deal=this.checked;commit();renderCards()};
+$('pBlanks').onchange=function(){S().opts.blanks=+this.value;commit();renderCards()};
+$('rosterTa').oninput=function(){S().roster=this.value;commitSoon()};$('rosterTa').onchange=function(){commit();renderCards()};
+$('mixRoster').onclick=function(){var n=S().roster.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);if(!n.length){toast('Add names first.');return}S().roster=shuffle(n).join('\n');$('rosterTa').value=S().roster;commit();renderCards()};
+$('pPer').onchange=function(){S().opts.per=+this.value;commit();renderCards()};
+$('pSize').onchange=function(){S().opts.size=this.value;commit();renderCards()};
+$('pNums').onchange=function(){S().opts.nums=this.checked;commit();renderCards()};
+$('pKey').onchange=function(){S().opts.key=this.checked;commit();renderCards()};
+$('accRow').addEventListener('click',function(e){var b=e.target.closest('[data-acc]');if(!b)return;S().opts.accent=+b.getAttribute('data-acc');commit();renderOpts();renderCards()});
+$('printBtn').onclick=function(){renderCards();window.print()};
+
+/* ---------- play ---------- */
+var P={tough:{},loop:0,step:0,t0:0,tv:0,done:false,jumped:false,revealed:false,absent:{},timer:null};
+function elapsed(){return P.t0?((P.done?P.tv:Date.now())-P.t0):0}
+function fmt(ms){var t=Math.floor(ms/1000);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2)}
+function resetPlay(){P.tough={};P.step=0;P.t0=0;P.done=false;P.jumped=false;P.revealed=false;P.absent={}}
+function renderPlay(full){var s=S(),b=build(s),st=$('stage');
+  if(b.n<2){st.innerHTML='<div class="endbox"><h2>Not ready yet</h2><p>Add at least 2 complete cards on the Build tab.</p></div>';return}
+  if(full){var h='';b.loops.forEach(function(l,i){h+='<option value="'+i+'">'+(b.L>1?'Loop '+String.fromCharCode(65+i)+' ('+l.length+' cards)':'Whole class ('+l.length+' cards)')+'</option>'});$('playLoop').innerHTML=h;if(P.loop>=b.L){P.loop=0}$('playLoop').value=P.loop;$('loopPickWrap').style.display=b.L>1?'':'none'}
+  var cards=b.loops[P.loop],n=cards.length,c=cards[P.step%n],end=P.step>=n,start=P.step===0,hide=s.opts.hide&&!P.revealed&&!end&&!start;
+  st.style.setProperty('--cc',c.col);st.className=(s.opts.dark?'dark ':'')+(s.opts.big?'big':'');var ruleB=s.opts.rule?'<div class="banner" style="background:#fff3c4;color:#4a3500">Round rule: '+esc(s.opts.rule)+'</div>':'';
+  var top='<div class="playtop"><span>'+(end?'The end':start?'START: '+esc(c.label):'Card '+esc(c.label)+' of '+n)+'</span><span id="clock">'+(P.t0?'⏱ '+fmt(elapsed()):'')+(s.best?' &nbsp; Best: '+fmt(s.best):'')+'</span></div>';
+  var body;
+  if(end){var newBest=!P.jumped&&(!s.best||P.tv-P.t0<s.best);if(P.done&&newBest&&!P.recorded){s.best=P.tv-P.t0;P.recorded=true;save()}
+    body='<div class="pblock have"><div class="lab">'+esc(s.opts.have||'I have')+'</div>'+(c.haveI?'<img alt="" src="'+c.haveI+'">':'')+'<div class="txt '+tier(c.have)+'">'+esc(c.have)+'</div></div><div class="endbox pblock who"><h2>🎉 The loop is closed!</h2><div>'+(P.t0?'Time: <b>'+fmt(P.tv-P.t0)+'</b>'+(P.jumped?' (you jumped around, so this one does not count for best time)':(P.recorded?' — new best!':'')):'')+(Object.keys(P.tough).filter(function(k){return P.tough[k]}).length>=2?'<div style="margin-top:10px"><button class="btn" id="pTough">Make a set from the '+Object.keys(P.tough).filter(function(k){return P.tough[k]}).length+' flagged cards</button></div>':'')+'</div></div>'}
+  else{var ab=P.absent[c.rowId];
+    body=(ab?'<div class="banner">No one holds this card today. Read it aloud and answer it yourself.</div>':'')+'<div class="pbig">'+
+    '<div class="pblock have"><div class="lab">'+esc(s.opts.have||'I have')+'</div>'+(hide?'<button class="btn" id="revealBtn">Reveal</button>':(c.haveI?'<img alt="" src="'+c.haveI+'">':'')+'<div class="txt '+tier(c.have)+'">'+esc(c.have)+'</div>')+(start?'<div class="muted">The starter reads only the question below. This answer is for the very end.</div>':'')+'</div>'+
+    '<div class="pblock who"><div class="lab">'+esc(s.opts.who||'Who has')+'</div>'+(c.whoI?'<img alt="" src="'+c.whoI+'">':'')+'<div class="txt '+tier(whoText(s,c))+'">'+esc(whoText(s,c))+'</div></div></div>'}
+  var opts=cards.map(function(x,i){return '<option value="'+i+'"'+(i===P.step%n&&!end?' selected':'')+'>Card '+esc(x.label)+(x.start?' (start)':'')+'</option>'}).join('');
+  var ctr='<div class="ctrls noprint"><button class="btn" id="pBack"'+(P.step===0?' disabled':'')+'>← Back</button>'+
+    (end?'<button class="btn primary" id="pRestart">Play again</button>':'<button class="btn primary" id="pNext">'+(start?'Start!':(P.step===n-1?'Last question →':'Next →'))+'</button>')+
+    '<button class="btn" id="pRestart2">Restart</button><label class="hint">Jump to <select id="pJump" style="width:auto">'+opts+'</select></label>'+
+    (end?'':'<button class="btn text" id="pFlag">'+(P.tough[c.rowId]?'🚩 Flagged (click to undo)':'🚩 Slow or missed')+'</button>')+(end?'':'<button class="btn text" id="pAbs">'+(P.absent[c.rowId]?'This card IS here today':'No one has this card today')+'</button>')+'</div>';
+  st.innerHTML=top+ruleB+body+ctr;
+  clearInterval(P.timer);if(P.t0&&!P.done)P.timer=setInterval(function(){var k=$('clock');if(k)k.textContent='⏱ '+fmt(elapsed())+(S().best?'   Best: '+fmt(S().best):'')},500);
+  var f=function(id,fn){var e=$(id);if(e)e.onclick=fn};
+  f('pNext',next);f('pBack',back);f('pRestart',restart);f('pRestart2',restart);f('revealBtn',function(){P.revealed=true;renderPlay()});
+  f('pFlag',function(){var r=S().rows.find(function(x){return x.id===c.rowId});if(!r)return;P.tough[c.rowId]=!P.tough[c.rowId];r.hard=Math.max(0,(r.hard||0)+(P.tough[c.rowId]?1:-1));save();renderPlay()});
+  f('pTough',function(){toughSet(Object.keys(P.tough).filter(function(k){return P.tough[k]}))});
+  f('pAbs',function(){P.absent[c.rowId]=!P.absent[c.rowId];renderPlay()});
+  if($('pJump'))$('pJump').onchange=function(){P.step=+this.value;P.jumped=true;P.done=false;P.revealed=false;P.recorded=false;renderPlay()}}
+function next(){var n=build(S()).loops[P.loop].length;if(P.step>=n)return;if(P.step===0&&!P.t0)P.t0=Date.now();P.step++;P.revealed=false;if(P.step>=n){P.done=true;P.tv=Date.now();P.recorded=false}renderPlay()}
+function back(){if(P.step>0){P.step--;P.done=false;P.revealed=false;renderPlay()}}
+function restart(){resetPlay();P.recorded=false;renderPlay()}
+$('playLoop').onchange=function(){P.loop=+this.value;resetPlay();renderPlay()};
+function toughSet(ids){var s=S(),rows=s.rows.filter(function(r){return ids.indexOf(r.id)>=0});if(rows.length<2){toast('Flag at least 2 cards first (🚩 during play).');return}
+  commit();var c=JSON.parse(JSON.stringify(s));c.id=uid();c.title=s.title+' (tough cards)';c.best=null;c.roster='';c.rows=rows.map(function(r){var x=JSON.parse(JSON.stringify(r));x.id=uid();x.hard=0;return x});
+  db.sets.push(c);db.current=c.id;save();resetHist();show('build');renderAll();toast('New set made with '+rows.length+' cards.')}
+$('toughBtn').onclick=function(){toughSet(S().rows.filter(function(r){return r.hard>0}).map(function(r){return r.id}))};
+$('clrFlags').onclick=function(){S().rows.forEach(function(r){r.hard=0});commit();renderRows()};
+$('pRule').onchange=function(){S().opts.rule=this.value;commit();renderPlay()};
+$('revRound').onchange=function(){S().opts.swap=this.checked;commit();resetPlay();renderOpts();renderRows();renderPlay(true)};
+$('pBig').onchange=function(){S().opts.big=this.checked;commit();renderPlay()};
+$('pDark').onchange=function(){S().opts.dark=this.checked;commit();renderPlay()};
+$('hideAns').onchange=function(){S().opts.hide=this.checked;commit();P.revealed=false;renderPlay()};
+$('fsBtn').onclick=function(){var e=$('stage');if(document.fullscreenElement)document.exitFullscreen();else if(e.requestFullscreen)e.requestFullscreen()};
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();doUndo();return}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.shiftKey&&e.key==='z'))&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();doRedo();return}
+  if(tab!=='play'||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();back()}});
+
+/* ---------- share link ---------- */
+function b64e(u8){var b='';u8.forEach(function(x){b+=String.fromCharCode(x)});return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function pipe(u8,Ctor){var st=new Blob([u8]).stream().pipeThrough(new Ctor('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function makeShare(){var s=S(),o={v:1,t:s.title,o:s.opts,r:s.rows.filter(function(r){return r.clue||r.answer}).map(function(r){return [r.clue,r.answer]})},u8=new TextEncoder().encode(JSON.stringify(o)),tag='p';
+  if(window.CompressionStream){try{u8=await pipe(u8,CompressionStream);tag='z'}catch(e){}}
+  return location.href.split('#')[0]+'#s='+tag+b64e(u8)}
+async function readShare(h){var tag=h.charAt(0),u8=b64d(h.slice(1));if(tag==='z')u8=await pipe(u8,DecompressionStream);return JSON.parse(new TextDecoder().decode(u8))}
+$('mShare').onclick=async function(){closeMore();try{var u=await makeShare();try{await navigator.clipboard.writeText(u);toast('Link copied. Pictures and your roster are not included.')}catch(e){prompt('Copy this link:',u)}}catch(e){toast('Could not make a link.')}};
+async function takeShare(){var m=/^#s=(.+)$/.exec(location.hash);if(!m)return;try{var o=await readShare(m[1]);var s=newSet((o.t||'Shared set')+' (shared)',o.r);s.opts=Object.assign(newOpts(),o.o||{});db.sets.push(s);db.current=s.id;save();history.replaceState(null,'',location.href.split('#')[0]);resetHist();renderAll();toast('Opened a shared set. It is now in My sets.')}catch(e){toast('That share link could not be read.')}}
+/* ---------- tabs ---------- */
+function show(t){commit();tab=t;['build','cards','play'].forEach(function(k){$('tab-'+k).hidden=k!==t;$('t-'+(k==='cards'?'cards':k)).setAttribute('aria-selected',k===t)});
+  if(t==='cards')renderCards();if(t==='play'){resetPlay();renderPlay(true)}else{clearInterval(P.timer)}}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-tab'))}});
+document.addEventListener('click',function(e){var d=document.querySelector('details.more');if(d&&d.open&&!d.contains(e.target))d.open=false});
+
+load();resetHist();renderAll();takeShare();
+window.__ihwh={makeShare:makeShare,readShare:readShare,build:build,problems:problems,db:function(){return db}};
+})();
+</script>
+</body></html>
