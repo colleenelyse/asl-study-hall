@@ -25,6 +25,9 @@ button.go{background:var(--blue);border-color:var(--blue);color:#fff}
 .hit{background:#8FD694;border-color:#2E7D32}
 .near{background:#FFD86B;border-color:#A77B00;border-style:dashed}
 .miss{background:#C9CBD6;border-color:#8A8DA0}
+.t.dot{font-size:calc(var(--tile)*.8);font-weight:900}
+.t.fill{cursor:pointer}
+.t.sel{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue)}
 .keys{display:flex;justify-content:center;gap:4px;margin:4px 0}
 .keys button{flex:1;max-width:62px;min-width:0;height:52px;padding:0;font-size:min(5.2vw,26px);overflow:hidden;position:relative}
 .keys button i{position:absolute;right:2px;top:1px;font:800 11px/1 system-ui;font-style:normal}
@@ -71,7 +74,7 @@ dialog input,dialog select{padding:8px 10px;border:1.5px solid var(--line);borde
 <script>
 const $ = id => document.getElementById(id);
 const MARK = { hit: ['✓', 'right letter, right spot'], near: ['↔', 'in the word, wrong spot'], miss: ['✕', 'not in the word'] };
-let answer, guesses, typed, over, known, teams = 0, turn = 0, scores = [], bag = [], timer;
+let sel = null, answer, guesses, typed, over, known, teams = 0, turn = 0, scores = [], bag = [], timer;
 
 function score(guess, word) {
   const out = Array(5).fill('miss'), left = {};
@@ -86,13 +89,18 @@ function random() {
 }
 function start(word) {
   answer = (word || random()).toUpperCase();
-  guesses = []; typed = ''; over = false; known = {};
+  guesses = []; typed = ''; sel = null; over = false; known = {};
   turn = teams ? turn % teams : 0;
   $('msg').textContent = teams ? 'Team ' + (turn + 1) + ': fingerspell your guess.' : 'Guess the word. You have 6 tries.';
   $('after').hidden = true; $('bet').checked = false;
   draw();
 }
 function tile(letter, mark) {
+  if (letter === '.') {
+    const d = document.createElement('div');
+    d.className = 't dot'; d.textContent = '•'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'unknown letter');
+    return d;
+  }
   const d = document.createElement('div');
   d.className = 't ' + (mark || '');
   d.setAttribute('role', 'img');
@@ -105,14 +113,25 @@ function draw() {
   $('board').replaceChildren(...[0, 1, 2, 3, 4, 5].map(r => {
     const row = document.createElement('div'); row.className = 'guess';
     const g = guesses[r], w = g || (r === guesses.length ? typed : ''), marks = g && score(g, answer);
-    for (let i = 0; i < 5; i++) row.append(tile(w[i] || '', marks && marks[i]));
+    for (let i = 0; i < 5; i++) {
+      const t = tile(w[i] || '', marks && marks[i]);
+      /* in the row being typed, tap a filled box to change just that one */
+      if (!over && r === guesses.length && i < typed.length) {
+        t.classList.add('fill'); if (i === sel) t.classList.add('sel');
+        t.setAttribute('role', 'button'); t.tabIndex = 0; t.id = 'box' + i;
+        t.onclick = () => { sel = sel === i ? null : i; draw(); };
+        t.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); t.onclick(); $('box' + i).focus(); } };
+      }
+      row.append(t);
+    }
     return row;
   }));
-  $('keys').replaceChildren(...['QWERTYUIOP', 'ASDFGHJKL', '+ZXCVBNM-'].map(line => {
+  $('keys').replaceChildren(...['QWERTYUIOP', 'ASDFGHJKL', '+ZXCVBNM.-'].map(line => {
     const row = document.createElement('div'); row.className = 'keys';
     for (const k of line) {
       const b = document.createElement('button'); b.type = 'button';
       if (k === '+' || k === '-') { b.className = 'wide'; b.textContent = k === '+' ? 'Enter' : '⌫'; b.setAttribute('aria-label', k === '+' ? 'Enter' : 'Delete'); }
+      else if (k === '.') { b.textContent = '•'; b.setAttribute('aria-label', 'Dot: a letter you do not know yet'); }
       else {
         b.className = known[k] || ''; b.setAttribute('aria-label', k + (known[k] ? ', ' + MARK[known[k]][1] : ''));
         const s = document.createElement('span'); s.className = 'asl'; s.textContent = k.toLowerCase(); b.append(s);
@@ -132,13 +151,18 @@ function draw() {
 }
 function press(k) {
   if (over) return;
-  if (k === '-') typed = typed.slice(0, -1);
-  else if (k === '+') return enter();
+  if (k === '+') return enter();
+  const put = i => typed = typed.slice(0, i) + k + typed.slice(i + 1);
+  if (k === '-') { typed = typed.slice(0, -1); sel = null; }
+  else if (sel !== null) { put(sel); sel = null; }
   else if (typed.length < 5) typed += k;
+  else if (k !== '.' && typed.includes('.')) put(typed.indexOf('.'));      /* a full row: letters fill the dots, left to right */
   draw();
 }
 function enter() {
   if (typed.length < 5) { $('msg').textContent = 'Spell all 5 letters first.'; return; }
+  if (typed.includes('.')) { $('msg').textContent = 'Replace each dot with a letter first.'; return; }
+  sel = null;
   const marks = score(typed, answer), rank = { miss: 1, near: 2, hit: 3 };
   [...typed].forEach((c, i) => { if (!known[c] || rank[marks[i]] > rank[known[c]]) known[c] = marks[i]; });
   guesses.push(typed);
@@ -181,6 +205,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || $('dlg').open || $('spell').open) return;
   if (e.key === 'Enter') { if (e.target.tagName !== 'BUTTON') press('+'); }
   else if (e.key === 'Backspace') press('-');
+  else if (e.key === '.' || (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT')) { e.preventDefault(); press('.'); }
   else if (/^[a-z]$/i.test(e.key)) press(e.key.toUpperCase());
 });
 start();
