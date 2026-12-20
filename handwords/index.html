@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hand Words</title>
+<link rel="icon" type="image/png" href="../img/logo-512.png">
+<style>
+@font-face{font-family:'ASL';src:url('../fingerspelling/fonts/asl.ttf') format('truetype');font-display:block}
+:root{--ink:#1B1E3C;--paper:#F6F2EA;--line:#E3D9CC;--blue:#2F6BFF;--tile:min(15vw,7.6vh,80px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.35 system-ui,sans-serif;text-align:center}
+main{max-width:760px;margin:0 auto;padding:8px 8px 24px}
+h1{font-size:24px;margin:4px 0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-weight:700}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:4px 0}
+.asl{font-family:'ASL';font-weight:400;line-height:1}
+.guess{display:flex;gap:6px;justify-content:center;margin:5px 0}
+.t{position:relative;width:var(--tile);height:var(--tile);border:2px solid var(--line);border-radius:12px;background:#fff;display:grid;place-items:center;font-size:calc(var(--tile)*.5)}
+.t i{position:absolute;right:3px;top:2px;font:800 15px/1 system-ui;font-style:normal}
+.hit{background:#8FD694;border-color:#2E7D32}
+.near{background:#FFD86B;border-color:#A77B00;border-style:dashed}
+.miss{background:#C9CBD6;border-color:#8A8DA0}
+.keys{display:flex;justify-content:center;gap:4px;margin:4px 0}
+.keys button{flex:1;max-width:62px;min-width:0;height:52px;padding:0;font-size:min(5.2vw,26px);overflow:hidden;position:relative}
+.keys button i{position:absolute;right:2px;top:1px;font:800 11px/1 system-ui;font-style:normal}
+.keys button.wide{max-width:96px;flex:1.6;font-size:16px}
+#msg{font-size:19px;font-weight:800;min-height:26px;margin:4px 0}
+#teams span{padding:5px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700}
+#teams span.now{border-color:var(--blue);background:#E3ECFF}
+#flash{font-size:min(50vw,300px);min-height:1.1em}
+dialog{border:0;border-radius:18px;padding:20px;width:min(440px,94vw);color:var(--ink)}
+dialog input,dialog select{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Hand Words</h1>
+<div class="row">
+  <button id="newBtn">New word</button>
+  <button id="setup">Class setup</button>
+</div>
+<div class="row" id="teams"></div>
+<div id="board" aria-label="Guesses"></div>
+<p id="msg" role="status"></p>
+<div class="row" id="betRow" hidden><label><input type="checkbox" id="bet"> Bet: we solve it on this turn (+5 if right, −2 if wrong)</label></div>
+<div class="row" id="after" hidden><button class="go" id="again">Next word</button><button id="back">Spell it back</button></div>
+<div id="keys"></div>
+</main>
+
+<dialog id="dlg" aria-label="Class setup">
+  <form method="dialog">
+    <p><label>Teams<select id="count"><option value="0">No teams (one player)</option><option>2</option><option>3</option><option>4</option></select></label></p>
+    <p><label>Your own word (5 letters; leave empty for a random one)<input id="own" type="password" maxlength="5" autocomplete="off" pattern="[A-Za-z]{5}"></label></p>
+    <div class="row"><button class="go" value="start">Start</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="spell" aria-label="Spell it back">
+  <p>Look up, watch, then fingerspell it back.</p>
+  <div id="flash" class="asl" aria-hidden="true"></div>
+  <div class="row"><button id="replay">Watch again</button><button id="closeSpell">Close</button></div>
+</dialog>
+
+<script src="words.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const MARK = { hit: ['✓', 'right letter, right spot'], near: ['↔', 'in the word, wrong spot'], miss: ['✕', 'not in the word'] };
+let answer, guesses, typed, over, known, teams = 0, turn = 0, scores = [], bag = [], timer;
+
+function score(guess, word) {
+  const out = Array(5).fill('miss'), left = {};
+  for (let i = 0; i < 5; i++) if (guess[i] === word[i]) out[i] = 'hit'; else left[word[i]] = (left[word[i]] || 0) + 1;
+  for (let i = 0; i < 5; i++) if (out[i] !== 'hit' && left[guess[i]]) { out[i] = 'near'; left[guess[i]]--; }
+  return out;
+}
+/* every word comes up once before any repeats */
+function random() {
+  if (!bag.length) bag = [...WORDS];
+  return bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+}
+function start(word) {
+  answer = (word || random()).toUpperCase();
+  guesses = []; typed = ''; over = false; known = {};
+  turn = teams ? turn % teams : 0;
+  $('msg').textContent = teams ? 'Team ' + (turn + 1) + ': fingerspell your guess.' : 'Guess the word. You have 6 tries.';
+  $('after').hidden = true; $('bet').checked = false;
+  draw();
+}
+function tile(letter, mark) {
+  const d = document.createElement('div');
+  d.className = 't ' + (mark || '');
+  d.setAttribute('role', 'img');
+  d.setAttribute('aria-label', letter ? letter + (mark ? ', ' + MARK[mark][1] : '') : 'empty');
+  const s = document.createElement('span'); s.className = 'asl'; s.textContent = letter.toLowerCase(); d.append(s);
+  if (mark) { const i = document.createElement('i'); i.textContent = MARK[mark][0]; d.append(i); }
+  return d;
+}
+function draw() {
+  $('board').replaceChildren(...[0, 1, 2, 3, 4, 5].map(r => {
+    const row = document.createElement('div'); row.className = 'guess';
+    const g = guesses[r], w = g || (r === guesses.length ? typed : ''), marks = g && score(g, answer);
+    for (let i = 0; i < 5; i++) row.append(tile(w[i] || '', marks && marks[i]));
+    return row;
+  }));
+  $('keys').replaceChildren(...['QWERTYUIOP', 'ASDFGHJKL', '+ZXCVBNM-'].map(line => {
+    const row = document.createElement('div'); row.className = 'keys';
+    for (const k of line) {
+      const b = document.createElement('button'); b.type = 'button';
+      if (k === '+' || k === '-') { b.className = 'wide'; b.textContent = k === '+' ? 'Enter' : '⌫'; b.setAttribute('aria-label', k === '+' ? 'Enter' : 'Delete'); }
+      else {
+        b.className = known[k] || ''; b.setAttribute('aria-label', k + (known[k] ? ', ' + MARK[known[k]][1] : ''));
+        const s = document.createElement('span'); s.className = 'asl'; s.textContent = k.toLowerCase(); b.append(s);
+        if (known[k]) { const i = document.createElement('i'); i.textContent = MARK[known[k]][0]; b.append(i); }
+      }
+      b.onclick = () => { b.blur(); press(k); };
+      row.append(b);
+    }
+    return row;
+  }));
+  $('teams').replaceChildren(...scores.map((n, i) => {
+    const s = document.createElement('span'); s.textContent = 'Team ' + (i + 1) + ': ' + n;
+    if (i === turn && !over) s.className = 'now';
+    return s;
+  }));
+  $('betRow').hidden = !teams || over;
+}
+function press(k) {
+  if (over) return;
+  if (k === '-') typed = typed.slice(0, -1);
+  else if (k === '+') return enter();
+  else if (typed.length < 5) typed += k;
+  draw();
+}
+function enter() {
+  if (typed.length < 5) { $('msg').textContent = 'Spell all 5 letters first.'; return; }
+  const marks = score(typed, answer), rank = { miss: 1, near: 2, hit: 3 };
+  [...typed].forEach((c, i) => { if (!known[c] || rank[marks[i]] > rank[known[c]]) known[c] = marks[i]; });
+  guesses.push(typed);
+  const won = typed === answer, bet = teams && $('bet').checked;
+  typed = ''; $('bet').checked = false;
+  if (teams) scores[turn] = Math.max(0, scores[turn] + (won ? 10 + (bet ? 5 : 0) : bet ? -2 : 0));
+  over = won || guesses.length === 6;
+  if (won) $('msg').textContent = teams ? 'Team ' + (turn + 1) + ' solved it!' : 'You solved it!';
+  else if (over) $('msg').textContent = 'Out of guesses. Press “Spell it back” to see the word.';
+  if (teams) turn = (turn + 1) % teams;
+  if (!over) $('msg').textContent = teams ? 'Team ' + (turn + 1) + ': your turn.' : 6 - guesses.length + ' tries left.';
+  $('after').hidden = !over;
+  draw();
+}
+/* the answer, one handshape at a time, with a blink between so doubled letters show */
+function flash() {
+  clearTimeout(timer);
+  let i = 0, on = true;
+  const step = () => {
+    $('flash').textContent = on && i < 5 ? answer[i].toLowerCase() : '';
+    if (i >= 5) return;
+    timer = setTimeout(step, on ? 800 : 180);
+    if (!on) i++;
+    on = !on;
+  };
+  step();
+}
+$('back').onclick = () => { $('spell').showModal(); flash(); };
+$('replay').onclick = flash;
+$('closeSpell').onclick = () => $('spell').close();
+$('newBtn').onclick = $('again').onclick = e => { e.target.blur(); start(); };
+$('setup').onclick = () => { $('count').value = teams; $('own').value = ''; $('dlg').returnValue = ''; $('dlg').showModal(); };
+$('dlg').onclose = () => {
+  if ($('dlg').returnValue !== 'start') return;
+  const n = +$('count').value;
+  if (n !== teams) { teams = n; scores = Array(n).fill(0); turn = 0; }
+  start($('own').value);
+};
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $('dlg').open || $('spell').open) return;
+  if (e.key === 'Enter') { if (e.target.tagName !== 'BUTTON') press('+'); }
+  else if (e.key === 'Backspace') press('-');
+  else if (/^[a-z]$/i.test(e.key)) press(e.key.toUpperCase());
+});
+start();
+</script>
+</body>
+</html>
