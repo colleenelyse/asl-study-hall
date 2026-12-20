@@ -60,6 +60,12 @@ button,select{min-height:44px}
   <div class="row"><button class="go" id="next"></button><button id="stop">Save and Exit</button></div>
 </section>
 
+<section id="after" class="card" hidden>
+  <div class="small">Your answer is sent. Want to hear it?</div>
+  <p id="afterText" style="font-size:24px"></p>
+  <div class="row"><button type="button" id="hear">Hear it read aloud</button><button class="go" id="afterGo">Continue</button></div>
+</section>
+
 <section id="done" class="card" hidden>
   <p id="doneText"></p>
   <button class="go" id="again">Continue</button>
@@ -100,7 +106,7 @@ async function send(path, body) {
   if (!r.ok) throw new Error(d.error);
 }
 const why = e => e instanceof TypeError || e instanceof SyntaxError ? 'No connection. Try again.' : e.message;
-const show = id => ['start', 'read', 'done'].forEach(x => $(x).hidden = x !== id);
+const show = id => ['start', 'read', 'after', 'done'].forEach(x => $(x).hidden = x !== id);
 
 $('start').onsubmit = async e => {
   e.preventDefault();
@@ -185,9 +191,17 @@ async function submit() {
 }
 $('next').onclick = async () => {
   $('next').disabled = true; $('readErr').textContent = '';
-  try { await submit(); if (only && cur.n === only) finish('Sent. Look up: we will talk about it.', false); else next(); } catch (e) { $('readErr').textContent = why(e); }
+  try { await submit(); const cl = only && cur.n === only; afterSubmit(() => cl ? finish('Sent. Look up: we will talk about it.', false) : next()); } catch (e) { $('readErr').textContent = why(e); }
   $('next').disabled = false;
 };
+/* read-aloud only AFTER the answer is sent, so it cannot hide the "can't pronounce it" data */
+function afterSubmit(go) {
+  speechSynthesis.cancel();
+  $('afterText').textContent = cur.s; $('hear').hidden = !('speechSynthesis' in window);
+  $('afterGo').onclick = () => { speechSynthesis.cancel(); go(); };
+  show('after'); $('afterGo').focus();
+}
+$('hear').onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(cur.s); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); };
 /* stopping keeps whatever is marked on this sentence; an unmarked sentence is not counted as understood */
 $('stop').onclick = async () => {
   try { if (flags.length) await submit(); finish('Saved. You did ' + done.length + ' of ' + list.length + ' sentences. Thank you!', done.length < list.length); }

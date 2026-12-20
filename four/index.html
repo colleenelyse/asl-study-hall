@@ -68,13 +68,14 @@ const $ = id => document.getElementById(id);
 const DEMO = { name: 'Practice round (pictures)', groups: [
   { link: '🐾', tiles: ['🐶', '🐱', '🐰', '🐻'] }, { link: '🌦️', tiles: ['☀️', '🌧️', '❄️', '🌪️'] },
   { link: '🏅', tiles: ['⚽', '🏀', '🏈', '🎾'] }, { link: '🚦', tiles: ['🚗', '🚲', '🚌', '✈️'] }] };
-let puzzles = [DEMO], puzzle, tiles, sel = [], last, found, turn, scores, waiting = false;
+let puzzles = [DEMO], puzzle, tiles, sel = [], last, found, turn, scores, waiting = false, restoring = false;
 
 const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function start() {
+  let k = 0;
   puzzle = puzzles[+$('pick').value] || puzzles[0];
-  tiles = shuffle(puzzle.groups.flatMap((g, i) => g.tiles.map(v => { const b = el('button', 'tile'); b.type = 'button'; b.append(media(v)); const t = { v, g: i, b }; b.onclick = () => choose(t); return t; })));
+  tiles = shuffle(puzzle.groups.flatMap((g, i) => g.tiles.map(v => { const b = el('button', 'tile'); b.type = 'button'; b.append(media(v)); const t = { v, g: i, b, k: k++ }; b.onclick = () => choose(t); return t; })));
   tiles.forEach((t, i) => t.b.setAttribute('aria-label', 'Tile ' + (i + 1)));
   sel = []; found = []; turn = 0; last = null; waiting = false; scores = Array(+$('count').value).fill(0);
   $('msg').textContent = 'Find four that belong together.';
@@ -92,6 +93,31 @@ function draw() {
   $('teams').replaceChildren(...(many ? scores : []).map((n, i) => { const s = el('span', i === turn && !done ? 'now' : ''); s.textContent = 'Team ' + (i + 1) + ': ' + n; return s; }));
   $('betLabel').hidden = !many; $('ruling').hidden = !waiting; $('play').hidden = done || waiting;
   $('check').disabled = sel.length !== 4; $('zoom').disabled = !last;
+  save();
+}
+/* the round in progress is kept on this device, so closing the page does not lose it */
+function save() {
+  if (restoring) return;
+  try {
+    if (!playing()) localStorage.removeItem('four-save');
+    else localStorage.setItem('four-save', JSON.stringify({ name: puzzle.name, order: tiles.map(t => t.k), found, turn, scores, waiting }));
+  } catch (e) {}
+}
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem('four-save')), i = puzzles.findIndex(p => d && p.name === d.name);
+    if (i < 0 || !d.found.length && !d.scores.some(n => n)) return false;
+    restoring = true;
+    $('pick').value = i; $('count').value = d.scores.length; was = [String(i), String(d.scores.length)];
+    start();
+    const by = {}; tiles.forEach(t => by[t.k] = t);
+    d.found.forEach(g => { if (g >= 0 && g < 4) solve(g); });
+    const rest = d.order.map(k => by[k]).filter(t => t && !found.includes(t.g));
+    if (rest.length === tiles.length) { tiles = rest; $('grid').replaceChildren(...tiles.map(t => t.b)); }
+    turn = d.turn % d.scores.length; scores = d.scores; waiting = !!d.waiting;
+    $('msg').textContent = 'Welcome back. Your round was saved.' + (waiting ? ' Team ' + (turn + 1) + ', sign the link.' : '');
+    restoring = false; draw(); return true;
+  } catch (e) { restoring = false; return false; }
 }
 function solve(i) {
   const g = puzzle.groups[i], row = el('div', 'found');
@@ -140,7 +166,7 @@ $('new').onclick = $('pick').onchange = $('count').onchange = () => {
 onbeforeunload = e => { if (playing()) e.preventDefault(); };
 fetch('puzzles.json').then(r => r.json()).then(list => { if (list.length) puzzles = [...list, DEMO]; }).catch(() => {}).finally(() => {
   $('pick').replaceChildren(...puzzles.map((p, i) => new Option(p.name, i)));
-  start();
+  restore() || start();
 });
 </script>
 </body>

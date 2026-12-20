@@ -150,6 +150,24 @@ function draw() {
     return s;
   }));
   $('betRow').hidden = !teams || over;
+  save();
+}
+/* the game in progress is kept on this device, so closing the page does not lose it */
+function save() {
+  try {
+    if (over || (!guesses.length && !typed && !scores.some(n => n))) localStorage.removeItem('handwords-save');
+    else localStorage.setItem('handwords-save', JSON.stringify({ answer, guesses, typed, known, teams, turn, scores }));
+  } catch (e) {}
+}
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem('handwords-save'));
+    if (!d || !/^[A-Z]{5}$/.test(d.answer) || !Array.isArray(d.guesses) || d.guesses.length > 5) return false;
+    ({ answer, guesses, typed, known, teams, turn, scores } = d);
+    sel = null; over = false;
+    $('msg').textContent = 'Welcome back. Your game was saved. ' + (teams ? 'Team ' + (turn + 1) + ': your turn.' : 6 - guesses.length + ' tries left.');
+    $('after').hidden = true; draw(); return true;
+  } catch (e) { return false; }
 }
 function press(k) {
   if (over) return;
@@ -213,7 +231,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === '.' || (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT')) { e.preventDefault(); press('.'); }
   else if (/^[a-z]$/i.test(e.key)) press(e.key.toUpperCase());
 });
-start();
+restore() || start();
 </script>
 </body>
 </html>
