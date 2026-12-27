@@ -1,0 +1,201 @@
+{
+  "description": "Single shared monoline icon system. Set currentColor with theme tokens; decorative colored metal can sit beneath if needed.",
+  "assets": [
+    {
+      "id": "travel-trunk",
+      "file": "icons/travel-trunk.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "passport",
+      "file": "icons/passport.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "railroad",
+      "file": "icons/railroad.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "factory",
+      "file": "icons/factory.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "carpenter",
+      "file": "icons/carpenter.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "agriculture",
+      "file": "icons/agriculture.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "sewing",
+      "file": "icons/sewing.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "teacher",
+      "file": "icons/teacher.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "healthcare",
+      "file": "icons/healthcare.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "shopkeeper",
+      "file": "icons/shopkeeper.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "medal",
+      "file": "icons/medal.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "marriage-rings",
+      "file": "icons/marriage-rings.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "birth-leaf",
+      "file": "icons/birth-leaf.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "memorial-candle",
+      "file": "icons/memorial-candle.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "residence-key",
+      "file": "icons/residence-key.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "newspaper",
+      "file": "icons/newspaper.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "letter",
+      "file": "icons/letter.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "location-pin",
+      "file": "icons/location-pin.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "open-case",
+      "file": "icons/open-case.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "evidence-check",
+      "file": "icons/evidence-check.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "question",
+      "file": "icons/question.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "bookmark",
+      "file": "icons/bookmark.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "family-relationship",
+      "file": "icons/family-relationship.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "photo-placeholder",
+      "file": "icons/photo-placeholder.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "search",
+      "file": "icons/search.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "filter",
+      "file": "icons/filter.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "compare",
+      "file": "icons/compare.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    },
+    {
+      "id": "expand",
+      "file": "icons/expand.svg",
+      "viewBox": "0 0 64 64",
+      "stroke": "currentColor",
+      "strokeWidth": 2
+    }
+  ]
+}

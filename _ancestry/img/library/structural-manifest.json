@@ -1,0 +1,101 @@
+{
+  "description": "Exact dimensional SVG kit; 32-unit junctions and rail thickness, horizontal/vertical invariant endpoints, repeatable independent modules.",
+  "assets": [
+    {
+      "id": "muted-rail-horizontal",
+      "file": "structural-svg/muted/rail-horizontal.svg",
+      "width": 160,
+      "height": 32,
+      "repeat_axis": "x",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "muted-stile-vertical",
+      "file": "structural-svg/muted/stile-vertical.svg",
+      "width": 32,
+      "height": 160,
+      "repeat_axis": "y",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "muted-shelf-edge",
+      "file": "structural-svg/muted/shelf-edge.svg",
+      "width": 160,
+      "height": 26,
+      "repeat_axis": "x",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "muted-cabinet-backing",
+      "file": "structural-svg/muted/cabinet-backing.svg",
+      "width": 128,
+      "height": 128,
+      "repeat_axis": "xy",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "muted-junction-rosette",
+      "file": "structural-svg/muted/junction-rosette.svg",
+      "width": 32,
+      "height": 32,
+      "repeat_axis": "none",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "muted-drawer-gap",
+      "file": "structural-svg/muted/drawer-gap.svg",
+      "width": 32,
+      "height": 32,
+      "repeat_axis": "xy",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "jewel-rail-horizontal",
+      "file": "structural-svg/jewel/rail-horizontal.svg",
+      "width": 160,
+      "height": 32,
+      "repeat_axis": "x",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "jewel-stile-vertical",
+      "file": "structural-svg/jewel/stile-vertical.svg",
+      "width": 32,
+      "height": 160,
+      "repeat_axis": "y",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "jewel-shelf-edge",
+      "file": "structural-svg/jewel/shelf-edge.svg",
+      "width": 160,
+      "height": 26,
+      "repeat_axis": "x",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "jewel-cabinet-backing",
+      "file": "structural-svg/jewel/cabinet-backing.svg",
+      "width": 128,
+      "height": 128,
+      "repeat_axis": "xy",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "jewel-junction-rosette",
+      "file": "structural-svg/jewel/junction-rosette.svg",
+      "width": 32,
+      "height": 32,
+      "repeat_axis": "none",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    },
+    {
+      "id": "jewel-drawer-gap",
+      "file": "structural-svg/jewel/drawer-gap.svg",
+      "width": 32,
+      "height": 32,
+      "repeat_axis": "xy",
+      "note": "Square, matched endpoints; do not scale thickness with length. Repeat or stretch only on specified axis."
+    }
+  ]
+}

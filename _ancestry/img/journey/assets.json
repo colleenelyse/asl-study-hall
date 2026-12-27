@@ -1,0 +1,192 @@
+[
+  {
+    "name": "Before the Sea",
+    "file": "assets/detail-1-before-the-sea.svg",
+    "description": "Bochum: born 17 April 1895. Berlin: last address in Germany, 439 km from Bochum. Le Havre: sailed 30 September 1911, 988 km from Berlin.",
+    "preview": "png/Detail 1 - Before the Sea.png",
+    "tokens": [
+      "journey-accent",
+      "journey-coast",
+      "journey-ink",
+      "journey-land",
+      "journey-land-route",
+      "journey-marker-text",
+      "journey-muted",
+      "journey-paper",
+      "journey-water"
+    ]
+  },
+  {
+    "name": "Chicago Destination",
+    "file": "assets/detail-2-chicago-destination.svg",
+    "description": "Schematic block locator showing 4235 West Harrison Street between Tripp and Kildare avenues; destination to friend Schaefer. Present-day street names; exact building unverified.",
+    "preview": "png/Detail 2 - Chicago Destination.png",
+    "tokens": [
+      "journey-accent",
+      "journey-coast",
+      "journey-ink",
+      "journey-land",
+      "journey-marker-text",
+      "journey-muted",
+      "journey-paper"
+    ]
+  },
+  {
+    "name": "Address Renumbering",
+    "file": "assets/detail-3-address-renumbering.svg",
+    "description": "The 1909 Chicago street renumbering records 2270 West Harrison Street as 4235 West Harrison Street.",
+    "preview": "png/Detail 3 - Address Renumbering.png",
+    "tokens": [
+      "journey-ink",
+      "journey-muted",
+      "journey-panel",
+      "journey-paper"
+    ]
+  },
+  {
+    "name": "Traveling Alone",
+    "file": "assets/detail-4-traveling-alone.svg",
+    "description": "Traveling alone. Age fifteen as recorded on the manifest; birth and arrival dates instead imply sixteen. Landed at Ellis Island 9 October 1911.",
+    "preview": "png/Detail 4 - Traveling Alone.png",
+    "tokens": [
+      "journey-accent",
+      "journey-ink",
+      "journey-line",
+      "journey-muted",
+      "journey-panel",
+      "journey-paper"
+    ]
+  },
+  {
+    "name": "Ten Calendar Days",
+    "file": "assets/detail-5-ten-calendar-days.svg",
+    "description": "S.S. Chicago departed Le Havre on 30 September 1911 and landed at Ellis Island on 9 October 1911, ten calendar dates counted inclusively. Sea distance 5,663 km or 3,519 miles.",
+    "preview": "png/Detail 5 - Ten Calendar Days.png",
+    "tokens": [
+      "journey-accent",
+      "journey-ink",
+      "journey-paper",
+      "journey-track"
+    ]
+  },
+  {
+    "name": "Distance Comparison",
+    "file": "assets/detail-6-distance-comparison.svg",
+    "description": "Distances as supplied: Bochum to Berlin 439 km, Berlin to Le Havre 988 km, Le Havre to Ellis Island 5,663 km, Ellis Island to Chicago 1,150 km. Total as supplied 8,239 km or 5,120 miles.",
+    "preview": "png/Detail 6 - Distance Comparison.png",
+    "tokens": [
+      "journey-ink",
+      "journey-land-route",
+      "journey-muted",
+      "journey-paper",
+      "journey-sea-route",
+      "journey-track"
+    ]
+  },
+  {
+    "name": "Ellis Island Arrival",
+    "file": "assets/detail-7-ellis-island-arrival.svg",
+    "description": "Approved dramatized illustration of the Ellis Island registry hall with a solitary girl shown from behind, paired with the recorded arrival date. No likeness of Charlotte is claimed.",
+    "preview": "png/Detail 7 - Ellis Island Arrival.png",
+    "tokens": [
+      "journey-accent",
+      "journey-ink",
+      "journey-line",
+      "journey-muted",
+      "journey-paper"
+    ]
+  },
+  {
+    "name": "Age Medallion",
+    "file": "assets/detail-8-age-medallion.svg",
+    "description": "Transparent circular accent: traveling alone, age fifteen on manifest, birth and arrival dates imply sixteen.",
+    "preview": "png/Detail 8 - Age Medallion.png",
+    "tokens": [
+      "journey-accent-2",
+      "journey-ink",
+      "journey-line",
+      "journey-panel"
+    ]
+  },
+  {
+    "name": "Destination Label",
+    "file": "assets/detail-9-destination-label.svg",
+    "description": "Transparent map label: 4235 West Harrison Street, Chicago. Going to a friend named Schaefer. Exact building unverified.",
+    "preview": "png/Detail 9 - Destination Label.png",
+    "tokens": [
+      "journey-accent-2",
+      "journey-ink",
+      "journey-line",
+      "journey-marker-text",
+      "journey-muted",
+      "journey-paper"
+    ]
+  },
+  {
+    "name": "Sea Glass",
+    "file": "assets/map-1-sea-glass.svg",
+    "description": "Five documented points plotted from provided coordinates: Bochum, Berlin, Le Havre, Ellis Island, and 4235 West Harrison Street, Chicago. Mercator projection; connections schematic; sea leg 5,663 km (3,519 mi).",
+    "preview": "png/Map 1 - Sea Glass.png",
+    "tokens": [
+      "journey-coast",
+      "journey-grid",
+      "journey-ink",
+      "journey-land",
+      "journey-land-route",
+      "journey-marker-text",
+      "journey-muted",
+      "journey-paper",
+      "journey-sea-route",
+      "journey-water"
+    ]
+  },
+  {
+    "name": "Blue Ink",
+    "file": "assets/map-2-blue-ink.svg",
+    "description": "Outline-only map of the same five accurately plotted locations, with solid sea and dashed overland connections.",
+    "preview": "png/Map 2 - Blue Ink.png",
+    "tokens": [
+      "journey-coast",
+      "journey-grid",
+      "journey-ink",
+      "journey-land-route",
+      "journey-muted",
+      "journey-paper",
+      "journey-sea-route",
+      "journey-water"
+    ]
+  },
+  {
+    "name": "Petal and Sage",
+    "file": "assets/map-3-petal-and-sage.svg",
+    "description": "Filled regional map of five documented locations, with solid sea and dashed schematic overland connections.",
+    "preview": "png/Map 3 - Petal and Sage.png",
+    "tokens": [
+      "journey-coast",
+      "journey-ink",
+      "journey-land",
+      "journey-land-route",
+      "journey-marker-text",
+      "journey-muted",
+      "journey-paper",
+      "journey-sea-route",
+      "journey-water"
+    ]
+  },
+  {
+    "name": "Atlantic Panorama",
+    "file": "assets/map-4-atlantic-panorama.svg",
+    "description": "Panoramic regional Mercator map with the five documented locations, emphasizing the sea crossing.",
+    "preview": "png/Map 4 - Atlantic Panorama.png",
+    "tokens": [
+      "journey-ink",
+      "journey-land",
+      "journey-land-route",
+      "journey-marker-text",
+      "journey-muted",
+      "journey-paper",
+      "journey-sea-route",
+      "journey-water"
+    ]
+  }
+]

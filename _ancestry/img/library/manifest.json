@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "description": "Third library archive modular collection. Art has no fixed names or records.",
+  "assets": [
+    {
+      "id": "muted-chronology-01",
+      "palette": "muted",
+      "category": "chronology",
+      "option": 1,
+      "name": "birth-medallion",
+      "png_master": "png-masters/muted/chronology/birth-medallion.png",
+      "file": "webp/muted/chronology/birth-medallion.webp",
+      "width": 337,
+      "height": 382,
+      "apertures": [],
+      "webp_bytes": 44774
+    },
+    {
+      "id": "muted-chronology-02",
+      "palette": "muted",
+      "category": "chronology",
+      "option": 2,
+      "name": "partnership-medallion",
+      "png_master": "png-masters/muted/chronology/partnership-medallion.png",
+      "file": "webp/muted/chronology/partnership-medallion.webp",
+      "width": 336,
+      "height": 382,
+      "apertures": [],
+      "webp_bytes": 44696
+    },
+    {
+      "id": "muted-chronology-03",
+      "palette": "muted",
+      "category": "chronology",
+      "option": 3,
+      "name": "journey-service-medallion",
+      "png_master": "png-masters/muted/chronology/journey-service-medallion.png",
+      "file": "webp/muted/chronology/journey-service-medallion.webp",
+      "width": 334,
+      "height": 382,
+      "apertures": [],
+      "webp_bytes": 44188
+    },
+    {
+      "id": "muted-chronology-04",
+      "palette": "muted",
+      "category": "chronology",
+      "option": 4,
+      "name": "date-plaque",
+      "png_master": "png-masters/muted/chronology/date-plaque.png",
+      "file": "webp/muted/chronology/date-plaque.webp",
+      "width": 443,
+      "height": 271,
+      "apertures": [],
+      "webp_bytes": 33252
+    },
+    {
+      "id": "jewel-chronology-01",
+      "palette": "jewel",
+      "category": "chronology",
+      "option": 1,
+      "name": "birth-medallion",
+      "png_master": "png-masters/jewel/chronology/birth-medallion.png",
+      "file": "webp/jewel/chronology/birth-medallion.webp",
+      "width": 337,
+      "height": 381,
+      "apertures": [],
+      "webp_bytes": 45848
+    },
+    {
+      "id": "jewel-chronology-02",
+      "palette": "jewel",
+      "category": "chronology",
+      "option": 2,
+      "name": "partnership-medallion",
+      "png_master": "png-masters/jewel/chronology/partnership-medallion.png",
+      "file": "webp/jewel/chronology/partnership-medallion.webp",
+      "width": 336,
+      "height": 382,
+      "apertures": [],
+      "webp_bytes": 44706
+    },
+    {
+      "id": "jewel-chronology-03",
+      "palette": "jewel",
+      "category": "chronology",
+      "option": 3,
+      "name": "journey-service-medallion",
+      "png_master": "png-masters/jewel/chronology/journey-service-medallion.png",
+      "file": "webp/jewel/chronology/journey-service-medallion.webp",
+      "width": 335,
+      "height": 381,
+      "apertures": [],
+      "webp_bytes": 44450
+    },
+    {
+      "id": "jewel-chronology-04",
+      "palette": "jewel",
+      "category": "chronology",
+      "option": 4,
+      "name": "date-plaque",
+      "png_master": "png-masters/jewel/chronology/date-plaque.png",
+      "file": "webp/jewel/chronology/date-plaque.webp",
+      "width": 443,
+      "height": 271,
+      "apertures": [],
+      "webp_bytes": 33400
+    },
+    {
+      "id": "muted-cartography-01",
+      "palette": "muted",
+      "category": "cartography",
+      "option": 1,
+      "name": "map-frame",
+      "png_master": "png-masters/muted/cartography/map-frame.png",
+      "file": "webp/muted/cartography/map-frame.webp",
+      "width": 400,
+      "height": 297,
+      "apertures": [
+        {
+          "path": "masks/muted/cartography/map-frame-opening-1.png",
+          "bounds_px": {
+            "x": 26,
+            "y": 37,
+            "width": 348,
+            "height": 228
+          }
+        }
+      ],
+      "webp_bytes": 37268
+    },
+    {
+      "id": "muted-cartography-02",
+      "palette": "muted",
+      "category": "cartography",
+      "option": 2,
+      "name": "compass-rose",
+      "png_master": "png-masters/muted/cartography/compass-rose.png",
+      "file": "webp/muted/cartography/compass-rose.webp",
+      "width": 349,
+      "height": 367,
+      "apertures": [],
+      "webp_bytes": 37058
+    },
+    {
+      "id": "muted-cartography-03",
+      "palette": "muted",
+      "category": "cartography",
+      "option": 3,
+      "name": "map-pin",
+      "png_master": "png-masters/muted/cartography/map-pin.png",
+      "file": "webp/muted/cartography/map-pin.webp",
+      "width": 183,
+      "height": 330,
+      "apertures": [
+        {
+          "path": "masks/muted/cartography/map-pin-opening-1.png",
+          "bounds_px": {
+            "x": 48,
+            "y": 61,
+            "width": 89,
+            "height": 91
+          }
+        }
+      ],
+      "webp_bytes": 18438
+    },
+    {
+      "id": "muted-cartography-04",
+      "palette": "muted",
+      "category": "cartography",
+      "option": 4,
+      "name": "map-legend-cartouche",
+      "png_master": "png-masters/muted/cartography/map-legend-cartouche.png",
+      "file": "webp/muted/cartography/map-legend-cartouche.webp",
+      "width": 434,
+      "height": 316,
+      "apertures": [],
+      "webp_bytes": 40214
+    },
+    {
+      "id": "jewel-cartography-01",
+      "palette": "jewel",
+      "category": "cartography",
+      "option": 1,
+      "name": "map-frame",
+      "png_master": "png-masters/jewel/cartography/map-frame.png",
+      "file": "webp/jewel/cartography/map-frame.webp",
+      "width": 401,
+      "height": 298,
+      "apertures": [
+        {
+          "path": "masks/jewel/cartography/map-frame-opening-1.png",
+          "bounds_px": {
+            "x": 27,
+            "y": 38,
+            "width": 347,
+            "height": 229
+          }
+        }
+      ],
+      "webp_bytes": 38054
+    },
+    {
+      "id": "jewel-cartography-02",
+      "palette": "jewel",
+      "category": "cartography",
+      "option": 2,
+      "name": "compass-rose",
+      "png_master": "png-masters/jewel/cartography/compass-rose.png",
+      "file": "webp/jewel/cartography/compass-rose.webp",
+      "width": 350,
+      "height": 373,
+      "apertures": [],
+      "webp_bytes": 37846
+    },
+    {
+      "id": "jewel-cartography-03",
+      "palette": "jewel",
+      "category": "cartography",
+      "option": 3,
+      "name": "map-pin",
+      "png_master": "png-masters/jewel/cartography/map-pin.png",
+      "file": "webp/jewel/cartography/map-pin.webp",
+      "width": 186,
+      "height": 331,
+      "apertures": [
+        {
+          "path": "masks/jewel/cartography/map-pin-opening-1.png",
+          "bounds_px": {
+            "x": 47,
+            "y": 61,
+            "width": 93,
+            "height": 92
+          }
+        }
+      ],
+      "webp_bytes": 18916
+    },
+    {
+      "id": "jewel-cartography-04",
+      "palette": "jewel",
+      "category": "cartography",
+      "option": 4,
+      "name": "map-legend-cartouche",
+      "png_master": "png-masters/jewel/cartography/map-legend-cartouche.png",
+      "file": "webp/jewel/cartography/map-legend-cartouche.webp",
+      "width": 433,
+      "height": 315,
+      "apertures": [],
+      "webp_bytes": 39142
+    },
+    {
+      "id": "muted-photo-albums-01",
+      "palette": "muted",
+      "category": "photo-albums",
+      "option": 1,
+      "name": "album-corner",
+      "png_master": "png-masters/muted/photo-albums/album-corner.png",
+      "file": "webp/muted/photo-albums/album-corner.webp",
+      "width": 271,
+      "height": 280,
+      "apertures": [],
+      "webp_bytes": 17990
+    },
+    {
+      "id": "muted-photo-albums-02",
+      "palette": "muted",
+      "category": "photo-albums",
+      "option": 2,
+      "name": "landscape-album-mat",
+      "png_master": "png-masters/muted/photo-albums/landscape-album-mat.png",
+      "file": "webp/muted/photo-albums/landscape-album-mat.webp",
+      "width": 414,
+      "height": 293,
+      "apertures": [
+        {
+          "path": "masks/muted/photo-albums/landscape-album-mat-opening-1.png",
+          "bounds_px": {
+            "x": 62,
+            "y": 57,
+            "width": 291,
+            "height": 183
+          }
+        }
+      ],
+      "webp_bytes": 26530
+    },
+    {
+      "id": "muted-photo-albums-03",
+      "palette": "muted",
+      "category": "photo-albums",
+      "option": 3,
+      "name": "portrait-album-mat",
+      "png_master": "png-masters/muted/photo-albums/portrait-album-mat.png",
+      "file": "webp/muted/photo-albums/portrait-album-mat.webp",
+      "width": 270,
+      "height": 376,
+      "apertures": [
+        {
+          "path": "masks/muted/photo-albums/portrait-album-mat-opening-1.png",
+          "bounds_px": {
+            "x": 50,
+            "y": 51,
+            "width": 169,
+            "height": 279
+          }
+        }
+      ],
+      "webp_bytes": 23046
+    },
+    {
+      "id": "muted-photo-albums-04",
+      "palette": "muted",
+      "category": "photo-albums",
+      "option": 4,
+      "name": "caption-plaque",
+      "png_master": "png-masters/muted/photo-albums/caption-plaque.png",
+      "file": "webp/muted/photo-albums/caption-plaque.webp",
+      "width": 399,
+      "height": 201,
+      "apertures": [],
+      "webp_bytes": 22570
+    },
+    {
+      "id": "jewel-photo-albums-01",
+      "palette": "jewel",
+      "category": "photo-albums",
+      "option": 1,
+      "name": "album-corner",
+      "png_master": "png-masters/jewel/photo-albums/album-corner.png",
+      "file": "webp/jewel/photo-albums/album-corner.webp",
+      "width": 273,
+      "height": 282,
+      "apertures": [],
+      "webp_bytes": 18354
+    },
+    {
+      "id": "jewel-photo-albums-02",
+      "palette": "jewel",
+      "category": "photo-albums",
+      "option": 2,
+      "name": "landscape-album-mat",
+      "png_master": "png-masters/jewel/photo-albums/landscape-album-mat.png",
+      "file": "webp/jewel/photo-albums/landscape-album-mat.webp",
+      "width": 417,
+      "height": 292,
+      "apertures": [
+        {
+          "path": "masks/jewel/photo-albums/landscape-album-mat-opening-1.png",
+          "bounds_px": {
+            "x": 63,
+            "y": 55,
+            "width": 292,
+            "height": 184
+          }
+        }
+      ],
+      "webp_bytes": 27350
+    },
+    {
+      "id": "jewel-photo-albums-03",
+      "palette": "jewel",
+      "category": "photo-albums",
+      "option": 3,
+      "name": "portrait-album-mat",
+      "png_master": "png-masters/jewel/photo-albums/portrait-album-mat.png",
+      "file": "webp/jewel/photo-albums/portrait-album-mat.webp",
+      "width": 269,
+      "height": 380,
+      "apertures": [
+        {
+          "path": "masks/jewel/photo-albums/portrait-album-mat-opening-1.png",
+          "bounds_px": {
+            "x": 51,
+            "y": 53,
+            "width": 167,
+            "height": 278
+          }
+        }
+      ],
+      "webp_bytes": 23492
+    },
+    {
+      "id": "jewel-photo-albums-04",
+      "palette": "jewel",
+      "category": "photo-albums",
+      "option": 4,
+      "name": "caption-plaque",
+      "png_master": "png-masters/jewel/photo-albums/caption-plaque.png",
+      "file": "webp/jewel/photo-albums/caption-plaque.webp",
+      "width": 400,
+      "height": 203,
+      "apertures": [],
+      "webp_bytes": 23252
+    },
+    {
+      "id": "muted-evidence-01",
+      "palette": "muted",
+      "category": "evidence",
+      "option": 1,
+      "name": "pushpin",
+      "png_master": "png-masters/muted/evidence/pushpin.png",
+      "file": "webp/muted/evidence/pushpin.webp",
+      "width": 230,
+      "height": 323,
+      "apertures": [],
+      "webp_bytes": 23486
+    },
+    {
+      "id": "muted-evidence-02",
+      "palette": "muted",
+      "category": "evidence",
+      "option": 2,
+      "name": "document-clip",
+      "png_master": "png-masters/muted/evidence/document-clip.png",
+      "file": "webp/muted/evidence/document-clip.webp",
+      "width": 363,
+      "height": 376,
+      "apertures": [],
+      "webp_bytes": 37894
+    },
+    {
+      "id": "muted-evidence-03",
+      "palette": "muted",
+      "category": "evidence",
+      "option": 3,
+      "name": "relationship-junction",
+      "png_master": "png-masters/muted/evidence/relationship-junction.png",
+      "file": "webp/muted/evidence/relationship-junction.webp",
+      "width": 362,
+      "height": 219,
+      "apertures": [],
+      "webp_bytes": 31304
+    },
+    {
+      "id": "muted-evidence-04",
+      "palette": "muted",
+      "category": "evidence",
+      "option": 4,
+      "name": "evidence-tag",
+      "png_master": "png-masters/muted/evidence/evidence-tag.png",
+      "file": "webp/muted/evidence/evidence-tag.webp",
+      "width": 453,
+      "height": 222,
+      "apertures": [],
+      "webp_bytes": 32962
+    },
+    {
+      "id": "jewel-evidence-01",
+      "palette": "jewel",
+      "category": "evidence",
+      "option": 1,
+      "name": "pushpin",
+      "png_master": "png-masters/jewel/evidence/pushpin.png",
+      "file": "webp/jewel/evidence/pushpin.webp",
+      "width": 234,
+      "height": 324,
+      "apertures": [],
+      "webp_bytes": 23614
+    },
+    {
+      "id": "jewel-evidence-02",
+      "palette": "jewel",
+      "category": "evidence",
+      "option": 2,
+      "name": "document-clip",
+      "png_master": "png-masters/jewel/evidence/document-clip.png",
+      "file": "webp/jewel/evidence/document-clip.webp",
+      "width": 363,
+      "height": 377,
+      "apertures": [],
+      "webp_bytes": 37374
+    },
+    {
+      "id": "jewel-evidence-03",
+      "palette": "jewel",
+      "category": "evidence",
+      "option": 3,
+      "name": "relationship-junction",
+      "png_master": "png-masters/jewel/evidence/relationship-junction.png",
+      "file": "webp/jewel/evidence/relationship-junction.webp",
+      "width": 365,
+      "height": 223,
+      "apertures": [],
+      "webp_bytes": 32026
+    },
+    {
+      "id": "jewel-evidence-04",
+      "palette": "jewel",
+      "category": "evidence",
+      "option": 4,
+      "name": "evidence-tag",
+      "png_master": "png-masters/jewel/evidence/evidence-tag.png",
+      "file": "webp/jewel/evidence/evidence-tag.webp",
+      "width": 454,
+      "height": 221,
+      "apertures": [],
+      "webp_bytes": 33104
+    },
+    {
+      "id": "muted-furniture-01",
+      "palette": "muted",
+      "category": "furniture",
+      "option": 1,
+      "name": "cabinet-pilaster",
+      "png_master": "png-masters/muted/furniture/cabinet-pilaster.png",
+      "file": "webp/muted/furniture/cabinet-pilaster.webp",
+      "width": 128,
+      "height": 421,
+      "apertures": [],
+      "webp_bytes": 17662
+    },
+    {
+      "id": "muted-furniture-02",
+      "palette": "muted",
+      "category": "furniture",
+      "option": 2,
+      "name": "bookend",
+      "png_master": "png-masters/muted/furniture/bookend.png",
+      "file": "webp/muted/furniture/bookend.webp",
+      "width": 307,
+      "height": 314,
+      "apertures": [],
+      "webp_bytes": 26714
+    },
+    {
+      "id": "muted-furniture-03",
+      "palette": "muted",
+      "category": "furniture",
+      "option": 3,
+      "name": "shelf-molding",
+      "png_master": "png-masters/muted/furniture/shelf-molding.png",
+      "file": "webp/muted/furniture/shelf-molding.webp",
+      "width": 366,
+      "height": 54,
+      "apertures": [],
+      "webp_bytes": 4756
+    },
+    {
+      "id": "muted-furniture-04",
+      "palette": "muted",
+      "category": "furniture",
+      "option": 4,
+      "name": "cabinet-crown",
+      "png_master": "png-masters/muted/furniture/cabinet-crown.png",
+      "file": "webp/muted/furniture/cabinet-crown.webp",
+      "width": 380,
+      "height": 117,
+      "apertures": [],
+      "webp_bytes": 17604
+    },
+    {
+      "id": "jewel-furniture-01",
+      "palette": "jewel",
+      "category": "furniture",
+      "option": 1,
+      "name": "cabinet-pilaster",
+      "png_master": "png-masters/jewel/furniture/cabinet-pilaster.png",
+      "file": "webp/jewel/furniture/cabinet-pilaster.webp",
+      "width": 128,
+      "height": 422,
+      "apertures": [],
+      "webp_bytes": 18252
+    },
+    {
+      "id": "jewel-furniture-02",
+      "palette": "jewel",
+      "category": "furniture",
+      "option": 2,
+      "name": "bookend",
+      "png_master": "png-masters/jewel/furniture/bookend.png",
+      "file": "webp/jewel/furniture/bookend.webp",
+      "width": 307,
+      "height": 315,
+      "apertures": [],
+      "webp_bytes": 27036
+    },
+    {
+      "id": "jewel-furniture-03",
+      "palette": "jewel",
+      "category": "furniture",
+      "option": 3,
+      "name": "shelf-molding",
+      "png_master": "png-masters/jewel/furniture/shelf-molding.png",
+      "file": "webp/jewel/furniture/shelf-molding.webp",
+      "width": 367,
+      "height": 54,
+      "apertures": [],
+      "webp_bytes": 5032
+    },
+    {
+      "id": "jewel-furniture-04",
+      "palette": "jewel",
+      "category": "furniture",
+      "option": 4,
+      "name": "cabinet-crown",
+      "png_master": "png-masters/jewel/furniture/cabinet-crown.png",
+      "file": "webp/jewel/furniture/cabinet-crown.webp",
+      "width": 381,
+      "height": 116,
+      "apertures": [],
+      "webp_bytes": 17978
+    },
+    {
+      "id": "muted-keepsakes-01",
+      "palette": "muted",
+      "category": "keepsakes",
+      "option": 1,
+      "name": "oval-locket",
+      "png_master": "png-masters/muted/keepsakes/oval-locket.png",
+      "file": "webp/muted/keepsakes/oval-locket.webp",
+      "width": 337,
+      "height": 437,
+      "apertures": [
+        {
+          "path": "masks/muted/keepsakes/oval-locket-opening-1.png",
+          "bounds_px": {
+            "x": 69,
+            "y": 103,
+            "width": 198,
+            "height": 253
+          }
+        }
+      ],
+      "webp_bytes": 48404
+    },
+    {
+      "id": "muted-keepsakes-02",
+      "palette": "muted",
+      "category": "keepsakes",
+      "option": 2,
+      "name": "round-medallion",
+      "png_master": "png-masters/muted/keepsakes/round-medallion.png",
+      "file": "webp/muted/keepsakes/round-medallion.webp",
+      "width": 303,
+      "height": 313,
+      "apertures": [
+        {
+          "path": "masks/muted/keepsakes/round-medallion-opening-1.png",
+          "bounds_px": {
+            "x": 57,
+            "y": 62,
+            "width": 187,
+            "height": 188
+          }
+        }
+      ],
+      "webp_bytes": 31352
+    },
+    {
+      "id": "muted-keepsakes-03",
+      "palette": "muted",
+      "category": "keepsakes",
+      "option": 3,
+      "name": "artifact-mount",
+      "png_master": "png-masters/muted/keepsakes/artifact-mount.png",
+      "file": "webp/muted/keepsakes/artifact-mount.webp",
+      "width": 386,
+      "height": 279,
+      "apertures": [
+        {
+          "path": "masks/muted/keepsakes/artifact-mount-opening-1.png",
+          "bounds_px": {
+            "x": 37,
+            "y": 36,
+            "width": 312,
+            "height": 207
+          }
+        }
+      ],
+      "webp_bytes": 30548
+    },
+    {
+      "id": "muted-keepsakes-04",
+      "palette": "muted",
+      "category": "keepsakes",
+      "option": 4,
+      "name": "keepsake-tag",
+      "png_master": "png-masters/muted/keepsakes/keepsake-tag.png",
+      "file": "webp/muted/keepsakes/keepsake-tag.webp",
+      "width": 382,
+      "height": 179,
+      "apertures": [],
+      "webp_bytes": 27070
+    },
+    {
+      "id": "jewel-keepsakes-01",
+      "palette": "jewel",
+      "category": "keepsakes",
+      "option": 1,
+      "name": "oval-locket",
+      "png_master": "png-masters/jewel/keepsakes/oval-locket.png",
+      "file": "webp/jewel/keepsakes/oval-locket.webp",
+      "width": 339,
+      "height": 439,
+      "apertures": [
+        {
+          "path": "masks/jewel/keepsakes/oval-locket-opening-1.png",
+          "bounds_px": {
+            "x": 69,
+            "y": 103,
+            "width": 200,
+            "height": 255
+          }
+        }
+      ],
+      "webp_bytes": 51958
+    },
+    {
+      "id": "jewel-keepsakes-02",
+      "palette": "jewel",
+      "category": "keepsakes",
+      "option": 2,
+      "name": "round-medallion",
+      "png_master": "png-masters/jewel/keepsakes/round-medallion.png",
+      "file": "webp/jewel/keepsakes/round-medallion.webp",
+      "width": 307,
+      "height": 319,
+      "apertures": [
+        {
+          "path": "masks/jewel/keepsakes/round-medallion-opening-1.png",
+          "bounds_px": {
+            "x": 59,
+            "y": 63,
+            "width": 189,
+            "height": 193
+          }
+        }
+      ],
+      "webp_bytes": 32326
+    },
+    {
+      "id": "jewel-keepsakes-03",
+      "palette": "jewel",
+      "category": "keepsakes",
+      "option": 3,
+      "name": "artifact-mount",
+      "png_master": "png-masters/jewel/keepsakes/artifact-mount.png",
+      "file": "webp/jewel/keepsakes/artifact-mount.webp",
+      "width": 386,
+      "height": 281,
+      "apertures": [
+        {
+          "path": "masks/jewel/keepsakes/artifact-mount-opening-1.png",
+          "bounds_px": {
+            "x": 37,
+            "y": 36,
+            "width": 313,
+            "height": 209
+          }
+        }
+      ],
+      "webp_bytes": 30666
+    },
+    {
+      "id": "jewel-keepsakes-04",
+      "palette": "jewel",
+      "category": "keepsakes",
+      "option": 4,
+      "name": "keepsake-tag",
+      "png_master": "png-masters/jewel/keepsakes/keepsake-tag.png",
+      "file": "webp/jewel/keepsakes/keepsake-tag.webp",
+      "width": 383,
+      "height": 180,
+      "apertures": [],
+      "webp_bytes": 26810
+    }
+  ]
+}

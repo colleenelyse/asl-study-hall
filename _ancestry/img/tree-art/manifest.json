@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "note": "Normalized anchors are approximate intended attachment points; overlap behind frame interiors to hide cut ends.",
+  "themes": {
+    "oak": {
+      "trunk": {
+        "file": "tree-art/oak/trunk.webp",
+        "png_master": "png-masters/oak/trunk.png",
+        "width": 184,
+        "height": 477,
+        "anchors": {
+          "top": [
+            0.5,
+            0.021
+          ],
+          "bottom": [
+            0.5,
+            0.979
+          ]
+        },
+        "bytes": 42566
+      },
+      "branch-left": {
+        "file": "tree-art/oak/branch-left.webp",
+        "png_master": "png-masters/oak/branch-left.png",
+        "width": 375,
+        "height": 360,
+        "anchors": {
+          "base": [
+            0.8907,
+            0.9444
+          ],
+          "tip": [
+            0.016,
+            0.0389
+          ],
+          "twig": [
+            0.5947,
+            0.0306
+          ]
+        },
+        "bytes": 23554
+      },
+      "branch-right": {
+        "file": "tree-art/oak/branch-right.webp",
+        "png_master": "png-masters/oak/branch-right.png",
+        "width": 356,
+        "height": 341,
+        "anchors": {
+          "base": [
+            0.1011,
+            0.9296
+          ],
+          "tip": [
+            0.9831,
+            0.0411
+          ],
+          "twig": [
+            0.4494,
+            0.0264
+          ]
+        },
+        "bytes": 20756
+      },
+      "roots": {
+        "file": "tree-art/oak/roots.webp",
+        "png_master": "png-masters/oak/roots.png",
+        "width": 428,
+        "height": 260,
+        "anchors": {
+          "trunk": [
+            0.5304,
+            0.0308
+          ]
+        },
+        "bytes": 42156
+      },
+      "leaf-spray": {
+        "file": "tree-art/oak/leaf-spray.webp",
+        "png_master": "png-masters/oak/leaf-spray.png",
+        "width": 361,
+        "height": 453,
+        "anchors": {
+          "base": [
+            0.0997,
+            0.9801
+          ]
+        },
+        "bytes": 58088
+      },
+      "small-leaf-spray": {
+        "file": "tree-art/oak/small-leaf-spray.webp",
+        "png_master": "png-masters/oak/small-leaf-spray.png",
+        "width": 351,
+        "height": 414,
+        "anchors": {
+          "base": [
+            0.2792,
+            0.9807
+          ]
+        },
+        "bytes": 39684
+      },
+      "single-leaf": {
+        "file": "tree-art/oak/single-leaf.webp",
+        "png_master": "png-masters/oak/single-leaf.png",
+        "width": 286,
+        "height": 465,
+        "anchors": {
+          "base": [
+            0.3951,
+            0.9763
+          ]
+        },
+        "bytes": 40648
+      },
+      "twig": {
+        "file": "tree-art/oak/twig.webp",
+        "png_master": "png-masters/oak/twig.png",
+        "width": 106,
+        "height": 468,
+        "anchors": {
+          "base": [
+            0.1226,
+            0.9808
+          ],
+          "tip": [
+            0.9623,
+            0.0192
+          ]
+        },
+        "bytes": 12720
+      }
+    },
+    "botanical": {
+      "trunk": {
+        "file": "tree-art/botanical/trunk.webp",
+        "png_master": "png-masters/botanical/trunk.png",
+        "width": 205,
+        "height": 484,
+        "anchors": {
+          "top": [
+            0.5512,
+            0.031
+          ],
+          "bottom": [
+            0.4488,
+            0.9793
+          ]
+        },
+        "bytes": 43314
+      },
+      "branch-left": {
+        "file": "tree-art/botanical/branch-left.webp",
+        "png_master": "png-masters/botanical/branch-left.png",
+        "width": 445,
+        "height": 397,
+        "anchors": {
+          "base": [
+            0.9101,
+            0.9547
+          ],
+          "tip": [
+            0.2,
+            0.1511
+          ],
+          "twig": [
+            0.7663,
+            0.1335
+          ]
+        },
+        "bytes": 45518
+      },
+      "branch-right": {
+        "file": "tree-art/botanical/branch-right.webp",
+        "png_master": "png-masters/botanical/branch-right.png",
+        "width": 397,
+        "height": 414,
+        "anchors": {
+          "base": [
+            0.0504,
+            0.9541
+          ],
+          "tip": [
+            0.8489,
+            0.1498
+          ],
+          "twig": [
+            0.2695,
+            0.2005
+          ]
+        },
+        "bytes": 41008
+      },
+      "roots": {
+        "file": "tree-art/botanical/roots.webp",
+        "png_master": "png-masters/botanical/roots.png",
+        "width": 468,
+        "height": 403,
+        "anchors": {
+          "trunk": [
+            0.5748,
+            0.0298
+          ]
+        },
+        "bytes": 58838
+      },
+      "leaf-spray": {
+        "file": "tree-art/botanical/leaf-spray.webp",
+        "png_master": "png-masters/botanical/leaf-spray.png",
+        "width": 321,
+        "height": 397,
+        "anchors": {
+          "base": [
+            0.0997,
+            0.9798
+          ]
+        },
+        "bytes": 37558
+      },
+      "small-leaf-spray": {
+        "file": "tree-art/botanical/small-leaf-spray.webp",
+        "png_master": "png-masters/botanical/small-leaf-spray.png",
+        "width": 313,
+        "height": 378,
+        "anchors": {
+          "base": [
+            0.1885,
+            0.9788
+          ]
+        },
+        "bytes": 21816
+      },
+      "single-leaf": {
+        "file": "tree-art/botanical/single-leaf.webp",
+        "png_master": "png-masters/botanical/single-leaf.png",
+        "width": 247,
+        "height": 317,
+        "anchors": {
+          "base": [
+            0.0283,
+            0.9811
+          ]
+        },
+        "bytes": 19806
+      },
+      "twig": {
+        "file": "tree-art/botanical/twig.webp",
+        "png_master": "png-masters/botanical/twig.png",
+        "width": 219,
+        "height": 383,
+        "anchors": {
+          "base": [
+            0.0411,
+            0.9791
+          ],
+          "tip": [
+            0.8265,
+            0.0261
+          ]
+        },
+        "bytes": 9574
+      }
+    },
+    "gilded": {
+      "trunk": {
+        "file": "tree-art/gilded/trunk.webp",
+        "png_master": "png-masters/gilded/trunk.png",
+        "width": 158,
+        "height": 404,
+        "anchors": {
+          "top": [
+            0.5,
+            0.0198
+          ],
+          "bottom": [
+            0.5,
+            0.9802
+          ]
+        },
+        "bytes": 30726
+      },
+      "branch-left": {
+        "file": "tree-art/gilded/branch-left.webp",
+        "png_master": "png-masters/gilded/branch-left.png",
+        "width": 385,
+        "height": 389,
+        "anchors": {
+          "base": [
+            0.9091,
+            0.9409
+          ],
+          "tip": [
+            0.0312,
+            0.0231
+          ],
+          "twig": [
+            0.561,
+            0.509
+          ]
+        },
+        "bytes": 27020
+      },
+      "branch-right": {
+        "file": "tree-art/gilded/branch-right.webp",
+        "png_master": "png-masters/gilded/branch-right.png",
+        "width": 398,
+        "height": 388,
+        "anchors": {
+          "base": [
+            0.0905,
+            0.9407
+          ],
+          "tip": [
+            0.9648,
+            0.0232
+          ],
+          "twig": [
+            0.4899,
+            0.5103
+          ]
+        },
+        "bytes": 24714
+      },
+      "roots": {
+        "file": "tree-art/gilded/roots.webp",
+        "png_master": "png-masters/gilded/roots.png",
+        "width": 515,
+        "height": 290,
+        "anchors": {
+          "trunk": [
+            0.5495,
+            0.031
+          ]
+        },
+        "bytes": 38792
+      },
+      "leaf-spray": {
+        "file": "tree-art/gilded/leaf-spray.webp",
+        "png_master": "png-masters/gilded/leaf-spray.png",
+        "width": 354,
+        "height": 422,
+        "anchors": {
+          "base": [
+            0.6864,
+            0.981
+          ]
+        },
+        "bytes": 43270
+      },
+      "small-leaf-spray": {
+        "file": "tree-art/gilded/small-leaf-spray.webp",
+        "png_master": "png-masters/gilded/small-leaf-spray.png",
+        "width": 311,
+        "height": 392,
+        "anchors": {
+          "base": [
+            0.5498,
+            0.9796
+          ]
+        },
+        "bytes": 29624
+      },
+      "single-leaf": {
+        "file": "tree-art/gilded/single-leaf.webp",
+        "png_master": "png-masters/gilded/single-leaf.png",
+        "width": 211,
+        "height": 357,
+        "anchors": {
+          "base": [
+            0.2891,
+            0.9776
+          ]
+        },
+        "bytes": 26008
+      },
+      "twig": {
+        "file": "tree-art/gilded/twig.webp",
+        "png_master": "png-masters/gilded/twig.png",
+        "width": 301,
+        "height": 399,
+        "anchors": {
+          "base": [
+            0.0598,
+            0.9699
+          ],
+          "tip": [
+            0.8704,
+            0.0777
+          ]
+        },
+        "bytes": 15190
+      }
+    }
+  }
+}

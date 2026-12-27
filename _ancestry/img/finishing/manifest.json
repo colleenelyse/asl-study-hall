@@ -1,0 +1,610 @@
+{
+  "version": 1,
+  "description": "Fourth library archive modular collection. Art has no fixed names or records.",
+  "assets": [
+    {
+      "id": "muted-room-entrances-01",
+      "palette": "muted",
+      "category": "room-entrances",
+      "option": 1,
+      "name": "arched-doorway",
+      "png_master": "png-masters/muted/room-entrances/arched-doorway.png",
+      "file": "webp/muted/room-entrances/arched-doorway.webp",
+      "width": 333,
+      "height": 458,
+      "apertures": [
+        {
+          "path": "masks/muted/room-entrances/arched-doorway-opening-1.png",
+          "bounds_px": {
+            "x": 56,
+            "y": 86,
+            "width": 219,
+            "height": 368
+          },
+          "note": "Open-bottom entrance; opening extracted between jambs for optional clipping."
+        }
+      ],
+      "webp_bytes": 32784
+    },
+    {
+      "id": "muted-room-entrances-02",
+      "palette": "muted",
+      "category": "room-entrances",
+      "option": 2,
+      "name": "rectangular-doorway",
+      "png_master": "png-masters/muted/room-entrances/rectangular-doorway.png",
+      "file": "webp/muted/room-entrances/rectangular-doorway.webp",
+      "width": 346,
+      "height": 417,
+      "apertures": [
+        {
+          "path": "masks/muted/room-entrances/rectangular-doorway-opening-1.png",
+          "bounds_px": {
+            "x": 62,
+            "y": 87,
+            "width": 223,
+            "height": 326
+          },
+          "note": "Open-bottom entrance; opening extracted between jambs for optional clipping."
+        }
+      ],
+      "webp_bytes": 27192
+    },
+    {
+      "id": "muted-room-entrances-03",
+      "palette": "muted",
+      "category": "room-entrances",
+      "option": 3,
+      "name": "closed-double-doors",
+      "png_master": "png-masters/muted/room-entrances/closed-double-doors.png",
+      "file": "webp/muted/room-entrances/closed-double-doors.webp",
+      "width": 325,
+      "height": 464,
+      "apertures": [],
+      "webp_bytes": 31828
+    },
+    {
+      "id": "muted-room-entrances-04",
+      "palette": "muted",
+      "category": "room-entrances",
+      "option": 4,
+      "name": "room-nameplate",
+      "png_master": "png-masters/muted/room-entrances/room-nameplate.png",
+      "file": "webp/muted/room-entrances/room-nameplate.webp",
+      "width": 394,
+      "height": 242,
+      "apertures": [],
+      "webp_bytes": 27586
+    },
+    {
+      "id": "jewel-room-entrances-01",
+      "palette": "jewel",
+      "category": "room-entrances",
+      "option": 1,
+      "name": "arched-doorway",
+      "png_master": "png-masters/jewel/room-entrances/arched-doorway.png",
+      "file": "webp/jewel/room-entrances/arched-doorway.webp",
+      "width": 334,
+      "height": 458,
+      "apertures": [
+        {
+          "path": "masks/jewel/room-entrances/arched-doorway-opening-1.png",
+          "bounds_px": {
+            "x": 61,
+            "y": 86,
+            "width": 213,
+            "height": 368
+          },
+          "note": "Open-bottom entrance; opening extracted between jambs for optional clipping."
+        }
+      ],
+      "webp_bytes": 35324
+    },
+    {
+      "id": "jewel-room-entrances-02",
+      "palette": "jewel",
+      "category": "room-entrances",
+      "option": 2,
+      "name": "rectangular-doorway",
+      "png_master": "png-masters/jewel/room-entrances/rectangular-doorway.png",
+      "file": "webp/jewel/room-entrances/rectangular-doorway.webp",
+      "width": 346,
+      "height": 418,
+      "apertures": [
+        {
+          "path": "masks/jewel/room-entrances/rectangular-doorway-opening-1.png",
+          "bounds_px": {
+            "x": 64,
+            "y": 88,
+            "width": 220,
+            "height": 326
+          },
+          "note": "Open-bottom entrance; opening extracted between jambs for optional clipping."
+        }
+      ],
+      "webp_bytes": 29388
+    },
+    {
+      "id": "jewel-room-entrances-03",
+      "palette": "jewel",
+      "category": "room-entrances",
+      "option": 3,
+      "name": "closed-double-doors",
+      "png_master": "png-masters/jewel/room-entrances/closed-double-doors.png",
+      "file": "webp/jewel/room-entrances/closed-double-doors.webp",
+      "width": 326,
+      "height": 465,
+      "apertures": [],
+      "webp_bytes": 35088
+    },
+    {
+      "id": "jewel-room-entrances-04",
+      "palette": "jewel",
+      "category": "room-entrances",
+      "option": 4,
+      "name": "room-nameplate",
+      "png_master": "png-masters/jewel/room-entrances/room-nameplate.png",
+      "file": "webp/jewel/room-entrances/room-nameplate.webp",
+      "width": 396,
+      "height": 243,
+      "apertures": [],
+      "webp_bytes": 28522
+    },
+    {
+      "id": "muted-open-book-01",
+      "palette": "muted",
+      "category": "open-book",
+      "option": 1,
+      "name": "open-book-spread",
+      "png_master": "png-masters/muted/open-book/open-book-spread.png",
+      "file": "webp/muted/open-book/open-book-spread.webp",
+      "width": 549,
+      "height": 372,
+      "apertures": [],
+      "webp_bytes": 41330
+    },
+    {
+      "id": "muted-open-book-02",
+      "palette": "muted",
+      "category": "open-book",
+      "option": 2,
+      "name": "manuscript-leaf",
+      "png_master": "png-masters/muted/open-book/manuscript-leaf.png",
+      "file": "webp/muted/open-book/manuscript-leaf.webp",
+      "width": 287,
+      "height": 442,
+      "apertures": [],
+      "webp_bytes": 24910
+    },
+    {
+      "id": "muted-open-book-03",
+      "palette": "muted",
+      "category": "open-book",
+      "option": 3,
+      "name": "page-curl",
+      "png_master": "png-masters/muted/open-book/page-curl.png",
+      "file": "webp/muted/open-book/page-curl.webp",
+      "width": 217,
+      "height": 254,
+      "apertures": [],
+      "webp_bytes": 7598
+    },
+    {
+      "id": "muted-open-book-04",
+      "palette": "muted",
+      "category": "open-book",
+      "option": 4,
+      "name": "page-marker",
+      "png_master": "png-masters/muted/open-book/page-marker.png",
+      "file": "webp/muted/open-book/page-marker.webp",
+      "width": 130,
+      "height": 443,
+      "apertures": [],
+      "webp_bytes": 23756
+    },
+    {
+      "id": "jewel-open-book-01",
+      "palette": "jewel",
+      "category": "open-book",
+      "option": 1,
+      "name": "open-book-spread",
+      "png_master": "png-masters/jewel/open-book/open-book-spread.png",
+      "file": "webp/jewel/open-book/open-book-spread.webp",
+      "width": 551,
+      "height": 381,
+      "apertures": [],
+      "webp_bytes": 42296
+    },
+    {
+      "id": "jewel-open-book-02",
+      "palette": "jewel",
+      "category": "open-book",
+      "option": 2,
+      "name": "manuscript-leaf",
+      "png_master": "png-masters/jewel/open-book/manuscript-leaf.png",
+      "file": "webp/jewel/open-book/manuscript-leaf.webp",
+      "width": 287,
+      "height": 448,
+      "apertures": [],
+      "webp_bytes": 26846
+    },
+    {
+      "id": "jewel-open-book-03",
+      "palette": "jewel",
+      "category": "open-book",
+      "option": 3,
+      "name": "page-curl",
+      "png_master": "png-masters/jewel/open-book/page-curl.png",
+      "file": "webp/jewel/open-book/page-curl.webp",
+      "width": 218,
+      "height": 256,
+      "apertures": [],
+      "webp_bytes": 7304
+    },
+    {
+      "id": "jewel-open-book-04",
+      "palette": "jewel",
+      "category": "open-book",
+      "option": 4,
+      "name": "page-marker",
+      "png_master": "png-masters/jewel/open-book/page-marker.png",
+      "file": "webp/jewel/open-book/page-marker.webp",
+      "width": 131,
+      "height": 444,
+      "apertures": [],
+      "webp_bytes": 24768
+    },
+    {
+      "id": "muted-research-tools-01",
+      "palette": "muted",
+      "category": "research-tools",
+      "option": 1,
+      "name": "magnifying-glass",
+      "png_master": "png-masters/muted/research-tools/magnifying-glass.png",
+      "file": "webp/muted/research-tools/magnifying-glass.webp",
+      "width": 329,
+      "height": 390,
+      "apertures": [
+        {
+          "path": "masks/muted/research-tools/magnifying-glass-opening-1.png",
+          "bounds_px": {
+            "x": 68,
+            "y": 64,
+            "width": 164,
+            "height": 140
+          }
+        }
+      ],
+      "webp_bytes": 32818
+    },
+    {
+      "id": "muted-research-tools-02",
+      "palette": "muted",
+      "category": "research-tools",
+      "option": 2,
+      "name": "date-stamper",
+      "png_master": "png-masters/muted/research-tools/date-stamper.png",
+      "file": "webp/muted/research-tools/date-stamper.webp",
+      "width": 290,
+      "height": 386,
+      "apertures": [],
+      "webp_bytes": 29504
+    },
+    {
+      "id": "muted-research-tools-03",
+      "palette": "muted",
+      "category": "research-tools",
+      "option": 3,
+      "name": "ink-bottle",
+      "png_master": "png-masters/muted/research-tools/ink-bottle.png",
+      "file": "webp/muted/research-tools/ink-bottle.webp",
+      "width": 285,
+      "height": 362,
+      "apertures": [],
+      "webp_bytes": 33750
+    },
+    {
+      "id": "muted-research-tools-04",
+      "palette": "muted",
+      "category": "research-tools",
+      "option": 4,
+      "name": "quill-penrest",
+      "png_master": "png-masters/muted/research-tools/quill-penrest.png",
+      "file": "webp/muted/research-tools/quill-penrest.webp",
+      "width": 380,
+      "height": 390,
+      "apertures": [],
+      "webp_bytes": 32816
+    },
+    {
+      "id": "jewel-research-tools-01",
+      "palette": "jewel",
+      "category": "research-tools",
+      "option": 1,
+      "name": "magnifying-glass",
+      "png_master": "png-masters/jewel/research-tools/magnifying-glass.png",
+      "file": "webp/jewel/research-tools/magnifying-glass.webp",
+      "width": 330,
+      "height": 393,
+      "apertures": [
+        {
+          "path": "masks/jewel/research-tools/magnifying-glass-opening-1.png",
+          "bounds_px": {
+            "x": 66,
+            "y": 64,
+            "width": 158,
+            "height": 139
+          }
+        }
+      ],
+      "webp_bytes": 35418
+    },
+    {
+      "id": "jewel-research-tools-02",
+      "palette": "jewel",
+      "category": "research-tools",
+      "option": 2,
+      "name": "date-stamper",
+      "png_master": "png-masters/jewel/research-tools/date-stamper.png",
+      "file": "webp/jewel/research-tools/date-stamper.webp",
+      "width": 291,
+      "height": 395,
+      "apertures": [],
+      "webp_bytes": 31338
+    },
+    {
+      "id": "jewel-research-tools-03",
+      "palette": "jewel",
+      "category": "research-tools",
+      "option": 3,
+      "name": "ink-bottle",
+      "png_master": "png-masters/jewel/research-tools/ink-bottle.png",
+      "file": "webp/jewel/research-tools/ink-bottle.webp",
+      "width": 292,
+      "height": 372,
+      "apertures": [],
+      "webp_bytes": 36576
+    },
+    {
+      "id": "jewel-research-tools-04",
+      "palette": "jewel",
+      "category": "research-tools",
+      "option": 4,
+      "name": "quill-penrest",
+      "png_master": "png-masters/jewel/research-tools/quill-penrest.png",
+      "file": "webp/jewel/research-tools/quill-penrest.webp",
+      "width": 377,
+      "height": 396,
+      "apertures": [],
+      "webp_bytes": 34598
+    },
+    {
+      "id": "muted-everyday-controls-01",
+      "palette": "muted",
+      "category": "everyday-controls",
+      "option": 1,
+      "name": "search-button-surround",
+      "png_master": "png-masters/muted/everyday-controls/search-button-surround.png",
+      "file": "webp/muted/everyday-controls/search-button-surround.webp",
+      "width": 436,
+      "height": 129,
+      "apertures": [],
+      "webp_bytes": 15094
+    },
+    {
+      "id": "muted-everyday-controls-02",
+      "palette": "muted",
+      "category": "everyday-controls",
+      "option": 2,
+      "name": "filter-capsule",
+      "png_master": "png-masters/muted/everyday-controls/filter-capsule.png",
+      "file": "webp/muted/everyday-controls/filter-capsule.webp",
+      "width": 421,
+      "height": 116,
+      "apertures": [],
+      "webp_bytes": 13960
+    },
+    {
+      "id": "muted-everyday-controls-03",
+      "palette": "muted",
+      "category": "everyday-controls",
+      "option": 3,
+      "name": "navigation-tab",
+      "png_master": "png-masters/muted/everyday-controls/navigation-tab.png",
+      "file": "webp/muted/everyday-controls/navigation-tab.webp",
+      "width": 319,
+      "height": 116,
+      "apertures": [],
+      "webp_bytes": 7244
+    },
+    {
+      "id": "muted-everyday-controls-04",
+      "palette": "muted",
+      "category": "everyday-controls",
+      "option": 4,
+      "name": "round-button-surround",
+      "png_master": "png-masters/muted/everyday-controls/round-button-surround.png",
+      "file": "webp/muted/everyday-controls/round-button-surround.webp",
+      "width": 184,
+      "height": 186,
+      "apertures": [
+        {
+          "path": "masks/muted/everyday-controls/round-button-surround-opening-1.png",
+          "bounds_px": {
+            "x": 22,
+            "y": 20,
+            "width": 142,
+            "height": 145
+          }
+        }
+      ],
+      "webp_bytes": 9516
+    },
+    {
+      "id": "jewel-everyday-controls-01",
+      "palette": "jewel",
+      "category": "everyday-controls",
+      "option": 1,
+      "name": "search-button-surround",
+      "png_master": "png-masters/jewel/everyday-controls/search-button-surround.png",
+      "file": "webp/jewel/everyday-controls/search-button-surround.webp",
+      "width": 436,
+      "height": 130,
+      "apertures": [],
+      "webp_bytes": 14988
+    },
+    {
+      "id": "jewel-everyday-controls-02",
+      "palette": "jewel",
+      "category": "everyday-controls",
+      "option": 2,
+      "name": "filter-capsule",
+      "png_master": "png-masters/jewel/everyday-controls/filter-capsule.png",
+      "file": "webp/jewel/everyday-controls/filter-capsule.webp",
+      "width": 421,
+      "height": 115,
+      "apertures": [],
+      "webp_bytes": 13746
+    },
+    {
+      "id": "jewel-everyday-controls-03",
+      "palette": "jewel",
+      "category": "everyday-controls",
+      "option": 3,
+      "name": "navigation-tab",
+      "png_master": "png-masters/jewel/everyday-controls/navigation-tab.png",
+      "file": "webp/jewel/everyday-controls/navigation-tab.webp",
+      "width": 319,
+      "height": 116,
+      "apertures": [],
+      "webp_bytes": 6906
+    },
+    {
+      "id": "jewel-everyday-controls-04",
+      "palette": "jewel",
+      "category": "everyday-controls",
+      "option": 4,
+      "name": "round-button-surround",
+      "png_master": "png-masters/jewel/everyday-controls/round-button-surround.png",
+      "file": "webp/jewel/everyday-controls/round-button-surround.webp",
+      "width": 185,
+      "height": 186,
+      "apertures": [
+        {
+          "path": "masks/jewel/everyday-controls/round-button-surround-opening-1.png",
+          "bounds_px": {
+            "x": 21,
+            "y": 20,
+            "width": 143,
+            "height": 145
+          }
+        }
+      ],
+      "webp_bytes": 9478
+    },
+    {
+      "id": "muted-gallery-fittings-01",
+      "palette": "muted",
+      "category": "gallery-fittings",
+      "option": 1,
+      "name": "picture-hook",
+      "png_master": "png-masters/muted/gallery-fittings/picture-hook.png",
+      "file": "webp/muted/gallery-fittings/picture-hook.webp",
+      "width": 217,
+      "height": 357,
+      "apertures": [],
+      "webp_bytes": 22662
+    },
+    {
+      "id": "muted-gallery-fittings-02",
+      "palette": "muted",
+      "category": "gallery-fittings",
+      "option": 2,
+      "name": "hanging-wire",
+      "png_master": "png-masters/muted/gallery-fittings/hanging-wire.png",
+      "file": "webp/muted/gallery-fittings/hanging-wire.webp",
+      "width": 382,
+      "height": 296,
+      "apertures": [],
+      "webp_bytes": 12744
+    },
+    {
+      "id": "muted-gallery-fittings-03",
+      "palette": "muted",
+      "category": "gallery-fittings",
+      "option": 3,
+      "name": "wall-rosette",
+      "png_master": "png-masters/muted/gallery-fittings/wall-rosette.png",
+      "file": "webp/muted/gallery-fittings/wall-rosette.webp",
+      "width": 195,
+      "height": 199,
+      "apertures": [],
+      "webp_bytes": 16248
+    },
+    {
+      "id": "muted-gallery-fittings-04",
+      "palette": "muted",
+      "category": "gallery-fittings",
+      "option": 4,
+      "name": "wall-caption-plaque",
+      "png_master": "png-masters/muted/gallery-fittings/wall-caption-plaque.png",
+      "file": "webp/muted/gallery-fittings/wall-caption-plaque.webp",
+      "width": 511,
+      "height": 250,
+      "apertures": [],
+      "webp_bytes": 34856
+    },
+    {
+      "id": "jewel-gallery-fittings-01",
+      "palette": "jewel",
+      "category": "gallery-fittings",
+      "option": 1,
+      "name": "picture-hook",
+      "png_master": "png-masters/jewel/gallery-fittings/picture-hook.png",
+      "file": "webp/jewel/gallery-fittings/picture-hook.webp",
+      "width": 217,
+      "height": 367,
+      "apertures": [],
+      "webp_bytes": 24202
+    },
+    {
+      "id": "jewel-gallery-fittings-02",
+      "palette": "jewel",
+      "category": "gallery-fittings",
+      "option": 2,
+      "name": "hanging-wire",
+      "png_master": "png-masters/jewel/gallery-fittings/hanging-wire.png",
+      "file": "webp/jewel/gallery-fittings/hanging-wire.webp",
+      "width": 382,
+      "height": 295,
+      "apertures": [],
+      "webp_bytes": 12992
+    },
+    {
+      "id": "jewel-gallery-fittings-03",
+      "palette": "jewel",
+      "category": "gallery-fittings",
+      "option": 3,
+      "name": "wall-rosette",
+      "png_master": "png-masters/jewel/gallery-fittings/wall-rosette.png",
+      "file": "webp/jewel/gallery-fittings/wall-rosette.webp",
+      "width": 202,
+      "height": 203,
+      "apertures": [],
+      "webp_bytes": 17444
+    },
+    {
+      "id": "jewel-gallery-fittings-04",
+      "palette": "jewel",
+      "category": "gallery-fittings",
+      "option": 4,
+      "name": "wall-caption-plaque",
+      "png_master": "png-masters/jewel/gallery-fittings/wall-caption-plaque.png",
+      "file": "webp/jewel/gallery-fittings/wall-caption-plaque.webp",
+      "width": 511,
+      "height": 254,
+      "apertures": [],
+      "webp_bytes": 34912
+    }
+  ]
+}

@@ -1,0 +1,3420 @@
+<svg id="detail-2-chicago-destination-root" class="journey-graphic" role="img" aria-labelledby="detail-2-chicago-destination-title detail-2-chicago-destination-desc" xmlns:xlink="http://www.w3.org/1999/xlink" width="792pt" height="500.4pt" viewBox="0 0 792 500.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<title id="detail-2-chicago-destination-title">Chicago Destination</title>
+<desc id="detail-2-chicago-destination-desc">Schematic block locator showing 4235 West Harrison Street between Tripp and Kildare avenues; destination to friend Schaefer. Present-day street names; exact building unverified.</desc>
+ <defs>
+  <style type="text/css">#detail-2-chicago-destination-root *{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="detail-2-chicago-destination-figure_1">
+  <g id="detail-2-chicago-destination-patch_1">
+   <path d="M 0 500.4 
+L 792 500.4 
+L 792 0 
+L 0 0 
+z
+" style="fill: var(--journey-paper, #f6ead6)"/>
+  </g>
+  <g id="detail-2-chicago-destination-axes_1">
+   <g id="detail-2-chicago-destination-patch_2">
+    <path d="M 69.9264 141.12 
+L 229.554 141.12 
+L 229.554 198.9 
+L 69.9264 198.9 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_3">
+    <path d="M 69.9264 208.98 
+L 229.554 208.98 
+L 229.554 299.3328 
+L 69.9264 299.3328 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_4">
+    <path d="M 69.9264 309.4128 
+L 229.554 309.4128 
+L 229.554 386.1936 
+L 69.9264 386.1936 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_5">
+    <path d="M 239.634 141.12 
+L 384.8184 141.12 
+L 384.8184 198.9 
+L 239.634 198.9 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_6">
+    <path d="M 239.634 208.98 
+L 384.8184 208.98 
+L 384.8184 299.3328 
+L 239.634 299.3328 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_7">
+    <path d="M 239.634 309.4128 
+L 384.8184 309.4128 
+L 384.8184 386.1936 
+L 239.634 386.1936 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_8">
+    <path d="M 394.8984 141.12 
+L 540.0828 141.12 
+L 540.0828 198.9 
+L 394.8984 198.9 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_9">
+    <path d="M 394.8984 208.98 
+L 540.0828 208.98 
+L 540.0828 299.3328 
+L 394.8984 299.3328 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_10">
+    <path d="M 394.8984 309.4128 
+L 540.0828 309.4128 
+L 540.0828 386.1936 
+L 394.8984 386.1936 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_11">
+    <path d="M 550.1628 141.12 
+L 702.5688 141.12 
+L 702.5688 198.9 
+L 550.1628 198.9 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_12">
+    <path d="M 550.1628 208.98 
+L 702.5688 208.98 
+L 702.5688 299.3328 
+L 550.1628 299.3328 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_13">
+    <path d="M 550.1628 309.4128 
+L 702.5688 309.4128 
+L 702.5688 386.1936 
+L 550.1628 386.1936 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-land, #dfceaa); stroke: var(--journey-coast, #b9aa89); stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-line2d_1">
+    <path d="M 239.634 203.94 
+L 384.8184 203.94 
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: none; stroke: var(--journey-accent, #6a4f9a); stroke-width: 4.5; stroke-linecap: round"/>
+   </g>
+   <g id="detail-2-chicago-destination-line2d_2">
+    <path d="M 312.2262 213.3 
+L 312.2262 219.06 
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: none; stroke: var(--journey-accent, #6a4f9a); stroke-linecap: square"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_14">
+    <path d="M 312.2262 195.3 
+C 314.517555 195.3 316.71537 196.210365 318.335603 197.830597 
+C 319.955835 199.45083 320.8662 201.648645 320.8662 203.94 
+C 320.8662 206.231355 319.955835 208.42917 318.335603 210.049403 
+C 316.71537 211.669635 314.517555 212.58 312.2262 212.58 
+C 309.934845 212.58 307.73703 211.669635 306.116797 210.049403 
+C 304.496565 208.42917 303.5862 206.231355 303.5862 203.94 
+C 303.5862 201.648645 304.496565 199.45083 306.116797 197.830597 
+C 307.73703 196.210365 309.934845 195.3 312.2262 195.3 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-accent, #6a4f9a); stroke: var(--journey-paper, #f6ead6); stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-patch_15">
+    <path d="M 219.3462 219.06 
+L 405.1062 219.06 
+L 405.1062 250.02 
+L 219.3462 250.02 
+z
+" clip-path="url(#detail-2-chicago-destination-p43d3bbc0d2)" style="fill: var(--journey-paper, #f6ead6); stroke: var(--journey-accent, #6a4f9a); stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="detail-2-chicago-destination-text_1">
+    <!-- 4235 West Harrison Street -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(21.6 38.16) scale(0.288 -0.288)">
+     <defs>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-34" d="M 2438 3398 
+L 2464 3232 
+L 467 672 
+L 557 890 
+L 2592 890 
+Q 2854 890 2924 954 
+Q 2995 1018 3021 1178 
+L 3155 1178 
+Q 3155 794 3161 579 
+Q 3168 365 3181 198 
+Q 3136 211 3014 214 
+Q 2893 218 2726 224 
+Q 2560 230 2390 230 
+Q 2221 230 2074 230 
+L 51 230 
+L 51 365 
+L 2438 3398 
+z
+M 2541 3398 
+L 2541 -902 
+L 1798 -902 
+L 1798 2496 
+L 2438 3398 
+L 2541 3398 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-32" d="M 1760 3398 
+Q 2253 3398 2541 3187 
+Q 2829 2976 2829 2586 
+Q 2829 2336 2704 2131 
+Q 2579 1926 2374 1744 
+Q 2170 1562 1936 1402 
+Q 1702 1242 1484 1085 
+Q 1267 928 1114 762 
+L 2496 762 
+Q 2758 762 2828 826 
+Q 2899 890 2925 1050 
+L 3059 1050 
+Q 3059 621 3065 384 
+Q 3072 147 3085 -32 
+Q 3027 -19 2873 -12 
+Q 2720 -6 2521 -3 
+Q 2323 0 2131 0 
+L 269 0 
+L 269 122 
+Q 448 314 710 544 
+Q 973 774 1225 1056 
+Q 1478 1338 1651 1667 
+Q 1824 1997 1824 2374 
+Q 1824 2720 1670 2873 
+Q 1517 3027 1229 3027 
+Q 954 3027 746 2902 
+Q 538 2778 371 2534 
+L 262 2598 
+Q 390 2816 585 2998 
+Q 781 3181 1069 3289 
+Q 1357 3398 1760 3398 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-33" d="M 1574 3398 
+Q 1888 3398 2137 3312 
+Q 2387 3226 2528 3062 
+Q 2669 2899 2669 2662 
+Q 2669 2419 2512 2208 
+Q 2355 1997 2064 1840 
+Q 1773 1683 1370 1606 
+Q 1805 1626 2150 1517 
+Q 2496 1408 2697 1187 
+Q 2899 966 2899 634 
+Q 2899 339 2742 89 
+Q 2586 -160 2310 -355 
+Q 2035 -550 1686 -688 
+Q 1338 -826 954 -896 
+Q 570 -966 186 -966 
+L 186 -838 
+Q 486 -832 796 -733 
+Q 1107 -634 1366 -451 
+Q 1626 -269 1786 3 
+Q 1946 275 1946 627 
+Q 1946 1005 1766 1248 
+Q 1587 1491 1274 1517 
+Q 1178 1472 1101 1443 
+Q 1024 1414 947 1414 
+Q 890 1414 858 1433 
+Q 826 1453 826 1504 
+Q 826 1581 890 1613 
+Q 954 1645 1030 1645 
+Q 1082 1645 1136 1635 
+Q 1190 1626 1254 1619 
+Q 1530 1811 1638 2032 
+Q 1747 2253 1747 2477 
+Q 1747 2765 1596 2902 
+Q 1446 3040 1178 3040 
+Q 928 3040 710 2915 
+Q 493 2790 346 2541 
+L 230 2598 
+Q 346 2810 518 2992 
+Q 691 3174 947 3286 
+Q 1203 3398 1574 3398 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-35" d="M 2464 3552 
+Q 2464 3130 2470 2896 
+Q 2477 2662 2490 2477 
+Q 2438 2490 2294 2496 
+Q 2150 2502 1964 2505 
+Q 1779 2509 1600 2509 
+L 614 2509 
+L 512 1414 
+Q 666 1523 906 1596 
+Q 1146 1670 1478 1670 
+Q 1907 1670 2182 1536 
+Q 2458 1402 2592 1171 
+Q 2726 941 2726 659 
+Q 2726 288 2505 -6 
+Q 2285 -301 1913 -512 
+Q 1542 -723 1094 -835 
+Q 646 -947 192 -947 
+L 192 -832 
+Q 486 -832 771 -736 
+Q 1056 -640 1280 -454 
+Q 1504 -269 1638 0 
+Q 1773 269 1773 621 
+Q 1773 1018 1587 1235 
+Q 1402 1453 1037 1453 
+Q 851 1453 720 1405 
+Q 589 1357 461 1267 
+L 371 1325 
+L 576 3328 
+Q 646 3315 739 3308 
+Q 832 3302 922 3302 
+L 1978 3302 
+Q 2163 3302 2236 3360 
+Q 2310 3418 2330 3552 
+L 2464 3552 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-20" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-57" d="M 6234 4531 
+L 6234 4403 
+Q 6093 4352 5939 4182 
+Q 5786 4013 5670 3642 
+L 4544 -13 
+Q 4493 -6 4435 -6 
+Q 4378 -6 4320 -6 
+Q 4262 -6 4204 -6 
+Q 4147 -6 4096 -13 
+L 2752 4058 
+Q 2688 4256 2595 4326 
+Q 2502 4397 2400 4403 
+L 2400 4531 
+Q 2579 4525 2825 4518 
+Q 3072 4512 3315 4512 
+Q 3597 4512 3843 4518 
+Q 4090 4525 4237 4531 
+L 4237 4403 
+Q 4045 4397 3933 4358 
+Q 3821 4320 3805 4211 
+Q 3789 4102 3866 3866 
+L 4774 1088 
+L 4627 826 
+L 5350 3123 
+Q 5504 3610 5497 3885 
+Q 5491 4160 5350 4278 
+Q 5210 4397 4947 4403 
+L 4947 4531 
+Q 5165 4525 5357 4518 
+Q 5549 4512 5741 4512 
+Q 5888 4512 6013 4518 
+Q 6138 4525 6234 4531 
+z
+M 1664 4531 
+L 1664 4403 
+Q 1536 4384 1485 4310 
+Q 1434 4237 1443 4118 
+Q 1453 4000 1498 3866 
+L 2477 1024 
+L 2304 794 
+L 3123 3187 
+L 3213 3014 
+L 2208 -13 
+Q 2157 -6 2099 -6 
+Q 2042 -6 1984 -6 
+Q 1926 -6 1868 -6 
+Q 1811 -6 1760 -13 
+L 326 3994 
+Q 243 4230 131 4313 
+Q 19 4397 -77 4403 
+L -77 4531 
+Q 115 4525 377 4518 
+Q 640 4512 877 4512 
+Q 1133 4512 1334 4518 
+Q 1536 4525 1664 4531 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-65" d="M 1805 3398 
+Q 2368 3398 2688 3065 
+Q 3008 2733 3008 1978 
+L 902 1978 
+L 890 2099 
+L 2202 2099 
+Q 2208 2413 2163 2678 
+Q 2118 2944 2022 3104 
+Q 1926 3264 1766 3264 
+Q 1542 3264 1385 2982 
+Q 1229 2701 1197 2048 
+L 1216 2010 
+Q 1210 1933 1206 1849 
+Q 1203 1766 1203 1677 
+Q 1203 1235 1328 960 
+Q 1453 685 1645 560 
+Q 1837 435 2035 435 
+Q 2170 435 2314 476 
+Q 2458 518 2605 630 
+Q 2752 742 2880 947 
+L 2995 909 
+Q 2918 666 2752 435 
+Q 2586 205 2330 57 
+Q 2074 -90 1715 -90 
+Q 1280 -90 947 96 
+Q 614 282 425 659 
+Q 237 1037 237 1619 
+Q 237 2214 438 2611 
+Q 640 3008 995 3203 
+Q 1350 3398 1805 3398 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-73" d="M 1421 3398 
+Q 1690 3398 1891 3331 
+Q 2093 3264 2182 3200 
+Q 2400 3053 2451 3392 
+L 2586 3392 
+Q 2573 3213 2566 2953 
+Q 2560 2694 2560 2266 
+L 2426 2266 
+Q 2394 2502 2304 2732 
+Q 2214 2963 2044 3110 
+Q 1875 3258 1606 3258 
+Q 1421 3258 1293 3152 
+Q 1165 3046 1165 2848 
+Q 1165 2656 1280 2512 
+Q 1395 2368 1577 2237 
+Q 1760 2106 1958 1958 
+Q 2170 1798 2342 1641 
+Q 2515 1485 2617 1299 
+Q 2720 1114 2720 858 
+Q 2720 570 2553 355 
+Q 2387 141 2115 25 
+Q 1843 -90 1510 -90 
+Q 1318 -90 1168 -51 
+Q 1018 -13 909 45 
+Q 826 83 752 118 
+Q 678 154 614 179 
+Q 550 198 502 134 
+Q 454 70 429 -45 
+L 294 -45 
+Q 307 160 313 454 
+Q 320 749 320 1235 
+L 454 1235 
+Q 493 890 595 624 
+Q 698 358 874 208 
+Q 1050 58 1318 58 
+Q 1427 58 1529 102 
+Q 1632 147 1699 249 
+Q 1766 352 1766 512 
+Q 1766 794 1584 979 
+Q 1402 1165 1120 1382 
+Q 915 1549 732 1712 
+Q 550 1875 435 2070 
+Q 320 2266 320 2515 
+Q 320 2803 473 3001 
+Q 627 3200 880 3299 
+Q 1133 3398 1421 3398 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-74" d="M 1453 4358 
+L 1453 3309 
+L 2208 3309 
+L 2208 3181 
+L 1453 3181 
+L 1453 595 
+Q 1453 403 1523 323 
+Q 1594 243 1734 243 
+Q 1850 243 1965 329 
+Q 2080 416 2170 627 
+L 2278 570 
+Q 2176 282 1968 96 
+Q 1760 -90 1402 -90 
+Q 1190 -90 1030 -35 
+Q 870 19 762 128 
+Q 621 269 576 477 
+Q 531 685 531 1018 
+L 531 3181 
+L -6 3181 
+L -6 3309 
+L 531 3309 
+L 531 4154 
+Q 800 4154 1027 4202 
+Q 1254 4250 1453 4358 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-48" d="M 2931 0 
+L 2931 128 
+Q 3136 141 3238 179 
+Q 3341 218 3376 333 
+Q 3411 448 3411 678 
+L 3411 3853 
+Q 3411 4090 3376 4202 
+Q 3341 4314 3235 4355 
+Q 3130 4397 2931 4403 
+L 2931 4531 
+Q 3104 4525 3382 4518 
+Q 3661 4512 3936 4512 
+Q 4230 4512 4489 4518 
+Q 4749 4525 4909 4531 
+L 4909 4403 
+Q 4704 4397 4598 4355 
+Q 4493 4314 4461 4202 
+Q 4429 4090 4429 3853 
+L 4429 678 
+Q 4429 448 4464 333 
+Q 4499 218 4601 179 
+Q 4704 141 4909 128 
+L 4909 0 
+Q 4749 13 4489 16 
+Q 4230 19 3936 19 
+Q 3661 19 3382 16 
+Q 3104 13 2931 0 
+z
+M 218 0 
+L 218 128 
+Q 422 141 524 179 
+Q 627 218 662 333 
+Q 698 448 698 678 
+L 698 3853 
+Q 698 4090 662 4202 
+Q 627 4314 521 4355 
+Q 416 4397 218 4403 
+L 218 4531 
+Q 384 4525 649 4518 
+Q 915 4512 1229 4512 
+Q 1498 4512 1760 4518 
+Q 2022 4525 2195 4531 
+L 2195 4403 
+Q 1990 4397 1884 4355 
+Q 1779 4314 1747 4202 
+Q 1715 4090 1715 3853 
+L 1715 678 
+Q 1715 448 1750 333 
+Q 1786 218 1888 179 
+Q 1990 141 2195 128 
+L 2195 0 
+Q 2022 13 1760 16 
+Q 1498 19 1229 19 
+Q 915 19 649 16 
+Q 384 13 218 0 
+z
+M 1299 2214 
+L 1299 2342 
+L 3827 2342 
+L 3827 2214 
+L 1299 2214 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-61" d="M 1037 -45 
+Q 749 -45 557 64 
+Q 365 173 275 355 
+Q 186 538 186 755 
+Q 186 1030 310 1203 
+Q 435 1376 633 1485 
+Q 832 1594 1053 1664 
+Q 1274 1734 1475 1801 
+Q 1677 1869 1801 1961 
+Q 1926 2054 1926 2202 
+L 1926 2701 
+Q 1926 2867 1872 2998 
+Q 1818 3130 1706 3200 
+Q 1594 3270 1414 3270 
+Q 1286 3270 1158 3235 
+Q 1030 3200 947 3117 
+Q 1126 3053 1225 2921 
+Q 1325 2790 1325 2624 
+Q 1325 2406 1174 2278 
+Q 1024 2150 819 2150 
+Q 589 2150 470 2294 
+Q 352 2438 352 2643 
+Q 352 2829 445 2950 
+Q 538 3072 704 3181 
+Q 883 3283 1136 3340 
+Q 1389 3398 1683 3398 
+Q 1978 3398 2214 3337 
+Q 2451 3277 2611 3117 
+Q 2758 2970 2803 2755 
+Q 2848 2541 2848 2214 
+L 2848 474 
+Q 2848 314 2880 253 
+Q 2912 192 2989 192 
+Q 3046 192 3100 224 
+Q 3155 256 3219 301 
+L 3283 192 
+Q 3149 77 2973 16 
+Q 2797 -45 2579 -45 
+Q 2342 -45 2201 22 
+Q 2061 90 2000 205 
+Q 1939 320 1939 474 
+Q 1786 230 1568 92 
+Q 1350 -45 1037 -45 
+z
+M 1491 365 
+Q 1619 365 1724 425 
+Q 1830 486 1926 627 
+L 1926 1939 
+Q 1869 1843 1766 1766 
+Q 1664 1690 1549 1610 
+Q 1434 1530 1328 1434 
+Q 1222 1338 1158 1197 
+Q 1094 1056 1094 858 
+Q 1094 608 1203 486 
+Q 1312 365 1491 365 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-72" d="M 2355 3398 
+Q 2560 3398 2688 3312 
+Q 2816 3226 2877 3091 
+Q 2938 2957 2938 2810 
+Q 2938 2573 2800 2422 
+Q 2662 2272 2438 2272 
+Q 2214 2272 2089 2384 
+Q 1965 2496 1965 2682 
+Q 1965 2861 2045 2979 
+Q 2125 3098 2246 3181 
+Q 2157 3206 2067 3174 
+Q 1946 3155 1837 3075 
+Q 1728 2995 1651 2876 
+Q 1574 2758 1529 2620 
+Q 1485 2483 1485 2355 
+L 1485 659 
+Q 1485 352 1635 243 
+Q 1786 134 2086 134 
+L 2086 0 
+Q 1939 6 1657 16 
+Q 1376 26 1069 26 
+Q 813 26 550 16 
+Q 288 6 154 0 
+L 154 134 
+Q 378 134 470 230 
+Q 563 326 563 595 
+L 563 2611 
+Q 563 2899 476 3036 
+Q 390 3174 154 3174 
+L 154 3309 
+Q 358 3290 550 3290 
+Q 819 3290 1052 3312 
+Q 1286 3334 1485 3379 
+L 1485 2784 
+Q 1562 2957 1690 3097 
+Q 1818 3238 1984 3318 
+Q 2150 3398 2355 3398 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-69" d="M 986 4960 
+Q 1254 4960 1411 4829 
+Q 1568 4698 1568 4467 
+Q 1568 4237 1411 4105 
+Q 1254 3974 986 3974 
+Q 717 3974 560 4105 
+Q 403 4237 403 4467 
+Q 403 4698 560 4829 
+Q 717 4960 986 4960 
+z
+M 1485 3379 
+L 1485 595 
+Q 1485 326 1577 230 
+Q 1670 134 1894 134 
+L 1894 0 
+Q 1779 6 1536 16 
+Q 1293 26 1043 26 
+Q 794 26 538 16 
+Q 282 6 154 0 
+L 154 134 
+Q 378 134 470 230 
+Q 563 326 563 595 
+L 563 2611 
+Q 563 2899 476 3036 
+Q 390 3174 154 3174 
+L 154 3309 
+Q 358 3290 550 3290 
+Q 819 3290 1052 3312 
+Q 1286 3334 1485 3379 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-6f" d="M 1805 3398 
+Q 2272 3398 2624 3225 
+Q 2976 3053 3174 2669 
+Q 3373 2285 3373 1651 
+Q 3373 1018 3174 637 
+Q 2976 256 2624 83 
+Q 2272 -90 1805 -90 
+Q 1350 -90 995 83 
+Q 640 256 438 637 
+Q 237 1018 237 1651 
+Q 237 2285 438 2669 
+Q 640 3053 995 3225 
+Q 1350 3398 1805 3398 
+z
+M 1805 3270 
+Q 1549 3270 1376 2889 
+Q 1203 2509 1203 1651 
+Q 1203 794 1376 416 
+Q 1549 38 1805 38 
+Q 2067 38 2236 416 
+Q 2406 794 2406 1651 
+Q 2406 2509 2236 2889 
+Q 2067 3270 1805 3270 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-6e" d="M 2534 3398 
+Q 2803 3398 2972 3331 
+Q 3142 3264 3238 3149 
+Q 3341 3027 3389 2835 
+Q 3437 2643 3437 2317 
+L 3437 595 
+Q 3437 326 3529 230 
+Q 3622 134 3846 134 
+L 3846 0 
+Q 3725 6 3481 16 
+Q 3238 26 3002 26 
+Q 2758 26 2524 16 
+Q 2291 6 2170 0 
+L 2170 134 
+Q 2362 134 2438 230 
+Q 2515 326 2515 595 
+L 2515 2586 
+Q 2515 2746 2483 2864 
+Q 2451 2982 2368 3049 
+Q 2285 3117 2118 3117 
+Q 1946 3117 1802 3021 
+Q 1658 2925 1571 2755 
+Q 1485 2586 1485 2374 
+L 1485 595 
+Q 1485 326 1565 230 
+Q 1645 134 1830 134 
+L 1830 0 
+Q 1715 6 1494 16 
+Q 1274 26 1037 26 
+Q 794 26 538 16 
+Q 282 6 154 0 
+L 154 134 
+Q 378 134 470 230 
+Q 563 326 563 595 
+L 563 2611 
+Q 563 2899 476 3036 
+Q 390 3174 154 3174 
+L 154 3309 
+Q 358 3290 550 3290 
+Q 819 3290 1052 3312 
+Q 1286 3334 1485 3379 
+L 1485 2803 
+Q 1645 3130 1920 3264 
+Q 2195 3398 2534 3398 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-PlayfairDisplay-Bold-53" d="M 1818 4614 
+Q 2195 4614 2400 4534 
+Q 2605 4454 2752 4365 
+Q 2829 4320 2877 4297 
+Q 2925 4275 2970 4275 
+Q 3034 4275 3062 4345 
+Q 3091 4416 3110 4557 
+L 3258 4557 
+Q 3251 4435 3241 4265 
+Q 3232 4096 3229 3821 
+Q 3226 3546 3226 3098 
+L 3078 3098 
+Q 3053 3430 2925 3744 
+Q 2797 4058 2563 4259 
+Q 2330 4461 1990 4461 
+Q 1683 4461 1484 4288 
+Q 1286 4115 1286 3808 
+Q 1286 3552 1414 3369 
+Q 1542 3187 1788 3014 
+Q 2035 2842 2387 2598 
+Q 2694 2400 2937 2201 
+Q 3181 2003 3328 1753 
+Q 3475 1504 3475 1158 
+Q 3475 736 3254 461 
+Q 3034 186 2675 48 
+Q 2317 -90 1888 -90 
+Q 1491 -90 1254 -13 
+Q 1018 64 858 147 
+Q 717 237 640 237 
+Q 576 237 547 166 
+Q 518 96 499 -45 
+L 352 -45 
+Q 365 109 368 313 
+Q 371 518 374 848 
+Q 378 1178 378 1683 
+L 525 1683 
+Q 550 1261 668 893 
+Q 787 525 1033 301 
+Q 1280 77 1690 77 
+Q 1914 77 2090 157 
+Q 2266 237 2374 397 
+Q 2483 557 2483 794 
+Q 2483 1062 2358 1260 
+Q 2234 1459 2019 1632 
+Q 1805 1805 1523 1984 
+Q 1222 2182 960 2380 
+Q 698 2579 541 2835 
+Q 384 3091 384 3443 
+Q 384 3846 585 4105 
+Q 787 4365 1116 4489 
+Q 1446 4614 1818 4614 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-34"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-32" transform="translate(52.799988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-33" transform="translate(105.099976 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-35" transform="translate(153.899963 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-20" transform="translate(199.799957 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-57" transform="translate(223.099945 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-65" transform="translate(319.899933 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-73" transform="translate(370.299927 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-74" transform="translate(416.499924 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-20" transform="translate(451.699921 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-48" transform="translate(474.999908 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-61" transform="translate(554.999893 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-72" transform="translate(606.799881 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-72" transform="translate(653.499878 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-69" transform="translate(700.199875 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-73" transform="translate(731.69986 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-6f" transform="translate(777.899857 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-6e" transform="translate(834.399841 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-20" transform="translate(895.799835 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-53" transform="translate(919.099823 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-74" transform="translate(977.499817 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-72" transform="translate(1012.699814 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-65" transform="translate(1059.399811 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-65" transform="translate(1109.799805 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-PlayfairDisplay-Bold-74" transform="translate(1160.199799 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_2">
+    <!-- Chicago  /  Stated destination: a friend named Schaefer -->
+    <g style="fill: var(--journey-muted, #7f776a)" transform="translate(21.6 64.08) scale(0.144 -0.144)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Regular-43" d="M 2426 -77 
+Q 1773 -77 1296 214 
+Q 819 506 563 1027 
+Q 307 1549 307 2240 
+Q 307 2931 563 3452 
+Q 819 3974 1296 4265 
+Q 1773 4557 2426 4557 
+Q 3194 4557 3674 4192 
+Q 4154 3827 4288 3162 
+L 3693 3162 
+Q 3590 3578 3276 3830 
+Q 2963 4083 2426 4083 
+Q 1946 4083 1594 3862 
+Q 1242 3642 1050 3229 
+Q 858 2816 858 2240 
+Q 858 1664 1050 1251 
+Q 1242 838 1594 617 
+Q 1946 397 2426 397 
+Q 2963 397 3276 643 
+Q 3590 890 3693 1299 
+L 4288 1299 
+Q 4154 653 3674 288 
+Q 3194 -77 2426 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-68" d="M 448 0 
+L 448 4608 
+L 986 4608 
+L 986 2682 
+L 986 2682 
+Q 1146 2970 1437 3136 
+Q 1728 3302 2074 3302 
+Q 2445 3302 2720 3152 
+Q 2995 3002 3142 2694 
+Q 3290 2387 3290 1920 
+L 3290 0 
+L 2758 0 
+L 2758 1862 
+Q 2758 2349 2553 2595 
+Q 2349 2842 1958 2842 
+Q 1683 2842 1462 2707 
+Q 1242 2573 1114 2323 
+Q 986 2074 986 1709 
+L 986 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-69" d="M 499 0 
+L 499 3226 
+L 1037 3226 
+L 1037 0 
+L 499 0 
+z
+M 768 3910 
+Q 608 3910 502 4016 
+Q 397 4122 397 4282 
+Q 397 4442 502 4541 
+Q 608 4640 768 4640 
+Q 922 4640 1030 4541 
+Q 1139 4442 1139 4282 
+Q 1139 4122 1030 4016 
+Q 922 3910 768 3910 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-63" d="M 1901 -77 
+Q 1446 -77 1084 134 
+Q 723 346 518 726 
+Q 314 1107 314 1606 
+Q 314 2118 518 2496 
+Q 723 2874 1084 3088 
+Q 1446 3302 1901 3302 
+Q 2477 3302 2861 3004 
+Q 3245 2707 3347 2208 
+L 2797 2208 
+Q 2733 2509 2483 2675 
+Q 2234 2842 1894 2842 
+Q 1619 2842 1382 2704 
+Q 1146 2566 1005 2291 
+Q 864 2016 864 1613 
+Q 864 1312 947 1078 
+Q 1030 845 1171 691 
+Q 1312 538 1501 458 
+Q 1690 378 1894 378 
+Q 2125 378 2310 451 
+Q 2496 525 2624 672 
+Q 2752 819 2797 1018 
+L 3347 1018 
+Q 3245 531 2857 227 
+Q 2470 -77 1901 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-61" d="M 1498 -77 
+Q 1107 -77 844 60 
+Q 582 198 454 425 
+Q 326 653 326 922 
+Q 326 1248 496 1475 
+Q 666 1702 976 1820 
+Q 1286 1939 1709 1939 
+L 2560 1939 
+Q 2560 2240 2467 2441 
+Q 2374 2643 2198 2745 
+Q 2022 2848 1760 2848 
+Q 1453 2848 1229 2694 
+Q 1005 2541 954 2240 
+L 403 2240 
+Q 442 2586 637 2819 
+Q 832 3053 1133 3177 
+Q 1434 3302 1760 3302 
+Q 2208 3302 2505 3139 
+Q 2803 2976 2950 2685 
+Q 3098 2394 3098 1997 
+L 3098 0 
+L 2618 0 
+L 2586 570 
+L 2586 570 
+Q 2522 435 2422 316 
+Q 2323 198 2188 112 
+Q 2054 26 1884 -25 
+Q 1715 -77 1498 -77 
+z
+M 1581 378 
+Q 1805 378 1987 470 
+Q 2170 563 2298 726 
+Q 2426 890 2493 1088 
+Q 2560 1286 2560 1504 
+L 2560 1523 
+L 1754 1523 
+Q 1440 1523 1248 1449 
+Q 1056 1376 973 1245 
+Q 890 1114 890 947 
+Q 890 774 970 646 
+Q 1050 518 1206 448 
+Q 1363 378 1581 378 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-67" d="M 1722 -1485 
+Q 1286 -1485 950 -1373 
+Q 614 -1261 428 -1030 
+Q 243 -800 243 -461 
+Q 243 -314 304 -147 
+Q 365 19 515 179 
+Q 666 339 941 467 
+L 1312 250 
+Q 973 109 870 -73 
+Q 768 -256 768 -410 
+Q 768 -621 889 -761 
+Q 1011 -902 1228 -972 
+Q 1446 -1043 1722 -1043 
+Q 1997 -1043 2195 -966 
+Q 2394 -890 2502 -749 
+Q 2611 -608 2611 -416 
+Q 2611 -192 2444 -41 
+Q 2278 109 1811 134 
+Q 1434 160 1178 205 
+Q 922 250 755 310 
+Q 589 371 477 448 
+Q 365 525 275 608 
+L 275 755 
+L 896 1370 
+L 1363 1203 
+L 723 627 
+L 806 851 
+Q 877 800 941 755 
+Q 1005 710 1113 678 
+Q 1222 646 1417 620 
+Q 1613 595 1933 570 
+Q 2374 538 2640 416 
+Q 2906 294 3024 89 
+Q 3142 -115 3142 -397 
+Q 3142 -672 2992 -918 
+Q 2842 -1165 2528 -1325 
+Q 2214 -1485 1722 -1485 
+z
+M 1715 1011 
+Q 1312 1011 1027 1164 
+Q 742 1318 595 1577 
+Q 448 1837 448 2157 
+Q 448 2477 598 2733 
+Q 749 2989 1030 3145 
+Q 1312 3302 1715 3302 
+Q 2118 3302 2400 3145 
+Q 2682 2989 2829 2733 
+Q 2976 2477 2976 2157 
+Q 2976 1837 2829 1577 
+Q 2682 1318 2400 1164 
+Q 2118 1011 1715 1011 
+z
+M 1715 1453 
+Q 2061 1453 2259 1632 
+Q 2458 1811 2458 2157 
+Q 2458 2496 2259 2675 
+Q 2061 2854 1715 2854 
+Q 1376 2854 1168 2675 
+Q 960 2496 960 2157 
+Q 960 1811 1165 1632 
+Q 1370 1453 1715 1453 
+z
+M 2240 2771 
+L 2080 3226 
+L 3398 3226 
+L 3398 2822 
+L 2240 2771 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-6f" d="M 1888 -77 
+Q 1440 -77 1081 131 
+Q 723 339 518 720 
+Q 314 1101 314 1606 
+Q 314 2125 522 2505 
+Q 730 2886 1091 3094 
+Q 1453 3302 1901 3302 
+Q 2362 3302 2717 3094 
+Q 3072 2886 3280 2505 
+Q 3488 2125 3488 1613 
+Q 3488 1101 3277 720 
+Q 3066 339 2707 131 
+Q 2349 -77 1888 -77 
+z
+M 1894 384 
+Q 2170 384 2406 521 
+Q 2643 659 2790 934 
+Q 2938 1210 2938 1613 
+Q 2938 2022 2794 2294 
+Q 2650 2566 2416 2704 
+Q 2182 2842 1901 2842 
+Q 1632 2842 1392 2704 
+Q 1152 2566 1008 2294 
+Q 864 2022 864 1613 
+Q 864 1210 1008 934 
+Q 1152 659 1385 521 
+Q 1619 384 1894 384 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-20" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-2f" d="M 179 -608 
+L 1786 4890 
+L 2317 4890 
+L 710 -608 
+L 179 -608 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-53" d="M 1907 -77 
+Q 1414 -77 1049 102 
+Q 685 282 486 602 
+Q 288 922 288 1344 
+L 851 1344 
+Q 851 1082 972 861 
+Q 1094 640 1328 509 
+Q 1562 378 1907 378 
+Q 2208 378 2422 477 
+Q 2637 576 2749 749 
+Q 2861 922 2861 1139 
+Q 2861 1402 2749 1565 
+Q 2637 1728 2445 1830 
+Q 2253 1933 2000 2013 
+Q 1747 2093 1472 2182 
+Q 941 2362 691 2630 
+Q 442 2899 442 3328 
+Q 442 3693 611 3968 
+Q 781 4243 1097 4400 
+Q 1414 4557 1850 4557 
+Q 2278 4557 2595 4397 
+Q 2912 4237 3091 3958 
+Q 3270 3680 3270 3315 
+L 2707 3315 
+Q 2707 3501 2611 3680 
+Q 2515 3859 2320 3977 
+Q 2125 4096 1830 4096 
+Q 1587 4102 1398 4016 
+Q 1210 3930 1104 3770 
+Q 998 3610 998 3379 
+Q 998 3162 1091 3027 
+Q 1184 2893 1360 2800 
+Q 1536 2707 1773 2630 
+Q 2010 2554 2298 2458 
+Q 2624 2349 2877 2192 
+Q 3130 2035 3274 1792 
+Q 3418 1549 3418 1171 
+Q 3418 851 3248 566 
+Q 3078 282 2745 102 
+Q 2413 -77 1907 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-74" d="M 1715 0 
+Q 1427 0 1216 89 
+Q 1005 179 893 393 
+Q 781 608 781 973 
+L 781 2771 
+L 218 2771 
+L 218 3226 
+L 781 3226 
+L 851 4006 
+L 1318 4006 
+L 1318 3226 
+L 2253 3226 
+L 2253 2771 
+L 1318 2771 
+L 1318 973 
+Q 1318 672 1440 566 
+Q 1562 461 1869 461 
+L 2214 461 
+L 2214 0 
+L 1715 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-65" d="M 1862 -77 
+Q 1408 -77 1059 134 
+Q 710 346 512 726 
+Q 314 1107 314 1613 
+Q 314 2125 509 2502 
+Q 704 2880 1059 3091 
+Q 1414 3302 1875 3302 
+Q 2349 3302 2678 3091 
+Q 3008 2880 3184 2537 
+Q 3360 2195 3360 1786 
+Q 3360 1722 3360 1651 
+Q 3360 1581 3354 1491 
+L 717 1491 
+L 717 1907 
+L 2835 1907 
+Q 2816 2349 2544 2598 
+Q 2272 2848 1862 2848 
+Q 1587 2848 1353 2723 
+Q 1120 2598 979 2358 
+Q 838 2118 838 1760 
+L 838 1581 
+Q 838 1184 982 915 
+Q 1126 646 1360 512 
+Q 1594 378 1862 378 
+Q 2202 378 2422 528 
+Q 2643 678 2739 934 
+L 3270 934 
+Q 3194 646 3002 416 
+Q 2810 186 2525 54 
+Q 2240 -77 1862 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-64" d="M 1869 -77 
+Q 1402 -77 1050 144 
+Q 698 365 506 749 
+Q 314 1133 314 1619 
+Q 314 2106 506 2486 
+Q 698 2867 1053 3084 
+Q 1408 3302 1875 3302 
+Q 2272 3302 2569 3142 
+Q 2867 2982 3027 2694 
+L 3027 4608 
+L 3565 4608 
+L 3565 0 
+L 3078 0 
+L 3034 531 
+L 3034 531 
+Q 2931 371 2771 233 
+Q 2611 96 2387 9 
+Q 2163 -77 1869 -77 
+z
+M 1933 390 
+Q 2253 390 2496 544 
+Q 2739 698 2873 970 
+Q 3008 1242 3008 1613 
+Q 3008 1978 2873 2253 
+Q 2739 2528 2496 2681 
+Q 2253 2835 1933 2835 
+Q 1619 2835 1376 2681 
+Q 1133 2528 998 2253 
+Q 864 1978 864 1613 
+Q 864 1242 998 970 
+Q 1133 698 1376 544 
+Q 1619 390 1933 390 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-73" d="M 1664 -77 
+Q 1261 -77 963 57 
+Q 666 192 490 432 
+Q 314 672 275 998 
+L 826 998 
+Q 858 832 960 691 
+Q 1062 550 1238 464 
+Q 1414 378 1670 378 
+Q 1894 378 2041 445 
+Q 2189 512 2262 627 
+Q 2336 742 2336 877 
+Q 2336 1075 2243 1177 
+Q 2150 1280 1971 1341 
+Q 1792 1402 1536 1446 
+Q 1325 1485 1120 1549 
+Q 915 1613 755 1718 
+Q 595 1824 502 1977 
+Q 410 2131 410 2355 
+Q 410 2630 550 2844 
+Q 691 3059 956 3180 
+Q 1222 3302 1574 3302 
+Q 2093 3302 2413 3052 
+Q 2733 2803 2790 2330 
+L 2259 2330 
+Q 2227 2573 2051 2710 
+Q 1875 2848 1568 2848 
+Q 1267 2848 1110 2726 
+Q 954 2605 954 2406 
+Q 954 2278 1040 2179 
+Q 1126 2080 1296 2009 
+Q 1466 1939 1715 1894 
+Q 2035 1837 2297 1741 
+Q 2560 1645 2723 1456 
+Q 2886 1267 2886 922 
+Q 2886 621 2736 397 
+Q 2586 173 2310 48 
+Q 2035 -77 1664 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-6e" d="M 448 0 
+L 448 3226 
+L 934 3226 
+L 960 2662 
+L 960 2662 
+Q 1114 2963 1398 3132 
+Q 1683 3302 2048 3302 
+Q 2426 3302 2701 3152 
+Q 2976 3002 3129 2698 
+Q 3283 2394 3283 1926 
+L 3283 0 
+L 2746 0 
+L 2746 1869 
+Q 2746 2355 2531 2598 
+Q 2317 2842 1926 2842 
+Q 1658 2842 1446 2710 
+Q 1235 2579 1110 2332 
+Q 986 2086 986 1722 
+L 986 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-3a" d="M 640 -32 
+Q 480 -32 374 73 
+Q 269 179 269 333 
+Q 269 486 374 592 
+Q 480 698 640 698 
+Q 800 698 902 592 
+Q 1005 486 1005 333 
+Q 1005 179 902 73 
+Q 800 -32 640 -32 
+z
+M 640 2592 
+Q 480 2592 374 2697 
+Q 269 2803 269 2957 
+Q 269 3110 374 3216 
+Q 480 3322 640 3322 
+Q 800 3322 902 3216 
+Q 1005 3110 1005 2957 
+Q 1005 2803 902 2697 
+Q 800 2592 640 2592 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-66" d="M 627 0 
+L 627 3725 
+Q 627 4032 729 4227 
+Q 832 4422 1033 4515 
+Q 1235 4608 1530 4608 
+L 1894 4608 
+L 1894 4147 
+L 1613 4147 
+Q 1376 4147 1270 4051 
+Q 1165 3955 1165 3712 
+L 1165 0 
+L 627 0 
+z
+M 134 2771 
+L 134 3226 
+L 1978 3226 
+L 1978 2771 
+L 134 2771 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-72" d="M 448 0 
+L 448 3226 
+L 934 3226 
+L 973 2611 
+L 973 2611 
+Q 1082 2829 1251 2982 
+Q 1421 3136 1661 3219 
+Q 1901 3302 2208 3302 
+L 2208 2739 
+L 2010 2739 
+Q 1805 2739 1619 2684 
+Q 1434 2630 1290 2508 
+Q 1146 2387 1066 2179 
+Q 986 1971 986 1664 
+L 986 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-6d" d="M 448 0 
+L 448 3226 
+L 934 3226 
+L 966 2765 
+L 966 2765 
+Q 1120 3014 1379 3158 
+Q 1638 3302 1946 3302 
+Q 2195 3302 2396 3235 
+Q 2598 3168 2752 3030 
+Q 2906 2893 3002 2682 
+L 3002 2682 
+Q 3168 2976 3459 3139 
+Q 3750 3302 4083 3302 
+Q 4454 3302 4732 3152 
+Q 5011 3002 5161 2698 
+Q 5312 2394 5312 1926 
+L 5312 0 
+L 4781 0 
+L 4781 1869 
+Q 4781 2355 4582 2598 
+Q 4384 2842 4026 2842 
+Q 3776 2842 3577 2710 
+Q 3379 2579 3264 2329 
+Q 3149 2080 3149 1715 
+L 3149 0 
+L 2611 0 
+L 2611 1869 
+Q 2611 2355 2412 2598 
+Q 2214 2842 1850 2842 
+Q 1606 2842 1411 2710 
+Q 1216 2579 1101 2329 
+Q 986 2080 986 1715 
+L 986 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-43"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-68" transform="translate(71.699982 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(129.199966 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(153.199951 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(210.399948 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-67" transform="translate(264.799942 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(320.59993 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(379.899918 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(406.499908 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2f" transform="translate(433.099899 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(472.299896 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(498.899887 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-53" transform="translate(525.499878 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(583.499863 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(622.69986 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(677.099854 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(716.29985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(773.099838 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(835.799835 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(862.399826 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(925.099823 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(981.899811 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(1032.099808 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(1071.299805 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(1095.299789 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(1152.699783 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(1207.099777 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(1246.299774 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(1270.299759 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(1329.599747 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-3a" transform="translate(1386.999741 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(1407.199738 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(1433.799728 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(1488.199722 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-66" transform="translate(1514.799713 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(1548.799698 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(1585.799683 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(1609.799667 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(1666.599655 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(1723.999649 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(1786.699646 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(1813.299637 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(1870.699631 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6d" transform="translate(1925.099625 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(2014.199615 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(2070.999603 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(2133.6996 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-53" transform="translate(2160.299591 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(2218.299576 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-68" transform="translate(2275.499573 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(2332.999557 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(2387.399551 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-66" transform="translate(2444.199539 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(2478.199524 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(2534.999512 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_3">
+    <!-- Between Tripp and Kildare avenues -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(21.6 94.32) scale(0.144 -0.144)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Bold-42" d="M 442 0 
+L 442 4480 
+L 2278 4480 
+Q 2746 4480 3066 4333 
+Q 3386 4186 3549 3926 
+Q 3712 3667 3712 3328 
+Q 3712 2989 3565 2758 
+Q 3418 2528 3178 2403 
+Q 2938 2278 2650 2259 
+L 2752 2330 
+Q 3059 2317 3299 2166 
+Q 3539 2016 3676 1766 
+Q 3814 1517 3814 1222 
+Q 3814 864 3641 589 
+Q 3469 314 3142 157 
+Q 2816 0 2342 0 
+L 442 0 
+z
+M 1306 704 
+L 2202 704 
+Q 2554 704 2746 864 
+Q 2938 1024 2938 1325 
+Q 2938 1626 2739 1795 
+Q 2541 1965 2189 1965 
+L 1306 1965 
+L 1306 704 
+z
+M 1306 2611 
+L 2138 2611 
+Q 2477 2611 2653 2764 
+Q 2829 2918 2829 3200 
+Q 2829 3475 2653 3632 
+Q 2477 3789 2131 3789 
+L 1306 3789 
+L 1306 2611 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-65" d="M 1971 -77 
+Q 1485 -77 1110 131 
+Q 736 339 528 713 
+Q 320 1088 320 1581 
+Q 320 2086 528 2473 
+Q 736 2861 1107 3081 
+Q 1478 3302 1971 3302 
+Q 2451 3302 2809 3091 
+Q 3168 2880 3366 2521 
+Q 3565 2163 3565 1709 
+Q 3565 1645 3565 1565 
+Q 3565 1485 3552 1402 
+L 934 1402 
+L 934 1926 
+L 2694 1926 
+Q 2675 2240 2473 2419 
+Q 2272 2598 1971 2598 
+Q 1754 2598 1568 2499 
+Q 1382 2400 1276 2195 
+Q 1171 1990 1171 1677 
+L 1171 1491 
+Q 1171 1229 1270 1033 
+Q 1370 838 1549 732 
+Q 1728 627 1965 627 
+Q 2202 627 2358 729 
+Q 2515 832 2592 992 
+L 3475 992 
+Q 3386 691 3174 448 
+Q 2963 205 2656 64 
+Q 2349 -77 1971 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-74" d="M 1875 0 
+Q 1536 0 1283 105 
+Q 1030 211 889 457 
+Q 749 704 749 1133 
+L 749 2502 
+L 198 2502 
+L 198 3226 
+L 749 3226 
+L 845 4102 
+L 1613 4102 
+L 1613 3226 
+L 2464 3226 
+L 2464 2502 
+L 1613 2502 
+L 1613 1120 
+Q 1613 902 1709 819 
+Q 1805 736 2035 736 
+L 2458 736 
+L 2458 0 
+L 1875 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-77" d="M 1056 0 
+L 109 3226 
+L 960 3226 
+L 1587 608 
+L 1427 614 
+L 2144 3226 
+L 3104 3226 
+L 3821 614 
+L 3654 608 
+L 4288 3226 
+L 5139 3226 
+L 4192 0 
+L 3296 0 
+L 2534 2688 
+L 2714 2688 
+L 1952 0 
+L 1056 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-6e" d="M 422 0 
+L 422 3226 
+L 1184 3226 
+L 1248 2701 
+L 1248 2701 
+Q 1395 2970 1667 3136 
+Q 1939 3302 2317 3302 
+Q 2720 3302 2995 3136 
+Q 3270 2970 3414 2650 
+Q 3558 2330 3558 1862 
+L 3558 0 
+L 2701 0 
+L 2701 1779 
+Q 2701 2163 2537 2368 
+Q 2374 2573 2035 2573 
+Q 1818 2573 1648 2470 
+Q 1478 2368 1382 2179 
+Q 1286 1990 1286 1722 
+L 1286 0 
+L 422 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-20" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-54" d="M 1485 0 
+L 1485 3782 
+L 173 3782 
+L 173 4480 
+L 3648 4480 
+L 3648 3782 
+L 2342 3782 
+L 2342 0 
+L 1485 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-72" d="M 422 0 
+L 422 3226 
+L 1190 3226 
+L 1274 2630 
+L 1274 2630 
+Q 1389 2842 1565 2989 
+Q 1741 3136 1968 3219 
+Q 2195 3302 2470 3302 
+L 2470 2387 
+L 2176 2387 
+Q 1984 2387 1821 2342 
+Q 1658 2298 1536 2198 
+Q 1414 2099 1350 1926 
+Q 1286 1754 1286 1491 
+L 1286 0 
+L 422 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-69" d="M 442 0 
+L 442 3226 
+L 1306 3226 
+L 1306 0 
+L 442 0 
+z
+M 877 3667 
+Q 646 3667 496 3804 
+Q 346 3942 346 4154 
+Q 346 4365 496 4502 
+Q 646 4640 877 4640 
+Q 1114 4640 1264 4502 
+Q 1414 4365 1414 4154 
+Q 1414 3942 1264 3804 
+Q 1114 3667 877 3667 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-70" d="M 422 -1408 
+L 422 3226 
+L 1190 3226 
+L 1286 2778 
+L 1286 2778 
+Q 1389 2918 1529 3036 
+Q 1670 3155 1865 3228 
+Q 2061 3302 2323 3302 
+Q 2778 3302 3123 3078 
+Q 3469 2854 3670 2473 
+Q 3872 2093 3872 1606 
+Q 3872 1120 3667 739 
+Q 3462 358 3116 140 
+Q 2771 -77 2330 -77 
+Q 1971 -77 1712 54 
+Q 1453 186 1286 416 
+L 1286 -1408 
+L 422 -1408 
+z
+M 2125 678 
+Q 2381 678 2576 793 
+Q 2771 909 2880 1120 
+Q 2989 1331 2989 1606 
+Q 2989 1882 2880 2096 
+Q 2771 2310 2576 2428 
+Q 2381 2547 2125 2547 
+Q 1875 2547 1680 2428 
+Q 1485 2310 1373 2099 
+Q 1261 1888 1261 1613 
+Q 1261 1338 1373 1123 
+Q 1485 909 1680 793 
+Q 1875 678 2125 678 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-61" d="M 1510 -77 
+Q 1107 -77 844 54 
+Q 582 186 457 406 
+Q 333 627 333 896 
+Q 333 1190 483 1414 
+Q 634 1638 938 1766 
+Q 1242 1894 1702 1894 
+L 2502 1894 
+Q 2502 2131 2438 2288 
+Q 2374 2445 2240 2521 
+Q 2106 2598 1882 2598 
+Q 1638 2598 1468 2492 
+Q 1299 2387 1261 2170 
+L 422 2170 
+Q 454 2515 649 2768 
+Q 845 3021 1168 3161 
+Q 1491 3302 1888 3302 
+Q 2342 3302 2675 3148 
+Q 3008 2995 3187 2707 
+Q 3366 2419 3366 1997 
+L 3366 0 
+L 2637 0 
+L 2541 493 
+L 2541 493 
+Q 2470 365 2374 262 
+Q 2278 160 2150 83 
+Q 2022 6 1862 -35 
+Q 1702 -77 1510 -77 
+z
+M 1715 589 
+Q 1882 589 2013 649 
+Q 2144 710 2240 816 
+Q 2336 922 2390 1059 
+Q 2445 1197 2464 1357 
+L 2464 1363 
+L 1805 1363 
+Q 1606 1363 1481 1315 
+Q 1357 1267 1299 1177 
+Q 1242 1088 1242 973 
+Q 1242 845 1299 761 
+Q 1357 678 1465 633 
+Q 1574 589 1715 589 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-64" d="M 1856 -77 
+Q 1414 -77 1065 140 
+Q 717 358 518 742 
+Q 320 1126 320 1606 
+Q 320 2099 521 2480 
+Q 723 2861 1078 3081 
+Q 1434 3302 1875 3302 
+Q 2221 3302 2483 3174 
+Q 2746 3046 2906 2810 
+L 2906 4608 
+L 3770 4608 
+L 3770 0 
+L 3002 0 
+L 2906 442 
+L 2906 442 
+Q 2810 307 2666 185 
+Q 2522 64 2323 -6 
+Q 2125 -77 1856 -77 
+z
+M 2061 678 
+Q 2317 678 2512 796 
+Q 2707 915 2816 1126 
+Q 2925 1338 2925 1613 
+Q 2925 1888 2816 2099 
+Q 2707 2310 2512 2428 
+Q 2317 2547 2061 2547 
+Q 1818 2547 1619 2428 
+Q 1421 2310 1309 2099 
+Q 1197 1888 1197 1619 
+Q 1197 1338 1309 1126 
+Q 1421 915 1616 796 
+Q 1811 678 2061 678 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-4b" d="M 442 0 
+L 442 4480 
+L 1306 4480 
+L 1306 2707 
+L 2925 4480 
+L 3987 4480 
+L 2342 2707 
+L 4038 0 
+L 2982 0 
+L 1722 2035 
+L 1306 1587 
+L 1306 0 
+L 442 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-6c" d="M 422 0 
+L 422 4608 
+L 1286 4608 
+L 1286 0 
+L 422 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-76" d="M 1286 0 
+L 102 3226 
+L 1011 3226 
+L 1811 813 
+L 1811 813 
+L 2611 3226 
+L 3514 3226 
+L 2336 0 
+L 1286 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-75" d="M 1626 -77 
+Q 1235 -77 956 86 
+Q 678 250 531 566 
+Q 384 883 384 1350 
+L 384 3226 
+L 1248 3226 
+L 1248 1440 
+Q 1248 1050 1411 851 
+Q 1574 653 1914 653 
+Q 2131 653 2297 752 
+Q 2464 851 2563 1040 
+Q 2662 1229 2662 1504 
+L 2662 3226 
+L 3520 3226 
+L 3520 0 
+L 2765 0 
+L 2694 525 
+L 2694 525 
+Q 2554 250 2278 86 
+Q 2003 -77 1626 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-73" d="M 1741 -77 
+Q 1299 -77 972 64 
+Q 646 205 460 454 
+Q 275 704 250 1018 
+L 1107 1018 
+Q 1139 896 1216 797 
+Q 1293 698 1421 640 
+Q 1549 582 1728 582 
+Q 1901 582 2009 630 
+Q 2118 678 2172 761 
+Q 2227 845 2227 934 
+Q 2227 1069 2150 1142 
+Q 2074 1216 1926 1261 
+Q 1779 1306 1568 1350 
+Q 1338 1395 1117 1462 
+Q 896 1530 723 1632 
+Q 550 1734 448 1894 
+Q 346 2054 346 2291 
+Q 346 2579 499 2806 
+Q 653 3034 947 3168 
+Q 1242 3302 1658 3302 
+Q 2240 3302 2579 3040 
+Q 2918 2778 2982 2317 
+L 2170 2317 
+Q 2131 2464 2000 2550 
+Q 1869 2637 1651 2637 
+Q 1421 2637 1299 2553 
+Q 1178 2470 1178 2336 
+Q 1178 2246 1258 2176 
+Q 1338 2106 1485 2058 
+Q 1632 2010 1843 1965 
+Q 2214 1888 2496 1789 
+Q 2778 1690 2938 1507 
+Q 3098 1325 3098 979 
+Q 3098 672 2931 432 
+Q 2765 192 2461 57 
+Q 2157 -77 1741 -77 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-42"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(63.799988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-74" transform="translate(123.999985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-77" transform="translate(167.299973 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(249.299957 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(309.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6e" transform="translate(369.699951 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-20" transform="translate(431.399948 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-54" transform="translate(454.899933 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-72" transform="translate(514.59993 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-69" transform="translate(555.499924 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-70" transform="translate(582.899918 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-70" transform="translate(648.399902 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-20" transform="translate(713.899887 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-61" transform="translate(737.399872 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6e" transform="translate(795.999863 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-64" transform="translate(857.69986 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-20" transform="translate(923.199844 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4b" transform="translate(946.699829 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-69" transform="translate(1011.999817 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6c" transform="translate(1039.399811 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-64" transform="translate(1066.099808 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-61" transform="translate(1131.599792 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-72" transform="translate(1190.199783 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(1231.099777 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-20" transform="translate(1291.299774 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-61" transform="translate(1314.799759 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-76" transform="translate(1373.39975 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(1429.899734 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6e" transform="translate(1490.099731 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-75" transform="translate(1551.799728 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(1613.399719 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-73" transform="translate(1673.599716 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_4">
+    <!-- Kostner -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(46.839881 125.28) scale(0.0936 -0.0936)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Bold-6f" d="M 1946 -77 
+Q 1485 -77 1117 137 
+Q 749 352 534 733 
+Q 320 1114 320 1606 
+Q 320 2112 534 2493 
+Q 749 2874 1120 3088 
+Q 1491 3302 1952 3302 
+Q 2419 3302 2787 3088 
+Q 3155 2874 3369 2493 
+Q 3584 2112 3584 1613 
+Q 3584 1114 3369 733 
+Q 3155 352 2784 137 
+Q 2413 -77 1946 -77 
+z
+M 1946 672 
+Q 2163 672 2332 774 
+Q 2502 877 2601 1088 
+Q 2701 1299 2701 1613 
+Q 2701 1926 2601 2134 
+Q 2502 2342 2332 2448 
+Q 2163 2554 1952 2554 
+Q 1747 2554 1574 2448 
+Q 1402 2342 1302 2134 
+Q 1203 1926 1203 1613 
+Q 1203 1299 1302 1088 
+Q 1402 877 1571 774 
+Q 1741 672 1946 672 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4b"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6f" transform="translate(65.299988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-73" transform="translate(126.299973 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-74" transform="translate(179.499969 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6e" transform="translate(222.799957 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(284.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-72" transform="translate(344.699951 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_5">
+    <!-- Kildare -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(218.466281 125.28) scale(0.0936 -0.0936)">
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4b"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-69" transform="translate(65.299988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6c" transform="translate(92.699982 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-64" transform="translate(119.399979 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-61" transform="translate(184.899963 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-72" transform="translate(243.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(284.399948 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_6">
+    <!-- Tripp -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(377.736469 125.28) scale(0.0936 -0.0936)">
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-54"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-72" transform="translate(59.699997 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-69" transform="translate(100.599991 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-70" transform="translate(127.999985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-70" transform="translate(193.499969 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_7">
+    <!-- Keeler -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(530.450269 125.28) scale(0.0936 -0.0936)">
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4b"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(65.299988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(125.499985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6c" transform="translate(185.699982 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(212.399979 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-72" transform="translate(272.599976 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_8">
+    <!-- Kedvale -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(689.2164 125.28) scale(0.0936 -0.0936)">
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4b"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(65.299988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-64" transform="translate(125.499985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-76" transform="translate(190.999969 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-61" transform="translate(247.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-6c" transform="translate(306.099945 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-65" transform="translate(332.799942 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_9">
+    <g id="detail-2-chicago-destination-patch_16">
+     <path d="M 436.554337 209.3472 
+L 498.426862 209.3472 
+L 498.426862 199.6128 
+L 436.554337 199.6128 
+z
+" style="fill: var(--journey-paper, #f6ead6)"/>
+    </g>
+    <!-- HARRISON ST -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(437.022337 206.82) scale(0.0936 -0.0936)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Bold-48" d="M 3264 0 
+L 3264 4480 
+L 4128 4480 
+L 4128 0 
+L 3264 0 
+z
+M 442 0 
+L 442 4480 
+L 1306 4480 
+L 1306 0 
+L 442 0 
+z
+M 1184 1939 
+L 1184 2637 
+L 3411 2637 
+L 3411 1939 
+L 1184 1939 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-41" d="M 141 0 
+L 1779 4480 
+L 2758 4480 
+L 4390 0 
+L 3475 0 
+L 2266 3494 
+L 2266 3494 
+L 1050 0 
+L 141 0 
+z
+M 864 1018 
+L 1094 1690 
+L 3373 1690 
+L 3597 1018 
+L 864 1018 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-52" d="M 442 0 
+L 442 4480 
+L 2112 4480 
+Q 2656 4480 3008 4294 
+Q 3360 4109 3533 3798 
+Q 3706 3488 3706 3110 
+Q 3706 2752 3539 2441 
+Q 3373 2131 3017 1942 
+Q 2662 1754 2106 1754 
+L 1306 1754 
+L 1306 0 
+L 442 0 
+z
+M 2765 0 
+L 1843 1971 
+L 2778 1971 
+L 3750 0 
+L 2765 0 
+z
+M 1306 2381 
+L 2061 2381 
+Q 2451 2381 2636 2573 
+Q 2822 2765 2822 3078 
+Q 2822 3392 2640 3574 
+Q 2458 3757 2061 3757 
+L 1306 3757 
+L 1306 2381 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-49" d="M 442 0 
+L 442 4480 
+L 1306 4480 
+L 1306 0 
+L 442 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-53" d="M 1984 -77 
+Q 1498 -77 1117 89 
+Q 736 256 515 576 
+Q 294 896 288 1350 
+L 1203 1350 
+Q 1210 1152 1306 992 
+Q 1402 832 1571 739 
+Q 1741 646 1978 646 
+Q 2182 646 2332 713 
+Q 2483 781 2566 902 
+Q 2650 1024 2650 1190 
+Q 2650 1382 2557 1510 
+Q 2464 1638 2301 1728 
+Q 2138 1818 1923 1891 
+Q 1709 1965 1472 2048 
+Q 941 2221 662 2509 
+Q 384 2797 384 3270 
+Q 384 3674 579 3962 
+Q 774 4250 1120 4403 
+Q 1466 4557 1907 4557 
+Q 2362 4557 2704 4400 
+Q 3046 4243 3248 3948 
+Q 3450 3654 3456 3258 
+L 2534 3258 
+Q 2528 3405 2448 3536 
+Q 2368 3667 2227 3747 
+Q 2086 3827 1894 3827 
+Q 1728 3834 1590 3776 
+Q 1453 3718 1373 3606 
+Q 1293 3494 1293 3328 
+Q 1293 3168 1373 3059 
+Q 1453 2950 1593 2870 
+Q 1734 2790 1926 2723 
+Q 2118 2656 2342 2586 
+Q 2675 2470 2956 2313 
+Q 3238 2157 3404 1907 
+Q 3571 1658 3571 1248 
+Q 3571 896 3385 595 
+Q 3200 294 2851 108 
+Q 2502 -77 1984 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-4f" d="M 2509 -77 
+Q 1856 -77 1357 217 
+Q 858 512 576 1033 
+Q 294 1555 294 2240 
+Q 294 2925 576 3446 
+Q 858 3968 1357 4262 
+Q 1856 4557 2509 4557 
+Q 3168 4557 3667 4262 
+Q 4166 3968 4444 3446 
+Q 4723 2925 4723 2240 
+Q 4723 1555 4444 1033 
+Q 4166 512 3667 217 
+Q 3168 -77 2509 -77 
+z
+M 2509 698 
+Q 2918 698 3216 886 
+Q 3514 1075 3680 1420 
+Q 3846 1766 3846 2240 
+Q 3846 2720 3680 3062 
+Q 3514 3405 3216 3590 
+Q 2918 3776 2509 3776 
+Q 2106 3776 1805 3590 
+Q 1504 3405 1337 3062 
+Q 1171 2720 1171 2240 
+Q 1171 1766 1337 1420 
+Q 1504 1075 1805 886 
+Q 2106 698 2509 698 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-4e" d="M 442 0 
+L 442 4480 
+L 1306 4480 
+L 3366 1389 
+L 3366 1389 
+L 3366 4480 
+L 4230 4480 
+L 4230 0 
+L 3366 0 
+L 1306 3085 
+L 1306 3085 
+L 1306 0 
+L 442 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-48"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-41" transform="translate(71.399994 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-52" transform="translate(142.299988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-52" transform="translate(205.399979 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-49" transform="translate(268.499969 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-53" transform="translate(295.699966 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4f" transform="translate(356.09996 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4e" transform="translate(434.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-20" transform="translate(507.399948 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-53" transform="translate(530.899933 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-54" transform="translate(591.299927 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_10">
+    <g id="detail-2-chicago-destination-patch_17">
+     <path d="M 442.429931 309.78 
+L 492.551269 309.78 
+L 492.551269 300.0456 
+L 442.429931 300.0456 
+z
+" style="fill: var(--journey-paper, #f6ead6)"/>
+    </g>
+    <!-- Flournoy St -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(442.897931 307.2528) scale(0.0936 -0.0936)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Regular-46" d="M 480 0 
+L 480 4480 
+L 3206 4480 
+L 3206 4038 
+L 1018 4038 
+L 1018 2464 
+L 2880 2464 
+L 2880 2029 
+L 1018 2029 
+L 1018 0 
+L 480 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-6c" d="M 448 0 
+L 448 4608 
+L 986 4608 
+L 986 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-75" d="M 1619 -77 
+Q 1248 -77 969 70 
+Q 691 218 540 525 
+Q 390 832 390 1293 
+L 390 3226 
+L 928 3226 
+L 928 1350 
+Q 928 870 1139 627 
+Q 1350 384 1734 384 
+Q 2003 384 2220 515 
+Q 2438 646 2563 892 
+Q 2688 1139 2688 1498 
+L 2688 3226 
+L 3226 3226 
+L 3226 0 
+L 2739 0 
+L 2707 563 
+L 2707 563 
+Q 2560 262 2272 92 
+Q 1984 -77 1619 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-79" d="M 800 -1408 
+L 1587 358 
+L 1402 358 
+L 134 3226 
+L 717 3226 
+L 1766 762 
+L 1766 762 
+L 2867 3226 
+L 3424 3226 
+L 1363 -1408 
+L 800 -1408 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-46"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6c" transform="translate(53.499985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(75.799973 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-75" transform="translate(135.09996 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(192.399948 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(229.399933 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(286.799927 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-79" transform="translate(346.099915 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(401.699905 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-53" transform="translate(428.299896 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(486.299881 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_11">
+    <g id="detail-2-chicago-destination-patch_18">
+     <path d="M 440.0658 396.753413 
+L 494.9154 396.753413 
+L 494.9154 386.8596 
+L 440.0658 386.8596 
+z
+" style="fill: var(--journey-paper, #f6ead6)"/>
+    </g>
+    <!-- Lexington St -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(440.5338 394.1136) scale(0.0936 -0.0936)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Regular-4c" d="M 480 0 
+L 480 4480 
+L 1018 4480 
+L 1018 429 
+L 3104 429 
+L 3104 0 
+L 480 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-78" d="M 128 0 
+L 1222 1613 
+L 128 3226 
+L 717 3226 
+L 1587 1907 
+L 1587 1907 
+L 2470 3226 
+L 3046 3226 
+L 1952 1613 
+L 3046 0 
+L 2470 0 
+L 1587 1325 
+L 1587 1325 
+L 717 0 
+L 128 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-4c"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(52.699997 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-78" transform="translate(109.499985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(159.099976 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(183.09996 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-67" transform="translate(240.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(296.299942 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(335.499939 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(394.799927 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(452.199921 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-53" transform="translate(478.799911 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(536.799896 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_12">
+    <!-- 5 -->
+    <g style="fill: var(--journey-marker-text, #ffffff)" transform="translate(309.315094 206.28) scale(0.0936 -0.0936)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Bold-35" d="M 2042 -77 
+Q 1555 -77 1200 96 
+Q 845 269 646 569 
+Q 448 870 416 1254 
+L 1261 1254 
+Q 1306 1005 1517 832 
+Q 1728 659 2048 659 
+Q 2278 659 2451 774 
+Q 2624 890 2720 1085 
+Q 2816 1280 2816 1530 
+Q 2816 1786 2717 1971 
+Q 2618 2157 2448 2259 
+Q 2278 2362 2061 2362 
+Q 1786 2362 1590 2230 
+Q 1395 2099 1312 1914 
+L 474 1914 
+L 845 4480 
+L 3360 4480 
+L 3360 3725 
+L 1485 3725 
+L 1299 2726 
+Q 1440 2874 1677 2966 
+Q 1914 3059 2208 3059 
+Q 2573 3059 2841 2934 
+Q 3110 2810 3289 2595 
+Q 3469 2381 3558 2109 
+Q 3648 1837 3648 1536 
+Q 3648 1184 3529 889 
+Q 3411 595 3196 377 
+Q 2982 160 2691 41 
+Q 2400 -77 2042 -77 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-35"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_13">
+    <!-- 4235 W HARRISON -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(263.549419 231.3) scale(0.108 -0.108)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Bold-34" d="M 2490 0 
+L 2490 813 
+L 288 813 
+L 288 1498 
+L 2374 4480 
+L 3354 4480 
+L 3354 1562 
+L 3936 1562 
+L 3936 813 
+L 3354 813 
+L 3354 0 
+L 2490 0 
+z
+M 1210 1562 
+L 2547 1562 
+L 2547 3526 
+L 2547 3526 
+L 1210 1562 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-32" d="M 320 0 
+L 320 634 
+Q 730 960 1117 1286 
+Q 1504 1613 1811 1936 
+Q 2118 2259 2297 2566 
+Q 2477 2874 2477 3162 
+Q 2477 3341 2413 3491 
+Q 2349 3642 2211 3734 
+Q 2074 3827 1850 3827 
+Q 1626 3827 1472 3724 
+Q 1318 3622 1241 3452 
+Q 1165 3283 1165 3072 
+L 326 3072 
+Q 346 3565 550 3897 
+Q 755 4230 1100 4393 
+Q 1446 4557 1875 4557 
+Q 2349 4557 2675 4381 
+Q 3002 4205 3171 3904 
+Q 3341 3603 3341 3213 
+Q 3341 2918 3235 2636 
+Q 3130 2355 2941 2089 
+Q 2752 1824 2515 1581 
+Q 2278 1338 2022 1117 
+Q 1766 896 1523 704 
+L 3450 704 
+L 3450 0 
+L 320 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-33" d="M 1920 -77 
+Q 1485 -77 1120 83 
+Q 755 243 537 569 
+Q 320 896 307 1395 
+L 1152 1395 
+Q 1158 1184 1248 1014 
+Q 1338 845 1510 745 
+Q 1683 646 1920 646 
+Q 2144 646 2304 736 
+Q 2464 826 2547 973 
+Q 2630 1120 2630 1312 
+Q 2630 1536 2518 1686 
+Q 2406 1837 2211 1913 
+Q 2016 1990 1766 1990 
+L 1434 1990 
+L 1434 2701 
+L 1766 2701 
+Q 2080 2701 2294 2848 
+Q 2509 2995 2509 3290 
+Q 2509 3533 2352 3680 
+Q 2195 3827 1914 3827 
+Q 1606 3827 1433 3648 
+Q 1261 3469 1242 3206 
+L 397 3206 
+Q 416 3629 611 3933 
+Q 806 4237 1139 4397 
+Q 1472 4557 1914 4557 
+Q 2381 4557 2704 4393 
+Q 3027 4230 3193 3955 
+Q 3360 3680 3360 3360 
+Q 3360 3098 3261 2893 
+Q 3162 2688 2995 2553 
+Q 2829 2419 2630 2362 
+Q 2880 2310 3069 2166 
+Q 3258 2022 3363 1798 
+Q 3469 1574 3469 1280 
+Q 3469 915 3293 604 
+Q 3117 294 2768 108 
+Q 2419 -77 1920 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Bold-57" d="M 1344 0 
+L 166 4480 
+L 1088 4480 
+L 1869 979 
+L 1869 979 
+L 2790 4480 
+L 3744 4480 
+L 4640 979 
+L 4640 979 
+L 5427 4480 
+L 6355 4480 
+L 5146 0 
+L 4115 0 
+L 3258 3264 
+L 3258 3264 
+L 2368 0 
+L 1344 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-34"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-32" transform="translate(64.999985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-33" transform="translate(122.699982 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-35" transform="translate(182.999969 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-20" transform="translate(245.199966 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-57" transform="translate(268.699951 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-20" transform="translate(370.499939 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-48" transform="translate(393.999924 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-41" transform="translate(465.399918 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-52" transform="translate(536.299911 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-52" transform="translate(599.399902 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-49" transform="translate(662.499893 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-53" transform="translate(689.69989 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4f" transform="translate(750.099884 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Bold-4e" transform="translate(828.499878 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_14">
+    <!-- Identified block, not exact house -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(252.367088 243.54) scale(0.0792 -0.0792)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Regular-49" d="M 480 0 
+L 480 4480 
+L 1018 4480 
+L 1018 0 
+L 480 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-62" d="M 2138 -77 
+Q 1862 -77 1641 3 
+Q 1421 83 1254 217 
+Q 1088 352 979 531 
+L 979 531 
+L 934 0 
+L 448 0 
+L 448 4608 
+L 986 4608 
+L 986 2694 
+Q 1139 2944 1427 3123 
+Q 1715 3302 2138 3302 
+Q 2605 3302 2957 3081 
+Q 3309 2861 3504 2480 
+Q 3699 2099 3699 1613 
+Q 3699 1126 3504 742 
+Q 3309 358 2957 140 
+Q 2605 -77 2138 -77 
+z
+M 2074 390 
+Q 2387 390 2630 544 
+Q 2874 698 3011 970 
+Q 3149 1242 3149 1613 
+Q 3149 1978 3011 2253 
+Q 2874 2528 2630 2681 
+Q 2387 2835 2074 2835 
+Q 1754 2835 1510 2681 
+Q 1267 2528 1132 2253 
+Q 998 1978 998 1613 
+Q 998 1242 1132 970 
+Q 1267 698 1510 544 
+Q 1754 390 2074 390 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-6b" d="M 2432 0 
+L 896 1766 
+L 2298 3226 
+L 2957 3226 
+L 1350 1574 
+L 1357 1958 
+L 3117 0 
+L 2432 0 
+z
+M 448 0 
+L 448 4608 
+L 986 4608 
+L 986 0 
+L 448 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-2c" d="M 26 -787 
+L 397 627 
+L 954 627 
+L 397 -787 
+L 26 -787 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-49"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(23.399994 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(86.099991 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(142.899979 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(200.299973 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(239.499969 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-66" transform="translate(263.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(297.499939 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(321.499924 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(378.299911 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(440.999908 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-62" transform="translate(467.599899 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6c" transform="translate(530.19989 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(552.499878 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(611.799866 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6b" transform="translate(668.999863 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2c" transform="translate(719.399857 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(737.599854 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(764.199844 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(821.599838 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(880.899826 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(920.099823 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(946.699814 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-78" transform="translate(1003.499802 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(1053.099792 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(1107.499786 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(1164.699783 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(1203.89978 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-68" transform="translate(1230.499771 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(1287.999756 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-75" transform="translate(1347.299744 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(1404.599731 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(1454.799728 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_15">
+    <!-- SCHEMATIC • CURRENT STREET NAMES -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(606.0564 419.04) scale(0.0792 -0.0792)">
+     <defs>
+      <path id="detail-2-chicago-destination-LiberationMono-53" d="M 3525 1156 
+Q 3525 581 3104 259 
+Q 2684 -63 1906 -63 
+Q 478 -63 247 1056 
+L 825 1172 
+Q 913 769 1188 586 
+Q 1463 403 1922 403 
+Q 2419 403 2676 597 
+Q 2934 791 2934 1147 
+Q 2934 1366 2832 1503 
+Q 2731 1641 2565 1728 
+Q 2400 1816 2192 1870 
+Q 1984 1925 1772 1978 
+Q 1269 2109 1055 2212 
+Q 841 2316 712 2448 
+Q 584 2581 518 2753 
+Q 453 2925 453 3156 
+Q 453 3697 833 3989 
+Q 1213 4281 1922 4281 
+Q 2584 4281 2934 4050 
+Q 3284 3819 3422 3269 
+L 2834 3166 
+Q 2759 3516 2534 3673 
+Q 2309 3831 1919 3831 
+Q 1034 3831 1034 3166 
+Q 1034 2978 1117 2861 
+Q 1200 2744 1342 2667 
+Q 1484 2591 1673 2541 
+Q 1863 2491 2078 2434 
+Q 2513 2325 2703 2251 
+Q 2894 2178 3042 2084 
+Q 3191 1991 3297 1862 
+Q 3403 1734 3464 1562 
+Q 3525 1391 3525 1156 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-43" d="M 981 2128 
+Q 981 1275 1248 848 
+Q 1516 422 2066 422 
+Q 2381 422 2637 636 
+Q 2894 850 3072 1303 
+L 3569 1100 
+Q 3103 -63 2059 -63 
+Q 1238 -63 795 503 
+Q 353 1069 353 2128 
+Q 353 4281 2028 4281 
+Q 3088 4281 3484 3234 
+L 2959 3031 
+Q 2844 3384 2598 3589 
+Q 2353 3794 2031 3794 
+Q 1497 3794 1239 3391 
+Q 981 2988 981 2128 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-48" d="M 2734 0 
+L 2734 1947 
+L 1103 1947 
+L 1103 0 
+L 506 0 
+L 506 4216 
+L 1103 4216 
+L 1103 2447 
+L 2734 2447 
+L 2734 4216 
+L 3331 4216 
+L 3331 0 
+L 2734 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-45" d="M 506 0 
+L 506 4216 
+L 3378 4216 
+L 3378 3728 
+L 1103 3728 
+L 1103 2409 
+L 3191 2409 
+L 3191 1928 
+L 1103 1928 
+L 1103 488 
+L 3506 488 
+L 3506 0 
+L 506 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-4d" d="M 2928 0 
+L 2928 2713 
+Q 2928 3134 2938 3341 
+L 2947 3653 
+Q 2747 3009 2650 2744 
+L 2138 1375 
+L 1709 1375 
+L 1191 2744 
+Q 1134 2888 891 3653 
+L 903 2713 
+L 903 0 
+L 403 0 
+L 403 4216 
+L 1144 4216 
+L 1722 2688 
+Q 1788 2522 1934 1966 
+L 2016 2247 
+L 2153 2684 
+L 2731 4216 
+L 3434 4216 
+L 3434 0 
+L 2928 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-41" d="M 3231 0 
+L 2800 1194 
+L 1041 1194 
+L 613 0 
+L 0 0 
+L 1594 4216 
+L 2272 4216 
+L 3838 0 
+L 3231 0 
+z
+M 1925 3766 
+L 1888 3644 
+L 1672 2981 
+L 1200 1659 
+L 2647 1659 
+L 2106 3222 
+L 1925 3766 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-54" d="M 2216 3728 
+L 2216 0 
+L 1622 0 
+L 1622 3728 
+L 238 3728 
+L 238 4216 
+L 3600 4216 
+L 3600 3728 
+L 2216 3728 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-49" d="M 631 4216 
+L 3203 4216 
+L 3203 3728 
+L 2216 3728 
+L 2216 488 
+L 3203 488 
+L 3203 0 
+L 631 0 
+L 631 488 
+L 1619 488 
+L 1619 3728 
+L 631 3728 
+L 631 4216 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-20" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-2022" d="M 2784 2131 
+Q 2784 1766 2523 1509 
+Q 2263 1253 1906 1253 
+Q 1559 1253 1304 1509 
+Q 1050 1766 1050 2131 
+Q 1050 2491 1303 2739 
+Q 1556 2988 1906 2988 
+Q 2266 2988 2525 2739 
+Q 2784 2491 2784 2131 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-55" d="M 3391 1531 
+Q 3391 697 3034 317 
+Q 2678 -63 1891 -63 
+Q 1128 -63 786 304 
+Q 444 672 444 1475 
+L 444 4216 
+L 1041 4216 
+L 1041 1556 
+Q 1041 919 1223 670 
+Q 1406 422 1888 422 
+Q 2391 422 2594 678 
+Q 2797 934 2797 1597 
+L 2797 4216 
+L 3391 4216 
+L 3391 1531 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-52" d="M 2991 0 
+L 1847 1797 
+L 1103 1797 
+L 1103 0 
+L 506 0 
+L 506 4216 
+L 2013 4216 
+Q 2741 4216 3122 3914 
+Q 3503 3613 3503 3050 
+Q 3503 2584 3211 2265 
+Q 2919 1947 2428 1866 
+L 3678 0 
+L 2991 0 
+z
+M 2903 3041 
+Q 2903 3738 1953 3738 
+L 1103 3738 
+L 1103 2269 
+L 1978 2269 
+Q 2425 2269 2664 2469 
+Q 2903 2669 2903 3041 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-4e" d="M 2613 0 
+L 988 3531 
+Q 1038 2994 1038 2738 
+L 1038 0 
+L 506 0 
+L 506 4216 
+L 1200 4216 
+L 2850 659 
+Q 2794 1109 2794 1516 
+L 2794 4216 
+L 3331 4216 
+L 3331 0 
+L 2613 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-53"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-43" transform="translate(60.009766 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-48" transform="translate(120.019531 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-45" transform="translate(180.029297 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-4d" transform="translate(240.039062 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-41" transform="translate(300.048828 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-54" transform="translate(360.058594 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-49" transform="translate(420.068359 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-43" transform="translate(480.078125 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(540.087891 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-2022" transform="translate(600.097656 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(660.107422 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-43" transform="translate(720.117188 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-55" transform="translate(780.126953 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-52" transform="translate(840.136719 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-52" transform="translate(900.146484 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-45" transform="translate(960.15625 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-4e" transform="translate(1020.166016 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-54" transform="translate(1080.175781 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(1140.185547 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-53" transform="translate(1200.195312 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-54" transform="translate(1260.205078 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-52" transform="translate(1320.214844 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-45" transform="translate(1380.224609 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-45" transform="translate(1440.234375 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-54" transform="translate(1500.244141 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(1560.253906 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-4e" transform="translate(1620.263672 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-41" transform="translate(1680.273438 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-4d" transform="translate(1740.283203 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-45" transform="translate(1800.292969 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-53" transform="translate(1860.302734 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_16">
+    <!-- 41.8736° N · 87.7310° W -->
+    <g style="fill: var(--journey-ink, #4d5868)" transform="translate(21.6 454.32) scale(0.1368 -0.1368)">
+     <defs>
+      <path id="detail-2-chicago-destination-LiberationMono-34" d="M 2928 997 
+L 2928 0 
+L 2366 0 
+L 2366 997 
+L 322 997 
+L 322 1434 
+L 2306 4216 
+L 2928 4216 
+L 2928 1441 
+L 3516 1441 
+L 3516 997 
+L 2928 997 
+z
+M 2366 3606 
+L 803 1441 
+L 2366 1441 
+L 2366 3606 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-31" d="M 491 0 
+L 491 453 
+L 1863 453 
+L 1863 3644 
+Q 1747 3400 1314 3219 
+Q 881 3038 463 3038 
+L 463 3500 
+Q 925 3500 1336 3703 
+Q 1747 3906 1909 4216 
+L 2428 4216 
+L 2428 453 
+L 3531 453 
+L 3531 0 
+L 491 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-2e" d="M 1550 0 
+L 1550 934 
+L 2284 934 
+L 2284 0 
+L 1550 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-38" d="M 3419 1181 
+Q 3419 606 3030 271 
+Q 2641 -63 1919 -63 
+Q 1213 -63 814 265 
+Q 416 594 416 1175 
+Q 416 1578 662 1861 
+Q 909 2144 1294 2209 
+L 1294 2222 
+Q 944 2306 731 2578 
+Q 519 2850 519 3200 
+Q 519 3506 692 3756 
+Q 866 4006 1181 4143 
+Q 1497 4281 1906 4281 
+Q 2334 4281 2653 4142 
+Q 2972 4003 3140 3756 
+Q 3309 3509 3309 3194 
+Q 3309 2841 3093 2569 
+Q 2878 2297 2528 2228 
+L 2528 2216 
+Q 2934 2150 3176 1873 
+Q 3419 1597 3419 1181 
+z
+M 2725 3163 
+Q 2725 3509 2514 3686 
+Q 2303 3863 1906 3863 
+Q 1522 3863 1308 3684 
+Q 1094 3506 1094 3163 
+Q 1094 2816 1309 2625 
+Q 1525 2434 1913 2434 
+Q 2725 2434 2725 3163 
+z
+M 2834 1234 
+Q 2834 1609 2590 1811 
+Q 2347 2013 1906 2013 
+Q 1481 2013 1239 1795 
+Q 997 1578 997 1222 
+Q 997 800 1233 579 
+Q 1469 359 1925 359 
+Q 2384 359 2609 575 
+Q 2834 791 2834 1234 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-37" d="M 3341 3781 
+Q 1863 1656 1863 0 
+L 1275 0 
+Q 1275 822 1658 1773 
+Q 2041 2725 2797 3763 
+L 494 3763 
+L 494 4216 
+L 3341 4216 
+L 3341 3781 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-33" d="M 3434 1156 
+Q 3434 575 3040 256 
+Q 2647 -63 1941 -63 
+Q 1272 -63 872 240 
+Q 472 544 400 1131 
+L 981 1184 
+Q 1094 403 1941 403 
+Q 2366 403 2608 600 
+Q 2850 797 2850 1175 
+Q 2850 1409 2708 1570 
+Q 2566 1731 2322 1817 
+Q 2078 1903 1775 1903 
+L 1456 1903 
+L 1456 2391 
+L 1763 2391 
+Q 2031 2391 2254 2480 
+Q 2478 2569 2606 2731 
+Q 2734 2894 2734 3116 
+Q 2734 3447 2526 3633 
+Q 2319 3819 1909 3819 
+Q 1538 3819 1308 3628 
+Q 1078 3438 1041 3091 
+L 475 3134 
+Q 538 3675 923 3978 
+Q 1309 4281 1916 4281 
+Q 2578 4281 2945 3989 
+Q 3313 3697 3313 3175 
+Q 3313 2803 3066 2528 
+Q 2819 2253 2391 2166 
+L 2391 2153 
+Q 2863 2100 3148 1822 
+Q 3434 1544 3434 1156 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-36" d="M 3425 1394 
+Q 3425 731 3045 334 
+Q 2666 -63 2003 -63 
+Q 1266 -63 869 476 
+Q 472 1016 472 2006 
+Q 472 3094 884 3687 
+Q 1297 4281 2047 4281 
+Q 3044 4281 3303 3384 
+L 2766 3288 
+Q 2600 3825 2041 3825 
+Q 1563 3825 1297 3390 
+Q 1031 2956 1031 2172 
+Q 1184 2456 1462 2604 
+Q 1741 2753 2100 2753 
+Q 2700 2753 3062 2383 
+Q 3425 2013 3425 1394 
+z
+M 2853 1369 
+Q 2853 1819 2614 2069 
+Q 2375 2319 1966 2319 
+Q 1734 2319 1528 2214 
+Q 1322 2109 1205 1923 
+Q 1088 1738 1088 1503 
+Q 1088 1028 1339 709 
+Q 1591 391 1984 391 
+Q 2381 391 2617 653 
+Q 2853 916 2853 1369 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-b0" d="M 2816 3391 
+Q 2816 3019 2552 2759 
+Q 2288 2500 1919 2500 
+Q 1550 2500 1286 2762 
+Q 1022 3025 1022 3391 
+Q 1022 3756 1283 4018 
+Q 1544 4281 1919 4281 
+Q 2294 4281 2555 4022 
+Q 2816 3763 2816 3391 
+z
+M 2475 3391 
+Q 2475 3628 2314 3790 
+Q 2153 3953 1919 3953 
+Q 1684 3953 1523 3787 
+Q 1363 3622 1363 3391 
+Q 1363 3159 1527 2993 
+Q 1691 2828 1919 2828 
+Q 2150 2828 2312 2992 
+Q 2475 3156 2475 3391 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-b7" d="M 1550 1313 
+L 1550 2247 
+L 2284 2247 
+L 2284 1313 
+L 1550 1313 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-30" d="M 3447 2109 
+Q 3447 1053 3058 495 
+Q 2669 -63 1909 -63 
+Q 1150 -63 769 492 
+Q 388 1047 388 2109 
+Q 388 3200 759 3740 
+Q 1131 4281 1928 4281 
+Q 2706 4281 3076 3736 
+Q 3447 3191 3447 2109 
+z
+M 2875 2109 
+Q 2875 3016 2654 3420 
+Q 2434 3825 1928 3825 
+Q 1409 3825 1182 3425 
+Q 956 3025 956 2109 
+Q 956 1219 1186 808 
+Q 1416 397 1916 397 
+Q 2413 397 2644 819 
+Q 2875 1241 2875 2109 
+z
+M 1550 1734 
+L 1550 2513 
+L 2284 2513 
+L 2284 1734 
+L 1550 1734 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-LiberationMono-57" d="M 3181 0 
+L 2531 0 
+Q 2300 863 2179 1313 
+Q 2059 1763 1925 2363 
+Q 1834 1972 1757 1656 
+Q 1681 1341 1309 0 
+L 659 0 
+L 0 4216 
+L 591 4216 
+L 931 1606 
+Q 981 1197 1034 525 
+Q 1134 956 1201 1237 
+Q 1269 1519 1650 2909 
+L 2197 2909 
+Q 2413 2119 2536 1666 
+Q 2659 1213 2813 525 
+L 2922 1606 
+L 3247 4216 
+L 3838 4216 
+L 3181 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-34"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-31" transform="translate(60.009766 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-2e" transform="translate(120.019531 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-38" transform="translate(180.029297 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-37" transform="translate(240.039062 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-33" transform="translate(300.048828 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-36" transform="translate(360.058594 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-b0" transform="translate(420.068359 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(480.078125 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-4e" transform="translate(540.087891 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(600.097656 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-b7" transform="translate(660.107422 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(720.117188 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-38" transform="translate(780.126953 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-37" transform="translate(840.136719 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-2e" transform="translate(900.146484 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-37" transform="translate(960.15625 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-33" transform="translate(1020.166016 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-31" transform="translate(1080.175781 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-30" transform="translate(1140.185547 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-b0" transform="translate(1200.195312 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-20" transform="translate(1260.205078 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-LiberationMono-57" transform="translate(1320.214844 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_17">
+    <!-- Block located, exact house unverified. -->
+    <g style="fill: var(--journey-muted, #7f776a)" transform="translate(544.01715 454.32) scale(0.1296 -0.1296)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Regular-42" d="M 480 0 
+L 480 4480 
+L 2054 4480 
+Q 2528 4480 2838 4329 
+Q 3149 4179 3302 3920 
+Q 3456 3661 3456 3341 
+Q 3456 2995 3305 2764 
+Q 3155 2534 2915 2412 
+Q 2675 2291 2406 2266 
+L 2496 2330 
+Q 2784 2323 3027 2176 
+Q 3270 2029 3414 1779 
+Q 3558 1530 3558 1222 
+Q 3558 883 3392 604 
+Q 3226 326 2902 163 
+Q 2579 0 2106 0 
+L 480 0 
+z
+M 1018 448 
+L 2048 448 
+Q 2502 448 2755 662 
+Q 3008 877 3008 1261 
+Q 3008 1638 2749 1865 
+Q 2490 2093 2035 2093 
+L 1018 2093 
+L 1018 448 
+z
+M 1018 2522 
+L 2016 2522 
+Q 2451 2522 2678 2726 
+Q 2906 2931 2906 3283 
+Q 2906 3622 2678 3827 
+Q 2451 4032 1997 4032 
+L 1018 4032 
+L 1018 2522 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-76" d="M 1376 0 
+L 154 3226 
+L 717 3226 
+L 1690 518 
+L 1690 518 
+L 2669 3226 
+L 3219 3226 
+L 1997 0 
+L 1376 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-2e" d="M 640 -32 
+Q 480 -32 374 73 
+Q 269 179 269 333 
+Q 269 486 374 592 
+Q 480 698 640 698 
+Q 800 698 902 592 
+Q 1005 486 1005 333 
+Q 1005 179 902 73 
+Q 800 -32 640 -32 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-42"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6c" transform="translate(60.299988 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(82.599976 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(141.899963 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6b" transform="translate(199.09996 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(249.499954 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6c" transform="translate(276.099945 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(298.399933 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(357.699921 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(414.899918 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(469.299911 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(508.499908 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(565.299896 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2c" transform="translate(627.999893 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(646.19989 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(672.799881 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-78" transform="translate(729.599869 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(779.19986 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(833.599854 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(890.79985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(929.999847 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-68" transform="translate(956.599838 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(1014.099823 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-75" transform="translate(1073.399811 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(1130.699799 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(1180.899796 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(1237.699783 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-75" transform="translate(1264.299774 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(1321.599762 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-76" transform="translate(1378.999756 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(1431.699753 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(1488.499741 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(1525.499725 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-66" transform="translate(1549.49971 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(1583.499695 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(1607.49968 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(1664.299667 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2e" transform="translate(1726.999664 0)"/>
+    </g>
+   </g>
+   <g id="detail-2-chicago-destination-text_18">
+    <!-- 1909 renumbering lookup, Northwestern University; street-grid schematic with present-day names. -->
+    <g style="fill: var(--journey-muted, #7f776a)" transform="translate(18 489.6) scale(0.0864 -0.0864)">
+     <defs>
+      <path id="detail-2-chicago-destination-DMSans-Regular-31" d="M 973 0 
+L 973 3878 
+L 205 3686 
+L 205 4070 
+L 1152 4480 
+L 1517 4480 
+L 1517 0 
+L 973 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-39" d="M 1939 -77 
+Q 1517 -77 1216 86 
+Q 915 250 739 528 
+Q 563 806 525 1139 
+L 1024 1139 
+Q 1088 781 1331 585 
+Q 1574 390 1946 390 
+Q 2285 390 2547 595 
+Q 2810 800 2973 1219 
+Q 3136 1638 3155 2285 
+Q 3155 2304 3155 2323 
+Q 3155 2342 3155 2362 
+Q 3059 2163 2873 1990 
+Q 2688 1818 2435 1715 
+Q 2182 1613 1869 1613 
+Q 1491 1613 1155 1792 
+Q 819 1971 611 2294 
+Q 403 2618 403 3053 
+Q 403 3430 588 3776 
+Q 774 4122 1120 4339 
+Q 1466 4557 1939 4557 
+Q 2419 4557 2752 4374 
+Q 3085 4192 3286 3888 
+Q 3488 3584 3577 3200 
+Q 3667 2816 3667 2419 
+Q 3667 1683 3465 1120 
+Q 3264 557 2877 240 
+Q 2490 -77 1939 -77 
+z
+M 1978 2080 
+Q 2272 2080 2509 2214 
+Q 2746 2349 2883 2579 
+Q 3021 2810 3021 3085 
+Q 3021 3379 2883 3603 
+Q 2746 3827 2509 3955 
+Q 2272 4083 1978 4083 
+Q 1683 4083 1449 3952 
+Q 1216 3821 1081 3597 
+Q 947 3373 947 3078 
+Q 947 2778 1081 2554 
+Q 1216 2330 1449 2205 
+Q 1683 2080 1978 2080 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-30" d="M 2195 -77 
+Q 1606 -77 1180 214 
+Q 755 506 531 1027 
+Q 307 1549 307 2240 
+Q 307 2931 531 3452 
+Q 755 3974 1180 4265 
+Q 1606 4557 2195 4557 
+Q 2784 4557 3203 4265 
+Q 3622 3974 3846 3452 
+Q 4070 2931 4070 2240 
+Q 4070 1549 3846 1027 
+Q 3622 506 3203 214 
+Q 2784 -77 2195 -77 
+z
+M 2189 397 
+Q 2573 397 2873 617 
+Q 3174 838 3347 1251 
+Q 3520 1664 3520 2240 
+Q 3520 2816 3347 3229 
+Q 3174 3642 2873 3859 
+Q 2573 4077 2189 4077 
+Q 1805 4077 1501 3859 
+Q 1197 3642 1027 3229 
+Q 858 2816 858 2240 
+Q 858 1664 1027 1251 
+Q 1197 838 1501 617 
+Q 1805 397 2189 397 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-70" d="M 448 -1408 
+L 448 3226 
+L 934 3226 
+L 979 2701 
+L 979 2701 
+Q 1082 2854 1242 2992 
+Q 1402 3130 1626 3216 
+Q 1850 3302 2138 3302 
+Q 2611 3302 2960 3078 
+Q 3309 2854 3504 2473 
+Q 3699 2093 3699 1606 
+Q 3699 1120 3504 739 
+Q 3309 358 2957 140 
+Q 2605 -77 2131 -77 
+Q 1741 -77 1443 83 
+Q 1146 243 986 531 
+L 986 -1408 
+L 448 -1408 
+z
+M 2074 390 
+Q 2387 390 2630 544 
+Q 2874 698 3011 970 
+Q 3149 1242 3149 1613 
+Q 3149 1978 3011 2253 
+Q 2874 2528 2630 2681 
+Q 2387 2835 2074 2835 
+Q 1754 2835 1510 2681 
+Q 1267 2528 1132 2253 
+Q 998 1978 998 1613 
+Q 998 1242 1132 970 
+Q 1267 698 1510 544 
+Q 1754 390 2074 390 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-4e" d="M 480 0 
+L 480 4480 
+L 1018 4480 
+L 3405 890 
+L 3405 890 
+L 3405 4480 
+L 3942 4480 
+L 3942 0 
+L 3405 0 
+L 1018 3590 
+L 1018 3590 
+L 1018 0 
+L 480 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-77" d="M 1101 0 
+L 154 3226 
+L 691 3226 
+L 1427 506 
+L 1331 506 
+L 2131 3226 
+L 2739 3226 
+L 3552 512 
+L 3450 506 
+L 4179 3226 
+L 4723 3226 
+L 3782 0 
+L 3232 0 
+L 2387 2842 
+L 2496 2842 
+L 1651 0 
+L 1101 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-55" d="M 2093 -77 
+Q 1632 -77 1257 108 
+Q 883 294 659 675 
+Q 435 1056 435 1651 
+L 435 4480 
+L 973 4480 
+L 973 1645 
+Q 973 1210 1117 934 
+Q 1261 659 1517 531 
+Q 1773 403 2106 403 
+Q 2445 403 2694 531 
+Q 2944 659 3085 934 
+Q 3226 1210 3226 1645 
+L 3226 4480 
+L 3763 4480 
+L 3763 1651 
+Q 3763 1056 3539 675 
+Q 3315 294 2937 108 
+Q 2560 -77 2093 -77 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-3b" d="M 800 2592 
+Q 640 2592 534 2697 
+Q 429 2803 429 2957 
+Q 429 3110 534 3216 
+Q 640 3322 800 3322 
+Q 960 3322 1062 3216 
+Q 1165 3110 1165 2957 
+Q 1165 2803 1062 2697 
+Q 960 2592 800 2592 
+z
+M 154 -787 
+L 525 627 
+L 1082 627 
+L 525 -787 
+L 154 -787 
+z
+" transform="scale(0.015625)"/>
+      <path id="detail-2-chicago-destination-DMSans-Regular-2d" d="M 461 1664 
+L 461 2118 
+L 2995 2118 
+L 2995 1664 
+L 461 1664 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-31"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-39" transform="translate(31.199997 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-30" transform="translate(93.999985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-39" transform="translate(162.399979 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(225.199966 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(251.799957 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(288.799942 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(345.59993 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-75" transform="translate(402.999924 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6d" transform="translate(460.299911 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-62" transform="translate(549.399902 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(611.999893 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(668.799881 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(705.799866 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(729.79985 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-67" transform="translate(787.199844 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(842.999832 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6c" transform="translate(869.599823 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(891.899811 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(951.199799 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6b" transform="translate(1010.499786 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-75" transform="translate(1060.89978 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-70" transform="translate(1118.199768 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2c" transform="translate(1180.799759 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(1198.999756 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-4e" transform="translate(1225.599747 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6f" transform="translate(1294.699738 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(1353.999725 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(1390.99971 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-68" transform="translate(1430.199707 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-77" transform="translate(1487.699692 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(1563.99968 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(1620.799667 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(1670.999664 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(1710.199661 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(1766.999649 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(1803.999634 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(1861.399628 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-55" transform="translate(1887.999619 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(1953.499603 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(2010.899597 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-76" transform="translate(2034.899582 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(2087.599579 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(2144.399567 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(2181.399551 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(2231.599548 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(2255.599533 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-79" transform="translate(2294.79953 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-3b" transform="translate(2350.399521 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(2373.099518 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(2399.699509 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(2449.899506 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(2489.099503 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(2526.099487 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(2582.899475 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(2639.699463 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2d" transform="translate(2678.89946 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-67" transform="translate(2732.999451 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(2788.799438 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(2825.799423 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(2849.799408 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(2912.499405 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(2939.099396 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(2989.299393 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-68" transform="translate(3046.49939 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(3103.999374 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6d" transform="translate(3160.799362 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(3249.899353 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(3304.299347 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(3343.499344 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-63" transform="translate(3367.499329 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(3424.699326 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-77" transform="translate(3451.299316 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-69" transform="translate(3527.599304 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(3551.599289 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-68" transform="translate(3590.799286 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(3648.299271 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-70" transform="translate(3674.899261 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-72" transform="translate(3737.499252 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(3774.499237 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(3831.299225 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(3881.499222 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(3938.29921 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-74" transform="translate(3995.699203 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2d" transform="translate(4034.8992 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-64" transform="translate(4088.999191 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(4151.699188 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-79" transform="translate(4206.099182 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-20" transform="translate(4261.699173 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6e" transform="translate(4288.299164 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-61" transform="translate(4345.699158 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-6d" transform="translate(4400.099152 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-65" transform="translate(4489.199142 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-73" transform="translate(4545.99913 0)"/>
+     <use xlink:href="#detail-2-chicago-destination-DMSans-Regular-2e" transform="translate(4596.199127 0)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="detail-2-chicago-destination-p43d3bbc0d2">
+   <rect x="0" y="0" width="792" height="500.4"/>
+  </clipPath>
+ </defs>
+</svg>

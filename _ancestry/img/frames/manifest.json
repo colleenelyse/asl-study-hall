@@ -1,0 +1,934 @@
+{
+  "version": 1,
+  "description": "Original modular portrait frames for the family archive. Both the aperture and exterior are transparent; no portrait is included. Runtime WebP; PNG master; aperture mask with alpha.",
+  "frames": [
+    {
+      "id": "muted-subtle-bronze-finial-arch",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "arch",
+      "name": "Bronze Finial Arch",
+      "file": "frames/muted/subtle/bronze-finial-arch.webp",
+      "png_master": "png-masters/muted/subtle/bronze-finial-arch.png",
+      "aperture_mask": "masks/muted/subtle/bronze-finial-arch.png",
+      "width": 322,
+      "height": 488,
+      "aperture_bounds_px": {
+        "x": 26,
+        "y": 59,
+        "width": 269,
+        "height": 403
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 20320
+    },
+    {
+      "id": "muted-subtle-champagne-gold-slim-rectangle",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "rectangle",
+      "name": "Champagne Gold Slim Rectangle",
+      "file": "frames/muted/subtle/champagne-gold-slim-rectangle.webp",
+      "png_master": "png-masters/muted/subtle/champagne-gold-slim-rectangle.png",
+      "aperture_mask": "masks/muted/subtle/champagne-gold-slim-rectangle.png",
+      "width": 334,
+      "height": 447,
+      "aperture_bounds_px": {
+        "x": 32,
+        "y": 32,
+        "width": 270,
+        "height": 383
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 17926
+    },
+    {
+      "id": "muted-subtle-copper-brass-bow-oval",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "bow-oval",
+      "name": "Copper Brass Bow Oval",
+      "file": "frames/muted/subtle/copper-brass-bow-oval.webp",
+      "png_master": "png-masters/muted/subtle/copper-brass-bow-oval.png",
+      "aperture_mask": "masks/muted/subtle/copper-brass-bow-oval.png",
+      "width": 358,
+      "height": 464,
+      "aperture_bounds_px": {
+        "x": 31,
+        "y": 42,
+        "width": 296,
+        "height": 391
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 27776
+    },
+    {
+      "id": "muted-subtle-ivory-gilt-laurel-oval",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "laurel-oval",
+      "name": "Ivory Gilt Laurel Oval",
+      "file": "frames/muted/subtle/ivory-gilt-laurel-oval.webp",
+      "png_master": "png-masters/muted/subtle/ivory-gilt-laurel-oval.png",
+      "aperture_mask": "masks/muted/subtle/ivory-gilt-laurel-oval.png",
+      "width": 377,
+      "height": 444,
+      "aperture_bounds_px": {
+        "x": 36,
+        "y": 35,
+        "width": 305,
+        "height": 374
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 27944
+    },
+    {
+      "id": "muted-subtle-petrol-teal-scalloped-oval",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "scalloped-oval",
+      "name": "Petrol Teal Scalloped Oval",
+      "file": "frames/muted/subtle/petrol-teal-scalloped-oval.webp",
+      "png_master": "png-masters/muted/subtle/petrol-teal-scalloped-oval.png",
+      "aperture_mask": "masks/muted/subtle/petrol-teal-scalloped-oval.png",
+      "width": 368,
+      "height": 454,
+      "aperture_bounds_px": {
+        "x": 26,
+        "y": 43,
+        "width": 317,
+        "height": 385
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 23254
+    },
+    {
+      "id": "muted-subtle-sage-gilt-beaded-oval",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "oval",
+      "name": "Sage Gilt Beaded Oval",
+      "file": "frames/muted/subtle/sage-gilt-beaded-oval.webp",
+      "png_master": "png-masters/muted/subtle/sage-gilt-beaded-oval.png",
+      "aperture_mask": "masks/muted/subtle/sage-gilt-beaded-oval.png",
+      "width": 359,
+      "height": 461,
+      "aperture_bounds_px": {
+        "x": 32,
+        "y": 30,
+        "width": 295,
+        "height": 399
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 29692
+    },
+    {
+      "id": "muted-subtle-seafoam-corner-square",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "square",
+      "name": "Seafoam Corner Square",
+      "file": "frames/muted/subtle/seafoam-corner-square.webp",
+      "png_master": "png-masters/muted/subtle/seafoam-corner-square.png",
+      "aperture_mask": "masks/muted/subtle/seafoam-corner-square.png",
+      "width": 358,
+      "height": 370,
+      "aperture_bounds_px": {
+        "x": 33,
+        "y": 33,
+        "width": 292,
+        "height": 305
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 16970
+    },
+    {
+      "id": "muted-subtle-walnut-bronze-chamfered-rectangle",
+      "collection": "muted",
+      "tier": "subtle",
+      "shape": "clipped-corner-rectangle",
+      "name": "Walnut Bronze Chamfered Rectangle",
+      "file": "frames/muted/subtle/walnut-bronze-chamfered-rectangle.webp",
+      "png_master": "png-masters/muted/subtle/walnut-bronze-chamfered-rectangle.png",
+      "aperture_mask": "masks/muted/subtle/walnut-bronze-chamfered-rectangle.png",
+      "width": 332,
+      "height": 433,
+      "aperture_bounds_px": {
+        "x": 32,
+        "y": 33,
+        "width": 269,
+        "height": 367
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 17468
+    },
+    {
+      "id": "muted-ornate-bronze-shell-arch",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "arch",
+      "name": "Bronze Shell Arch",
+      "file": "frames/muted/ornate/bronze-shell-arch.webp",
+      "png_master": "png-masters/muted/ornate/bronze-shell-arch.png",
+      "aperture_mask": "masks/muted/ornate/bronze-shell-arch.png",
+      "width": 356,
+      "height": 496,
+      "aperture_bounds_px": {
+        "x": 66,
+        "y": 115,
+        "width": 223,
+        "height": 317
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 49118
+    },
+    {
+      "id": "muted-ornate-champagne-gold-floral-rectangle",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "floral-rectangle",
+      "name": "Champagne Gold Floral Rectangle",
+      "file": "frames/muted/ornate/champagne-gold-floral-rectangle.webp",
+      "png_master": "png-masters/muted/ornate/champagne-gold-floral-rectangle.png",
+      "aperture_mask": "masks/muted/ornate/champagne-gold-floral-rectangle.png",
+      "width": 348,
+      "height": 441,
+      "aperture_bounds_px": {
+        "x": 71,
+        "y": 78,
+        "width": 206,
+        "height": 288
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 47316
+    },
+    {
+      "id": "muted-ornate-copper-brass-ribbon-oval",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "bow-oval",
+      "name": "Copper Brass Ribbon Oval",
+      "file": "frames/muted/ornate/copper-brass-ribbon-oval.webp",
+      "png_master": "png-masters/muted/ornate/copper-brass-ribbon-oval.png",
+      "aperture_mask": "masks/muted/ornate/copper-brass-ribbon-oval.png",
+      "width": 365,
+      "height": 495,
+      "aperture_bounds_px": {
+        "x": 69,
+        "y": 100,
+        "width": 224,
+        "height": 328
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 48886
+    },
+    {
+      "id": "muted-ornate-ivory-gilt-laurel-oval",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "laurel-oval",
+      "name": "Ivory Gilt Laurel Oval",
+      "file": "frames/muted/ornate/ivory-gilt-laurel-oval.webp",
+      "png_master": "png-masters/muted/ornate/ivory-gilt-laurel-oval.png",
+      "aperture_mask": "masks/muted/ornate/ivory-gilt-laurel-oval.png",
+      "width": 386,
+      "height": 475,
+      "aperture_bounds_px": {
+        "x": 70,
+        "y": 68,
+        "width": 245,
+        "height": 327
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 61510
+    },
+    {
+      "id": "muted-ornate-petrol-teal-crested-oval",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "crested-oval",
+      "name": "Petrol Teal Crested Oval",
+      "file": "frames/muted/ornate/petrol-teal-crested-oval.webp",
+      "png_master": "png-masters/muted/ornate/petrol-teal-crested-oval.png",
+      "aperture_mask": "masks/muted/ornate/petrol-teal-crested-oval.png",
+      "width": 356,
+      "height": 498,
+      "aperture_bounds_px": {
+        "x": 55,
+        "y": 108,
+        "width": 244,
+        "height": 289
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 46724
+    },
+    {
+      "id": "muted-ornate-sage-teal-rococo-oval",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "rococo-oval",
+      "name": "Sage Teal Rococo Oval",
+      "file": "frames/muted/ornate/sage-teal-rococo-oval.webp",
+      "png_master": "png-masters/muted/ornate/sage-teal-rococo-oval.png",
+      "aperture_mask": "masks/muted/ornate/sage-teal-rococo-oval.png",
+      "width": 378,
+      "height": 505,
+      "aperture_bounds_px": {
+        "x": 82,
+        "y": 113,
+        "width": 217,
+        "height": 301
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 55472
+    },
+    {
+      "id": "muted-ornate-seafoam-shell-square",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "square",
+      "name": "Seafoam Shell Square",
+      "file": "frames/muted/ornate/seafoam-shell-square.webp",
+      "png_master": "png-masters/muted/ornate/seafoam-shell-square.png",
+      "aperture_mask": "masks/muted/ornate/seafoam-shell-square.png",
+      "width": 357,
+      "height": 397,
+      "aperture_bounds_px": {
+        "x": 74,
+        "y": 87,
+        "width": 210,
+        "height": 227
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 45734
+    },
+    {
+      "id": "muted-ornate-walnut-bronze-baroque-rectangle",
+      "collection": "muted",
+      "tier": "ornate",
+      "shape": "baroque-rectangle",
+      "name": "Walnut Bronze Baroque Rectangle",
+      "file": "frames/muted/ornate/walnut-bronze-baroque-rectangle.webp",
+      "png_master": "png-masters/muted/ornate/walnut-bronze-baroque-rectangle.png",
+      "aperture_mask": "masks/muted/ornate/walnut-bronze-baroque-rectangle.png",
+      "width": 384,
+      "height": 484,
+      "aperture_bounds_px": {
+        "x": 87,
+        "y": 96,
+        "width": 209,
+        "height": 290
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 56826
+    },
+    {
+      "id": "jewel-subtle-amethyst-bow-oval",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "bow-oval",
+      "name": "Amethyst Bow Oval",
+      "file": "frames/jewel/subtle/amethyst-bow-oval.webp",
+      "png_master": "png-masters/jewel/subtle/amethyst-bow-oval.png",
+      "aperture_mask": "masks/jewel/subtle/amethyst-bow-oval.png",
+      "width": 357,
+      "height": 484,
+      "aperture_bounds_px": {
+        "x": 40,
+        "y": 55,
+        "width": 276,
+        "height": 389
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 35046
+    },
+    {
+      "id": "jewel-subtle-blue-violet-scalloped-oval",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "scalloped-oval",
+      "name": "Blue Violet Scalloped Oval",
+      "file": "frames/jewel/subtle/blue-violet-scalloped-oval.webp",
+      "png_master": "png-masters/jewel/subtle/blue-violet-scalloped-oval.png",
+      "aperture_mask": "masks/jewel/subtle/blue-violet-scalloped-oval.png",
+      "width": 368,
+      "height": 448,
+      "aperture_bounds_px": {
+        "x": 32,
+        "y": 39,
+        "width": 304,
+        "height": 378
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 29404
+    },
+    {
+      "id": "jewel-subtle-emerald-teal-laurel-oval",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "laurel-oval",
+      "name": "Emerald Teal Laurel Oval",
+      "file": "frames/jewel/subtle/emerald-teal-laurel-oval.webp",
+      "png_master": "png-masters/jewel/subtle/emerald-teal-laurel-oval.png",
+      "aperture_mask": "masks/jewel/subtle/emerald-teal-laurel-oval.png",
+      "width": 367,
+      "height": 442,
+      "aperture_bounds_px": {
+        "x": 41,
+        "y": 40,
+        "width": 285,
+        "height": 361
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 34004
+    },
+    {
+      "id": "jewel-subtle-fuchsia-beaded-oval",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "oval",
+      "name": "Fuchsia Beaded Oval",
+      "file": "frames/jewel/subtle/fuchsia-beaded-oval.webp",
+      "png_master": "png-masters/jewel/subtle/fuchsia-beaded-oval.png",
+      "aperture_mask": "masks/jewel/subtle/fuchsia-beaded-oval.png",
+      "width": 355,
+      "height": 469,
+      "aperture_bounds_px": {
+        "x": 34,
+        "y": 33,
+        "width": 286,
+        "height": 400
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 30564
+    },
+    {
+      "id": "jewel-subtle-orchid-corner-square",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "square",
+      "name": "Orchid Corner Square",
+      "file": "frames/jewel/subtle/orchid-corner-square.webp",
+      "png_master": "png-masters/jewel/subtle/orchid-corner-square.png",
+      "aperture_mask": "masks/jewel/subtle/orchid-corner-square.png",
+      "width": 357,
+      "height": 391,
+      "aperture_bounds_px": {
+        "x": 37,
+        "y": 36,
+        "width": 283,
+        "height": 318
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 20904
+    },
+    {
+      "id": "jewel-subtle-peacock-blue-chamfered-rectangle",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "clipped-corner-rectangle",
+      "name": "Peacock Blue Chamfered Rectangle",
+      "file": "frames/jewel/subtle/peacock-blue-chamfered-rectangle.webp",
+      "png_master": "png-masters/jewel/subtle/peacock-blue-chamfered-rectangle.png",
+      "aperture_mask": "masks/jewel/subtle/peacock-blue-chamfered-rectangle.png",
+      "width": 335,
+      "height": 440,
+      "aperture_bounds_px": {
+        "x": 36,
+        "y": 34,
+        "width": 262,
+        "height": 372
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 23496
+    },
+    {
+      "id": "jewel-subtle-sapphire-blue-finial-arch",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "arch",
+      "name": "Sapphire Blue Finial Arch",
+      "file": "frames/jewel/subtle/sapphire-blue-finial-arch.webp",
+      "png_master": "png-masters/jewel/subtle/sapphire-blue-finial-arch.png",
+      "aperture_mask": "masks/jewel/subtle/sapphire-blue-finial-arch.png",
+      "width": 320,
+      "height": 491,
+      "aperture_bounds_px": {
+        "x": 33,
+        "y": 62,
+        "width": 253,
+        "height": 395
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 26072
+    },
+    {
+      "id": "jewel-subtle-turquoise-slim-rectangle",
+      "collection": "jewel",
+      "tier": "subtle",
+      "shape": "rectangle",
+      "name": "Turquoise Slim Rectangle",
+      "file": "frames/jewel/subtle/turquoise-slim-rectangle.webp",
+      "png_master": "png-masters/jewel/subtle/turquoise-slim-rectangle.png",
+      "aperture_mask": "masks/jewel/subtle/turquoise-slim-rectangle.png",
+      "width": 348,
+      "height": 461,
+      "aperture_bounds_px": {
+        "x": 39,
+        "y": 39,
+        "width": 269,
+        "height": 382
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 24880
+    },
+    {
+      "id": "jewel-ornate-amethyst-baroque-rectangle",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "baroque-rectangle",
+      "name": "Amethyst Baroque Rectangle",
+      "file": "frames/jewel/ornate/amethyst-baroque-rectangle.webp",
+      "png_master": "png-masters/jewel/ornate/amethyst-baroque-rectangle.png",
+      "aperture_mask": "masks/jewel/ornate/amethyst-baroque-rectangle.png",
+      "width": 515,
+      "height": 698,
+      "aperture_bounds_px": {
+        "x": 113,
+        "y": 150,
+        "width": 287,
+        "height": 413
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 94968
+    },
+    {
+      "id": "jewel-ornate-cobalt-blue-shell-arch",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "arch",
+      "name": "Cobalt Blue Shell Arch",
+      "file": "frames/jewel/ornate/cobalt-blue-shell-arch.webp",
+      "png_master": "png-masters/jewel/ornate/cobalt-blue-shell-arch.png",
+      "aperture_mask": "masks/jewel/ornate/cobalt-blue-shell-arch.png",
+      "width": 351,
+      "height": 488,
+      "aperture_bounds_px": {
+        "x": 64,
+        "y": 110,
+        "width": 223,
+        "height": 322
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 50260
+    },
+    {
+      "id": "jewel-ornate-emerald-teal-crested-laurel-oval",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "laurel-oval",
+      "name": "Emerald Teal Crested Laurel Oval",
+      "file": "frames/jewel/ornate/emerald-teal-crested-laurel-oval.webp",
+      "png_master": "png-masters/jewel/ornate/emerald-teal-crested-laurel-oval.png",
+      "aperture_mask": "masks/jewel/ornate/emerald-teal-crested-laurel-oval.png",
+      "width": 482,
+      "height": 727,
+      "aperture_bounds_px": {
+        "x": 91,
+        "y": 146,
+        "width": 302,
+        "height": 434
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 84728
+    },
+    {
+      "id": "jewel-ornate-grape-purple-ribbon-oval",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "bow-oval",
+      "name": "Grape Purple Ribbon Oval",
+      "file": "frames/jewel/ornate/grape-purple-ribbon-oval.webp",
+      "png_master": "png-masters/jewel/ornate/grape-purple-ribbon-oval.png",
+      "aperture_mask": "masks/jewel/ornate/grape-purple-ribbon-oval.png",
+      "width": 359,
+      "height": 495,
+      "aperture_bounds_px": {
+        "x": 70,
+        "y": 91,
+        "width": 216,
+        "height": 322
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 52710
+    },
+    {
+      "id": "jewel-ornate-hot-pink-rococo-oval",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "rococo-oval",
+      "name": "Hot Pink Rococo Oval",
+      "file": "frames/jewel/ornate/hot-pink-rococo-oval.webp",
+      "png_master": "png-masters/jewel/ornate/hot-pink-rococo-oval.png",
+      "aperture_mask": "masks/jewel/ornate/hot-pink-rococo-oval.png",
+      "width": 381,
+      "height": 501,
+      "aperture_bounds_px": {
+        "x": 77,
+        "y": 106,
+        "width": 227,
+        "height": 297
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 59954
+    },
+    {
+      "id": "jewel-ornate-orchid-shell-square",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "square",
+      "name": "Orchid Shell Square",
+      "file": "frames/jewel/ornate/orchid-shell-square.webp",
+      "png_master": "png-masters/jewel/ornate/orchid-shell-square.png",
+      "aperture_mask": "masks/jewel/ornate/orchid-shell-square.png",
+      "width": 540,
+      "height": 582,
+      "aperture_bounds_px": {
+        "x": 115,
+        "y": 134,
+        "width": 309,
+        "height": 319
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 92712
+    },
+    {
+      "id": "jewel-ornate-tropical-teal-floral-rectangle",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "floral-rectangle",
+      "name": "Tropical Teal Floral Rectangle",
+      "file": "frames/jewel/ornate/tropical-teal-floral-rectangle.webp",
+      "png_master": "png-masters/jewel/ornate/tropical-teal-floral-rectangle.png",
+      "aperture_mask": "masks/jewel/ornate/tropical-teal-floral-rectangle.png",
+      "width": 340,
+      "height": 437,
+      "aperture_bounds_px": {
+        "x": 75,
+        "y": 88,
+        "width": 188,
+        "height": 264
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 53866
+    },
+    {
+      "id": "jewel-ornate-ultramarine-teal-crested-oval",
+      "collection": "jewel",
+      "tier": "ornate",
+      "shape": "crested-oval",
+      "name": "Ultramarine Teal Crested Oval",
+      "file": "frames/jewel/ornate/ultramarine-teal-crested-oval.webp",
+      "png_master": "png-masters/jewel/ornate/ultramarine-teal-crested-oval.png",
+      "aperture_mask": "masks/jewel/ornate/ultramarine-teal-crested-oval.png",
+      "width": 369,
+      "height": 476,
+      "aperture_bounds_px": {
+        "x": 74,
+        "y": 96,
+        "width": 221,
+        "height": 267
+      },
+      "attachment_anchors_normalized": {
+        "top_center": [
+          0.5,
+          0.02
+        ],
+        "bottom_center": [
+          0.5,
+          0.98
+        ]
+      },
+      "webp_bytes": 53950
+    }
+  ]
+}
