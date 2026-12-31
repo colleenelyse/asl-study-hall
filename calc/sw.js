@@ -1,5 +1,5 @@
 /* Calc: works with no Wi-Fi. The newest copy first, the saved copy when there is no connection. Change VER when files are added or removed. */
-const VER = 'calc-1', SHELL = ['./', 'style.css', 'engine.js', 'editor.js', 'graph.js', 'keys.js', 'app.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VER = 'calc-2', SHELL = ['./', 'style.css', 'engine.js', 'editor.js', 'graph.js', 'keys.js', 'formulas.js', 'app.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const BASE = new URL('./', self.location).pathname;
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('calc-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

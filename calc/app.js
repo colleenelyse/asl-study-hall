@@ -2,21 +2,23 @@
 (function () {
 'use strict';
 const E = ENG, { Field, draw, say, clone, h, box } = MATH, { K, HELP, PADS, COLORS, TOOLS, SOLVE, FEAT, PRESETS } = KEYS;
+const { PIC, forCourse, problem } = FORMS;
 const $ = s => document.querySelector(s), KEY = 'aslcool-calc-v1', LINES = ['#C2362B', '#1F61B2', '#1B7552', '#7A3FC0', '#A85B00', '#0C7280'], LINES_D = ['#FF8A7A', '#7DB6FF', '#6FD6A6', '#C6A2FF', '#FFC266', '#66D3E0'];
 const btn = (text, cls, fn, o = {}) => { const b = h('button', cls); b.type = 'button'; if (o.html) b.innerHTML = o.html; else b.textContent = text; if (o.label) b.setAttribute('aria-label', o.label); if (fn) b.addEventListener('click', fn); return b; };
 const uid = () => 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
 
 /* ---------- saved state ---------- */
 const fromPreset = id => Object.assign({ id, preset: id, deg: true }, clone(PRESETS[id]));
-const blankWork = () => ({ hist: {}, vars: {}, lines: [{ row: [] }], sliders: {}, view: null, table: { start: '-5', step: '1' }, stats: { rows: [['', ''], ['', ''], ['', '']], plot: false, kind: 'lin' }, solve: {}, tool: {} });
-let S = { v: 1, cur: 'four', calcs: Object.keys(PRESETS).map(fromPreset), look: 'auto', place: -1, lock: null, work: blankWork(), seen: 0 };
+const blankWork = () => ({ hist: {}, vars: {}, lines: [{ row: [] }], sliders: {}, view: null, table: { start: '-5', step: '1' }, stats: { rows: [['', ''], ['', ''], ['', '']], plot: false, kind: 'lin' }, solve: {}, forms: {}, tool: {} });
+let S = { v: 1, cur: 'four', calcs: Object.keys(PRESETS).map(fromPreset), look: 'auto', place: -1, lock: null, work: blankWork(), seen: 0, hasForms: 1 };
 /* only known buttons, tools, and settings ever get in, from storage or from a shared link */
 function tidy(c) {
   if (!c || typeof c !== 'object') return null; const pick = (a, set) => Array.isArray(a) ? [...new Set(a.filter(k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(set, k)))] : [];
   const o = { id: typeof c.id === 'string' ? c.id.slice(0, 40) : uid(), preset: PRESETS[c.preset] ? c.preset : 'scientific', name: String(c.name || 'My calculator').slice(0, 30), about: String(c.about || '').slice(0, 80), color: COLORS[c.color] ? c.color : 'navy', pad: c.pad === 'four' ? 'four' : 'sci', fn: pick(c.fn, K).filter(k => K[k].g), tools: pick(c.tools, TOOLS), solve: pick(c.solve, SOLVE), feat: {}, deg: c.deg !== false };
   if (!o.tools.includes('calc')) o.tools.unshift('calc'); o.tools = Object.keys(TOOLS).filter(t => o.tools.includes(t)); if (o.tools.includes('solve') && !o.solve.length) o.tools = o.tools.filter(t => t !== 'solve'); for (const k in FEAT) o.feat[k] = !!(c.feat && c.feat[k]); return o;
 }
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { S = Object.assign(S, s); S.calcs = s.calcs.map(tidy).filter(Boolean); S.work = Object.assign(blankWork(), s.work); if (!S.calcs.length) S.calcs = Object.keys(PRESETS).map(fromPreset); } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { S = Object.assign(S, s); S.calcs = s.calcs.map(tidy).filter(Boolean); S.work = Object.assign(blankWork(), s.work); if (!S.calcs.length) S.calcs = Object.keys(PRESETS).map(fromPreset);
+  if (!s.hasForms) { S.calcs.forEach(c => { if (PRESETS[c.preset].tools.includes('forms') && !c.tools.includes('forms')) c.tools.push('forms'); }); S.hasForms = 1; } } } catch (e) {}   // calculators saved before the formula cards get the new tab once
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 150); }, saveNow = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 addEventListener('pagehide', saveNow); document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 const C = () => S.calcs.find(c => c.id === S.cur) || S.calcs[0], W = () => S.work, hist = () => W().hist[C().id] || (W().hist[C().id] = []);
@@ -81,7 +83,7 @@ function paintPad() {
   const cols = c.pad === 'four' ? 4 : 5, keys = fnKeys(), rows = Math.min(roomy(), t === 'line' ? 2 : 3), per = cols * rows;
   if (c.pad === 'sci' || t !== 'calc') {
     const s = h('div', 'strip'); s.append(btn('◀', 'st', () => { active.move(-1); }, { label: 'Move left' }), btn('▶', 'st', () => { active.move(1); }, { label: 'Move right' }));
-    if (inTrig() && (t !== 'num' || (tool() === 'solve' && W().solve.kind === 'tri'))) s.append(btn(c.deg ? 'Degrees' : 'Radians', 'st wide', () => { c.deg = !c.deg; save(); paintPad(); refresh(); toast(c.deg ? 'Angles are in degrees.' : 'Angles are in radians.'); }, { label: 'Angle units: ' + (c.deg ? 'degrees' : 'radians') + '. Tap to change.' }));
+    if (inTrig() && tool() !== 'forms' && (t !== 'num' || (tool() === 'solve' && W().solve.kind === 'tri'))) s.append(btn(c.deg ? 'Degrees' : 'Radians', 'st wide', () => { c.deg = !c.deg; save(); paintPad(); refresh(); toast(c.deg ? 'Angles are in degrees.' : 'Angles are in radians.'); }, { label: 'Angle units: ' + (c.deg ? 'degrees' : 'radians') + '. Tap to change.' }));
     if (t === 'calc' || t === 'num') s.append(btn('Memory', 'st wide', openMemory)); if (t !== 'calc') s.append(btn('Hide keys', 'st wide', () => focusField(null))); p.append(s);
   }
   if (keys.length) {
@@ -204,7 +206,7 @@ function openRound(v, F) {
     try { r = E.roundWhy(v, S.place); } catch (e) { out.append(h('p', 'warn', e.message)); return; }
     const dg = h('div', 'digs'); if (r.sign) dg.append(h('span', '', '−')); r.shown.split('').forEach((d, i) => { if (i === r.point) dg.append(h('span', 'pt', '.')); const s = h('span', i === r.at ? 'here' : i === r.at + 1 && !r.done ? 'next ' + (r.up ? 'up' : 'dn') : i > r.at ? 'gone' : '', d); if (i === r.at + 1 && !r.done) s.append(h('small', '', r.up ? '5 or more' : 'less than 5')); if (i === r.at) s.append(h('small', '', r.p === 0 ? 'ones' : { '-1': 'tenths', '-2': 'hundredths', '-3': 'thousandths', 1: 'tens', 2: 'hundreds', 3: 'thousands' }[r.p])); dg.append(s); }); if (r.more) dg.append(h('span', 'gone', '…')); dg.setAttribute('aria-hidden', 'true');
     const ol = h('ol', 'why', ...r.steps.map(s => h('li', '', s))), res = h('div', 'big', h('span', 'ap', r.done ? '= ' : '≈ '), math(txt(r.text)));
-    out.append(res, dg, h('h3', '', 'Why'), ol); if (!r.done) out.append(numLine(r)); out.append(btn('Use ' + r.text.replace('-', '−'), 'b1', () => { sheet.close(); F.type(...(r.text[0] === '-' && F.row.length ? ['(', ...txt(r.text), ')'] : txt(r.text))); focusField(F); })); speak('Rounded to the nearest ' + r.place + ': ' + r.text + '. ' + r.steps.join(' '));
+    out.append(res, dg, h('h3', '', 'Why'), ol); if (!r.done) out.append(numLine(r)); if (F) out.append(btn('Use ' + r.text.replace('-', '−'), 'b1', () => { sheet.close(); F.type(...(r.text[0] === '-' && F.row.length ? ['(', ...txt(r.text), ')'] : txt(r.text))); focusField(F); })); speak('Rounded to the nearest ' + r.place + ': ' + r.text + '. ' + r.steps.join(' '));
   }
   paint(); openSheet('Round it for me', wrap);
 }
@@ -359,8 +361,39 @@ function statsPane(st) {
   refresh = go; go(); const e = [...grid.querySelectorAll('.field')].find(x => !x._field.row.length); focusField(s.rows.some(r => r[0].length) ? null : e._field);
 }
 
+/* ---------- Formulas ---------- */
+function formsPane(st) {
+  const c = C(), w = W().forms, list = forCourse(c.preset), card = list.find(x => x.id === w.open), wrap = h('div', 'forms'); st.append(wrap);
+  const openCard = id => { w.open = id; save(); paintStage(); };
+  if (!card) {
+    let group = ''; wrap.append(h('p', 'note', 'Pick what you want to find.'));
+    list.forEach(x => { if (x.group !== group) { group = x.group; wrap.append(h('h3', '', group)); } wrap.append(btn('', 'rowb', () => openCard(x.id), { html: '<b>' + x.name + '</b><span>' + x.text + '</span>' })); });
+    refresh = () => {}; return;
+  }
+  const D = (w.vals || (w.vals = {}))[card.id] || (w.vals[card.id] = {}), pic = h('div', 'tripic fpic'), out = h('div', 'out'), bar = h('div', 'fbar'), all = []; out.setAttribute('aria-live', 'polite');
+  const grid = h('div', 'finp'); card.i.forEach(([k, name]) => { const f = mk({ ctx: 'num', cls: 'sm', name, row: D[k] || [], change: g => { D[k] = g.row; save(); go(); }, enter: () => focusField(all[all.indexOf(f) + 1] || null) }); all.push(f); grid.append(h('label', 'fl', name, f.el)); });
+  wrap.append(btn('‹ All formulas', 'link', () => openCard(null)), h('h3', '', card.name), h('p', 'ftext', card.text), pic, grid, bar, out);
+  function go() {
+    out.replaceChildren(); bar.replaceChildren(); const vals = {}, nums = {}, labels = {}; let wrong = '';
+    for (const [k, name, kind] of card.i) {
+      labels[k] = k === 't' && kind === 'turn' ? '°' : k; const row = D[k]; if (!row || !row.length) continue;
+      try { const v = val(row, { deg: true }); if (v.im) throw new E.MathErr('Use real numbers here.'); nums[k] = v.re; vals[k] = row; labels[k] = E.decString(v.re, 4).replace('-', '−') + (kind === 'turn' || kind === 'ang' ? '°' : ''); wrong = wrong || problem(kind, v.re, name); }
+      catch (e) { if (!(e instanceof E.MathErr)) console.error(e); wrong = wrong || (e instanceof E.MathErr ? e.message : 'Check what you typed.'); }
+    }
+    if (card.pic) pic.innerHTML = `<svg viewBox="0 0 320 168" aria-hidden="true">${PIC[card.pic](card.pic === 'abc' ? { A: labels.A || 'A', B: labels.B || 'B', C: labels.C || 'C', a: labels.a || 'a', b: labels.b || 'b', c: 'c' } : labels)}</svg>`;
+    if (wrong) return out.append(h('p', 'warn', wrong)); if (Object.keys(vals).length < card.i.length) return out.append(h('p', 'note', card.i.length > 1 ? 'Fill in every box to get the answer.' : 'Fill in the box to get the answer.'));
+    wrong = card.check && card.check(nums); if (wrong) return out.append(h('p', 'warn', wrong));
+    try {
+      const filled = card.row(vals), v = E.evaluate(filled, env({ deg: true, ans: null })), sub = h('div', 'fsub', math(filled));
+      bar.append(h('div', 'big', card.money ? h('span', '', v.re < 0 ? '−$' : '$', Math.abs(v.re).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : answer(v), card.unit ? h('span', 'also', card.unit) : '')); out.append(sub);
+      if (c.feat.round) out.append(btn('Round it for me', 'b2', () => openRound(v, null)));
+    } catch (e) { if (e === E.INEXACT) out.append(h('p', 'warn', 'Those numbers are too big to work out here.')); else if (e instanceof E.MathErr) out.append(h('p', 'warn', e.message)); else throw e; }
+  }
+  refresh = go; go(); focusField(wide() ? all.find(f => !f.row.length) || null : null);
+}
+
 /* ---------- putting the screen together ---------- */
-const PANES = { calc: calcPane, graph: graphPane, table: tablePane, solve: solvePane, stats: statsPane };
+const PANES = { calc: calcPane, graph: graphPane, table: tablePane, solve: solvePane, stats: statsPane, forms: formsPane };
 function paintStage() { active = null; G = null; calcF = null; page = 0; fnCache = null; const st = $('#stage'); st.replaceChildren(); st.dataset.t = tool(); PANES[tool()](st); paintPad(); if (G) requestAnimationFrame(() => G && G.size()); }
 function paintAll() {
   const c = C(), nav = $('#tools'), d = S.look === 'dark' || (S.look === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.look = d ? 'dark' : 'light'; document.documentElement.style.setProperty('--case', COLORS[c.color][1]); document.querySelector('meta[name=theme-color]').content = COLORS[c.color][1]; document.body.dataset.pad = c.pad; document.body.classList.toggle('locked', !!S.lock);
@@ -400,7 +433,7 @@ function openEdit(c) {
   const tog = (on, t, n, fn, dis) => { const i = h('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = on; i.disabled = !!dis; i.addEventListener('change', () => fn(i.checked)); return h('label', 'tog', h('span', '', h('b', '', t), n ? h('span', '', n) : ''), i); };
   const pads = h('div', 'chips'); const paintPads = () => pads.replaceChildren(...[['four', 'Big, simple keys'], ['sci', 'Full keypad']].map(([k, n]) => { const b = btn(n, 'chip' + (c.pad === k ? ' on' : ''), () => { c.pad = k; save(); paintPads(); paintKeys(); }); b.setAttribute('aria-pressed', c.pad === k); return b; }));
   sec('Number pad'); wrap.append(pads); const tl = h('div'), sl = h('div'), fl = h('div');
-  const ABOUT = { calc: 'Always on', graph: 'Lines, curves, inequalities, sliders', table: 'x and y values', solve: 'Equations, systems, points, triangles', stats: 'Lists, averages, lines of fit' };
+  const ABOUT = { calc: 'Always on', graph: 'Lines, curves, inequalities, sliders', table: 'x and y values', solve: 'Equations, systems, points, triangles', stats: 'Lists, averages, lines of fit', forms: 'Area, volume, interest, and more, with pictures' };
   const paintTools = () => { tl.replaceChildren(...Object.keys(TOOLS).map(t => tog(c.tools.includes(t), TOOLS[t], ABOUT[t], on => { c.tools = Object.keys(TOOLS).filter(x => x === t ? on : c.tools.includes(x)); if (t === 'solve' && on && !c.solve.length) c.solve = ['eq']; save(); paintTools(); }, t === 'calc'))); sl.replaceChildren(); if (c.tools.includes('solve')) sl.append(h('p', 'lab', 'What Solve can do'), h('div', 'chips', ...Object.keys(SOLVE).map(k => { const on = c.solve.includes(k), b = btn(SOLVE[k], 'chip' + (on ? ' on' : ''), () => { if (on && c.solve.length === 1) return toast('Keep at least one, or turn Solve off.'); c.solve = Object.keys(SOLVE).filter(x => x === k ? !on : c.solve.includes(x)); save(); paintTools(); }); b.setAttribute('aria-pressed', on); return b; }))); };
   const paintFeat = () => fl.replaceChildren(...Object.keys(FEAT).map(k => tog(c.feat[k], FEAT[k][0], FEAT[k][1], on => { c.feat[k] = on; save(); })));
   sec('Tools'); wrap.append(tl, sl); sec('How it works'); wrap.append(fl); paintPads(); paintKeys(); paintTools(); paintFeat();
