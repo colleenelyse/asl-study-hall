@@ -362,17 +362,32 @@ function statsPane(st) {
 }
 
 /* ---------- Formulas ---------- */
+const UNITS = ['', 'cm', 'm', 'in', 'ft'];
+/* puts a card's answer on the Calculate line, after anything already typed there */
+function useAnswer(v, money) {
+  const c = C(), L = E.forms(v.e, { re: v.re, im: 0 }, feats()), a = L.list[L.main];
+  let row = money ? txt((Math.round(v.re * 100) / 100).toFixed(2)) : a.k === 'dec' && a.approx ? E.numRow(v, 10) : clone(a.row);
+  if (row.some((t, i) => t === '+' || (t === '-' && i))) row = ['(', ...row, ')'];
+  const old = draft[c.id] || []; if (old.length && row[0] === '-') row = ['(', ...row, ')'];
+  draft[c.id] = [...old, ...row]; W().tool[c.id] = 'calc'; save(); paintAll();
+}
 function formsPane(st) {
   const c = C(), w = W().forms, list = forCourse(c.preset), card = list.find(x => x.id === w.open), wrap = h('div', 'forms'); st.append(wrap);
   const openCard = id => { w.open = id; save(); paintStage(); };
   if (!card) {
-    let group = ''; wrap.append(h('p', 'note', 'Pick what you want to find.'));
-    list.forEach(x => { if (x.group !== group) { group = x.group; wrap.append(h('h3', '', group)); } wrap.append(btn('', 'rowb', () => openCard(x.id), { html: '<b>' + x.name + '</b><span>' + x.text + '</span>' })); });
+    let group = '', grid; wrap.append(h('p', 'note', 'Pick what you want to find.'));
+    list.forEach(x => {
+      if (x.group !== group) { group = x.group; grid = h('div', 'ftiles'); wrap.append(h('h3', '', group), grid); }
+      const edge = x.id === 'rectP' || x.id === 'cirC', art = x.pic ? `<svg class="thumb${edge ? ' edge' : ''}" viewBox="40 8 240 152" aria-hidden="true">${PIC[x.pic]({ l: '', w: '', b: '', h: '', b1: '', b2: '', r: '', t: '', a: '', s: x.id === 'coneS' ? ' ' : '', B: '', A: '', C: '', c: '' })}</svg>` : `<span class="fx">${x.text}</span>`;
+      grid.append(btn('', 'ftile', () => openCard(x.id), { html: art + '<b>' + x.name + '</b>' }));
+    });
     refresh = () => {}; return;
   }
   const D = (w.vals || (w.vals = {}))[card.id] || (w.vals[card.id] = {}), pic = h('div', 'tripic fpic'), out = h('div', 'out'), bar = h('div', 'fbar'), all = []; out.setAttribute('aria-live', 'polite');
-  const grid = h('div', 'finp'); card.i.forEach(([k, name]) => { const f = mk({ ctx: 'num', cls: 'sm', name, row: D[k] || [], change: g => { D[k] = g.row; save(); go(); }, enter: () => focusField(all[all.indexOf(f) + 1] || null) }); all.push(f); grid.append(h('label', 'fl', name, f.el)); });
-  wrap.append(btn('‹ All formulas', 'link', () => openCard(null)), h('h3', '', card.name), h('p', 'ftext', card.text), pic, grid, bar, out);
+  const measured = /units$/.test(card.unit || ''), u = measured && UNITS.includes(w.unit) ? w.unit : '', power = { 'square units': '²', 'cubic units': '³' }[card.unit] || '';
+  const units = h('div', 'chips funits', ...UNITS.map(n => { const b = btn(n || 'no unit', 'chip' + (u === n ? ' on' : ''), () => { w.unit = n; save(); paintStage(); }); b.setAttribute('aria-pressed', u === n); return b; })); units.setAttribute('role', 'group'); units.setAttribute('aria-label', 'Unit of every measurement'); units.hidden = !measured;
+  const grid = h('div', 'finp'); card.i.forEach(([k, label, kind]) => { const name = u && kind === 'len' ? label + ' (' + u + (k === 'B' ? '²' : '') + ')' : label; const f = mk({ ctx: 'num', cls: 'sm', name, row: D[k] || [], change: g => { D[k] = g.row; save(); go(); }, enter: () => focusField(all[all.indexOf(f) + 1] || null) }); all.push(f); grid.append(h('label', 'fl', name, f.el)); });
+  wrap.append(btn('‹ All formulas', 'link', () => openCard(null)), h('h3', '', card.name), h('p', 'ftext', card.text), pic, units, grid, bar, out);
   function go() {
     out.replaceChildren(); bar.replaceChildren(); const vals = {}, nums = {}, labels = {}; let wrong = '';
     for (const [k, name, kind] of card.i) {
@@ -385,7 +400,8 @@ function formsPane(st) {
     wrong = card.check && card.check(nums); if (wrong) return out.append(h('p', 'warn', wrong));
     try {
       const filled = card.row(vals), v = E.evaluate(filled, env({ deg: true, ans: null })), sub = h('div', 'fsub', math(filled));
-      bar.append(h('div', 'big', card.money ? h('span', '', v.re < 0 ? '−$' : '$', Math.abs(v.re).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : answer(v), card.unit ? h('span', 'also', card.unit) : '')); out.append(sub);
+      bar.append(h('div', 'big', card.money ? h('span', '', v.re < 0 ? '−$' : '$', Math.abs(v.re).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : answer(v), card.unit ? h('span', 'also', u ? u + power : card.unit) : '')); out.append(sub);
+      out.append(btn('Use this answer', 'b2', () => useAnswer(v, card.money)));
       if (c.feat.round) out.append(btn('Round it for me', 'b2', () => openRound(v, null)));
     } catch (e) { if (e === E.INEXACT) out.append(h('p', 'warn', 'Those numbers are too big to work out here.')); else if (e instanceof E.MathErr) out.append(h('p', 'warn', e.message)); else throw e; }
   }
