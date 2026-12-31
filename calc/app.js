@@ -1,7 +1,7 @@
 /* Calc: the app. Everything is kept on this device (localStorage), and nothing is sent anywhere. */
 (function () {
 'use strict';
-const E = ENG, { Field, draw, say, clone, h, box } = MATH, { K, PADS, COLORS, TOOLS, SOLVE, FEAT, PRESETS } = KEYS;
+const E = ENG, { Field, draw, say, clone, h, box } = MATH, { K, HELP, PADS, COLORS, TOOLS, SOLVE, FEAT, PRESETS } = KEYS;
 const $ = s => document.querySelector(s), KEY = 'aslcool-calc-v1', LINES = ['#C2362B', '#1F61B2', '#1B7552', '#7A3FC0', '#A85B00', '#0C7280'], LINES_D = ['#FF8A7A', '#7DB6FF', '#6FD6A6', '#C6A2FF', '#FFC266', '#66D3E0'];
 const btn = (text, cls, fn, o = {}) => { const b = h('button', cls); b.type = 'button'; if (o.html) b.innerHTML = o.html; else b.textContent = text; if (o.label) b.setAttribute('aria-label', o.label); if (fn) b.addEventListener('click', fn); return b; };
 const uid = () => 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
@@ -65,10 +65,13 @@ sheet.addEventListener('close', () => { const f = onShut; onShut = null; if (f) 
 /* ---------- keypad ---------- */
 let active = null, page = 0;
 const ctx = () => active ? active.o.ctx || 'num' : null;
+/* only the buttons that are useful where you are typing */
+const NOT_IN_MATH = ['gcf', 'lcm', 'comma', 'i', 'ee', 'pct', 'fact', 'ncr', 'npr', 'sum', 'n', 'mplus', 'mminus', 'mr', 'mc'], IN_A_BOX = ['sqrt', 'frac', 'neg', 'pi', 'e', 'mixed', 'sq', 'pow', 'lp', 'rp'];
+const wide = () => matchMedia('(min-width: 900px)').matches;
 function fnKeys() {
-  const c = C(), has = k => c.fn.includes(k), t = ctx();
-  if (t === 'line') { const a = ['x', 'y', ...['sq', 'pow', 'frac', 'sqrt', 'abs', 'lp', 'rp'].filter(has), 'eq', 'lt', 'gt', 'le', 'ge', 'brace', 'vm', 'vb', 'va', 'vc', 'vh', 'vk']; return [...new Set([...a, ...c.fn])]; }
-  if (t === 'eq') return ['x', ...c.fn]; return c.fn;
+  const c = C(), has = k => c.fn.includes(k), t = ctx(), useful = c.fn.filter(k => !NOT_IN_MATH.includes(k));
+  if (t === 'line') { const a = ['x', 'y', ...['sq', 'pow', 'frac', 'sqrt', 'abs', 'lp', 'rp'].filter(has), 'eq', ...(tool() === 'table' ? [] : ['lt', 'gt', 'le', 'ge', 'brace']), 'vm', 'vb', 'va', 'vc', 'vh', 'vk']; return [...new Set([...a, ...useful.filter(k => k !== 'mixed')])]; }
+  if (t === 'eq') return ['x', ...useful]; if (t === 'num') return c.fn.filter(k => IN_A_BOX.includes(k)); return c.fn;
 }
 const inTrig = () => C().fn.some(k => K[k].g === 'Trig') || C().solve.includes('tri');
 /* how many rows of extra buttons fit, after the notch and the home bar are taken out. Sideways, the keypad has its own column. */
@@ -78,8 +81,8 @@ function paintPad() {
   const cols = c.pad === 'four' ? 4 : 5, keys = fnKeys(), rows = Math.min(roomy(), t === 'line' ? 2 : 3), per = cols * rows;
   if (c.pad === 'sci' || t !== 'calc') {
     const s = h('div', 'strip'); s.append(btn('◀', 'st', () => { active.move(-1); }, { label: 'Move left' }), btn('▶', 'st', () => { active.move(1); }, { label: 'Move right' }));
-    if (inTrig()) s.append(btn(c.deg ? 'Degrees' : 'Radians', 'st wide', () => { c.deg = !c.deg; save(); paintPad(); refresh(); toast(c.deg ? 'Angles are in degrees.' : 'Angles are in radians.'); }, { label: 'Angle units: ' + (c.deg ? 'degrees' : 'radians') + '. Tap to change.' }));
-    s.append(btn('Memory', 'st wide', openMemory)); if (t !== 'calc') s.append(btn('Hide keys', 'st wide', () => focusField(null))); p.append(s);
+    if (inTrig() && (t !== 'num' || (tool() === 'solve' && W().solve.kind === 'tri'))) s.append(btn(c.deg ? 'Degrees' : 'Radians', 'st wide', () => { c.deg = !c.deg; save(); paintPad(); refresh(); toast(c.deg ? 'Angles are in degrees.' : 'Angles are in radians.'); }, { label: 'Angle units: ' + (c.deg ? 'degrees' : 'radians') + '. Tap to change.' }));
+    if (t === 'calc' || t === 'num') s.append(btn('Memory', 'st wide', openMemory)); if (t !== 'calc') s.append(btn('Hide keys', 'st wide', () => focusField(null))); p.append(s);
   }
   if (keys.length) {
     const n = Math.ceil(keys.length / per); page = Math.min(page, n - 1);
@@ -92,7 +95,18 @@ function paintPad() {
 }
 function keyBtn(k) {
   const d = K[k], go = k === 'enter' && ctx() !== 'calc', b = btn('', 'k ' + (d.num ? 'num' : d.o ? 'opk' : d.go ? 'go' : d.c ? 'ctl' : k === 'ans' ? 'num sm' : 'fnk'), null, { html: go ? 'Next' : d.l, label: go ? 'Next' : d.n }); if (go) b.classList.add('sm'); b.dataset.k = k;
-  b.addEventListener('click', () => press(k)); if (k === 'back') { let t, r; const stop = () => { clearTimeout(t); clearInterval(r); }; b.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { r = setInterval(() => press('back'), 90); }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, stop)); } return b;
+  b.addEventListener('click', e => { if (b.held && e.detail) { b.held = false; return; } press(k); }); if (HELP[k]) holdHelp(b, k); if (k === 'back') { let t, r; const stop = () => { clearTimeout(t); clearInterval(r); }; b.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { r = setInterval(() => press('back'), 90); }, 450); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, stop)); } return b;
+}
+function holdHelp(b, k) {
+  let t, at; const stop = () => clearTimeout(t), show = () => { stop(); b.held = true; openKeyHelp(k); };
+  b.addEventListener('pointerdown', e => { stop(); b.held = false; at = [e.clientX, e.clientY]; t = setTimeout(show, 500); });
+  b.addEventListener('pointermove', e => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10) stop(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, stop));
+  b.addEventListener('contextmenu', e => { e.preventDefault(); show(); });
+}
+function openKeyHelp(k) {
+  const d = K[k], [what, example, ti] = HELP[k], face = h('span', 'face'); face.innerHTML = d.l; face.setAttribute('aria-hidden', 'true');
+  openSheet(d.n[0].toUpperCase() + d.n.slice(1), h('div', 'khelp', face, h('p', '', what), h('h3', '', 'Example'), h('p', '', example), h('h3', '', 'On a TI-84'), h('p', '', ti)));
 }
 function press(k) {
   const d = K[k], f = active; if (!d || !f) return;
@@ -116,7 +130,7 @@ let buf = '', put0 = 0, skipP = false;
 const WORDS = { sqrt: 'sqrt', pi: 'pi', sin: 'sin', cos: 'cos', tan: 'tan', log: 'log', ln: 'ln', abs: 'abs', ans: 'ans' }, MAP = { '+': 'plus', '-': 'minus', '*': 'times', '^': 'pow', '(': 'lp', ')': 'rp', '%': 'pct', '!': 'fact', '|': 'abs', '.': 'dot', ',': 'comma', '=': 'eq', '<': 'lt', '>': 'gt', '{': 'brace' };
 addEventListener('keydown', e => {
   if (sheet.open || !active || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-  const ok = k => [...PADS[C().pad], ...fnKeys()].includes(k) || (['lp', 'rp'].includes(k) && C().pad === 'sci'), k = e.key, done = () => { e.preventDefault(); };
+  const ok = k => [...PADS[C().pad], ...C().fn, ...fnKeys()].includes(k) || (['lp', 'rp'].includes(k) && C().pad === 'sci'), k = e.key, done = () => { e.preventDefault(); };
   if (k === '(' && skipP) { skipP = false; return done(); } if (k.length === 1) skipP = false;
   if (k === ')') { const c = active.cur; let d = 0; c.row.slice(0, c.i).forEach(t => { if (t === '(') d++; if (t === ')') d--; }); if (d <= 0 && c.i === c.row.length && active.home(c.row)) { done(); buf = ''; return active.move(1); } }      // sqrt(16) then + goes outside the root
   if (k === 'Enter') { if (e.target.tagName === 'BUTTON') return; done(); return press('enter'); }
@@ -158,7 +172,7 @@ function calcPane(st) {
     hist().push({ i: clone(r), v: pack(v), d: E.hasDec(F.row) ? 1 : 0 }); if (hist().length > 80) hist().shift(); delete draft[c.id]; F.set([], true); paint(); save(); const a = v.list[v.main]; speak((a.approx ? 'about ' : 'equals ') + say(a.row));
   }
   function paint() {
-    const H = hist(); look(); list.replaceChildren(...(H.length > 1 ? [h('div', 'histTop', btn('Clear history', 'link', () => { W().hist[c.id] = []; save(); paint(); }))] : []), ...H.map((e, n) => entry(e, n === H.length - 1))); if (!H.length) list.append(h('div', 'empty', h('b', '', c.name), h('span', '', c.about || '')));
+    const H = hist(); look(); list.replaceChildren(...(H.length > 1 ? [h('div', 'histTop', btn('Clear history', 'link', () => { W().hist[c.id] = []; save(); paint(); }))] : []), ...H.map((e, n) => entry(e, n === H.length - 1))); if (!H.length) list.append(h('div', 'empty', h('b', '', c.name), h('span', '', c.about || ''), c.pad === 'sci' ? h('span', '', 'Hold a button to see what it does.') : ''));
     list.scrollTop = list.scrollHeight;
   }
   function entry(e, last) {
@@ -215,7 +229,7 @@ function lineList(onChange, small) {
   function build(focus) {
     const L = W().lines; wrap.replaceChildren();
     L.forEach((l, i) => {
-      const f = mk({ ctx: 'line', row: l.row, name: 'Line ' + (i + 1), ph: i ? '' : 'Type a function, like 2x + 1', change: f2 => { l.row = f2.row; save(); sync(); }, enter: () => { if (i === L.length - 1 && l.row.length && L.length < 6) { L.push({ row: [] }); build(i + 1); } else if (L[i + 1]) focusField(wrap.querySelectorAll('.field')[i + 1]._field); else focusField(null); sync(); } });
+      const f = mk({ ctx: 'line', row: l.row, name: 'Line ' + (i + 1), ph: i ? '' : wide() ? 'Type a function, like 2x + 1' : 'Tap to type, like 2x + 1', change: f2 => { l.row = f2.row; save(); sync(); }, enter: () => { if (i === L.length - 1 && l.row.length && L.length < 6) { L.push({ row: [] }); build(i + 1); } else if (L[i + 1]) focusField(wrap.querySelectorAll('.field')[i + 1]._field); else focusField(null); sync(); } });
       const dot = btn('', 'dotb' + (l.off ? ' off' : ''), () => { l.off = !l.off; dot.classList.toggle('off', l.off); dot.setAttribute('aria-pressed', !l.off); save(); sync(); }, { label: 'Show or hide line ' + (i + 1) }); dot.style.setProperty('--lc', lineColor(i)); dot.setAttribute('aria-pressed', !l.off);
       const x = btn('×', 'del', () => { L.splice(i, 1); if (!L.length) L.push({ row: [] }); if (active && wrap.contains(active.el)) focusField(null); build(); save(); sync(); }, { label: 'Remove line ' + (i + 1) });
       wrap.append(h('div', 'line', dot, h('span', 'nm'), f.el, x, h('span', 'er')));
@@ -234,7 +248,7 @@ function graphPane(st) {
   const box1 = h('div', 'cvw', cv, tools), L = lineList(P => { const e = env(); G.set(P.map((o, i) => { if (!o.p || o.l.off) return { hide: true, rel: '=' }; try { return GRAPH.build(o.p, e, lineColor(i), o.name); } catch (x) { const el = L && L.el.querySelectorAll('.er')[i]; if (el) el.textContent = x.message; return { hide: true, rel: '=' }; } }), statPts()); });
   G = new GRAPH.Graph(cv, { view: W().view, moved: v => { W().view = v; save(); }, tap: (m, trace) => { if (!trace) focusField(null); if (m) speak(`${m.t || 'point'}: ${m.x}, ${m.y}`); } });
   wrap.append(box1, h('div', 'under', L.el, read)); st.append(wrap); refresh = L.sync; L.sync();
-  if (!W().lines.some(l => l.row.length) && !statPts().length) focusField(L.el.querySelector('.field')._field); else focusField(null);
+  if (wide() && !W().lines.some(l => l.row.length) && !statPts().length) focusField(L.el.querySelector('.field')._field); else focusField(null);
 }
 function openWindow() {
   const v = G.view, wrap = h('div', 'win'), names = [['x0', 'x min'], ['x1', 'x max'], ['y0', 'y min'], ['y1', 'y max']], I = {};
@@ -423,6 +437,7 @@ function openHelp() {
   const o = []; const li = (...a) => h('ol', 'why', ...a.map(s => h('li', '', s)));
   if (!installed()) { o.push(h('h3', '', 'Put it on your Home Screen')); if (prompt1) o.push(btn('Install', 'b1', async () => { prompt1.prompt(); await prompt1.userChoice; prompt1 = null; openHelp(); })); else o.push(h('p', 'lab', 'iPhone or iPad'), li('Open this page in Safari.', 'Tap the Share button.', 'Tap Add to Home Screen, then Add.'), h('p', 'lab', 'Android'), li('Open this page in Chrome.', 'Tap the ⋮ menu.', 'Tap Add to Home screen, then Install.')); o.push(h('p', 'note', 'After you open it once, it works with no Wi-Fi.')); }
   const T = [['Edit a problem', 'Tap an old problem to change it. Tap an answer to use it again.'], ['Move around', 'Tap inside the math, or use ◀ ▶. To get out of an exponent or a fraction, press ▶.'], ['Fractions', 'Type the top number first, then press the fraction button. The number moves to the top.'], ['Keep going', 'Press +, −, ×, or ÷ after an answer to use that answer. Ans is the last answer too.'], ['Negative numbers', 'The − button works for subtract and for negative. Right after an answer, − means “subtract from that answer.” The (−) button always means negative.'], ['Percent', '50 + 10% is 55, and 20% × 50 is 10.'], ['Graph', 'Tap a gray dot to see its point. Slide along a curve to trace it. Type y < 2x + 1 to shade. Type x² { x < 2 } to draw only part of a graph. Letters like m and b turn into sliders.'], ['f(x) and g(x)', 'Type a function on Graph. Then f(3) works on Calculate.']]; o.push(h('h3', '', 'Tips'), h('dl', 'tips', ...T.flatMap(([a, b]) => [h('dt', '', a), h('dd', '', b)])));
+  o.push(h('h3', '', 'What each button does'), h('p', 'note', 'Tap one here, or hold a button on the keypad.'), h('div', 'pr', ...[...C().fn, 'ans', 'minus', 'ac'].filter(k => HELP[k]).map(k => btn('', 'pk', () => openKeyHelp(k), { html: K[k].l, label: K[k].n }))));
   o.push(h('p', 'note', 'Your calculators and history stay on this phone. Nothing is sent anywhere.')); openSheet('Home Screen and tips', o);
 }
 
