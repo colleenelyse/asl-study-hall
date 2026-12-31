@@ -921,6 +921,7 @@ const XCOLL = [
    pick: a => a.filter(p => (p.subjects||[]).length === 0)}
 ];
 const XSHAPE = {
+"img/photos/michael-the-claw.jpg": "l",
 "img/photos/charlotte-burke-later.jpg": "l",
 "img/photos/coleman-wedding.jpg": "p",
 "img/photos/family-of-five-sofa.jpg": "l",

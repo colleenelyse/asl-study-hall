@@ -24,28 +24,41 @@ const MATERNAL = (() => {
   return out;
 })();
 
+/* One obvious way to look, and the rest tucked behind a button. "Pedigree"
+   went: most people meet that word on a dog, not a family. */
 const VIEWS = [
-  {id:"vertical",     label:"Vertical pedigree"},
-  {id:"fan",          label:"Ancestor fan"},
-  {id:"botanical",    label:"Botanical tree"},
-  {id:"descendant",   label:"Descendant tree"},
-  {id:"constellation",label:"Constellation"},
-  {id:"relationship", label:"Relationship explorer"},
-  {id:"timeline",     label:"Timeline"}
+  {id:"vertical",     label:"Parents above, children below"},
+  {id:"arboretum",    label:"The grown tree"},
+  {id:"fan",          label:"Ancestors, as a fan"},
+  {id:"botanical",    label:"Drawn as a tree"}
 ];
-const MOREVIEWS = [{id:"traits", label:"Eye colour"}, {id:"horizontal", label:"Horizontal pedigree"}];
+const MOREVIEWS = [
+  {id:"descendant",   label:"Everyone descended from one person"},
+  {id:"horizontal",   label:"The same chart, sideways"},
+  {id:"timeline",     label:"Everyone on a timeline"},
+  {id:"relationship", label:"How two people are related"},
+  {id:"constellation",label:"All of them at once, as points"},
+  {id:"traits",       label:"Eye colour, and who the records describe"}
+];
 const EYECOL = {Blue:"#3B5E9A", Brown:"#6B4A2F", Grey:"#7A7163", Gray:"#7A7163",
                 Green:"#2F6B4F", Hazel:"#9A6B1F", Black:"#241F1A"};
 
 const S = {
-  page: "tree",
+  page: "home",
   pal: palRead(),
   xpal: xpalRead(), xcoll: null, xitem: null,
   view: "vertical",
-  /* opens on Nancy: the archive is read by her family, not only by its author */
-  root: P.nancyb ? "nancyb" : (P.colleen ? "colleen" : KEYS[0]),
-  sel:  P.nancyb ? "nancyb" : (P.colleen ? "colleen" : KEYS[0]),
-  depth: 4,
+  arbform: "cathedral",
+  /* No season chosen: the tree wears its plain foliage, as it always has. */
+  arbseason: null,
+  /* Nobody is chosen when the archive opens. It belongs to all of them equally,
+     and whoever is reading should pick where to start rather than be placed at
+     the centre of it. */
+  root: null,
+  sel:  null,
+  /* Three generations fits the panel at a readable size; four shrinks the names to
+     about five pixels. The Generations control raises it whenever more is wanted. */
+  depth: 3,
   zoom: 1,
   descRoot: null,
   relA: null, relB: null,
@@ -107,8 +120,40 @@ function relationTo(id, rootId) {
 }
 
 /* shortest relationship path over parent/child/partner edges */
+/* An emblem for a line of work. The archive holds a fireman, a sailor, a
+   patrolman and a hairdresser, and drawn icons for all of them were sitting
+   unused. Matched on what the record actually says; anything unmatched keeps
+   the plain register mark it had before, so a job this list has not thought
+   of is never given the wrong picture. */
+const OCCICON = [
+  [/\bfire\b|fireman|firefighter|fire department/i, "img/icons/icon-fire-helmet.svg"],
+  [/navy|sailor|seaman|gunner/i,                      "img/icons/icon-anchor.svg"],
+  [/hairdress|barber/i,                               "img/icons/icon-scissors.svg"],
+  [/police|patrol/i,                                  "img/finishing/icons/medal.svg"],
+  [/nurse|hospital|health/i,                          "img/finishing/icons/healthcare.svg"],
+  [/teacher|school/i,                                 "img/finishing/icons/teacher.svg"],
+  [/postal|post office|mail/i,                        "img/finishing/icons/letter.svg"],
+  [/railroad|railway|brakeman|conductor/i,            "img/finishing/icons/railroad.svg"],
+  [/seamstress|apparel|sew|tailor/i,                  "img/finishing/icons/sewing.svg"],
+  [/carpenter|joiner|builder/i,                       "img/finishing/icons/carpenter.svg"],
+  [/farm|agricultur/i,                                "img/finishing/icons/agriculture.svg"],
+  [/shop|store|retail|grocer|merchant/i,              "img/finishing/icons/shopkeeper.svg"],
+  [/keeping house|housewife|housekeep/i,              "img/finishing/icons/residence-key.svg"],
+  [/accountant|c\.?p\.?a\.?|bookkeep|timekeep|clerk/i, "img/finishing/icons/evidence-check.svg"],
+  [/machine|factory|plant|engineer|can company|mill|operator|switchboard/i, "img/finishing/icons/factory.svg"],
+  [/labou?rer/i,                                      "img/finishing/icons/factory.svg"]
+];
+function occIcon(occ) {
+  for (const [re, src] of OCCICON) if (re.test(occ)) return src;
+  return "img/icons/icon-register.svg";
+}
 function neighbours(id) {
   const out = [];
+  /* Called with whatever the caller has; an id that is not a person has no
+     neighbours rather than throwing. Reachable only if a view runs before
+     anybody has been chosen, which no current path allows, but the cost of
+     being wrong about that is a blank page. */
+  if (!id || !P[id]) return out;
   ["f","m"].forEach(r => { const v = P[id][r]; if (v && P[v]) out.push([v, r === "f" ? "father" : "mother"]); });
   (KIDS[id] || []).forEach(k => out.push([k, "child"]));
   (COUPLES[id] ? [...COUPLES[id]] : []).forEach(k => out.push([k, "partner"]));
@@ -308,6 +353,8 @@ function viewDescendant() {
 
 /* 5. CONSTELLATION — focal person centred, rings by relationship distance */
 function viewConstellation() {
+  if (!S.sel || !P[S.sel]) return wrapSVG("", 1040, 1010, "Family constellation",
+    "Choose somebody first and this view fills in around them.");
   const dist = {}; dist[S.sel] = 0; const q = [S.sel]; const order = [S.sel];
   while (q.length) { const c = q.shift(); if (dist[c] >= 3) continue;
     for (const [nb] of neighbours(c)) if (dist[nb] === undefined) { dist[nb] = dist[c] + 1; order.push(nb); q.push(nb); } }
@@ -446,10 +493,10 @@ function viewTraits() {
   s = `<text class="glabel" x="20" y="22">${rec} described on a record \u00b7 ${rem} remembered by the family \u00b7 ${
     nodes.length - rec - rem} with nothing</text>` + s;
   return wrapSVG(s, 40 + span * GXU, 60 + (maxGen + 1) * GY, "Eye colour",
-    `Ancestors of ${nameOf(S.root)}. ${known} of ${nodes.length} have a physical description on a surviving record; the rest are shown dashed.`);
+    `Ancestors of ${nameOf(S.root)}. ${rec} of ${nodes.length} have a physical description on a surviving record, and ${rem} more are described only from family memory; the rest are shown dashed.`);
 }
 
-const RENDERERS = {traits: viewTraits, vertical: viewVertical, fan: viewFan, botanical: viewBotanical, descendant: viewDescendant,
+const RENDERERS = {arboretum: viewArboretum, traits: viewTraits, vertical: viewVertical, fan: viewFan, botanical: viewBotanical, descendant: viewDescendant,
   constellation: viewConstellation, relationship: viewRelationship, timeline: viewTimeline, horizontal: viewHorizontal};
 
 /* ---------------- detail panel ---------------- */
@@ -474,19 +521,24 @@ function panelHTML(id) {
         <b>Rights:</b> ${esc(p.photorights)}</figcaption>` : ""}
       ${p.photosrc ? `<figcaption style="text-align:left;margin-top:5px">Source: ${esc(p.photosrc)}</figcaption>` : ""}
     </figure>`;
-  else h += `<div style="border:1px dashed var(--rule);padding:13px;margin:15px 0 0;text-align:center;
-      font-family:var(--sans);font-size:11.5px;color:var(--muted);line-height:1.5">
+  /* Only say there is no picture when there really is none. Michael has no portrait
+     of his own but appears in twenty photographs, and the panel used to read
+     "No photograph yet" directly above the first of them. */
+  else if (!photosOf(id).length) h += `<div style="border:1px dashed var(--rule);padding:13px;margin:15px 0 0;
+      text-align:center;font-family:var(--sans);font-size:11.5px;color:var(--muted);line-height:1.5">
       No photograph yet<br><span style="font-size:10.5px">A real picture can go here</span></div>`;
 
   const album = photosOf(id);
-  if (album.length) { h += `<h4>Photographs</h4>`;
+  if (album.length) { h += `<h4>Photographs</h4>
+    ${p.photo ? "" : `<p style="font-family:var(--sans);font-size:11.5px;color:var(--muted);margin:0 0 4px">
+      No portrait of ${esc(firstName(id))} alone; ${album.length === 1 ? "one photograph" : album.length + " photographs"} below.</p>`}`;
     album.forEach(ph => { h += `<figure style="margin:10px 0 0">
       <img src="${esc(ph.file)}" alt="${esc(ph.caption)}" style="border:1px solid var(--rule);background:#fff">
       <figcaption>${esc(ph.title)}${ph.date ? " \u00b7 " + esc(ph.date) : ""}${
         (ph.subjects || []).length > 1 ? `<br>With ${(ph.subjects || []).filter(k => k !== id).map(k => esc(firstName(k))).join(", ")}` : ""
       }</figcaption></figure>`; }); }
   if (p.occ) h += `<div class="fact" style="border-bottom:0;padding-top:12px">
-      <img src="img/icons/icon-register.svg" alt="">
+      <img src="${occIcon(p.occ)}" alt="">
       <span class="ft"><span class="fk">Occupation</span><br>${esc(p.occ)}</span></div>`;
   if (p.bio) h += `<h4>About</h4><p style="font-size:15px;margin:0">${esc(p.bio)}</p>`;
   if (p.desc) { const d = p.desc;
@@ -534,7 +586,332 @@ function panelHTML(id) {
 const QUICK = [["nancyb","Nancy Burke"],["michael","Michael Gibbons"],["charlotteg","Charlotte Groth"],
   ["jack","Jack Burke"],["sis","Sis Hurley"],["trowser","Charlotte Trowser"],["colleen","Colleen Gibbons"]];
 
+
+/* THE FRONT PAGE. Written for someone opening this for the first time, who did
+   not build it and should not have to learn it. Plain words, few choices, and
+   nobody chosen for them. */
+
+/* WHAT'S NEW. The archive keeps changing as things are found, and relatives
+   who look once should be able to see what has happened since. There is no
+   server behind this, so there is no form that could write back \u2014 the
+   honest alternative is a prefilled email. */
+function pageNews() {
+  const MON = ["January","February","March","April","May","June","July",
+               "August","September","October","November","December"];
+  const fmt = d => { const [y,m,dd] = d.split("-").map(Number); return `${dd} ${MON[m-1]} ${y}`; };
+  const items = (typeof NEWS !== "undefined" ? NEWS : []).map(n =>
+    `<article class="nitem"><p class="ndate">${fmt(n.d)}</p>
+      <h2>${esc(n.t)}</h2><p>${esc(n.b)}</p></article>`).join("");
+  const subject = encodeURIComponent("Something for the family archive");
+  const body = encodeURIComponent(
+    "Here is something for the archive:\n\n\n" +
+    "(A name, a date, a correction, or who somebody is in a photograph. " +
+    "Anything at all is useful, and \"I think\" is fine.)\n");
+  return `<div class="phead"><div class="tx"><h1>What&rsquo;s new</h1>
+    <p class="lede">This archive is not finished and is not meant to be. Every time something is found, or
+    somebody corrects it, it changes. The most recent changes are here, newest first.</p></div></div>
+    <hr class="rule">
+    <div class="newswrap">
+      <div class="newslist">${items}</div>
+      <aside class="newsaside">
+        <h3>Found a mistake? Know a face?</h3>
+        <p>Corrections are the most useful thing anybody can send. Several things on this site were wrong
+        until somebody said so, and were put right the same day.</p>
+        <p><a class="mailbtn" href="mailto:?subject=${subject}&body=${body}">Write it down and send it</a></p>
+        <p class="tiny">That opens a blank email in whatever you normally use, with a prompt already in it.
+        Put the family address in the To line.</p>
+        <h3>Following along</h3>
+        <p>There is a plain feed at <a href="feed.xml">feed.xml</a> for anyone who uses a reader. Otherwise
+        this page is the place to check.</p>
+        ${signup("news")}
+      </aside>
+    </div>`;
+}
+
+/* Where "add me to the list" messages go. Put the family address between the
+   quotes and the sign-up boxes start working; leave it empty and they still
+   work, but the person has to fill in the To line of their own email. */
+const CONTACT = "";
+
+/* A sign-up that needs no server. The archive is a set of files on a web host
+   with nothing behind it to receive a form, so anything typed into a box here
+   would go nowhere if the page pretended to save it. Instead the box builds a
+   message in whatever email program the person already uses, and they press
+   send. Nothing is stored on the site, and there is no list to look after
+   except the one in Colleen's inbox. */
+function signup(where) {
+  const to = encodeURIComponent(CONTACT);
+  return `<div class="signup" data-signup="${where}">
+    <h3>Be told when something is added</h3>
+    <p>Put in an email address, a mobile number, or both, and press the button. Your own
+    email program will open with the message already written. Press send in there and you
+    are on the list.</p>
+    <label>Email address<input type="email" autocomplete="email" data-su="email"
+      placeholder="you@example.com"></label>
+    <label>Mobile number<input type="tel" autocomplete="tel" data-su="phone"
+      placeholder="optional"></label>
+    <p><a class="mailbtn" href="mailto:${to}" data-susend="${where}">Put me on the list</a></p>
+    <p class="tiny">${CONTACT ? "Nothing is saved on this website. The message goes straight to the family."
+      : "Nothing is saved on this website. The family address is not filled in yet, so put it in the To line of the email that opens."}</p>
+  </div>`;
+}
+
+function pageHome() {
+  const nPeople = KEYS.length;
+  const nPhotos = ALBUM.length;
+  const nStories = (typeof STORIES !== "undefined" ? STORIES.length : 0);
+  /* Each door carries a small drawn emblem. They are decoration and are not
+     anybody's belongings; the photographs in the strip above them are real. */
+  const DOORICON = { photos:"photo-placeholder", tree:"family-relationship", book:"bookmark",
+    places:"residence-key", exhibit:"open-case", news:"newspaper", ask:"question" };
+  /* Six real photographs across the top, oldest first, so the first thing on the
+     page is the family rather than a menu. */
+  const HERO = ["three-on-the-mercury-wagon","three-boys-christmas-tree","coleman-wedding",
+    "graduation-three","the-band","two-by-a-sapling"]
+    .map(stem => ALBUM.filter(p => p.file.indexOf("/" + stem + ".") > -1)[0]).filter(Boolean);
+  const doors = [
+    ["photos", "The photographs",
+     `${nPhotos} pictures the family has kept, with everyone in them named as far as anyone can.`],
+    ["tree", "The people",
+     `${nPeople} people, and how they are related. Nobody is chosen to begin with \u2014 pick a name and the chart is drawn around them.`],
+    ["book", "The stories",
+     `${nStories} chapters on the things the records turned up, written to be read straight through.`],
+    ["places", "The houses and streets",
+     "Where they lived, with the maps, census pages and plans that place them there."],
+    ["exhibit", "The picture rooms",
+     "The same photographs again, hung in frames and grouped by subject, for looking rather than searching."],
+    ["news", "What’s new",
+     "What has been found or corrected lately, and how to send something in. The archive is still changing."],
+    ["ask", "What we still don’t know",
+     "What the records could not settle, and the faces still without names. This is the part you can answer."]
+  ];
+  return `<div class="homewrap">
+    <div class="homehead">
+      <p class="kicker">A family archive</p>
+      <h1>The Gibbons &amp; Burke families</h1>
+      <p class="homelede">Everything here was found in records that anyone can look at, or supplied by the
+      family. Where something is certain it says so; where it is a guess, or somebody&rsquo;s memory, it says
+      that too. Nothing has been tidied up to look neater than it is.</p>
+      <p class="homelede">There is no right place to start. Pick whichever of these sounds most like what you
+      feel like doing.</p>
+    </div>
+    ${HERO.length ? `<div class="homehero" aria-label="Six photographs from the archive, oldest first">
+      ${HERO.map((p, i) => `<figure class="hp hp${i % 6}">
+        <button class="hpbtn" data-xitem="${esc(p.file)}">
+          <img src="${esc(p.file)}" alt="${esc(p.caption || p.title)}" loading="lazy">
+        </button>
+        <figcaption>${esc(p.date && p.date !== "unknown" ? p.date : "Undated")}</figcaption>
+      </figure>`).join("")}
+    </div>` : ""}
+    <div class="doors">${doors.map(([pg, t, d]) =>
+      `<button class="door" data-page="${pg}">
+        <img class="dicon" src="img/finishing/icons/${DOORICON[pg] || "bookmark"}.svg" alt="" width="34" height="34" loading="lazy">
+        <span class="dt">${esc(t)}</span>
+        <span class="dd">${esc(d)}</span></button>`).join("")}</div>
+    <div class="homefoot">
+      ${signup("home")}
+      <h2>If you get lost</h2>
+      <p>The row of buttons at the top of every page goes anywhere, and the first one brings you back here.
+      Nothing you click can break anything or change what is stored.</p>
+      <h2>What is in it altogether</h2>
+      <ul class="tally">
+        <li><b>${nPeople}</b> people, across the Gibbons, Hurley, Burke and Groth families</li>
+        <li><b>${nPhotos}</b> photographs, every one with at least one person named</li>
+        <li><b>${nStories}</b> written chapters</li>
+        <li><b>${VIEWS.length + MOREVIEWS.length}</b> different ways of drawing the family, on the people page</li>
+        <li>Census pages, maps, plans and property records, each with a typed version beside it</li>
+      </ul>
+    </div>
+  </div>`;
+}
+
+
+/* The people page before anyone is picked: a plain alphabetical list of
+   everyone, with the surnames gathered, and nothing drawn yet. */
+
+/* ---------------------------------------------------------------
+   THE GROWN TREE
+   Assembled from the arboretum artwork, not drawn. Each limb is placed
+   by matching its own "base" port to the point it grows from, and the
+   name sits at its "tip" port. The geometry comes from the pack's
+   manifest, so nothing is stretched or guessed; a right-hand limb is
+   the same artwork mirrored. Empty cradles are ancestors the records
+   have not produced, and they are left empty on purpose.
+   --------------------------------------------------------------- */
+const ARBFORMS = ["cathedral", "ancient", "cascade", "twisted"];
+const ARBLIMBS = ["limb-sweep", "limb-arched", "limb-rising", "limb-bough",
+                  "limb-meander", "limb-crooked", "limb-drooping"];
+
+function arbAsset(form, part) {
+  return `img/arboretum/${S.xpal === "jewel" ? "jewel" : "muted"}/${form}/${part}.svg`;
+}
+function arbSeasonAsset(season, species) {
+  return `img/arboretum/${S.xpal === "jewel" ? "jewel" : "muted"}/seasons/${season}/${season}-${species}-spray.svg`;
+}
+function arbPick(list, seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return list[(h >>> 0) % list.length];
+}
+
+function viewArboretum() {
+  if (typeof ARBOR === "undefined") return `<p class="warn">The arboretum artwork is not loaded.</p>`;
+  const form = S.arbform && ARBOR[S.arbform] ? S.arbform : "cathedral";
+  const G = ARBOR[form];
+  const GEN = 5;
+  const W = 2560, H = 1380;
+  const rowH = 250, baseY = H - 150;
+
+  /* 1. Work out where every one of the thirty-one places sits, before any
+        artwork is touched. Generation g has 2^(g-1) places, spread evenly. */
+  const slot = {};                       // "g:i" -> {x,y,id}
+  slot["1:0"] = {x: W / 2, y: baseY, id: S.root};
+  for (let g = 2; g <= GEN; g++) {
+    const n = Math.pow(2, g - 1), y = baseY - (g - 1) * rowH;
+    const inset = W * (g === 2 ? 0.26 : g === 3 ? 0.15 : g === 4 ? 0.075 : 0.03);
+    for (let i = 0; i < n; i++) {
+      const parent = slot[(g - 1) + ":" + Math.floor(i / 2)];
+      const pid = parent && parent.id ? (i % 2 === 0 ? P[parent.id].f : P[parent.id].m) : null;
+      slot[g + ":" + i] = {x: inset + (W - 2 * inset) * (n === 1 ? .5 : i / (n - 1)), y, id: pid || null};
+    }
+  }
+
+  let art = "", plaques = "";
+
+  /* 2. The trunk, standing under the first person. */
+  const tr = G["trunk-and-roots"], trH = 300, trW = trH * (tr.w / tr.h);
+  art += `<image href="${arbAsset(form,"trunk-and-roots")}" x="${W/2 - trW/2}" y="${baseY - 10}"
+            width="${trW}" height="${trH}"/>`;
+
+  /* 3. A limb for every parent link, mapped by its own base and tip ports:
+        translate the base onto the child, then rotate and scale so the tip
+        lands exactly on the parent. Nothing is stretched out of proportion —
+        the limb keeps its aspect and is simply sized to the span. */
+  function limb(from, to, gen, key) {
+    const part = arbPick(ARBLIMBS, key);
+    const lg = G[part] || G["limb-sweep"];
+    const bp = lg.ports.base || [0.89, 0.79], tp = lg.ports.tip || [0.11, 0.21];
+    const mirror = to.x > from.x;                       // artwork sweeps up-left
+    const bx = mirror ? 1 - bp[0] : bp[0], tx = mirror ? 1 - tp[0] : tp[0];
+    const vx = tx - bx, vy = tp[1] - bp[1];             // base->tip, in box fractions
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const aspect = lg.h / lg.w;
+    /* solve for the box width that makes the base->tip vector span (dx,dy) */
+    const span = Math.hypot(vx, vy * aspect);
+    const need = Math.hypot(dx, dy);
+    const lw = need / (span || 1), lh = lw * aspect;
+    const ang = Math.atan2(dy, dx) - Math.atan2(vy * aspect, vx);
+    const ox = from.x - bx * lw, oy = from.y - bp[1] * lh;
+    const deg = ang * 180 / Math.PI;
+    const inner = `<image href="${arbAsset(form, part)}" x="${ox}" y="${oy}"
+                     width="${lw}" height="${lh}"/>`;
+    const flip = mirror ? `<g transform="translate(${2*(ox+lw/2)},0) scale(-1,1)">${inner}</g>` : inner;
+    return `<g transform="rotate(${deg.toFixed(2)} ${from.x} ${from.y})" opacity="${gen >= 5 ? .82 : 1}">${flip}</g>`;
+  }
+
+  for (let g = 1; g < GEN; g++) {
+    const n = Math.pow(2, g - 1);
+    for (let i = 0; i < n; i++) {
+      const child = slot[g + ":" + i];
+      if (!child) continue;
+      [0, 1].forEach(side => {
+        const par = slot[(g + 1) + ":" + (i * 2 + side)];
+        if (!par) return;
+        art += limb(child, par, g + 1, (child.id || "x") + g + i + side);
+      });
+    }
+  }
+
+  /* 4. Foliage at the outermost places, and the crown over the first person. */
+  const fg = G["foliage-spray"];
+  const season = (typeof SEASONS !== "undefined" && S.arbseason && SEASONS[S.arbseason]) ? S.arbseason : null;
+  const species = season ? Object.keys(SEASONS[season]) : null;
+  for (let i = 0; i < Math.pow(2, GEN - 1); i++) {
+    const sl = slot[GEN + ":" + i]; if (!sl) continue;
+    const fw = 118;
+    /* The species is chosen from the place, not at random, so the same tree
+       comes back the same way every time and only the leaves change. */
+    const sp = season ? arbPick(species, form + ":" + GEN + ":" + i) : null;
+    const leaf = sp ? SEASONS[season][sp] : fg;
+    const href = sp ? arbSeasonAsset(season, sp) : arbAsset(form, "foliage-spray");
+    art += `<image href="${href}" x="${sl.x - fw/2}" y="${sl.y - fw*(leaf.h/leaf.w) + 24}"
+              width="${fw}" height="${fw*(leaf.h/leaf.w)}" opacity=".88"/>`;
+  }
+
+  /* 5. The names last, so nothing is drawn over them. */
+  function plaque(sl, scale) {
+    const w = 190 * scale, h = 58 * scale, cx = sl.x, cy = sl.y;
+    const x = cx - w/2, y = cy - h/2;
+    if (!sl.id) return `<g class="arbempty"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>
+      <text x="${cx}" y="${cy + 5*scale}" font-size="${12*scale}">not known</text></g>`;
+    const pp = P[sl.id];
+    const nm = pp.n.length > 24 ? pp.n.slice(0,23) + "\u2026" : pp.n;
+    return `<g class="arbp${sl.id === S.sel ? " sel" : ""}" data-id="${sl.id}" tabindex="0" role="button"
+        aria-label="${esc(pp.n)}">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>
+      <text class="an" x="${cx}" y="${cy - 3*scale}" font-size="${14*scale}">${esc(nm)}</text>
+      <text class="ad" x="${cx}" y="${cy + 14*scale}" font-size="${10.5*scale}">${esc(pp.d || "")}</text>
+      <circle cx="${x + 8*scale}" cy="${y + 8*scale}" r="${3.6*scale}" fill="${TIERCOL[pp.t] || "#2F6B4F"}"/></g>`;
+  }
+  for (let g = 1; g <= GEN; g++) {
+    const sc = g <= 2 ? 1 : g === 3 ? .92 : g === 4 ? .8 : .66;
+    for (let i = 0; i < Math.pow(2, g - 1); i++) {
+      const sl = slot[g + ":" + i]; if (sl) plaques += plaque(sl, sc);
+    }
+  }
+
+  const filled = Object.keys(slot).filter(k => slot[k].id).length;
+  const picker = `<div class="arbbar"><span>Tree</span>${ARBFORMS.map(f =>
+    `<button data-arbform="${f}" aria-pressed="${f === form}">${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}</div>`
+    + (typeof SEASONS === "undefined" ? "" :
+      `<div class="arbbar"><span>Through the year</span>`
+      + `<button data-arbseason="" aria-pressed="${!season}">As it is</button>`
+      + SEASONORDER.map(sn =>
+          `<button data-arbseason="${sn}" aria-pressed="${sn === season}">${sn[0].toUpperCase()+sn.slice(1)}</button>`
+        ).join("") + `</div>`);
+
+  return picker + wrapSVG(art + plaques, W, H, "The grown tree",
+    `Five generations above ${nameOf(S.root)}: ${filled} of the thirty-one places are filled. Each limb is the
+     pack's own artwork, placed by matching its base and tip anchors to the two people it joins. An empty
+     place is an ancestor the records have not produced.`);
+}
+
+function pageChoose() {
+  const byFamily = {};
+  KEYS.forEach(k => {
+    const n = nameOf(k);
+    const sur = (P[k].sur || n.split(" ").slice(-1)[0] || "\u2014").replace(/[\u201c\u201d"]/g, "");
+    (byFamily[sur] = byFamily[sur] || []).push(k);
+  });
+  const fams = Object.keys(byFamily).sort((a, b) => b.length - a.length || a.localeCompare(b));
+  const main = ["Gibbons", "Hurley", "Burke", "Groth"].filter(f => byFamily[f]);
+  const rest = fams.filter(f => main.indexOf(f) < 0).sort();
+  const grp = f => `<div class="famgrp"><h3>${esc(f)}
+    <span class="fcount">${byFamily[f].length}</span></h3><div class="famlist">${
+    byFamily[f].slice().sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
+      .map(k => `<button data-root="${k}">${esc(nameOf(k))}${
+        P[k].d ? `<span class="fd">${esc(P[k].d)}</span>` : ""}</button>`).join("")}</div></div>`;
+  return `<div class="phead"><div class="tx"><h1>The people</h1>
+    <p class="lede">${KEYS.length} people. Nobody is chosen \u2014 pick a name and the family will be drawn
+    around them, parents going up and children going down. You can change to anyone else at any point, and
+    there is no wrong choice.</p></div></div>
+    <hr class="rule">
+    <div class="choose">
+      ${main.map(grp).join("")}
+    </div>
+    ${rest.length ? `<div class="famgrp famrest"><h3>Everyone else
+      <span class="fcount">${rest.map(f => byFamily[f]).flat().length} people</span></h3>
+      <div class="famlist famcols">${
+        rest.map(f => byFamily[f]).flat()
+          .sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
+          .map(k => `<button data-root="${k}">${esc(nameOf(k))}${
+            P[k].d ? `<span class="fd">${esc(P[k].d)}</span>` : ""}</button>`).join("")}</div></div>` : ""}`;
+}
+
 function pageTree() {
+  /* Nobody is chosen until somebody chooses. The chart needs a root to draw at
+     all, so instead of defaulting to a person we ask. */
+  if (!S.root || !P[S.root]) return pageChoose();
   const peopleOpts = KEYS.slice().sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
     .map(k => `<option value="${k}"${k === S.root ? " selected" : ""}>${esc(nameOf(k))}${
       P[k].d ? " \u00b7 " + esc(P[k].d) : ""}${MATERNAL.has(k) ? "  \u2022" : ""}</option>`).join("");
@@ -553,7 +930,12 @@ function pageTree() {
   <div class="phead">
     <div class="tx"><h1>Family tree</h1>
       <p class="lede">${KEYS.length} people across the Gibbons, Hurley, Burke and Groth branches &mdash;
-        and what the records will and will not support.</p></div>
+        and what the records will and will not support.</p>
+      <p class="whole">A full five-generation pedigree has thirty-one places in it: one person, two parents,
+        four grandparents, eight great-grandparents, sixteen beyond them. From Colleen, this archive fills
+        <b>twenty-nine</b>. All eight great-grandparents are named and documented. The two empty places are the
+        same couple &mdash; the parents of <b>William Burke</b>, born in Kentucky in 1858 to two Irish-born
+        parents whose names appear on no record anyone has found. Everything else in five generations is here.</p></div>
     <div class="banner"><img src="img/hero-banner.svg" alt="" width="1200" height="260"></div>
   </div>
   <hr class="rule">
@@ -564,8 +946,8 @@ function pageTree() {
   </div>
   <div class="bar">
     <div class="views">${vb}</div>
-    <details class="more"><summary>More views</summary><div class="morebox">${mb}</div></details>
-    <label class="ctl">Start from
+    <details class="more"><summary>Other ways to draw this</summary><div class="morebox">${mb}</div></details>
+    <label class="ctl">Show
       <select id="rootsel">${peopleOpts}</select></label>
     ${geom ? "" : `<label class="ctl">Generations
       <select id="depthsel">${[3,4,5,6].map(d => `<option value="${d}"${d === S.depth ? " selected" : ""}>${d}</option>`).join("")}</select></label>
@@ -575,6 +957,7 @@ function pageTree() {
   ${traitsNote}
   <div class="layout">
     <div>
+      <p class="dragnote">Drag the chart sideways to see the rest of it.</p>
       <div class="chartbox"><div class="scroller" id="scroller">${RENDERERS[S.view]()}</div>
         <div class="legend">
           <span><i></i>Recorded parent link</span>
@@ -592,17 +975,42 @@ function pageTree() {
   <div class="sgrid">${STORIES.map((s, i) => storyCard(s, i)).slice(0, 3).join("")}</div>`;
 }
 
-function plateFor(i) { return i < 11 ? `img/stories/${PLATES[i]}` : null; }
-const PLATES = ["story-01-the-woman-who-came-alone.png","story-02-a-name-that-came-apart.png",
-  "story-03-two-motherless-children.png","story-04-proving-he-existed.png","story-05-the-two-nancy-burkes.png",
-  "story-06-buried-with-her-baby.png","story-07-the-stepfather-he-kept.png","story-08-three-daughters-in-april.png",
-  "story-09-the-same-ground.png","story-10-irish-in-kentucky.png","story-11-crossing-the-shannon.png"];
+/* Illustrations are keyed to the chapter they were drawn for, by title, not by
+   position in the list. They used to be keyed by index, so adding a chapter at
+   the front moved every picture onto the wrong story; two of them were on the
+   wrong story even before that. A chapter with no plate simply has none. */
+const PLATES = {
+  "Charlotte Trowser, 1895\u20131920":                        "story-01-the-woman-who-came-alone.png",
+  "A name that came apart":                                 "story-02-a-name-that-came-apart.png",
+  "Two motherless children whose children married":         "story-03-two-motherless-children.png",
+  "He had to prove he existed before he could enlist":      "story-04-proving-he-existed.png",
+  "He married a Nancy Burke. His grandmother was a Nancy Burke.": "story-05-the-two-nancy-burkes.png",
+  "Buried with her baby":                                   "story-06-buried-with-her-baby.png",
+  "The stepfather he kept":                                 "story-07-the-stepfather-he-kept.png",
+  "Three daughters, all born in the same week of April":    "story-08-three-daughters-in-april.png",
+  "The two sides were already in the same ground":          "story-09-the-same-ground.png",
+  "Don't Remember":                                        "story-10-irish-in-kentucky.png",
+  "The Burkes crossed the Shannon":                         "story-11-crossing-the-shannon.png"
+};
+function plateFor(s) { const f = PLATES[s.t]; return f ? "img/stories/" + f : null; }
+
+/* Chapters with no drawn plate get an emblem rather than an empty dashed box. */
+const CHAPTERMARK = {
+  "What they did all day":             "img/finishing/icons/factory.svg",
+  "Twenty-eight years":                "img/finishing/icons/compare.svg",
+  "Thirty-eight years":                "img/finishing/icons/compare.svg",
+  "Everyone is called the same thing": "img/finishing/icons/family-relationship.svg",
+  "Section AM":                        "img/icons/icon-headstone.svg",
+  "The mother she was given":          "img/finishing/icons/birth-leaf.svg",
+  "Two blue-eyed parents":             "img/finishing/icons/evidence-check.svg"
+};
+function markFor(s) { return CHAPTERMARK[s.t] || "img/ornament-rule.svg"; }
 
 function storyCard(s, i) {
-  const plate = plateFor(i);
+  const plate = plateFor(s);
   return `<button class="scard" data-story="${i}">
     ${plate ? `<img src="${plate}" alt="Illustration for ${esc(s.t)}" loading="lazy" width="1600" height="900">`
-            : `<span class="ph"><img src="img/ornament-rule.svg" alt=""></span>`}
+            : `<span class="ph"><img src="${markFor(s)}" alt=""></span>`}
     <span class="cn">Chapter ${String(i + 1).padStart(2, "0")}</span>
     <span class="ct">${esc(s.t)}</span></button>`;
 }
@@ -652,8 +1060,19 @@ const JFIG = {
      cap:"A drawing, not a photograph. Of the household it stands for, only the people are documented \u2014 the room, the table and everything on it are invented."}
   ]
 };
+/* JFIG is keyed by the chapter's position in the original running order. Chapters
+   have since been added at the front, so look the set up by title instead; keying
+   by position silently moved Charlotte Trowser's emigration maps onto another
+   chapter the moment a new one was inserted. */
+const JFIGTITLE = {
+  "Charlotte Trowser, 1895\u20131920":                   0,
+  "Buried with her baby":                               5,
+  "Three daughters, all born in the same week of April": 7,
+  "The mother she was given":                           14
+};
+function figsFor(s) { const k = s && JFIGTITLE[s.t]; return k === undefined ? [] : (JFIG[k] || []); }
 function jfigFor(ch, n) {
-  const list = (JFIG[ch] || []).filter(x => x.after === n);
+  const list = figsFor(STORIES[ch]).filter(x => x.after === n);
   if (!list.length) return "";
   return list.map(x => {
     const inner = x.i
@@ -740,15 +1159,15 @@ function palPicker() {
 
 function pageBook() {
   if (S.chapter === null) {
-    return `<div class="phead"><div class="tx"><h1>Storybook</h1>
-      <p class="lede">Twelve chapters drawn from the records. The illustrations are original artwork, not photographs or documents.</p></div>
+    return `<div class="phead"><div class="tx"><h1>The stories</h1>
+      <p class="lede">${STORIES.length} chapters drawn from the records. Where a chapter has a picture it is original artwork, not a photograph or a document.</p></div>
       <div class="banner"><img src="img/hero-banner.svg" alt="" width="1200" height="260"></div></div>
       <hr class="rule"><div class="sgrid">${STORIES.map((s, i) => storyCard(s, i)).join("")}</div>`;
   }
-  const i = S.chapter, s = STORIES[i], plate = plateFor(i);
+  const i = S.chapter, s = STORIES[i], plate = plateFor(s);
   const toc = `<nav class="toc" aria-label="Chapters"><p class="kicker">Chapters</p><ol>${
     STORIES.map((x, j) => `<li><button data-story="${j}" aria-current="${j === i}">${esc(x.t)}</button></li>`).join("")}</ol></nav>`;
-  const hasFigs = (JFIG[i] || []).length > 0;
+  const hasFigs = figsFor(s).length > 0;
   let body = `<article class="chapter journey-theme">${hasFigs ? palPicker() : ""}<p class="kicker">Chapter ${String(i + 1).padStart(2, "0")}</p>
     <h2>${esc(s.t)}</h2>
     ${plate ? `<img class="plate" src="${plate}" alt="Illustration for ${esc(s.t)}" width="1600" height="900">` : ""}
@@ -778,33 +1197,43 @@ function pagePhotos() {
     <p class="lede">Nothing here yet.</p></div></div>`;
   const named = ALBUM.reduce((n, ph) => n + (ph.subjects || []).length, 0);
   const faces = ALBUM.reduce((n, ph) => n + (ph.subjects || []).length + (ph.unnamed || 0), 0);
+  const row = (k, v, cls) => v ? `<div class="prow"><dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd></div>` : "";
+  /* A contact sheet first, so the whole album can be taken in at a glance and any
+     one picture reached without scrolling past fifty-seven others. */
+  const sheet = `<div class="contact">${ALBUM.map((ph, n) =>
+    `<a class="cthumb" href="#ph${n}"><img src="${esc(ph.file)}" alt="${esc(ph.title)}" loading="lazy">
+     <span>${esc(ph.title)}</span></a>`).join("")}</div>`;
   return `<div class="phead"><div class="tx"><h1>Photographs</h1>
     <p class="lede">${ALBUM.length} photograph${ALBUM.length === 1 ? "" : "s"} &middot;
-      ${faces} faces, ${named} of them named.</p></div>
+      ${faces} faces, ${named} of them named. Every one is below with what is known about it;
+      the sheet here is a way in.</p></div>
     <div class="banner"><img src="img/hero-banner.svg" alt="" width="1200" height="260"></div></div>
+    ${sheet}
     <hr class="rule">
-    ${ALBUM.map(ph => `<section style="margin:30px 0 0">
-      <h2 style="margin-top:0">${esc(ph.title)}</h2>
-      <img src="${esc(ph.file)}" alt="${esc(ph.caption)}" loading="lazy"
-        style="width:100%;max-width:520px;height:auto;display:block;border:1px solid var(--rule);background:#fff">
-      <p style="margin:12px 0 0;max-width:640px">${esc(ph.caption)}</p>
-      ${ph.detail ? `<p style="margin:8px 0 0;max-width:640px;font-size:15px;color:var(--muted)">${esc(ph.detail)}</p>` : ""}
-      <table style="max-width:660px;margin-top:12px;font-size:13.5px;border-collapse:collapse">
-        ${ph.date ? `<tr><td style="padding:6px 12px 6px 0;color:var(--muted);white-space:nowrap;vertical-align:top">Date</td>
-          <td style="padding:6px 0">${esc(ph.date)}${ph.datenote ? ` &mdash; <span style="color:var(--muted)">${esc(ph.datenote)}</span>` : ""}</td></tr>` : ""}
-        <tr><td style="padding:6px 12px 6px 0;color:var(--muted);white-space:nowrap;vertical-align:top">Who</td>
-          <td style="padding:6px 0">${(ph.subjects || []).length
-            ? (ph.subjects || []).map(k => `<button class="pbtn" data-id="${k}" style="display:inline-block;width:auto;margin:0 6px 6px 0;padding:4px 10px;font-size:13.5px">${esc(nameOf(k))}</button>`).join("")
-            : `<span style="color:var(--amber)">${ph.unnamed || "?"} people, none yet named individually</span>`}</td></tr>
-        ${ph.order ? `<tr><td style="padding:6px 12px 6px 0;color:var(--muted);white-space:nowrap;vertical-align:top">Order</td>
-          <td style="padding:6px 0">${esc(ph.order)}</td></tr>` : ""}
-        <tr><td style="padding:6px 12px 6px 0;color:var(--muted);white-space:nowrap;vertical-align:top">Identification</td>
-          <td style="padding:6px 0;color:var(--amber)">${esc(ph.idstatus || "Not established")}</td></tr>
-        <tr><td style="padding:6px 12px 6px 0;color:var(--muted);white-space:nowrap;vertical-align:top">Source</td>
-          <td style="padding:6px 0">${esc(ph.src || "")}</td></tr>
-        <tr><td style="padding:6px 12px 6px 0;color:var(--muted);white-space:nowrap;vertical-align:top">Rights</td>
-          <td style="padding:6px 0">${esc(ph.rights || "")}</td></tr>
-      </table></section>`).join("")}`;
+    ${ALBUM.map((ph, n) => `<section class="phrec" id="ph${n}">
+      <h2>${esc(ph.title)}</h2>
+      <div class="phpair">
+        <div class="phimg">
+          <img src="${esc(ph.file)}" alt="${esc(ph.caption)}" loading="lazy">
+          ${ph.restored ? `<img class="phrest" src="${esc(ph.restored)}" alt="${esc(ph.title)}, contrast rebuilt" loading="lazy">
+            <p class="phrestnote">Below: the same photograph with the contrast rebuilt.</p>` : ""}
+        </div>
+        <div class="phbody">
+          <p class="phcap">${esc(ph.caption)}</p>
+          ${ph.detail ? `<p class="phdet">${esc(ph.detail)}</p>` : ""}
+          <dl class="ptable">
+            ${row("Date", ph.date ? esc(ph.date) + (ph.datenote ? ` &mdash; <span class="pmuted">${esc(ph.datenote)}</span>` : "") : "")}
+            ${row("Who", (ph.subjects || []).length
+              ? (ph.subjects || []).map(k => `<button class="pbtn inlinebtn" data-id="${k}">${esc(nameOf(k))}</button>`).join("")
+              : `<span class="pamber">${ph.unnamed || "?"} people, none yet named individually</span>`)}
+            ${row("Order", ph.order ? esc(ph.order) : "")}
+            ${row("Identification", esc(ph.idstatus || "Not established"), "pamber")}
+            ${row("Source", esc(ph.src || ""))}
+            ${row("Rights", esc(ph.rights || ""))}
+          </dl>
+        </div>
+      </div>
+    </section>`).join("")}`;
 }
 
 const PLACES_DOC = [
@@ -829,7 +1258,7 @@ const PLACES_UNDOC = [
 ];
 function pagePlaces() {
   const CART = "img/library/webp/muted/cartography/";
-  return `<div class="phead"><div class="tx"><h1>Places</h1>
+  return `<div class="phead"><div class="tx"><h1>Houses and streets</h1>
     <p class="lede">Seven places the records name, and one they do not.</p></div>
     <div class="banner"><img src="img/hero-banner.svg" alt="" width="1200" height="260"></div></div>
     <hr class="rule">
@@ -855,8 +1284,9 @@ function pagePlaces() {
       <figcaption><span><b>Three places.</b> 3114 West 40th Street in Brighton Park was Michael&rsquo;s
       childhood address, by family recollection and research; the marker is an address-grid approximation,
       not a surveyed property. 614 South Madison Avenue in La Grange is confirmed by the family. In
-      Bolingbrook the house number 404 is remembered but the street and the dates are not known, and no
-      house pin is invented for it. The dashed arrows show sequence, not a route.</span></figcaption>
+      Bolingbrook it is <b>404 Blair Lane</b> &mdash; Nancy gave the street to Colleen on 28 December 2026,
+      and the house number was already remembered. The years there are still not known, and no house pin is
+      invented for it. The dashed arrows show sequence, not a route.</span></figcaption>
     </figure>
     <figure class="journey">
       <img class="route" src="img/maps/brighton-park-schools.svg"
@@ -869,12 +1299,67 @@ function pagePlaces() {
       about a year earlier. The grid is a simplified diagram, not a street survey.</span></figcaption>
     </figure>
 
+    <h2>Two households, April 1950</h2>
+    <p class="lede" style="margin-bottom:16px">Both sheets are full, unaltered scans from the National
+    Archives, and both are transcribed below them. Between them they place the family in Chicago five years
+    before the address everybody remembers.</p>
+
+    <figure class="journey">
+      <img class="route" src="img/records/1950-skahill-artesian-s16.jpg" loading="lazy"
+        alt="A page of the 1950 United States census showing the Skahill household and Patrick Gibbons Senior">
+      <figcaption><span>Enumeration district 103-1314, sheet 16, lines 20&ndash;23, dwelling 174, enumerated
+      7 April 1950. The house number on the sheet is <b>3526</b>, and the previous sheet supplies the street:
+      <b>South Artesian Avenue</b>. This settles something the archive has carried as a loose end &mdash; the
+      number that did not match 40th Street. It is a different house altogether, and a documented address for
+      the family before West 40th Street.</span></figcaption>
+    </figure>
+    <h3 class="spechead">Transcription &mdash; 3526 South Artesian Avenue</h3>
+    <p class="specnote">Every person recorded in the household, as written.</p>
+    <dl class="specgrid"><div class="specrow"><dt>Edward J. Skahill</dt><dd>Head, 30, born Pennsylvania. Postal clerk at the post office, 40 hours.</dd></div><div class="specrow"><dt>Marie A. Skahill</dt><dd>Wife, 30, born Illinois. Keeping house.</dd></div><div class="specrow"><dt>Edward J. Skahill</dt><dd>Son, 1, born Illinois. Not to be taken for Tom without further evidence.</dd></div><div class="specrow"><dt>Patrick J. Gibbons</dt><dd>Father-in-law, 60, widowed, born Ireland, naturalised. Stock clerk, 40 hours; the industry entry concerns the manufacture of motors or electrical equipment, exact wording uncertain.</dd></div></dl>
+
+    <figure class="journey">
+      <img class="route" src="img/records/1950-hurley-38th-s73.jpg" loading="lazy"
+        alt="A page of the 1950 United States census showing the Hurley household on West 38th Street">
+      <figcaption><span>Enumeration district 103-1316, sheet 73, lines 18&ndash;22, dwelling 104, <b>2520 West
+      38th Street</b>, enumerated 4 April 1950. Sis&rsquo;s parents, her younger sister, her father&rsquo;s
+      stepfather and a lodger. The enumerator called first on sheet 10, found nobody home, and wrote a
+      cross-reference to this later sheet.</span></figcaption>
+    </figure>
+    <h3 class="spechead">Transcription &mdash; 2520 West 38th Street</h3>
+    <p class="specnote">Every person recorded in the household, as written.</p>
+    <dl class="specgrid"><div class="specrow"><dt>Timothy J. Hurley</dt><dd>Head, 46, born Ohio. Timekeeper, mining machinery, 40 hours.</dd></div><div class="specrow"><dt>Nancy Hurley</dt><dd>Wife, 50, born Ireland, naturalised. Switchboard operator at a hotel; the hours were revised on the form and are not wholly clear.</dd></div><div class="specrow"><dt>Margaret F. Hurley</dt><dd>Daughter, 19, born Illinois. Bookkeeper, women’s apparel retail store, 48 hours.</dd></div><div class="specrow"><dt>William Frost</dt><dd>Stepfather, widowed, born New York. The age carries a correction, so none is asserted here.</dd></div><div class="specrow"><dt>John J. Sheehan</dt><dd>Roomer, 23, born Ireland, not naturalised. Cooking-machine operator in chemical or paint manufacturing, as read.</dd></div></dl>
+
+    <p><b>And 3114 West 40th Street is not in the 1950 census as a family address.</b> The sheet covering it
+    records other occupants. The two-flat that holds the whole of the family&rsquo;s memory of itself &mdash;
+    Gibbons upstairs, Skahills down &mdash; was somebody else&rsquo;s house in April 1950. Like Madison Avenue
+    in La&nbsp;Grange, it is a place they moved into rather than one they began in. Nancy Burke Gibbons had
+    not yet been born; Michael was eleven months old, and the census has not yet given up his household.</p>
+
+    <p><b>And the two flats are settled:</b> the Gibbons were upstairs, the Skahills down. Nancy, 28 December
+    2026. The arrangement the family has always described is now recorded rather than assumed, and it puts
+    Marie Skahill and her brother Patrick Jr. under one roof with a floor between them.</p>
+
+    <p><b>Nancy has since said why.</b> On 28 December 2026 she told Colleen the family bought 40th Street
+    <b>a few years after 1949</b>. That is the answer to the question this page had been asking: they were not
+    there in April 1950 because they had not bought it yet. The census and the family&rsquo;s own memory were
+    never in conflict &mdash; the archive had simply been reading an absence as a puzzle. It also narrows the
+    purchase to roughly 1951&ndash;1955, which is the window to search a deed index in.</p>
+
     <h2>614 South Madison Avenue, La Grange</h2>
     <p class="lede" style="margin-bottom:16px">The house is recorded by the Cook County Assessor as built in
     <b>1937</b>. Directly behind it, 615 South Ashland was built in 1938 &mdash; the two parcels sit back to back,
     their centres about 123 feet apart east to west and four feet apart north to south. Both are two-storey
     masonry boxes on 6,150 square-foot lots, with hip roofs, fireplaces and an attached single-car garage, and
     the two are mirrored: 614 has its garage right and chimney left, 615 the reverse.</p>
+    <figure class="journey housefig">
+      <img class="route" src="img/lagrange/614-madison-photo.jpg"
+        alt="614 South Madison Avenue, La Grange: a two-storey brick house with green shutters, a white door hood and an attached single-car garage on the right"
+        width="1150" height="827" loading="lazy">
+      <figcaption><span>614 South Madison Avenue. Everything described on this page &mdash; the hip roof, the
+      chimney on the left, the garage on the right, the single-car door &mdash; is in this one photograph. It had
+      been held in the archive only inside the comparison below, at a fraction of this size. Supplied by the
+      family.</span></figcaption>
+    </figure>
     <figure class="journey">
       <img class="route" src="img/lagrange/back-to-back-georgians.jpg"
         alt="614 South Madison and 615 South Ashland compared, with interior photographs of 615 from a 2014 listing" loading="lazy">
@@ -891,7 +1376,9 @@ function pagePlaces() {
       <figcaption><span><b>A working reconstruction, not a plan.</b> No original drawing for the house has been found.
       This one is drawn from the family&rsquo;s own recollection and the exterior photograph: the stair in the kitchen
       with the basement stair beneath it, the fireplace on the south wall, the half bath behind the attached garage,
-      and the garage&rsquo;s rear doorway into the kitchen later closed off to make a pantry. Room dimensions are
+      and the garage&rsquo;s rear doorway into the kitchen later closed off to make a pantry. A family room was
+      later built onto the back of the dining room; it is not drawn here, and the county&rsquo;s 1,379 square
+      feet includes it, so the house as first built was smaller than that. Room dimensions are
       unknown and the upstairs arrangement is inferred from a period reference, not observed. The county records the
       house as 1,379 square feet, three bedrooms and one and a half baths.</span></figcaption>
     </figure>
@@ -927,6 +1414,13 @@ function pagePlaces() {
       Both pages are reproduced here at full scan resolution; click either to enlarge.</span></figcaption>
     </figure>
 
+    <h3 class="spechead">Room schedule, the Joern house, 1945</h3>
+    <p class="specnote">Every dimension printed on the three plans above, transcribed.</p>
+    <dl class="specgrid"><div class="specrow"><dt>First floor, overall</dt><dd>40 ft 0 in. wide by 33 ft 0 in. deep</dd></div><div class="specrow"><dt>Living room</dt><dd>12 ft 5 in. × 20 ft 8 in.</dd></div><div class="specrow"><dt>Dining room</dt><dd>12 ft 5 in. × 11 ft 0 in.</dd></div><div class="specrow"><dt>Kitchen</dt><dd>12 ft 0 in. × 9 ft 9 in., with a breakfast nook</dd></div><div class="specrow"><dt>Also on the first floor</dt><dd>Entrance porch across the front, a closet, a lavatory, the stair down and up, and the attached garage at the right</dd></div><div class="specrow"><dt>Bedroom 1</dt><dd>14 ft 5 in. × 11 ft 5 in.</dd></div><div class="specrow"><dt>Bedroom 2</dt><dd>11 ft 0 in. × 11 ft 5 in.</dd></div><div class="specrow"><dt>Bedroom 3</dt><dd>10 ft 5 in. × 10 ft 0 in.</dd></div><div class="specrow"><dt>Also on the second floor</dt><dd>Three closets, a dressing area and the bathroom, all grouped at the stair</dd></div><div class="specrow"><dt>Basement — recreation room</dt><dd>12 ft 5 in. × 20 ft 8 in.</dd></div><div class="specrow"><dt>Basement — utilities</dt><dd>24 ft 0 in. × 10 ft 0 in.</dd></div><div class="specrow"><dt>Basement — stores</dt><dd>8 ft 0 in. × 11 ft 0 in.</dd></div><div class="specrow"><dt>Basement — remainder</dt><dd>Unexcavated, under the garage and porch</dd></div></dl>
+    <p class="specnote" style="margin-bottom:22px">The accompanying text credits the house to William Joern &amp;
+    Sons of Chicago and lists its selling points: six rooms and an attached garage in one arrangement, a
+    basement recreation room, a kitchen nook, a first-floor lavatory, storage, and a terrace at the rear.</p>
+
     <h3 class="spechead">Construction outline, McAdoo house, 1939</h3>
     <p class="specnote">Transcribed field by field from the page above.</p>
     <dl class="specgrid"><div class="specrow"><dt>Foundations</dt><dd>Walls, 12 in. poured concrete. Cellar floor, 4 in. concrete. Game room, asphalt tile. Waterproofing, 1/8 in. cement plaster.</dd></div><div class="specrow"><dt>Structure</dt><dd>Exterior wall, 8 in. Waylite block (Chicago Waylite Co.), brick veneer, felt paper, furring strip, lath and plaster (U.S. Gypsum Co.). Interior partitions, Pyrobar block and plaster (U.S. Gypsum Co.). <b>Floor construction, poured concrete on Junior I-beams, reinforced with No. 6 wire mesh.</b></dd></div><div class="specrow"><dt>Roof</dt><dd>Rafters covered with tile (Ludowici-Celadon Corp.). Deck covered with built-up asphalt roofing.</dd></div><div class="specrow"><dt>Chimney</dt><dd>Glazed tile. Damper, Colonial Damper Co.</dd></div><div class="specrow"><dt>Sheet metal</dt><dd>Flashing, gutters and leaders, 16 oz. copper. Ducts, galvanised iron.</dd></div><div class="specrow"><dt>Insulation</dt><dd>Outside walls and attic floor, rock wool. Weatherstripping, metal.</dd></div><div class="specrow"><dt>Windows</dt><dd>Sash, double hung and storm. Glass, double strength, quality A (Libbey-Owens-Ford Glass Co.). Screens, bronze mesh.</dd></div><div class="specrow"><dt>Stair</dt><dd>Treads, oak. Risers and stringers, birch.</dd></div><div class="specrow"><dt>Floor coverings</dt><dd>Main rooms, carpet. Kitchen, linoleum. Bathrooms, tile (Olean Tile Co.).</dd></div><div class="specrow"><dt>Woodwork</dt><dd>Doors, Colonial type. Garage doors, overhead (McKee Overhead Door Co.).</dd></div><div class="specrow"><dt>Hardware</dt><dd>Brass.</dd></div><div class="specrow"><dt>Painting</dt><dd>All paints by Pratt &amp; Lambert.</dd></div><div class="specrow"><dt>Electrical</dt><dd>Wiring system, 12-wire Red Seal (Neptune Meter Co.).</dd></div><div class="specrow"><dt>Kitchen</dt><dd>Sink, Standard Sanitary Mfg. Co. Cabinets, built-in.</dd></div><div class="specrow"><dt>Bathrooms</dt><dd>All fixtures by Standard Sanitary Mfg. Co. Cabinets, Morton Mfg. Co.</dd></div><div class="specrow"><dt>Plumbing</dt><dd>Soil pipes, cast iron. Hot and cold water pipes, galvanised iron.</dd></div><div class="specrow"><dt>Heating</dt><dd>Mueller 4-burner gas-fired system, filtered, humidified in winter only (L. J. Mueller Furnace Co.). Kitchen fan, Pryne &amp; Co.</dd></div></dl>
@@ -939,9 +1433,50 @@ function pagePlaces() {
 
     <p>Two houses are not a survey, and both are better-quality brick houses of a kind that was published
     precisely because it was not typical. But one independent example is enough to show that the system was not a
-    maker&rsquo;s signature in this area in these years. If Nancy remembers a concrete basement ceiling, it no
-    longer points at Joern; it only fails to rule them out. The honest version of the question is now the weaker
-    one, and the question page has been changed to say so.</p>
+    maker&rsquo;s signature in this area in these years. If Nancy remembered a concrete basement ceiling, it would
+    no longer point at Joern; it would only fail to rule them out.</p>
+
+    <p class="answered"><b>Nancy answered it on 28 December 2026, and the answer runs the other way.</b> The
+    basement at 614&nbsp;South Madison has <b>concrete walls and ordinary wooden joists carrying the first
+    floor</b> &mdash; not poured concrete, not steel. So the house is not built the way the Joern house of 1945
+    was built, and not the way the McAdoo house of 1939 was built either. The two published houses on this page
+    both used poured concrete on Junior I-beams; 614&nbsp;Madison does not.</p>
+
+    <p>That is worth being careful about in both directions. It does not prove William Joern &amp; Sons had no
+    hand in 614&nbsp;Madison: a builder can frame one house in timber and another in concrete, and the published
+    houses were show houses chosen for being unusual. What it does do is remove the only physical test this
+    archive had. The Joern attribution was always a thread rather than a finding &mdash; a 1935 demonstration
+    house in La Grange, a construction system, and a hope that the basement would match. The basement does not
+    match. Wooden joists on concrete walls is what the ordinary speculative builder of 1937 did, which is also
+    what the Cook County Assessor says 614 is: one of thirteen houses in this subdivision classified
+    <b>Stock Plan</b>. The plain reading is now the likeliest one.</p>
+
+    <h2>The two sheets that make the others readable</h2>
+    <p class="lede" style="margin-bottom:16px">Neither of these names anybody in the family. They are here
+    because without them the two household sheets could not be read at all.</p>
+    <figure class="journey">
+      <div class="pagepair">
+        <a href="img/records/1950-artesian-context-s15.jpg" target="_blank" rel="noopener"><img
+          src="img/records/1950-artesian-context-s15.jpg" loading="lazy"
+          alt="The preceding sheet of the 1950 census for this enumeration district, which carries the street name"></a>
+        <a href="img/records/1950-hurley-xref-s10.jpg" target="_blank" rel="noopener"><img
+          src="img/records/1950-hurley-xref-s10.jpg" loading="lazy"
+          alt="The sheet recording the enumerator's first visit, with a cross-reference to the later return"></a>
+      </div>
+      <figcaption><span>Full, unaltered scans from the National Archives, as the household sheets are.</span></figcaption>
+    </figure>
+    <h3 class="spechead">What each one supplies</h3>
+    <p class="specnote">Transcribed.</p>
+    <dl class="specgrid">
+      <div class="specrow"><dt>Left &mdash; ED 103-1314, sheet 15</dt><dd>The sheet immediately before the
+        Skahill household. Census takers wrote a street name once and then left the column blank down the page,
+        so the house number 3526 on sheet 16 means nothing on its own. This sheet carries the name:
+        <b>South Artesian Avenue</b>. It is the whole reason the address is known.</dd></div>
+      <div class="specrow"><dt>Right &mdash; ED 103-1316, sheet 10, line 24</dt><dd>The enumerator called at
+        2520 West 38th Street, found <b>nobody at home</b>, and wrote a cross-reference forward to sheet 73,
+        line 18, where the household was eventually recorded. Without it the Hurleys would appear to have been
+        missed by the census.</dd></div>
+    </dl>
 
     <h2>Who was living there in 1950</h2>
     <p class="lede" style="margin-bottom:16px">The lots are now identified exactly, and the 1950 census names
@@ -1039,11 +1574,59 @@ function pagePlaces() {
     remembered as the family&rsquo;s house, that is a long prologue belonging to other people, all of them now
     named.</p>
 
-    <p><b>One correction.</b> This archive has described 614&nbsp;Madison and 615&nbsp;Ashland as a mirrored
-    back-to-back pair. They do face away from each other across the lot line, and the garages and chimneys are
-    reversed. But the assessor records 614 at 1,379 square feet with three bedrooms and one and a half baths,
-    and 615 at <b>2,269</b> square feet with four bedrooms and two full baths. They are neighbours of the same
-    moment and manner, not twins, and 615 is half again the size.</p>
+    <p><b>A correction, and then a correction to it.</b> The assessor records 614&nbsp;Madison at 1,379 square
+    feet with three bedrooms, and 615&nbsp;Ashland at 2,269 with four &mdash; which looked like proof that the
+    two were never the matched pair this archive had called them. Colleen says otherwise, and she is right to:
+    <b>615 has been significantly renovated, and 614 had a family room built onto the back of the dining
+    room.</b> Neither figure describes the house that was finished in 1937 or 1938. The original 614 was
+    smaller than 1,379 square feet, and how much of 615&rsquo;s extra space is original is unknown.</p>
+
+    <p>So the square footage settles nothing in either direction, and the inference drawn from it &mdash; that
+    they are not twins &mdash; was unsound. What stands is what can be seen: two houses of the same moment and
+    manner, back to back across the lot line, with their garages and chimneys reversed. Whether they began as
+    the same plan is still open. <span class="tier t-recall">Family recollection</span> &mdash; the alterations
+    are recalled, not documented; no permit or plan for either has been found.</p>
+
+    <h2>St. Agnes</h2>
+    <figure class="journey">
+      <img class="route" src="img/places/st-agnes-church-1913.jpg" loading="lazy"
+        alt="St. Agnes church in Brighton Park, photographed in 1913: a brick church with a tall campanile and a stone front of arches and columns, on an unpaved corner">
+      <figcaption><span>St. Agnes, Brighton Park, in 1913 &mdash; the corner still unpaved, a single figure on
+      the footpath, and a Fels-Naptha sign on the building at the right. More of this family passed through
+      this parish than through any other building in the archive. Sis was remembered at the school by a
+      classmate. Michael was there too, in the class of 1963, and the archive holds his school portraits for
+      1957&ndash;58, 1958&ndash;59, 1959&ndash;60 and the 1960&ndash;61 class composite. His cousins Ed and
+      Tom Skahill went to St.&nbsp;Agnes before De&nbsp;La&nbsp;Salle. And when Colleen was asked where her
+      parents married in 1971, St.&nbsp;Agnes is the parish she named &mdash; tentatively, and it has not been
+      confirmed. The photograph is dated 1913, which is a generation before any of them: this is the building
+      their parents would have known.</span></figcaption>
+    </figure>
+    <p class="specnote" style="margin-bottom:26px">Supplied by Colleen, 26 December 2026. The photograph is
+    dated 1913 and its photographer and holder are not recorded here; a picture of that age is almost
+    certainly out of copyright, but the provenance is unestablished and is noted as such rather than
+    assumed.</p>
+
+    <h2>Getting about Brighton Park</h2>
+    <p>Three photographs were found for this part of the story and <b>none of them is shown here</b>. All
+    three are other people&rsquo;s work, still in copyright and held by named collections, and nobody has
+    given permission to republish them on a web page. They are described instead, with links, so that anyone
+    who wants to see them can go to the source that holds them.</p>
+    <ul class="srclist">
+      <li><b>A trolley coach on Kedzie at 51st Street.</b> CTA vehicle 9509, southbound. Route 52 ran electric
+      trolley buses along Kedzie from 4 December 1955 to 15 March 1969 &mdash; the whole of the family&rsquo;s
+      school years in Brighton Park. The photograph is undated within that span, and nothing establishes that
+      anyone in this family rode that route. Charles E. Keevil photograph, William Shapotkin Collection, via
+      <a href="https://thetrolleydodger.com/2019/12/24/a-tribute-to-john-f-bromley/pic608/" target="_blank" rel="noopener">The Trolley Dodger</a>.</li>
+      <li><b>47th Street at Archer Avenue, April 1963.</b> Trolley coach 9532. A dated street scene a short
+      way from the 40th Street flat, at the start of the children&rsquo;s teenage years. William Shapotkin
+      Collection, via <a href="https://thetrolleydodger.com/2020/02/05/progress/" target="_blank" rel="noopener">The Trolley Dodger</a>.</li>
+      <li><b>A dance at Kelly Park, 1966.</b> Chicago Park District Records: Photographs, Special Collections,
+      Chicago Public Library, box 49, folder 13. Shown in the library&rsquo;s
+      <a href="https://www.chipublib.org/news/exhibit-memories-in-bloom-exploring-chicagos-proms/" target="_blank" rel="noopener">Memories in Bloom</a>
+      exhibit. <b>No one in it is identified, and it is not a Kelly High School prom.</b> It is a social dance
+      at a park a few streets from where the family lived, in a year when they were the age for it. That is
+      the whole of the connection.</li>
+    </ul>
 
     <h2>Photographed from the air, 9 April 1970</h2>
     <p class="lede" style="margin-bottom:16px">Four frames from one flight. These are real photographs of
@@ -1147,14 +1730,23 @@ function pageExhibit() {
     ].filter(r => r[1]);
     const unnamed = ph.unnamed ? `<p class="xun">${ph.unnamed} ${ph.unnamed === 1 ? "person" : "people"} in this photograph ${
       ph.unnamed === 1 ? "is" : "are"} not identified.</p>` : "";
-    return `<div class="phead"><div class="tx"><p class="kicker">Exhibition</p>
+    const transcript = (ph.transcript && ph.transcript.length) ? `
+      <h3 class="spechead">Transcription</h3>
+      <p class="specnote">${esc(ph.transcriptnote || "Transcribed field by field from the document.")}</p>
+      <dl class="specgrid">${ph.transcript.map(([k, v]) =>
+        `<div class="specrow"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
+    return `<div class="phead"><div class="tx"><p class="kicker">Picture rooms</p>
       <h1>${esc(ph.title)}</h1></div>${xpalToggle()}</div>
-      <nav class="xcrumb"><button data-xhall="1">Exhibition</button>${
+      <nav class="xcrumb"><button data-xhall="1">Picture rooms</button>${
         coll ? ` <span>/</span> <button data-xcoll="${coll.id}">${esc(coll.t)}</button>` : ""}</nav>
       <div class="xviewer">
         <div class="xstage">${xcase(xcaseFor(ph.file, coll && coll.case),
           `<img src="${esc(ph.file)}" alt="${esc(ph.caption || ph.title)}" loading="lazy">`)}
-          <p class="xopen"><a href="${esc(ph.file)}" target="_blank" rel="noopener">Open the photograph full size</a></p></div>
+          <p class="xopen"><a href="${esc(ph.file)}" target="_blank" rel="noopener">Open the photograph full size</a></p>
+          ${ph.restored ? `<figure class="restored">
+            <img src="${esc(ph.restored)}" alt="${esc(ph.title)}, with the contrast rebuilt" loading="lazy">
+            <figcaption>${esc(ph.restorednote || "The same photograph with the contrast rebuilt.")}</figcaption>
+          </figure>` : ""}</div>
         <div class="xmeta">
           ${ph.caption ? `<p class="xcap">${esc(ph.caption)}</p>` : ""}
           ${unnamed}
@@ -1162,6 +1754,7 @@ function pageExhibit() {
             subj.map(id => `<button data-id="${id}">${esc(nameOf(id))}</button>`).join("")}</div>` : ""}
           ${rows.length ? `<h3>Record</h3><dl class="xdl">${
             rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+          ${transcript}
         </div>
       </div>`;
   }
@@ -1170,9 +1763,9 @@ function pageExhibit() {
     const c = XCOLL.filter(x => x.id === S.xcoll)[0];
     if (!c) { S.xcoll = null; return pageExhibit(); }
     const items = xitems(c);
-    return `<div class="phead"><div class="tx"><p class="kicker">Exhibition</p>
+    return `<div class="phead"><div class="tx"><p class="kicker">Picture rooms</p>
       <h1>${esc(c.t)}</h1><p class="lede">${esc(c.blurb)}</p></div>${xpalToggle()}</div>
-      <nav class="xcrumb"><button data-xhall="1">Exhibition</button></nav>
+      <nav class="xcrumb"><button data-xhall="1">Picture rooms</button></nav>
       ${items.length ? `<div class="xgrid">${items.map(ph => `<button class="xcard" data-xitem="${esc(ph.file)}">
         ${xcase(xcaseFor(ph.file, c.case), `<img src="${esc(ph.file)}" alt="" loading="lazy">`)}
         <span class="xlabel"><b>${esc(ph.title)}</b>${
@@ -1189,11 +1782,18 @@ function pageExhibit() {
     const media = useEmblem
       ? `<img class="sym" src="${xasset(XSYM[c.sym])}" alt="" loading="lazy">`
       : `<img class="shot" src="${esc(items[0].file)}" alt="" loading="lazy">`;
-    return `<button class="xtile" data-xcoll="${c.id}">
+    /* An empty room should say why it is empty. One of them is empty because every
+       photograph now has somebody named in it, which is the opposite of a fault. */
+    const EMPTYNOTE = {
+      unknown:  "Empty, because every photograph now has someone named in it",
+      crossing: "No photograph shows the journey itself; it is told in the stories"
+    };
+    const foot = n === 0 ? (EMPTYNOTE[c.id] || "Nothing held yet") : n + (n === 1 ? " item" : " items");
+    return `<button class="xtile${n === 0 ? " xtile-empty" : ""}" data-xcoll="${c.id}">
       <span class="xm">${media}</span>
-      <span class="xt"><b>${esc(c.t)}</b><i>${n === 0 ? "Nothing held" : n + (n === 1 ? " item" : " items")}</i></span></button>`;
+      <span class="xt"><b>${esc(c.t)}</b><i>${esc(foot)}</i></span></button>`;
   }).join("");
-  return `<div class="phead"><div class="tx"><h1>Exhibition</h1>
+  return `<div class="phead"><div class="tx"><h1>The picture rooms</h1>
     <p class="lede">Rooms made out of what the archive actually holds. Every item shown is a real
     photograph or record already in it; the cases, plinths and emblems are decoration and are not
     anybody's belongings.</p></div>${xpalToggle()}</div>
@@ -1205,7 +1805,27 @@ function pageExhibit() {
    Where the archive already holds a partial answer, it is stated, so nobody is asked
    to confirm something that is really a guess of ours. */
 const ASKS = [
+  {h:"Two faces at Pat and Debbie's wedding", q:[
+    ["Is the man in the heavy spectacles Timothy Hurley \u2014 Lorie's brother?",
+     "Not the Timothy Hurley of your grandmother's generation, who died in 1977, and not Timothy Jr. either, who died in 1981. The one left is Lorie's brother, still living, son of Timothy Jr. and Loretta. He would be about the right age in 1986."],
+    ["And is the woman beside him Patricia?",
+     "You said Pat Hurley, then Pat Shields, then asked that it not be counted, and it has not been. But Lorie's 2010 obituary names her surviving brother as \u2018Timothy (Patricia) Hurley\u2019. So there is a real Patricia Hurley married to the man who best fits the face next to hers. That is a record, not a memory, and it arrived after you withdrew the name \u2014 so it is worth another look rather than a decision made at one in the morning."]],
+  },
+  {h:"What people did for a living", q:[
+    ["What did you do, and for how long?",
+     "Nancy\u2019s occupation is not recorded anywhere in this archive either. Her grandmother Nancy Burke worked a hotel switchboard and her aunt Margaret kept books before training as a nurse."],
+    ["What did Margie do?",
+     "Pat III owned a commercial cleaning company in Streator and has since sold it; Dan ran the technical side of the theatre at Curie High School. Margie is the one still missing."]],
+  },
   {h:"Her own mother and grandmother", q:[
+    ["Where in Florida, and roughly what year?",
+     "Your mother\u2019s account of how her parents met checks out on both sides \u2014 Jack really was a Chicago fireman and Charlotte\u2019s father really was a Chicago patrolman. What it cannot give us yet is a place or a date. A city or county would let us search the Florida marriage index, which is free and covers 1927 onwards, and that matters because their marriage has never been found in Illinois or Indiana despite a lot of looking. Does she know which part of Florida, what year, or the name of either chief?"],
+    ["Did they marry in Florida?",
+     "Straightforward version of the same question. The marriage record is one of the biggest holes in this archive. Every search so far has assumed Chicago or a Crown Point elopement. If they met in Florida they may have married there too. Does your mother know where her parents were married, or ever see a certificate?"],
+    ["Who was Marie married to before Walter Groth?",
+     "You said she was married before and lost a baby in infancy. Nothing in the records here had hinted at either, and the search comes up empty for a plain reason: she is an unmarried granddaughter in the January 1920 census and married Walter in September 1923, so the first marriage falls in 1920\u20131923 \u2014 exactly the gap where the free Chicago marriage index stops and the county\u2019s own records have not yet begun. A surname would open it immediately. Does your mother know it, or the baby\u2019s name?"],
+    ["Who was Grandma Marge, and when did Patrick Sr. marry her?",
+     "Colleen says he remarried and that the family called her Grandma Marge. The date given was before 1969, but he died in August 1963, and the 1950 census has him widowed \u2014 so the marriage falls between 1950 and 1963. A surname, or roughly when she died, or whether she is buried with him at Mount Olivet, would each be enough to find her."],
     ["Did your mother ever talk about her own mother?",
      "Charlotte Trowser died on 16 September 1920, when Charlotte Groth was two years and five months old. She would not have remembered her."],
     ["What did she tell you about Marie?",
@@ -1214,64 +1834,163 @@ const ASKS = [
      "The certificate is headed Coroner\u2019s Certificate of Death and an inquest was held."]],
   },
   {h:"Her father\u2019s side", q:[
-    ["When and where did your parents marry?",
-     "Jack Burke and Charlotte Groth\u2019s marriage is not in the Illinois index, the Indiana index, or a nationwide Groth search. Illinois marriage indexes stop at 1969, so a later date would not appear either."],
-    ["Did you know Dolores, and do you know why she went to Watseka?",
-     "You have said you knew Pauline\u2019s children and grandchildren well. Dolores is the sister we know least about."]],
+    ["Did the family put a notice in the paper every year on the anniversary, as well as when he died?",
+     "You have said his death was in the paper, which means there is a death notice to find in the June 1965 editions. But the Illinois newspaper index has a row reading Nancy Burke, Chicago, dated 4 June 1971 \u2014 six years to the day after he died. A 1965 death notice does not explain a 1971 one. An annual in memoriam would."],
+    ["Anything at all that would date your parents\u2019 wedding?",
+     "You think it was in Chicago but do not know when. Jack was still unmarried in February 1942 \u2014 his draft card names his sister as next of kin \u2014 and Illinois marriage records after 1942 are not in the free indexes, so a year, a season, a church or who stood up with them would each be enough to go looking."],
+    ],
   },
   {h:"3114 West 40th Street", q:[
-    ["Which flat were the Gibbons in, and which were the Skahills?",
-     "You have said Gibbons upstairs, Skahills downstairs. Nothing in the records states it."],
-    ["Which years was the family in that building?",
-     "In the 1950 census, taken 10 April 1950, Edward and Marie Skahill are recorded at house number 3526, not 3114 \u2014 with their one-year-old son and Marie\u2019s father Patrick J. Gibbons, aged 60, born in Ireland. So the 40th Street arrangement may have begun after 1950."],
+    ["When did the family leave 40th Street?",
+     "You have said they bought it a few years after 1949, which explains why they are not on the April 1950 census sheet and narrows the purchase to about 1951 to 1955. The other end is still open: when did they move out, and where did they go next \u2014 straight to Bolingbrook, or somewhere in between?"],
     ["Does the floor plan match what you remember?",
      "The building is a brick two-flat of about 1914 to 1925. A standard plan of that date is roughly 25 by 61 feet with about 900 square feet a flat; this building is nearer 1,400 a flat, so the usual pattern-book plan may be too small."]],
   },
   {h:"The suburbs", q:[
-    ["What street was the Bolingbrook house on?",
-     "The number 404 is remembered; the street is not. Bolingbrook\u2019s first model homes were on Rocklyn Court in 1961, and a later wave of subdivisions \u2014 Indian Oaks, Winston Woods, Ivanhoe, Cherrywood, Cinnamon Creek \u2014 began in 1971."],
     ["When did you move to La Grange?",
      "We can now say more about this than before. The county dates the house to 1937. In April 1940 it was rented, for $70 a month, to Walter McDowell, a department-store manager. In April 1950 it was the home of Curtis and Marion Plass. So the family\u2019s arrival has to fall after April 1950, and the house had stood for at least thirteen years and held at least two other households before they came to it. The year they moved in is still not documented, and anything you remember \u2014 a season, a school year, who the family bought or rented it from \u2014 would narrow it further."],
-    ["In the Madison Avenue basement, was the underside of the first floor poured concrete on steel beams, or ordinary wooden joists?",
-     "An odd question, and a weaker one than it first looked. A 1935 demonstration house in La Grange built by William Joern & Sons used concrete slab on steel beams, so a concrete basement ceiling once seemed as though it would point that way. It no longer does: a 1939 house in La Grange Park by the architect William F. Kramer, with no connection to Joern, was built the same way. The system was not one builder\u2019s signature here. Concrete would now only fail to rule Joern out. Wooden joists would still close the lead off, so the answer is worth having either way."],
     ["Do you remember the layout of the Madison Avenue house?",
-     "No plan or builder has been found for it. The house directly behind, 615 South Ashland, was built a year later and is its mirror image outside; its interior was photographed for a sale in 2014, and the stair rises straight off the entry. If that matches your memory it is a good guide to the plan \u2014 and if it does not, that is worth knowing too."],
-    ["Did you go to Kelly High School, and was 1968 your year?",
-     "Thomas Kelly High School at 4136 South California Avenue is a family recollection, not yet confirmed. A yearbook search suggests she graduated in 1968, which would put her school years at about 1964 to 1968 \u2014 she would have been seventeen. That is a lead from a search, not a record this archive has seen."]],
+     "No plan or builder has been found for it. The house directly behind, 615 South Ashland, was built a year later and is its mirror image outside; its interior was photographed for a sale in 2014, and the stair rises straight off the entry. If that matches your memory it is a good guide to the plan \u2014 and if it does not, that is worth knowing too."],],
   },
-  {h:"Dates we have only from memory", q:[
-    ["Is 2 October 1971 right for your wedding?",
-     "That date is yours, and it is recorded here as a recollection rather than a fact. Illinois marriage indexes stop at 1969, so it cannot be checked online."]],
-  }
 ];
+
+/* Statements resting on Colleen's testimony rather than on a record. Kept
+   separate so that what the family knows is never mistaken for what a document
+   says. Dates are the date she said it, not the date of the event. */
+const SAID = [
+  ["26 December 2026", "The two La Grange houses have both been altered",
+   "615 South Ashland has been significantly renovated, and 614 South Madison had a family room built onto the back of the dining room. This is why the county's present square footages cannot be used to compare the houses as first built."],
+  ["26 December 2026", "Lorie Hurley's father was Tim",
+   "Said in response to the 2010 obituary, which named Lorie as daughter of the late Timothy and Loretta. Colleen confirmed the relationship and added that Nancy Romcoe, Tim and Pat Hurley were closely related to Candy and Sandy."],
+  ["26 December 2026", "Candy and Sandy were sisters",
+   "\u201cCandy's parents were Sandy's parents\u201d \u2014 which placed both of them a generation below where the archive had them, as Nancy Romcoe's children."],
+  ["26 December 2026", "The man in the 1990s group photograph is Tom, not Ken",
+   "Colleen first offered Ken for Susan's former fianc\u00e9, then corrected it to Tom. She also said Brian is not in the picture, and that she was about seven when it was taken, which would put it around 1992. Her guess that the occasion was Ed and Marie's fiftieth wedding anniversary is a guess and is recorded as one."],
+  ["26 December 2026", "Tom Skahill is very tall",
+   "Offered as a way of telling him apart in group photographs, and used in this archive only for that."],
+  ["26 December 2026", "The 40th Street boys stand in the same order in both photographs",
+   "Colleen noticed that the five appear in the same arrangement as children and as grown men. The names in the indoor photograph are transferred from the steps photograph on that basis, not read from the faces."],
+  ["26 December 2026", "The wedding photograph was taken on 2 October 1971",
+   "Given from memory. No certificate or newspaper notice has been found to confirm the date."],
+  ["2009 / supplied 26 December 2026", "The funeral scans show a single child",
+   "Among the photographs Colleen scanned for her father's funeral in 2009, any lone child is Michael. Many identifications in this archive rest on that rule and on nothing else."],
+  ["Standing", "614 South Madison was the family's house",
+   "The family's connection to the address is remembered, not documented. No deed, lease or directory entry naming the family there has been found; the census records other households in 1940 and 1950."]
+];
+
+function pageDocs() {
+  if (typeof DOCUMENTS === "undefined" || !DOCUMENTS.length)
+    return `<div class="phead"><div class="tx"><h1>The documents</h1><p class="lede">Nothing here yet.</p></div></div>`;
+  const rows = DOCUMENTS.reduce((n, d) => n + d.rows.length, 0);
+  const sheet = `<div class="docjump">${DOCUMENTS.map(d =>
+    `<a href="#${d.id}">${esc(d.title)}</a>`).join("")}</div>`;
+  return `<div class="phead"><div class="tx"><h1>The documents</h1>
+    <p class="lede">${DOCUMENTS.length} documents, with every field typed out beneath them &mdash;
+    ${rows} lines in all. Nobody should have to read handwriting off a scan to use this archive.
+    Each one says what it is, where it came from, and what it actually shows.</p></div>
+    <div class="banner"><img src="img/hero-banner.svg" alt="" width="1200" height="260"></div></div>
+    ${sheet}
+    ${DOCUMENTS.map(d => `<section class="docrec" id="${esc(d.id)}">
+      <h2>${esc(d.title)}</h2>
+      <p class="dockind">${esc(d.kind)}${d.date ? " &middot; " + esc(d.date) : ""}</p>
+      <div class="docpair">
+        <figure class="docimg">
+          <a href="${esc(d.file)}" target="_blank" rel="noopener">
+            <img src="${esc(d.file)}" alt="${esc(d.title)}" loading="lazy"></a>
+          <figcaption>Open full size to read the original</figcaption>
+        </figure>
+        <div class="docbody">
+          ${d.shows.map(p => `<p>${esc(p)}</p>`).join("")}
+          ${d.rows.length ? `<h3 class="spechead">Transcription</h3>
+            <dl class="specgrid">${d.rows.map(([k, v]) =>
+              `<div class="specrow"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`
+            : `<p class="docnone">This sheet carries no fields of its own to transcribe &mdash; it is
+               here for what it proves about another one.</p>`}
+          <p class="docsrc"><b>Source.</b> ${esc(d.src)}</p>
+        </div>
+      </div>
+    </section>`).join("")}`;
+}
 
 function pageAsk() {
   const un = ALBUM.filter(ph => !(ph.subjects || []).length);
-  const blocks = ASKS.map(sec => `<section class="askblk"><h2>${esc(sec.h)}</h2>${
+  /* A drawn mark for each run of questions, from the research-tools set. Matched on
+     what the section is about; anything unmatched gets the magnifying glass. */
+  const ASKMARK = [
+    [/living|occupation|work/i,        "img/finishing/icons/factory.svg"],
+    [/wedding|marriage|face/i,         "img/finishing/icons/photo-placeholder.svg"],
+    [/mother|grandmother|child|born/i, "img/finishing/icons/birth-leaf.svg"],
+    [/school|yearbook/i,               "img/finishing/icons/bookmark.svg"],
+    [/house|street|address|lived/i,    "img/finishing/icons/residence-key.svg"],
+    [/died|death|grave|buried/i,       "img/icons/icon-headstone.svg"],
+    [/ireland|germany|came|crossed/i,  "img/finishing/icons/travel-trunk.svg"]
+  ];
+  const askMark = h => (ASKMARK.find(([re]) => re.test(h)) || [, "img/finishing/icons/search.svg"])[1];
+  const blocks = ASKS.map(sec => `<section class="askblk">
+    <h2><img src="${askMark(sec.h)}" alt="">${esc(sec.h)}</h2>${
     sec.q.map(([q, ctx]) => `<div class="askq"><p class="qq">${esc(q)}</p>
       <p class="qc">${esc(ctx)}</p></div>`).join("")}</section>`).join("");
-  return `<div class="phead"><div class="tx"><h1>Questions</h1>
-    <p class="lede">Things the records could not settle, and that somebody still living may know.
+  return `<div class="phead"><div class="tx"><h1>What we still don’t know</h1>
+    <p class="lede asklede">Things the records could not settle, and that somebody still living may know.
     Nothing here is a test: a &ldquo;no idea&rdquo; is a useful answer, and so is correcting something
     the archive has got wrong.</p></div></div>
     <hr class="rule">${blocks}
     <section class="askblk"><h2>Photographs with nobody named</h2>
-    <p class="qc" style="margin-bottom:18px">${un.length} of the ${ALBUM.length} photographs have no one
-    identified in them. Any name at all narrows the rest \u2014 a face, a house, a car, a church hall.</p>
+    <p class="qc" style="margin-bottom:18px">${un.length ? `${un.length} of the ${ALBUM.length} photographs have
+    no one identified in them. Any name at all narrows the rest \u2014 a face, a house, a car, a church hall.`
+    : `None. On 26 December 2026 the last of the ${ALBUM.length} photographs was named, and every one of them now
+    has at least one person identified in it. Individual faces are still open inside the group pictures, and those
+    are marked on each photograph's own page.`}</p>
     <div class="askgrid">${un.map(ph => `<button class="askph" data-xitem="${esc(ph.file)}">
       <img src="${esc(ph.file)}" alt="${esc(ph.title)}" loading="lazy">
-      <span>${esc(ph.title)}</span></button>`).join("")}</div></section>`;
+      <span>${esc(ph.title)}</span></button>`).join("")}</div></section>
+    ${provenance()}`;
+}
+
+/* A register of where everything came from, and of what rests on one person's
+   word. Built from the photograph records themselves, so it cannot drift. */
+function provenance() {
+  const byRule = {};
+  ALBUM.forEach(ph => { const k = ph.src || "Source not recorded";
+    (byRule[k] = byRule[k] || []).push(ph); });
+  const srcRows = Object.keys(byRule).sort().map(k =>
+    `<div class="provrow"><dt>${esc(k)}</dt><dd>${byRule[k].length} photograph${
+      byRule[k].length === 1 ? "" : "s"}</dd></div>`).join("");
+
+  const named = ALBUM.filter(ph => (ph.subjects || []).length);
+  const open = ALBUM.length - named.length;
+  const tentative = ALBUM.filter(ph => /tentative|guess|not yet|unconfirmed|probable|awaiting/i.test(ph.idstatus || ""));
+
+  const saidRows = SAID.map(([when, what, note]) =>
+    `<div class="saidrow"><p class="saidh">${esc(what)}
+      <span class="saidw">${esc(when)}</span></p>
+      <p class="qc">${esc(note)}</p></div>`).join("");
+
+  return `<section class="askblk provblk"><h2>Where this comes from</h2>
+    <p class="qc" style="margin-bottom:16px">Every photograph in the archive, grouped by how it reached it.
+    None was found online; all of them are family-held.</p>
+    <dl class="provgrid">${srcRows}</dl>
+    <p class="qc"><b>${named.length}</b> of the ${ALBUM.length} photographs have at least one person named;
+    <b>${open}</b> have nobody. <b>${tentative.length}</b> carry an identification that is partial, probable
+    or explicitly tentative, and each says so on its own page.</p>
+
+    <h3 class="spechead">What rests on Colleen&rsquo;s word</h3>
+    <p class="specnote">Said in conversation, not read from a record. Listed so that it can be checked,
+    corrected, or one day confirmed.</p>
+    ${saidRows}</section>`;
 }
 
 /* ---------------- render + events ---------------- */
 const main = document.getElementById("main");
 function render() {
-  main.innerHTML = S.page === "tree" ? pageTree() : S.page === "book" ? pageBook()
+  main.innerHTML = S.page === "news" ? pageNews() : S.page === "home" ? pageHome() : S.page === "tree" ? pageTree() : S.page === "book" ? pageBook()
+    : S.page === "docs" ? pageDocs()
     : S.page === "photos" ? pagePhotos() : S.page === "exhibit" ? pageExhibit() : S.page === "ask" ? pageAsk() : pagePlaces();
   document.querySelectorAll("nav.main button").forEach(b => {
     if (b.dataset.page === S.page) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (S.page === "book" && S.chapter !== null) { inlineJourneySVGs(main); applyPalette(main, S.pal); }
   if (S.page === "tree" && S.fitPending) { S.fitPending = false; fit(); }
+  if (S.page === "tree") centreChart();
 }
 function setPanel() {
   const pn = document.getElementById("panel");
@@ -1290,14 +2009,51 @@ function rerenderChart() {
   const sc = document.getElementById("scroller");
   if (!sc) { render(); return; }
   sc.innerHTML = RENDERERS[S.view]();
+  centreChart();
+}
+/* A pedigree is drawn with the chosen person in the middle. On a narrow screen the
+   chart is wider than the window and scrolls, so without this it opens showing the
+   far left and the person you actually picked is off the right-hand edge. */
+function centreChart() {
+  const sc = document.getElementById("scroller");
+  if (!sc) return;
+  const over = sc.scrollWidth - sc.clientWidth;
+  if (over > 2) sc.scrollLeft = Math.round(over / 2);
 }
 
 document.addEventListener("click", e => {
   const t = e.target;
-  const nav = t.closest("nav.main button");
+  const nav = t.closest("nav.main button") || t.closest("button.door");
   if (nav) { S.page = nav.dataset.page; if (S.page === "book") S.chapter = null;
     if (S.page === "exhibit") { S.xcoll = null; S.xitem = null; } render(); window.scrollTo(0, 0); return; }
-  if (t.closest("#home")) { e.preventDefault(); S.page = "tree"; render(); window.scrollTo(0, 0); return; }
+  if (t.closest("#home")) { e.preventDefault(); S.page = "home"; render(); window.scrollTo(0, 0); return; }
+
+  const af = t.closest("[data-arbform]");
+  if (af) { S.arbform = af.dataset.arbform; render(); return; }
+  const as = t.closest("[data-arbseason]");
+  if (as) { S.arbseason = as.dataset.arbseason || null; render(); return; }
+  /* The sign-up button: gather what was typed and hand it to the person's own
+     email program. Nothing leaves the page except through their mail client. */
+  const su = t.closest("[data-susend]");
+  if (su) {
+    const box = su.closest("[data-signup]");
+    const val = sel => { const n = box && box.querySelector(`[data-su="${sel}"]`); return n ? n.value.trim() : ""; };
+    const email = val("email"), phone = val("phone");
+    if (!email && !phone) {
+      e.preventDefault();
+      const first = box && box.querySelector("[data-su]");
+      if (first) first.focus();
+      return;
+    }
+    const lines = ["Please add me to the list for the family archive.", ""];
+    if (email) lines.push("Email: " + email);
+    if (phone) lines.push("Mobile: " + phone);
+    lines.push("", "(Sent from the archive's What's new page.)");
+    su.setAttribute("href", "mailto:" + encodeURIComponent(CONTACT)
+      + "?subject=" + encodeURIComponent("Please add me to the family archive list")
+      + "&body=" + encodeURIComponent(lines.join("\n")));
+    return;
+  }
 
   const xp = t.closest("[data-xpal]");
   if (xp) { S.xpal = xp.dataset.xpal; xpalSave(S.xpal); render(); return; }

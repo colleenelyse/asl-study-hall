@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculator</title>
+<meta name="description" content="A calculator you can set up for each class: four function, Geometry, Algebra, or your own.">
+<link rel="icon" type="image/png" href="../img/logo-512.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#011B5C">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Calculator"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="who" type="button" aria-haspopup="dialog"><span id="whoName"></span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="lock" viewBox="0 0 16 18" aria-hidden="true"><rect x="1.5" y="7.5" width="13" height="9.5" rx="2.5" fill="currentColor"/><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button id="edit" type="button">Customize</button>
+  </header>
+  <nav id="tools" role="tablist" aria-label="Tools"></nav>
+  <main id="stage"></main>
+  <section id="pad" aria-label="Keypad"></section>
+</div>
+<dialog id="sheet" aria-labelledby="shT"><div class="sheet"><div class="shHead"><h2 id="shT"></h2><button id="shX" type="button">Done</button></div><div id="shB"></div></div></dialog>
+<div id="toast" role="status"></div><div id="live" class="sr" aria-live="polite"></div>
+<noscript>This calculator needs JavaScript turned on.</noscript>
+<script src="engine.js"></script><script src="editor.js"></script><script src="graph.js"></script><script src="keys.js"></script><script src="app.js"></script>
+</body>
+</html>
