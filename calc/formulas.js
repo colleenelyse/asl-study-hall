@@ -21,6 +21,66 @@ const PIC = {
   abc: L => path('M50 130 H270 L190 30 Z') + T(160, 151, L.c) + T(108, 74, L.b, 'r') + T(240, 74, L.a, 'l') + T(91, 125, L.A) + T(236, 125, L.B) + T(189, 60, L.C)
 };
 
+/* ---------- plain meanings, and a real thing for each shape. ABOUT: [what it means, drawing, the real thing] ---------- */
+const AREA = 'Area is how much it takes to cover the flat space inside.', VOL = 'Volume is how much fits inside.', SURF = 'Surface area is how much it takes to cover the whole outside.';
+const ABOUT = {
+  rectA: [AREA, 'rug', 'A rug: how much floor it covers.'],
+  rectP: ['Perimeter is the distance all the way around the edge.', 'fence', 'A fence: how much it takes to go around a yard.'],
+  triA: [AREA, 'sail', 'A sail on a boat: how much cloth it is.'],
+  paraA: [AREA, 'park', 'A slanted parking space: how much pavement is inside the lines.'],
+  trapA: [AREA, 'bag', 'The front of a bag: how much cloth it is.'],
+  polyA: [AREA, 'stop', 'A stop sign: how much metal is in its face.'],
+  cirA: [AREA, 'pizza', 'A pizza: how much there is to put toppings on.'],
+  cirC: ['Circumference is the distance all the way around a circle.', 'wheel', 'A bike wheel: how far it rolls in one full turn.'],
+  arc: ['Arc length is the distance along part of a circle’s edge.', 'crust', 'The crust on one slice of pizza.'],
+  sector: ['A sector is a slice of a circle. Its area is how much the slice covers.', 'slice', 'One slice of pizza.'],
+  boxV: [VOL, 'tank', 'A fish tank: how much water it holds.'],
+  cylV: [VOL, 'can', 'A soup can: how much soup it holds.'],
+  coneV: [VOL, 'cone', 'An ice cream cone: how much ice cream fits in the cone.'],
+  pyrV: [VOL, 'candy', 'A pyramid-shaped candy box: how much candy it holds.'],
+  sphV: [VOL, 'ball', 'A basketball: how much air is inside.'],
+  boxS: [SURF, 'gift', 'A gift box: the wrapping paper that covers all six sides, with no overlap.'],
+  cylS: [SURF, 'can', 'A soup can: the metal for the side, the top, and the bottom.'],
+  coneS: [SURF, 'hat', 'A party hat, plus a circle to close the bottom.'],
+  sphS: [SURF, 'ball', 'A basketball: how much material covers it.'],
+  dist: ['Distance is how far you go. Use the same time unit for the rate and the time.', 'car', 'A car trip: miles per hour, times hours.'],
+  simple: ['Interest is extra money. Simple interest is figured only on the money you started with.'],
+  compound: ['Interest is added to your money. The next interest is figured on the new, bigger amount.'],
+  cont: ['Like compound interest, but the interest is added all the time, without stopping.'],
+  grow: ['Something goes up by the same percent each time period.'],
+  decay: ['Something goes down by the same percent each time period.'],
+  arN: ['Finds one number in a list that adds the same amount each step.'],
+  arS: ['Adds up the numbers in a list that adds the same amount each step.'],
+  geoN: ['Finds one number in a list that multiplies by the same number each step.'],
+  geoS: ['Adds up the numbers in a list that multiplies by the same number each step.'],
+  cosLaw: ['Finds the third side when you know two sides and the angle between them.', 'plot', 'A triangle-shaped park: the length of the side you did not walk.'],
+  sinLaw: ['Finds a side when you know two angles and the side across from one of them.', 'plot', 'A triangle-shaped park: a side that is hard to measure, like one across a pond.'],
+  sasA: [AREA + ' Use this when you know two sides and the angle between them.', 'plot', 'A triangle-shaped park: how much grass is inside.']
+};
+/* small drawings, 64 by 48. class f is shaded, a is the part the formula measures */
+const p = (d, c) => `<path d="${d}"${c ? ` class="${c}"` : ''}/>`, o = (x, y, a, b, c) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b || a}"${c ? ` class="${c}"` : ''}/>`;
+const THING = {
+  rug: p('M10 12H54V36H10Z', 'f') + p('M16 18H48V30H16Z') + p('M10 15H5M10 21H5M10 27H5M10 33H5M54 15H59M54 21H59M54 27H59M54 33H59'),
+  fence: p('M10 42V14L13 9L16 14V42M29 42V14L32 9L35 14V42M48 42V14L51 9L54 14V42') + p('M4 20H60M4 34H60', 'a'),
+  sail: p('M30 5L52 34H30Z', 'f') + p('M30 5V36M10 36H56L48 44H18Z'),
+  park: p('M18 8H58L46 40H6Z', 'f') + p('M4 40H60'),
+  bag: p('M18 18H46L54 43H10Z', 'f') + p('M24 18C24 4 40 4 40 18'),
+  stop: p('M25 4H39L49 14V28L39 38H25L15 28V14Z', 'f') + p('M32 38V46') + p('M24 21H40'),
+  pizza: o(32, 24, 20, 0, 'f') + p('M32 4V44M12 24H52M18 10L46 38M46 10L18 38') + o(26, 17, 2) + o(40, 28, 2) + o(27, 33, 2),
+  wheel: o(32, 24, 20, 0, 'a') + o(32, 24, 3) + p('M32 4V44M12 24H52M18 10L46 38M46 10L18 38'),
+  crust: p('M32 44L14 12Q32 2 50 12Z', 'f') + p('M14 12Q32 2 50 12', 'a'),
+  slice: p('M32 44L14 12Q32 2 50 12Z', 'f') + o(27, 18, 3) + o(38, 17, 3) + o(32, 30, 3),
+  tank: p('M8 18H56V42H8Z', 'f') + p('M8 8H56V42H8Z') + p('M22 30Q28 24 34 30Q28 36 22 30ZM34 30L40 26V34Z'),
+  can: p('M18 10V38A14 5 0 0 0 46 38V10', 'f') + o(32, 10, 14, 5) + p('M18 18A14 5 0 0 0 46 18M18 31A14 5 0 0 0 46 31'),
+  cone: p('M19 22L32 46L45 22Z', 'f') + p('M19 22C14 12 24 10 25 14C24 2 40 2 39 14C40 10 50 12 45 22Z') + p('M24 31L37 22M40 31L27 22'),
+  candy: p('M32 4L54 36L32 45L10 36Z', 'f') + p('M32 4V45'),
+  ball: o(32, 24, 20, 0, 'f') + p('M32 4V44M12 24H52M18 10Q30 24 18 38M46 10Q34 24 46 38'),
+  gift: p('M12 18H52V43H12Z', 'f') + p('M9 12H55V18H9ZM32 12V43') + p('M32 12C24 0 14 8 32 12C50 8 40 0 32 12'),
+  hat: p('M32 6L48 40A16 4 0 0 1 16 40Z', 'f') + o(32, 5, 3) + p('M24 24Q32 28 40 24M20 32Q32 37 44 32'),
+  plot: p('M6 42L24 8L58 42Z', 'f') + o(20, 30, 4) + p('M20 34V40') + o(33, 33, 4) + p('M33 37V42'),
+  car: p('M6 36V28L15 26L22 16H42L50 26L58 28V36Z', 'f') + o(18, 37, 5) + o(46, 37, 5) + p('M32 16V26M15 26H50')
+};
+
 /* ---------- formulas. i: [key, what it is, kind]. kinds: len (more than 0), num (any), pos0 (0 or more), count (1, 2, 3…), turn (up to 360°), ang (under 180°) ---------- */
 const r = ['r', 'radius r', 'len'], h = ['h', 'height h', 'len'], b = ['b', 'base b', 'len'], l = ['l', 'length l', 'len'], w = ['w', 'width w', 'len'], deg = ['t', 'angle in degrees', 'turn'];
 const Pr = ['P', 'starting amount P', 'pos0'], rate = ['r', 'rate (percent per year)', 'pos0'], yrs = ['t', 'time in years t', 'pos0'], a1 = ['a', 'first term', 'num'], dif = ['d', 'common difference d', 'num'], rat = ['r', 'common ratio r', 'num'], nn = ['n', 'which term n', 'count'];
@@ -79,6 +139,6 @@ function problem(kind, n, name) {
   if (kind === 'ang' && !(n > 0 && n < 180)) return 'A triangle’s angle has to be more than 0° and less than 180°.';
   return '';
 }
-const api = { LIST, COURSE, PIC, forCourse, problem };
+const api = { LIST, COURSE, PIC, ABOUT, THING, forCourse, problem };
 if (typeof module !== 'undefined') module.exports = api; else root.FORMS = api;
 })(this);

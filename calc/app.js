@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const E = ENG, { Field, draw, say, clone, h, box } = MATH, { K, HELP, PADS, COLORS, TOOLS, SOLVE, FEAT, PRESETS } = KEYS;
-const { PIC, forCourse, problem } = FORMS;
+const { PIC, ABOUT, THING, forCourse, problem } = FORMS;
 const $ = s => document.querySelector(s), KEY = 'aslcool-calc-v1', LINES = ['#C2362B', '#1F61B2', '#1B7552', '#7A3FC0', '#A85B00', '#0C7280'], LINES_D = ['#FF8A7A', '#7DB6FF', '#6FD6A6', '#C6A2FF', '#FFC266', '#66D3E0'];
 const btn = (text, cls, fn, o = {}) => { const b = h('button', cls); b.type = 'button'; if (o.html) b.innerHTML = o.html; else b.textContent = text; if (o.label) b.setAttribute('aria-label', o.label); if (fn) b.addEventListener('click', fn); return b; };
 const uid = () => 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
@@ -371,6 +371,12 @@ function useAnswer(v, money) {
   const old = draft[c.id] || []; if (old.length && row[0] === '-') row = ['(', ...row, ')'];
   draft[c.id] = [...old, ...row]; W().tool[c.id] = 'calc'; save(); paintAll();
 }
+/* what the formula measures, in plain words, and a real thing to picture */
+function meaning(id) {
+  const [what, art, like] = ABOUT[id], box = h('div', 'fmean', h('p', '', what));
+  if (art) { const d = h('span', 'thing'); d.innerHTML = `<svg viewBox="0 0 64 48" aria-hidden="true">${THING[art]}</svg>`; box.append(h('div', 'flike', d, h('p', '', like))); }
+  return box;
+}
 function formsPane(st) {
   const c = C(), w = W().forms, list = forCourse(c.preset), card = list.find(x => x.id === w.open), wrap = h('div', 'forms'); st.append(wrap);
   const openCard = id => { w.open = id; save(); paintStage(); };
@@ -387,7 +393,7 @@ function formsPane(st) {
   const measured = /units$/.test(card.unit || ''), u = measured && UNITS.includes(w.unit) ? w.unit : '', power = { 'square units': '²', 'cubic units': '³' }[card.unit] || '';
   const units = h('div', 'chips funits', ...UNITS.map(n => { const b = btn(n || 'no unit', 'chip' + (u === n ? ' on' : ''), () => { w.unit = n; save(); paintStage(); }); b.setAttribute('aria-pressed', u === n); return b; })); units.setAttribute('role', 'group'); units.setAttribute('aria-label', 'Unit of every measurement'); units.hidden = !measured;
   const grid = h('div', 'finp'); card.i.forEach(([k, label, kind]) => { const name = u && kind === 'len' ? label + ' (' + u + (k === 'B' ? '²' : '') + ')' : label; const f = mk({ ctx: 'num', cls: 'sm', name, row: D[k] || [], change: g => { D[k] = g.row; save(); go(); }, enter: () => focusField(all[all.indexOf(f) + 1] || null) }); all.push(f); grid.append(h('label', 'fl', name, f.el)); });
-  wrap.append(btn('‹ All formulas', 'link', () => openCard(null)), h('h3', '', card.name), h('p', 'ftext', card.text), pic, units, grid, bar, out);
+  wrap.append(btn('‹ All formulas', 'link', () => openCard(null)), h('h3', '', card.name), h('p', 'ftext', card.text), meaning(card.id), pic, units, grid, bar, out);
   function go() {
     out.replaceChildren(); bar.replaceChildren(); const vals = {}, nums = {}, labels = {}; let wrong = '';
     for (const [k, name, kind] of card.i) {
