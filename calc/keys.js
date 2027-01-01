@@ -88,12 +88,12 @@ const FEAT = { frac: ['Fraction answers', 'Shows 3/4 as well as 0.75'], rad: ['S
 const P = (name, about, color, pad, fn, tools, solve, feat) => ({ name, about, color, pad, fn: fn.split(' ').filter(Boolean), tools: tools.split(' '), solve: solve.split(' ').filter(Boolean), feat: Object.fromEntries(Object.keys(FEAT).map(k => [k, feat.split(' ').includes(k)])) });
 const PRESETS = {
   four: P('Four Function', 'Only + − × ÷', 'coral', 'four', '', 'calc', '', 'prev'),
-  geometry: P('Geometry', 'Roots, π, fractions, trig in degrees, triangles', 'green', 'sci', 'sq pow sqrt frac pi lp rp sin cos tan abs mixed asin acos atan', 'calc graph solve forms', 'pts tri poly eq', 'frac rad round prev'),
-  algebra1: P('Algebra 1', 'Fractions, exponents, lines, systems, data', 'blue', 'sci', 'sq pow sqrt frac abs lp rp pct ee pi gcf lcm comma mixed neg', 'calc graph table solve stats forms', 'eq quad sys pts', 'frac rad round prev'),
-  algebra2: P('Algebra 2', 'All roots, i, f(x) and g(x), zeros', 'purple', 'sci', 'sq pow sqrt cbrt nroot frac lp rp abs i f g pi ee pct gcf lcm comma mixed neg', 'calc graph table solve stats forms', 'eq quad sys pts', 'frac rad cx round prev'),
-  algebra3: P('Algebra 3', 'Trig, logs, counting, sequences', 'berry', 'sci', 'sq pow sqrt nroot frac lp rp pi e i sin cos tan ln log asin acos atan logb exp fact ncr npr sum n f g abs ee ten csc sec cot', 'calc graph table solve stats forms', 'eq quad sys pts tri', 'frac rad cx round prev'),
-  scientific: P('Scientific', 'Roots, powers, trig, logs. No graphs.', 'slate', 'sci', 'sq pow sqrt frac pct lp rp pi ee fact sin cos tan log ln asin acos atan exp ten', 'calc', '', 'frac rad round prev'),
-  everything: P('Everything', 'Every button and every tool', 'navy', 'sci', 'sq pow sqrt frac abs lp rp pi e i sin cos tan ln log asin acos atan logb exp cbrt nroot cube inv ten fact ncr npr sum n f g ee pct mixed gcf lcm comma neg csc sec cot mplus mminus mr mc', 'calc graph table solve stats forms', 'eq quad sys pts tri poly', 'frac rad cx round prev')
+  geometry: P('Geometry', 'Roots, π, fractions, trig in degrees, triangles', 'green', 'sci', 'sq pow sqrt frac pi lp rp neg sin cos tan abs mixed asin acos atan', 'calc graph solve forms', 'pts tri poly eq', 'frac rad round prev'),
+  algebra1: P('Algebra 1', 'Fractions, exponents, lines, systems, data', 'blue', 'sci', 'sq pow sqrt frac abs lp rp neg pct ee pi gcf lcm comma mixed', 'calc graph table solve stats forms', 'eq quad sys pts', 'frac rad round prev'),
+  algebra2: P('Algebra 2', 'All roots, i, f(x) and g(x), zeros', 'purple', 'sci', 'sq pow sqrt cbrt nroot frac lp rp neg abs i f g pi ee pct gcf lcm comma mixed', 'calc graph table solve stats forms', 'eq quad sys pts', 'frac rad cx round prev'),
+  algebra3: P('Algebra 3', 'Trig, logs, counting, sequences', 'berry', 'sci', 'sq pow sqrt nroot frac lp rp neg pi e i sin cos tan ln log asin acos atan logb exp fact ncr npr sum n f g abs ee ten csc sec cot', 'calc graph table solve stats forms', 'eq quad sys pts tri', 'frac rad cx round prev'),
+  scientific: P('Scientific', 'Roots, powers, trig, logs. No graphs.', 'slate', 'sci', 'sq pow sqrt frac pct lp rp neg pi ee fact sin cos tan log ln asin acos atan exp ten', 'calc', '', 'frac rad round prev'),
+  everything: P('Everything', 'Every button and every tool', 'navy', 'sci', 'sq pow sqrt frac abs lp rp neg pi e i sin cos tan ln log asin acos atan logb exp cbrt nroot cube inv ten fact ncr npr sum n f g ee pct mixed gcf lcm comma csc sec cot mplus mminus mr mc', 'calc graph table solve stats forms', 'eq quad sys pts tri poly', 'frac rad cx round prev')
 };
 root.KEYS = { K, HELP, PADS, COLORS, TOOLS, SOLVE, FEAT, PRESETS };
 })(this);

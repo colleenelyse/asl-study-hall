@@ -18,7 +18,9 @@ function tidy(c) {
   if (!o.tools.includes('calc')) o.tools.unshift('calc'); o.tools = Object.keys(TOOLS).filter(t => o.tools.includes(t)); if (o.tools.includes('solve') && !o.solve.length) o.tools = o.tools.filter(t => t !== 'solve'); for (const k in FEAT) o.feat[k] = !!(c.feat && c.feat[k]); return o;
 }
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { S = Object.assign(S, s); S.calcs = s.calcs.map(tidy).filter(Boolean); S.work = Object.assign(blankWork(), s.work); if (!S.calcs.length) S.calcs = Object.keys(PRESETS).map(fromPreset);
-  if (!s.hasForms) { S.calcs.forEach(c => { if (PRESETS[c.preset].tools.includes('forms') && !c.tools.includes('forms')) c.tools.push('forms'); }); S.hasForms = 1; } } } catch (e) {}   // calculators saved before the formula cards get the new tab once
+  if (!s.hasForms) { S.calcs.forEach(c => { if (PRESETS[c.preset].tools.includes('forms') && !c.tools.includes('forms')) c.tools.push('forms'); }); S.hasForms = 1; }
+  if (!s.hasNeg) S.calcs.forEach(c => { if (PRESETS[c.preset].fn.includes('neg') && c.pad === 'sci') { c.fn = c.fn.filter(k => k !== 'neg'); const i = c.fn.indexOf('rp'); c.fn.splice(i < 0 ? c.fn.length : i + 1, 0, 'neg'); } }); } } catch (e) {}   // calculators saved before the formula cards or the (−) key get them once
+S.hasNeg = 1;
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 150); }, saveNow = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 addEventListener('pagehide', saveNow); document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 const C = () => S.calcs.find(c => c.id === S.cur) || S.calcs[0], W = () => S.work, hist = () => W().hist[C().id] || (W().hist[C().id] = []);
@@ -117,6 +119,7 @@ function press(k) {
   if (k === 'enter') return f.o.enter ? f.o.enter(f) : null;
   if (k === 'mplus' || k === 'mminus') { const v = valOr(f.row.length ? f.row : ['Ans']); if (!v) return toast('Get an answer first. Then add it to memory.'); const m = unpack(W().vars.M); const r = E.evaluate(['M', k === 'mplus' ? '+' : '-', 'Ans'], env({ ans: v, vars: { M: m ? asVar(m) : E.eInt(0) }, complex: true })); W().vars.M = pack(r); save(); return toast('Memory is now ' + plain(r) + '.'); }
   if (k === 'mc') { delete W().vars.M; save(); return toast('Memory is clear.'); }
+  if (k === 'neg') { const before = f.cur.row[f.cur.i - 1]; if (before !== undefined && !['(', '{', '+', '-', '*', '/', '=', '<', '>', '≤', '≥', ',', 'E'].includes(before)) return toast('(−) goes in front of a number. To subtract, use −.'); }
   if (d.op && f.o.ctx === 'calc' && !f.row.length && hist().length) f.put('Ans');
   if (k === 'frac') return f.frac();
   if (d.put) f.put(...d.put); if (d.in) f.cur.i--;
