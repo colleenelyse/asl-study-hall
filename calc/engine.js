@@ -756,6 +756,30 @@ function regress(kind, x, y) {
   return kind === 'quad' ? { a: c[2], b: c[1], c: c[0], r2: R } : { a: c[1], b: c[0], r2: R, r: Math.sign(c[1]) * Math.sqrt(Math.max(0, R)) };
 }
 
-const api = { MathErr, hasDec, roundWhy, PLACES, evaluate, parse, parseLine, compile, compileCond, freeVars, zeros, golden, snap, solveEq, solvePoly, solveSystem, quadE, oneVar, regress, forms, exactRow, numRow, decRow, decString, rat, rAdd, rMul, rDiv, rNeg, rNum, rInt, asRat, eRat, eInt, eAdd, eSub, eMul, eDiv, eNeg, eRoot, eNum, hasVar, VARS, CALLS, FUNCS, RELS, isDigit, INEXACT };
+/* "Did you mean?": −3² squares the 3 first. Finds a typed negative number with an even power and returns the row with parentheses added */
+function didYouMean(row) {
+  let found = null;
+  const before = ['(', '+', '-', '*', '/', '=', '<', '>', '≤', '≥', ','], digit = t => typeof t === 'string' && /^[0-9.]$/.test(t);
+  const walk = r => {
+    const o = [];
+    for (let i = 0; i < r.length; i++) {
+      const t = r[i];
+      if (t === '-' && (!i || before.includes(r[i - 1]))) {
+        let j = i + 1; while (digit(r[j])) j++;
+        const p = r[j], e = p && p.t === 'sup' ? p.a[0] : null;
+        if (j > i + 1 && e && e.length && e.every(c => typeof c === 'string' && /^[0-9]$/.test(c)) && +e.join('') > 0 && +e.join('') % 2 === 0) {
+          const num = r.slice(i + 1, j);
+          if (!found) found = { num: num.join(''), pow: +e.join('') };
+          o.push('(', '-', ...num, ')', p); i = j; continue;
+        }
+      }
+      o.push(t && typeof t === 'object' ? { t: t.t, a: t.a.map(walk) } : t);
+    }
+    return o;
+  };
+  const fixed = walk(row);
+  return found && Object.assign(found, { row: fixed });
+}
+const api = { didYouMean, MathErr, hasDec, roundWhy, PLACES, evaluate, parse, parseLine, compile, compileCond, freeVars, zeros, golden, snap, solveEq, solvePoly, solveSystem, quadE, oneVar, regress, forms, exactRow, numRow, decRow, decString, rat, rAdd, rMul, rDiv, rNeg, rNum, rInt, asRat, eRat, eInt, eAdd, eSub, eMul, eDiv, eNeg, eRoot, eNum, hasVar, VARS, CALLS, FUNCS, RELS, isDigit, INEXACT };
 if (typeof module !== 'undefined') module.exports = api; else root.ENG = api;
 })(this);

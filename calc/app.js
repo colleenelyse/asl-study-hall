@@ -181,7 +181,18 @@ function calcPane(st) {
     const v = unpack(e.v), L = E.forms(v.e, { re: v.re, im: v.im || 0 }, feats(), !!e.d), n = (L.main + (e.f || 0)) % L.list.length, a = L.list[n], el = h('div', 'ent' + (last ? ' last' : ''));
     const q = btn('', 'q', () => { F.set(e.i); focusField(F); }, { label: 'Edit ' + say(e.i) }); q.append(draw(e.i));
     const r = btn('', 'r', () => { const row = a.k === 'dec' && a.approx && last && !F.row.length ? ['Ans'] : a.row; F.type(...(row.length > 1 && !F.row.length ? row : row.some(t => t === '+' || t === '-') ? ['(', ...row, ')'] : row)); }, { label: (a.approx ? 'About ' : 'Equals ') + say(a.row) + '. Tap to use this answer.' }); r.append(h('span', 'eqs', a.approx ? '≈' : '='), draw(a.row)); el.append(q, r);
+    if (last) { const m = meant(e.i); if (m) el.append(m); }
     return el;
+  }
+  /* a common mistake, explained under the answer it happened in */
+  function meant(row) {
+    const m = E.didYouMean(row); if (!m) return null;
+    const n = Number(m.num), x = +Math.pow(n, m.pow).toPrecision(12), show = Number.isFinite(x) && x < 1e9, power = { 2: '²', 4: '⁴', 6: '⁶' }[m.pow] || '^' + m.pow, doing = m.pow === 2 ? 'squares the ' + m.num : 'raises the ' + m.num + ' to the power ' + m.pow;
+    const fix = '(−' + m.num + ')' + power;
+    return btn('Did you mean ' + fix + (show ? ' = ' + x : '') + '?', 'meant', () => openSheet('Did you mean ' + fix + '?', h('div', 'round why-meant',
+      h('p', '', 'You typed −' + m.num + power + '. That ' + doing + ' first, then makes it negative' + (show ? ': −' + x : '') + '.'),
+      h('p', '', 'To use negative ' + m.num + ', put it in parentheses' + (show ? ': ' + fix + ' is ' + x : '') + '.'),
+      btn('Try ' + fix, 'b2', () => { sheet.close(); F.set(m.row); focusField(F); }))));
   }
   /* under the last answer, until you start typing: another way to show it, and Round it for me */
   function acts() {
